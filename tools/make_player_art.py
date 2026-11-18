@@ -41,8 +41,10 @@ SHEETS = {
         'slash': {'frames': 5, 'hat': 340, 'ghost': (560, 320), 'give': [(3, 2, (1900, 690, 2165, 790))]},
         'dash': {'frames': 3, 'hat': 486, 'erase': [(0, 0, 3168, 200)]},
         'hit': {'frames': 3, 'hat': 491},
-        'charge': {'frames': 5, 'hat': 335},
-        'cut': {'frames': 6, 'hat': 325},
+        # 힘을 모으는 1.6초(charge-up 이펙트의 터지는 시점) 동안 칼을 한 번만 끝까지 들어 올리고 그 자세로 머문다.
+        'charge': {'frames': 5, 'hat': 335, 'hold': True, 'fps': 3},
+        # 터진 뒤 느린 시간 동안 처음의 치켜든 자세로 돌아가지 않게 내리벤 자세에 머문다.
+        'cut': {'frames': 6, 'hat': 325, 'hold': True},
     },
 }
 WATERMARK_BOX = 450
