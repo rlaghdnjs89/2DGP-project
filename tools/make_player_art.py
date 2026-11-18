@@ -33,7 +33,8 @@ FOOT_PAD = 2
 SHEETS = {
     'stage1': {
         'idle': {'frames': 4, 'hat': 426},
-        'run': {'frames': 7, 'hat': 102, 'watermark': False},
+        # PixelLab으로 만든 검을 허리에 찬 달리기. 게임 크기 그대로 그린 시트라 hat은 크기가 바뀌지 않는 값(46.5)이다.
+        'run': {'frames': 8, 'hat': 46.5, 'watermark': False},
         'rise': {'frames': 4, 'hat': 491},
         'fall': {'frames': 4, 'hat': 424, 'erase': [(0, 0, 2752, 468)]},
         # 서 있다가 점점 낮아지는 동작이라 반복하지 않고 마지막 프레임에 머문다.
