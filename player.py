@@ -18,6 +18,8 @@ ANIMATION_FPS = {'run': 16, 'idle': 6, 'rise': 8, 'fall': 8, 'slide': 10, 'slash
 OTHER_BUTTON = {SDL_BUTTON_LEFT: SDL_BUTTON_RIGHT, SDL_BUTTON_RIGHT: SDL_BUTTON_LEFT}
 MOVE_KEYS = {SDLK_a: -1, SDLK_d: 1}
 ULTIMATES = ('fire3', 'ice3', 'bolt3')
+# 연달아 벨 때 차례로 나오는 기본 베기 동작
+SLASH_COMBO = ('slash', 'charge', 'cut')
 CHARGE_FX = 'charge-up'
 IMPLOSION_FX = 'implosion'
 BURST_FX = 'plasma-explosion'
@@ -58,11 +60,14 @@ class PlayerArt:
             if name in meta['hold']:
                 self.hold.add(name)
 
-    def draw(self, name, time, x, y, opacity=1, flip=False):
-        """발이 (x, y)에 닿게 그린다."""
+    def draw(self, name, time, x, y, opacity=1, flip=False, duration=None):
+        """발이 (x, y)에 닿게 그린다. duration이 있으면 그 시간 동안 모든 프레임을 한 번 재생한다."""
         sprite = self.sprites[name]
-        frame = int(time * self.fps[name])
-        frame = min(frame, sprite.count - 1) if name in self.hold else frame % sprite.count
+        if duration:
+            frame = min(int(time / duration * sprite.count), sprite.count - 1)
+        else:
+            frame = int(time * self.fps[name])
+            frame = min(frame, sprite.count - 1) if name in self.hold else frame % sprite.count
         sprite.draw(frame, x, y + self.center_y[name], opacity, flip)
 
 
@@ -168,12 +173,11 @@ class Fly:
 
 
 class Slash:
-    ANIMATION = 'slash'
-
     def __init__(self, player):
         self.player = player
         self.timer = 0
         self.prev_state = None
+        self.ANIMATION = SLASH_COMBO[0]
 
     def enter(self):
         self.timer = 0
@@ -454,6 +458,8 @@ class Player:
         self.cleared = False
         self.triple_count = 0
         self.triple_timer = 0
+        self.slash_step = 0
+        self.slash_combo_timer = 0
         self.held_move = set()
         # 마지막으로 본 마우스 커서의 화면 좌표. 아직 움직인 적이 없으면 None이다.
         self.mouse = None
@@ -516,6 +522,9 @@ class Player:
         spin = self.spin_ready()
         aim = self.gauge_target()
         perfect_target = aim[0] if aim and aim[1] <= aim[2] else None
+        self.slash_step = (self.slash_step + 1) % len(SLASH_COMBO) if self.slash_combo_timer > 0 else 0
+        self.slash_combo_timer = config.SLASH_COMBO_WINDOW
+        self.slash_state.ANIMATION = SLASH_COMBO[self.slash_step]
         self.slash_state.prev_state = self.state
         self.change_state(self.slash_state)
         finisher = self.count_triple()
@@ -868,6 +877,7 @@ class Player:
         self.dash_buffer = max(0, self.dash_buffer - dt)
         self.tick_dash_recharge(dt)
         self.triple_timer = max(0, self.triple_timer - dt)
+        self.slash_combo_timer = max(0, self.slash_combo_timer - dt)
         self.flurry_cooldown = max(0, self.flurry_cooldown - dt)
         self.pierce_cooldown = max(0, self.pierce_cooldown - dt)
         self.ultimate_cooldown = max(0, self.ultimate_cooldown - dt)
@@ -986,7 +996,9 @@ class Player:
 
         blink = self.invincible_timer > 0 and int(self.invincible_timer * config.BLINK_HZ) % 2 == 0
         opacity = config.BLINK_OPACITY if blink else 1
-        self.art.draw(self.animation_name(), self.animation_time, self.x - camera.x, self.y - camera.y, opacity, flip)
+        # 베기는 공격 속도 강화로 짧아져도 휘두르는 끝 동작까지 보이게 상태 길이에 맞춰 재생한다.
+        duration = record.stat('attack_speed') if self.state is self.slash_state else None
+        self.art.draw(self.animation_name(), self.animation_time, self.x - camera.x, self.y - camera.y, opacity, flip, duration)
 
     def get_bb(self):
         if self.midboss:
