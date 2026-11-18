@@ -1,4 +1,4 @@
-"""초록 배경 플레이어 시트(PixelLab, Gemini)를 게임용 스트립으로 바꾼다.
+"""PixelLab으로 만든 초록 배경 플레이어 시트를 게임용 스트립으로 바꾼다.
 
 실행: python tools/make_player_art.py 1  (Pillow 필요, 게임 실행에는 필요 없다)
 
@@ -16,68 +16,44 @@ from PIL import Image, ImageChops, ImageFilter
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(TOOLS, '..')
 
-# 화면에서 idle 캐릭터(삿갓 끝부터 발끝까지)의 높이. 보이는 몸이 충돌 판정과 어긋나지 않게 히트박스 PLAYER_H(100)에 맞춘다.
+# 화면에서 idle 캐릭터(머리 끝부터 발끝까지)의 높이. 보이는 몸이 충돌 판정과 어긋나지 않게 히트박스 PLAYER_H(100)에 맞춘다.
+# 한 스테이지의 시트는 모두 같은 크기로 그렸으므로 idle에서 구한 배율을 모든 시트에 쓴다.
 IDLE_HEIGHT = 100
 # 발 아래로 남기는 여백. 발이 히트박스 바닥에 닿도록 게임에서 이만큼 내려 그린다.
 FOOT_PAD = 2
-# 시트마다 캐릭터를 그린 크기가 달라서, 모양이 변하지 않는 삿갓의 원본 너비(hat)로 크기를 맞춘다. 너비는 눈으로 잰 값이다.
-# height: 삿갓이 없는 스테이지는 hat 대신 이 값을 쓴다. 프레임 높이(머리카락 끝부터 발끝까지)의 중간값이 화면에서 이 높이가 된다.
 # 스테이지에 없는 애니메이션은 게임에서 스테이지 1 그림을 쓴다.
-# floor: 발밑에 바닥선이 그려진 시트에서 바닥선이 시작하는 원본 y. 그 아래로는 반투명한 바닥선을 지우고 불투명한 발만 남긴다.
-# watermark: False면 워터마크가 없는 시트라 구석을 고치지 않는다. 사각형 (left, top, right, bottom)이면 그 안만 고친다.
 # hold: 끝까지 재생한 뒤 마지막 프레임에 머문다.
 # frames: 시트에서 찾을 프레임 수. keep: 찾은 프레임 중 쓸 것. fps: 게임의 기본 재생 속도 대신 쓸 값.
 SHEETS = {
-    # 어둠에 잠식된 삿갓 검객. PixelLab으로 모든 동작을 같은 크기로 그려서 hat이 모두 같다.
+    # 어둠에 잠식된 삿갓 검객
     'stage1': {
-        'idle': {'frames': 5, 'hat': 1, 'watermark': False},
-        'run': {'frames': 8, 'hat': 1, 'watermark': False},
+        'idle': {'frames': 5},
+        'run': {'frames': 8},
         # 뛰어오르며 무릎을 당기는 동작과 다리를 펴며 내려오는 동작이라 반복하지 않고 마지막 프레임에 머문다.
-        'rise': {'frames': 3, 'hat': 1, 'watermark': False, 'hold': True},
-        'fall': {'frames': 3, 'hat': 1, 'watermark': False, 'hold': True},
+        'rise': {'frames': 3, 'hold': True},
+        'fall': {'frames': 3, 'hold': True},
         # 달리다 점점 낮아지는 동작이라 반복하지 않고 마지막 프레임에 머문다.
         # 히트박스는 처음부터 낮으므로 낮은 자세에 빨리 닿게 빠르게 재생한다.
-        'slide': {'frames': 3, 'hat': 1, 'watermark': False, 'hold': True, 'fps': 16},
-        'slash': {'frames': 4, 'hat': 1, 'watermark': False},
-        'dash': {'frames': 3, 'hat': 1, 'watermark': False},
-        'hit': {'frames': 3, 'hat': 1, 'watermark': False},
+        'slide': {'frames': 3, 'hold': True, 'fps': 16},
+        'slash': {'frames': 4},
+        'dash': {'frames': 3},
+        'hit': {'frames': 3},
         # 힘을 모으는 1.6초(charge-up 이펙트의 터지는 시점) 동안 칼을 한 번만 끝까지 들어 올리고 그 자세로 머문다.
-        'charge': {'frames': 5, 'hat': 1, 'watermark': False, 'hold': True, 'fps': 3},
+        'charge': {'frames': 5, 'hold': True, 'fps': 3},
         # 터진 뒤 느린 시간 동안 처음의 치켜든 자세로 돌아가지 않게 내리벤 자세에 머문다.
-        'cut': {'frames': 6, 'hat': 1, 'watermark': False, 'hold': True},
+        'cut': {'frames': 6, 'hold': True},
     },
-    # 삿갓을 벗고 머리를 묶은 닌자. 스테이지 1 달리기 프레임 높이(중간값 97)와 맞춘다.
+    # 어둠에서 조금 풀려난 붉은 머리 검객. 왼팔에 아직 어둠이 남아 있다.
     'stage2': {
-        # 워터마크 별이 8번째 프레임 뒷다리 위에 있어 그 둘레만 고친다.
-        'run': {'frames': 8, 'height': 97, 'watermark': (972, 72, 992, 90), 'floor': 115},
+        'idle': {'frames': 4},
+        'run': {'frames': 6},
     },
 }
-WATERMARK_BOX = 450
 
 
-def remove_watermark(img, box):
-    """Gemini 워터마크(반투명 흰 별)는 오른쪽 아래 구석에 있다. 캐릭터의 밝은 부분을 건드리지 않게 그 구석(box)만 고친다.
-    배경 위의 별은 연한 초록이라 배경색으로, 캐릭터 위의 별은 회색이라 어둡게 되돌린다."""
-    if box is True:
-        box = (img.width - WATERMARK_BOX, img.height - WATERMARK_BOX, img.width, img.height)
-    left, top, right, bottom = box
-    px = img.load()
-    for y in range(top, bottom):
-        for x in range(left, right):
-            r, g, b = px[x, y]
-            if min(r, g, b) <= 70:
-                continue
-            if g - max(r, b) > 40:
-                px[x, y] = (0, 255, 0)
-            else:
-                px[x, y] = (r // 5, g // 5, b // 5)
-
-
-def key_green(img, watermark):
+def key_green(img):
     """초록 배경을 투명하게 하고 가장자리에 번진 초록을 뺀다. 연기처럼 초록과 섞인 픽셀은 반투명이 된다."""
     img = img.convert('RGB')
-    if watermark:
-        remove_watermark(img, watermark)
     r, g, b = img.split()
     green = ImageChops.darker(ImageChops.subtract(g, r), ImageChops.subtract(g, b))
     alpha = green.point(lambda v: 255 if v < 25 else 0 if v > 110 else int(255 * (110 - v) / 85))
@@ -154,39 +130,19 @@ def split_frames(img, count):
     return frames
 
 
-def frame_height(frame):
-    box = frame.getchannel('A').point(lambda v: 255 if v >= 128 else 0).getbbox()
-    return box[3] - box[1]
-
-
 def main(stage):
     name = f'stage{stage}'
     src_dir = os.path.join(TOOLS, 'player_src', name)
     out_dir = os.path.join(ROOT, 'assets', 'player', name)
     os.makedirs(out_dir, exist_ok=True)
     specs = SHEETS[name]
-    sheets = {}
-    for anim, spec in specs.items():
-        sheet = key_green(Image.open(os.path.join(src_dir, anim + '.png')), spec.get('watermark', True))
-        if 'floor' in spec:
-            box = (0, spec['floor'], sheet.width, sheet.height)
-            below = sheet.crop(box)
-            below.putalpha(below.getchannel('A').point(lambda v: v if v >= 128 else 0))
-            sheet.paste(below, box)
-        sheets[anim] = sheet
-
-    if 'idle' in specs:
-        idle_box = sheets['idle'].getchannel('A').point(lambda v: 255 if v >= 128 else 0).getbbox()
-        idle_scale = IDLE_HEIGHT / (idle_box[3] - idle_box[1])
+    sheets = {anim: key_green(Image.open(os.path.join(src_dir, anim + '.png'))) for anim in specs}
+    idle_box = sheets['idle'].getchannel('A').point(lambda v: 255 if v >= 128 else 0).getbbox()
+    scale = IDLE_HEIGHT / (idle_box[3] - idle_box[1])
 
     placed = {}
     for anim, spec in specs.items():
         sheet = sheets[anim]
-        if 'height' in spec:
-            heights = sorted(frame_height(frame) for frame, _, _ in split_frames(sheet, spec['frames']))
-            scale = spec['height'] / heights[len(heights) // 2]
-        else:
-            scale = idle_scale * specs['idle']['hat'] / spec['hat']
         small = sheet.resize((round(sheet.width * scale), round(sheet.height * scale)), Image.LANCZOS)
         frames = split_frames(small, spec['frames'])
         placed[anim] = [frames[i] for i in spec.get('keep', range(len(frames)))]
