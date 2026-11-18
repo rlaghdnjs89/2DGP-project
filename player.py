@@ -919,23 +919,35 @@ class Player:
         return sum(direction for key, direction in keys.items() if key in self.held_move)
 
     def fly(self, dt):
-        """중력 없이 마우스 커서를 따라 화면 안을 떠다닌다. 지면 아래로는 내려가지 않아 떨어져 죽지 않는다."""
-        half_w = config.PLAYER_W / 2
+        """중력 없이 마우스 커서로 곧장 옮겨 화면 안을 떠다닌다. 지면 아래로는 내려가지 않아 떨어져 죽지 않는다."""
         # 카메라는 이번 프레임 끝에 달리는 속도만큼 흘러가므로 그 뒤의 화면을 기준으로 삼는다.
         left = self.camera.base_x + self.speed() * dt
         if self.mouse:
-            # 몸 가운데가 커서에 오도록 따라간다.
-            dx = left + self.mouse[0] - self.x
-            dy = self.mouse[1] - config.PLAYER_H / 2 - self.y
-            distance = math.hypot(dx, dy)
-            step = config.FLY_SPEED * dt
-            if distance > step:
-                dx, dy = dx * step / distance, dy * step / distance
-            self.x += dx
-            self.y += dy
-        self.x = max(left + half_w, min(self.x, left + config.FLY_MAX_SCREEN_X))
-        self.y = max(config.GROUND_TOP, min(self.y, config.SCREEN_H - config.PLAYER_H))
+            # 몸 가운데가 커서에 오도록 옮긴다.
+            self.fly_to(left + self.mouse[0], self.mouse[1] - config.PLAYER_H / 2, left)
+        self.x, self.y = self.fly_clamp(self.x, self.y, left)
         self.vy = 0
+
+    def fly_clamp(self, x, y, left):
+        x = max(left + config.PLAYER_W / 2, min(x, left + config.FLY_MAX_SCREEN_X))
+        y = max(config.GROUND_TOP, min(y, config.SCREEN_H - config.PLAYER_H))
+        return x, y
+
+    def fly_to(self, x, y, left):
+        """(x, y)로 곧장 옮긴다. 가는 길에 장벽이나 탄이 있으면 그 자리에서 멈춰 맞으므로 순간이동으로 건너뛰지 못한다."""
+        x, y = self.fly_clamp(x, y, left)
+        if self.is_invincible():
+            self.x, self.y = x, y
+            return
+        hazards = game_world.collision_pairs['player:strike'][1] + game_world.collision_pairs['player:bullet'][1]
+        start_x, start_y = self.x, self.y
+        # 판정 너비 간격으로 나눠 옮기면 장벽(판정과 같은 너비)이나 탄을 사이에 두고 건너뛰는 일이 없다.
+        count = max(1, math.ceil(math.hypot(x - start_x, y - start_y) / config.FLY_HITBOX_W))
+        for i in range(1, count + 1):
+            self.x = start_x + (x - start_x) * i / count
+            self.y = start_y + (y - start_y) * i / count
+            if any(game_world.collide(self, hazard) for hazard in hazards):
+                return
 
     def update_facing(self):
         """보스전에서 움직이는 동안에는 가는 쪽을, 멈추면 보스 쪽을 본다. 돌진 중에는 처음 노린 쪽을 그대로 본다."""
