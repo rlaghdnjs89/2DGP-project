@@ -277,7 +277,7 @@ SPARK_BURST_RADIUS = 200
 SPARK_BURST_MAX = 5
 # 반격 단계. 탄막과 함정이 걷히고, 마녀는 운석을 떨어뜨리며 반짝이는 탄만 하나씩 플레이어를 겨눠 쏜다.
 # 반격 단계에서 튕겨 낸 탄은 마녀를 쫓아가 맞고, BROOM_STUN_HITS번 맞은 마녀는 기절해 불릿 타임이 열린다.
-BROOM_STUN_HITS = 3
+BROOM_STUN_HITS = 5
 # 반격을 알리는 동안은 공격하지 않는다.
 COUNTER_START_DELAY = 1.5
 COUNTER_SHOT_INTERVAL = (1.2, 1.8)
