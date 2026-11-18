@@ -1,4 +1,4 @@
-"""Gemini로 만든 초록 배경 플레이어 시트를 게임용 스트립으로 바꾼다.
+"""초록 배경 플레이어 시트(PixelLab, Gemini)를 게임용 스트립으로 바꾼다.
 
 실행: python tools/make_player_art.py 1  (Pillow 필요, 게임 실행에는 필요 없다)
 
@@ -26,30 +26,25 @@ FOOT_PAD = 2
 # floor: 발밑에 바닥선이 그려진 시트에서 바닥선이 시작하는 원본 y. 그 아래로는 반투명한 바닥선을 지우고 불투명한 발만 남긴다.
 # watermark: False면 워터마크가 없는 시트라 구석을 고치지 않는다. 사각형 (left, top, right, bottom)이면 그 안만 고친다.
 # hold: 끝까지 재생한 뒤 마지막 프레임에 머문다.
-# frames: 시트에서 찾을 프레임 수. erase: 잔상처럼 쓸모없는 부분을 지울 원본 좌표 사각형 (left, top, right, bottom).
-# ghost: (y, dy) 원본의 y 위쪽을 dy만큼 위에 있는 줄로 덮어쓴다.
-# give: (from, to, 원본 좌표 사각형) 사각형 안에서 from 프레임이 가져간 픽셀을 to 프레임에 준다.
-# keep: 찾은 프레임 중 쓸 것. fps: 게임의 기본 재생 속도 대신 쓸 값.
+# frames: 시트에서 찾을 프레임 수. keep: 찾은 프레임 중 쓸 것. fps: 게임의 기본 재생 속도 대신 쓸 값.
 SHEETS = {
+    # 어둠에 잠식된 삿갓 검객. PixelLab으로 모든 동작을 같은 크기로 그려서 hat이 모두 같다.
     'stage1': {
-        'idle': {'frames': 4, 'hat': 426},
-        # PixelLab으로 만든 검을 허리에 찬 달리기. 게임 크기 그대로 그린 시트라 hat은 크기가 바뀌지 않는 값(46.5)이다.
-        'run': {'frames': 8, 'hat': 46.5, 'watermark': False},
-        'rise': {'frames': 4, 'hat': 491},
-        'fall': {'frames': 4, 'hat': 424, 'erase': [(0, 0, 2752, 468)]},
-        # 서 있다가 점점 낮아지는 동작이라 반복하지 않고 마지막 프레임에 머문다.
+        'idle': {'frames': 5, 'hat': 1, 'watermark': False},
+        'run': {'frames': 8, 'hat': 1, 'watermark': False},
+        # 뛰어오르며 무릎을 당기는 동작과 다리를 펴며 내려오는 동작이라 반복하지 않고 마지막 프레임에 머문다.
+        'rise': {'frames': 3, 'hat': 1, 'watermark': False, 'hold': True},
+        'fall': {'frames': 3, 'hat': 1, 'watermark': False, 'hold': True},
+        # 달리다 점점 낮아지는 동작이라 반복하지 않고 마지막 프레임에 머문다.
         # 히트박스는 처음부터 낮으므로 낮은 자세에 빨리 닿게 빠르게 재생한다.
-        'slide': {'frames': 4, 'hat': 114, 'watermark': False, 'hold': True, 'fps': 16},
-        # 위쪽 잔상 줄이 아래 줄을 320px 위로 그대로 복사한 것이라 삿갓 꼭대기와 겹친다.
-        # 560 위의 줄은 겹치지 않은 잔상 쪽에서 가져온다.
-        # 3번째 프레임의 칼끝이 4번째 프레임 몸에 닿아 칼 앞쪽이 4번째로 넘어가므로 되돌린다.
-        'slash': {'frames': 5, 'hat': 340, 'ghost': (560, 320), 'give': [(3, 2, (1900, 690, 2165, 790))]},
-        'dash': {'frames': 3, 'hat': 486, 'erase': [(0, 0, 3168, 200)]},
-        'hit': {'frames': 3, 'hat': 491},
+        'slide': {'frames': 3, 'hat': 1, 'watermark': False, 'hold': True, 'fps': 16},
+        'slash': {'frames': 4, 'hat': 1, 'watermark': False},
+        'dash': {'frames': 3, 'hat': 1, 'watermark': False},
+        'hit': {'frames': 3, 'hat': 1, 'watermark': False},
         # 힘을 모으는 1.6초(charge-up 이펙트의 터지는 시점) 동안 칼을 한 번만 끝까지 들어 올리고 그 자세로 머문다.
-        'charge': {'frames': 5, 'hat': 335, 'hold': True, 'fps': 3},
+        'charge': {'frames': 5, 'hat': 1, 'watermark': False, 'hold': True, 'fps': 3},
         # 터진 뒤 느린 시간 동안 처음의 치켜든 자세로 돌아가지 않게 내리벤 자세에 머문다.
-        'cut': {'frames': 6, 'hat': 325, 'hold': True},
+        'cut': {'frames': 6, 'hat': 1, 'watermark': False, 'hold': True},
     },
     # 삿갓을 벗고 머리를 묶은 닌자. 스테이지 1 달리기 프레임 높이(중간값 97)와 맞춘다.
     'stage2': {
@@ -112,7 +107,7 @@ def components(mask):
     return found
 
 
-def split_frames(img, count, gives):
+def split_frames(img, count):
     """img를 프레임 count개로 나눠 (프레임 이미지, 몸통 중심 x, 발 y)를 왼쪽부터 돌려준다. 좌표는 img 기준이다."""
     w, h = img.size
     mask = img.getchannel('A').point(lambda v: 255 if v >= 128 else 0)
@@ -142,11 +137,6 @@ def split_frames(img, count, gives):
             if 0 <= nx < w and 0 <= ny < h and alpha[nx, ny] and owner[ny][nx] < 0:
                 owner[ny][nx] = owner[y][x]
                 queue.append((nx, ny))
-    for src_frame, dst_frame, (left, top, right, bottom) in gives:
-        for y in range(top, bottom):
-            for x in range(left, right):
-                if owner[y][x] == src_frame:
-                    owner[y][x] = dst_frame
 
     src = img.load()
     frames = []
@@ -178,13 +168,6 @@ def main(stage):
     sheets = {}
     for anim, spec in specs.items():
         sheet = key_green(Image.open(os.path.join(src_dir, anim + '.png')), spec.get('watermark', True))
-        if 'ghost' in spec:
-            y, dy = spec['ghost']
-            copy = Image.new('RGBA', (sheet.width, y), (0, 0, 0, 0))
-            copy.paste(sheet.crop((0, 0, sheet.width, y - dy)), (0, dy))
-            sheet.paste(copy, (0, 0))
-        for box in spec.get('erase', ()):
-            sheet.paste((0, 0, 0, 0), box)
         if 'floor' in spec:
             box = (0, spec['floor'], sheet.width, sheet.height)
             below = sheet.crop(box)
@@ -200,13 +183,12 @@ def main(stage):
     for anim, spec in specs.items():
         sheet = sheets[anim]
         if 'height' in spec:
-            heights = sorted(frame_height(frame) for frame, _, _ in split_frames(sheet, spec['frames'], ()))
+            heights = sorted(frame_height(frame) for frame, _, _ in split_frames(sheet, spec['frames']))
             scale = spec['height'] / heights[len(heights) // 2]
         else:
             scale = idle_scale * specs['idle']['hat'] / spec['hat']
         small = sheet.resize((round(sheet.width * scale), round(sheet.height * scale)), Image.LANCZOS)
-        gives = [(a, b, tuple(round(v * scale) for v in box)) for a, b, box in spec.get('give', ())]
-        frames = split_frames(small, spec['frames'], gives)
+        frames = split_frames(small, spec['frames'])
         placed[anim] = [frames[i] for i in spec.get('keep', range(len(frames)))]
 
     # 뒤집어 그려도 몸통이 같은 자리에 오도록 칸의 가운데를 몸통 중심에 맞춘다.
