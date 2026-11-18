@@ -34,28 +34,36 @@ STREAK_TRAILS = 8
 
 
 class PlayerArt:
-    """스테이지마다 바뀌는 플레이어 그림. tools/make_player_art.py가 만든 그림이 없는 스테이지는 스테이지 1 그림을 쓴다."""
+    """스테이지마다 바뀌는 플레이어 그림. tools/make_player_art.py가 만든 그림이 없는 애니메이션은 스테이지 1 그림을 쓴다."""
 
     def __init__(self, stage):
+        base = 'assets/player/stage1'
         folder = f'assets/player/stage{stage + 1}'
         if not os.path.exists(f'{folder}/meta.json'):
-            folder = 'assets/player/stage1'
-        with open(f'{folder}/meta.json', encoding='utf-8') as f:
-            meta = json.load(f)
-        # 원본 해상도에 맞춰 줄인 그림이라 늘리지 않고 그린다.
-        self.sprites = {name: Strip(f'{folder}/{name}.png', meta['frame_w'], 1) for name in ANIMATION_FPS}
-        self.center_y = meta['center_y']
-        self.fps = dict(ANIMATION_FPS)
-        self.fps.update(meta['fps'])
+            folder = base
+        metas = {}
+        for path in {base, folder}:
+            with open(f'{path}/meta.json', encoding='utf-8') as f:
+                metas[path] = json.load(f)
+        self.sprites, self.center_y, self.fps = {}, {}, {}
         # 반복하지 않고 마지막 프레임에 머무는 애니메이션
-        self.hold = meta['hold']
+        self.hold = set()
+        for name, fps in ANIMATION_FPS.items():
+            path = folder if os.path.exists(f'{folder}/{name}.png') else base
+            meta = metas[path]
+            # 원본 해상도에 맞춰 줄인 그림이라 늘리지 않고 그린다.
+            self.sprites[name] = Strip(f'{path}/{name}.png', meta['frame_w'], 1)
+            self.center_y[name] = meta['center_y']
+            self.fps[name] = meta['fps'].get(name, fps)
+            if name in meta['hold']:
+                self.hold.add(name)
 
     def draw(self, name, time, x, y, opacity=1, flip=False):
         """발이 (x, y)에 닿게 그린다."""
         sprite = self.sprites[name]
         frame = int(time * self.fps[name])
         frame = min(frame, sprite.count - 1) if name in self.hold else frame % sprite.count
-        sprite.draw(frame, x, y + self.center_y, opacity, flip)
+        sprite.draw(frame, x, y + self.center_y[name], opacity, flip)
 
 
 class Run:

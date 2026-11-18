@@ -21,7 +21,11 @@ IDLE_HEIGHT = 100
 # 발 아래로 남기는 여백. 발이 히트박스 바닥에 닿도록 게임에서 이만큼 내려 그린다.
 FOOT_PAD = 2
 # 시트마다 캐릭터를 그린 크기가 달라서, 모양이 변하지 않는 삿갓의 원본 너비(hat)로 크기를 맞춘다. 너비는 눈으로 잰 값이다.
-# watermark: False면 워터마크가 없는 시트라 구석을 고치지 않는다. hold: 끝까지 재생한 뒤 마지막 프레임에 머문다.
+# height: 삿갓이 없는 스테이지는 hat 대신 이 값을 쓴다. 프레임 높이(머리카락 끝부터 발끝까지)의 중간값이 화면에서 이 높이가 된다.
+# 스테이지에 없는 애니메이션은 게임에서 스테이지 1 그림을 쓴다.
+# floor: 발밑에 바닥선이 그려진 시트에서 바닥선이 시작하는 원본 y. 그 아래로는 반투명한 바닥선을 지우고 불투명한 발만 남긴다.
+# watermark: False면 워터마크가 없는 시트라 구석을 고치지 않는다. 사각형 (left, top, right, bottom)이면 그 안만 고친다.
+# hold: 끝까지 재생한 뒤 마지막 프레임에 머문다.
 # frames: 시트에서 찾을 프레임 수. erase: 잔상처럼 쓸모없는 부분을 지울 원본 좌표 사각형 (left, top, right, bottom).
 # ghost: (y, dy) 원본의 y 위쪽을 dy만큼 위에 있는 줄로 덮어쓴다.
 # give: (from, to, 원본 좌표 사각형) 사각형 안에서 from 프레임이 가져간 픽셀을 to 프레임에 준다.
@@ -46,16 +50,24 @@ SHEETS = {
         # 터진 뒤 느린 시간 동안 처음의 치켜든 자세로 돌아가지 않게 내리벤 자세에 머문다.
         'cut': {'frames': 6, 'hat': 325, 'hold': True},
     },
+    # 삿갓을 벗고 머리를 묶은 닌자. 스테이지 1 달리기 프레임 높이(중간값 97)와 맞춘다.
+    'stage2': {
+        # 워터마크 별이 8번째 프레임 뒷다리 위에 있어 그 둘레만 고친다.
+        'run': {'frames': 8, 'height': 97, 'watermark': (972, 72, 992, 90), 'floor': 115},
+    },
 }
 WATERMARK_BOX = 450
 
 
-def remove_watermark(img):
-    """Gemini 워터마크(반투명 흰 별)는 오른쪽 아래 구석에 있다. 캐릭터의 밝은 부분을 건드리지 않게 그 구석만 고친다.
+def remove_watermark(img, box):
+    """Gemini 워터마크(반투명 흰 별)는 오른쪽 아래 구석에 있다. 캐릭터의 밝은 부분을 건드리지 않게 그 구석(box)만 고친다.
     배경 위의 별은 연한 초록이라 배경색으로, 캐릭터 위의 별은 회색이라 어둡게 되돌린다."""
+    if box is True:
+        box = (img.width - WATERMARK_BOX, img.height - WATERMARK_BOX, img.width, img.height)
+    left, top, right, bottom = box
     px = img.load()
-    for y in range(img.height - WATERMARK_BOX, img.height):
-        for x in range(img.width - WATERMARK_BOX, img.width):
+    for y in range(top, bottom):
+        for x in range(left, right):
             r, g, b = px[x, y]
             if min(r, g, b) <= 70:
                 continue
@@ -69,7 +81,7 @@ def key_green(img, watermark):
     """초록 배경을 투명하게 하고 가장자리에 번진 초록을 뺀다. 연기처럼 초록과 섞인 픽셀은 반투명이 된다."""
     img = img.convert('RGB')
     if watermark:
-        remove_watermark(img)
+        remove_watermark(img, watermark)
     r, g, b = img.split()
     green = ImageChops.darker(ImageChops.subtract(g, r), ImageChops.subtract(g, b))
     alpha = green.point(lambda v: 255 if v < 25 else 0 if v > 110 else int(255 * (110 - v) / 85))
@@ -151,6 +163,11 @@ def split_frames(img, count, gives):
     return frames
 
 
+def frame_height(frame):
+    box = frame.getchannel('A').point(lambda v: 255 if v >= 128 else 0).getbbox()
+    return box[3] - box[1]
+
+
 def main(stage):
     name = f'stage{stage}'
     src_dir = os.path.join(TOOLS, 'player_src', name)
@@ -167,15 +184,25 @@ def main(stage):
             sheet.paste(copy, (0, 0))
         for box in spec.get('erase', ()):
             sheet.paste((0, 0, 0, 0), box)
+        if 'floor' in spec:
+            box = (0, spec['floor'], sheet.width, sheet.height)
+            below = sheet.crop(box)
+            below.putalpha(below.getchannel('A').point(lambda v: v if v >= 128 else 0))
+            sheet.paste(below, box)
         sheets[anim] = sheet
 
-    idle_box = sheets['idle'].getchannel('A').point(lambda v: 255 if v >= 128 else 0).getbbox()
-    idle_scale = IDLE_HEIGHT / (idle_box[3] - idle_box[1])
+    if 'idle' in specs:
+        idle_box = sheets['idle'].getchannel('A').point(lambda v: 255 if v >= 128 else 0).getbbox()
+        idle_scale = IDLE_HEIGHT / (idle_box[3] - idle_box[1])
 
     placed = {}
     for anim, spec in specs.items():
         sheet = sheets[anim]
-        scale = idle_scale * specs['idle']['hat'] / spec['hat']
+        if 'height' in spec:
+            heights = sorted(frame_height(frame) for frame, _, _ in split_frames(sheet, spec['frames'], ()))
+            scale = spec['height'] / heights[len(heights) // 2]
+        else:
+            scale = idle_scale * specs['idle']['hat'] / spec['hat']
         small = sheet.resize((round(sheet.width * scale), round(sheet.height * scale)), Image.LANCZOS)
         gives = [(a, b, tuple(round(v * scale) for v in box)) for a, b, box in spec.get('give', ())]
         frames = split_frames(small, spec['frames'], gives)
