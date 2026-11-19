@@ -6,7 +6,6 @@ import config
 import game_framework
 import play_mode
 import record
-import sound
 from background import draw_background
 from camera import Camera
 from obstacle import draw_strip
@@ -79,11 +78,9 @@ def handle_dev_event(event):
         x, y = mouse_pos(event)
         if dev_reset_button.contains(x, y):
             record.reset_dev()
-            sound.play('upgrade')
             return
         for button, stage, goal in dev_starts:
             if button.contains(x, y):
-                sound.play('ui_start')
                 record.start_dev()
                 play_mode.dev_start = (stage, goal)
                 game_framework.change_mode(play_mode)
@@ -104,7 +101,6 @@ def handle_event(event):
             record.reset()
         reset_armed = not reset_armed
     elif event.type == SDL_MOUSEBUTTONDOWN or (event.type == SDL_KEYDOWN and event.key == SDLK_SPACE):
-        sound.play('ui_start')
         play_mode.dev_start = None
         game_framework.change_mode(play_mode)
 

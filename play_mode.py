@@ -5,7 +5,6 @@ import game_framework
 import game_world
 import record
 import result_mode
-import sound
 import title_mode
 from background import Background
 from camera import Camera
@@ -109,7 +108,6 @@ def update(dt):
             game_over_timer = config.CLEAR_TIME
         elif player.hp <= 0 or player.get_bb()[3] < 0:
             game_over_timer = config.GAME_OVER_TIME
-            sound.play('game_over')
 
 
 def draw():

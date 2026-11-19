@@ -3,7 +3,6 @@ from pico2d import SDL_BUTTON_LEFT, SDL_KEYDOWN, SDL_MOUSEBUTTONDOWN, SDL_MOUSEM
 import config
 import game_world
 import record
-import sound
 from sprite import Effect, get_image
 from ui import Button, draw_text, get_font, mouse_pos, text_width
 
@@ -228,9 +227,7 @@ class UpgradeWindow:
 
     def try_buy(self, item):
         if not item.buy(self.player):
-            sound.play('deny')
             return
-        sound.play('upgrade')
         # 연달아 사도 빛이 겹겹이 쌓이지 않게 새 연출로 바꾼다.
         if self.effect:
             game_world.remove_object(self.effect)

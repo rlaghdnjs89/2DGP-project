@@ -4,7 +4,6 @@ import random
 import config
 import game_world
 import record
-import sound
 from sprite import Effect, get_image
 
 SHARD_W = 28
@@ -36,7 +35,6 @@ def nearby_monsters(player):
 
 
 def explode_corpse(player, monster):
-    sound.play('rock')
     x, y = monster.dash_x(), monster.dash_y()
     effect = Effect('small-explosion', x, y, speed=config.CORPSE_FX_SPEED, scale=config.CORPSE_FX_SCALE)
     game_world.add_object(effect, game_world.LAYER_EFFECT)
@@ -46,7 +44,6 @@ def explode_corpse(player, monster):
 
 
 def shatter(player, monster):
-    sound.play('shield_block')
     x, y = monster.dash_x(), monster.dash_y() + config.PLAYER_H / 2
     effect = Effect('ice-shatter', x, monster.dash_y(), speed=config.SHATTER_FX_SPEED, scale=config.SHATTER_FX_SCALE)
     game_world.add_object(effect, game_world.LAYER_EFFECT)
@@ -75,7 +72,6 @@ class MeteorCast:
         self.timer = config.METEOR_CAST_TIME
         self.dropped = False
         player.cast_timer = config.METEOR_CAST_TIME
-        sound.play('cut_charge')
         game_world.add_object(Effect('charge-up', 0, 0, player), game_world.LAYER_EFFECT)
 
     def update(self, dt):
@@ -86,7 +82,6 @@ class MeteorCast:
         if self.timer <= 0:
             game_world.remove_object(self)
             if self.player.boss is self.boss:
-                sound.play('cut_boom')
                 self.player.camera.shake(config.BOSS_DEATH_SHAKE_TIME, config.BOSS_DEATH_SHAKE_AMP)
                 self.boss.lose_hp(self.boss.MAX_HP * config.METEOR_DAMAGE_RATIO)
 
@@ -103,7 +98,6 @@ class IceLance:
         self.angle = math.atan2(boss.y + boss.H / 2 - self.y, boss.x - self.x)
         self.life = config.LANCE_LIFE
         self.image = get_image('assets/monster/ice_shard.png')
-        sound.play('fire')
 
     def update(self, dt):
         self.x += math.cos(self.angle) * config.LANCE_SPEED * dt
@@ -138,7 +132,6 @@ class LightningCall:
         if self.time >= self.landed * config.LIGHTNING_INTERVAL + fx_delay:
             self.landed += 1
             if self.player.boss is self.boss:
-                sound.play('zap')
                 self.boss.lose_hp(record.stat('attack') * config.LIGHTNING_DAMAGE_RATIO)
             if self.landed == config.LIGHTNING_COUNT:
                 game_world.remove_object(self)
@@ -182,7 +175,6 @@ class ChainBolt:
         self.target = target
         self.timer = config.CHAIN_DELAY
         self.image = get_image('assets/ui/white.png')
-        sound.play('zap')
 
     def update(self, dt):
         self.timer -= dt

@@ -3,7 +3,6 @@ import random
 
 import config
 import game_world
-import sound
 from sprite import Effect, OneShot, Strip, get_image
 
 BROOM_FRAME_W = 128
@@ -139,7 +138,6 @@ class SparkShot(Shot):
         for shot in near[:config.SPARK_BURST_MAX]:
             game_world.remove_object(shot)
             game_world.add_object(Effect('parry', shot.x, shot.y, scale=PARRY_FX_SCALE), game_world.LAYER_EFFECT)
-        sound.play('kill')
         self.player.camera.shake(config.BOSS_BLOCK_SHAKE_TIME, config.BOSS_BLOCK_SHAKE_AMP)
         game_world.add_object(Effect('plasma-explosion', self.x, self.y, speed=BURST_FX_SPEED), game_world.LAYER_EFFECT)
 
@@ -163,12 +161,9 @@ class Meteor(Shot):
         if self.warning > 0:
             self.warning -= dt
             self.x += self.player.speed() * dt
-            if self.warning <= 0:
-                sound.play('flame')
             return
         super().update(dt)
         if self.y - self.size / 2 <= config.GROUND_TOP:
-            sound.play('rock')
             game_world.remove_object(self)
             game_world.add_object(Effect('heavy-landing', self.x, config.GROUND_TOP), game_world.LAYER_EFFECT)
 
@@ -394,7 +389,6 @@ class BroomWitch:
         self.timer -= dt
         self.shot_timer -= dt
         if self.shot_timer <= 0:
-            sound.play('fire')
             x, y = self.hand()
             self.add_shot(x, y, self.aim_at_player(x, y), config.BROOM_SHOT_SPEED, True)
             self.shot_timer = random.uniform(*config.COUNTER_SHOT_INTERVAL)
@@ -418,7 +412,6 @@ class BroomWitch:
         game_world.remove_object(other)
         self.hits += 1
         self.flash = config.BOSS_FLASH_TIME
-        sound.play('boss_hit')
         self.player.camera.shake(config.BOSS_BLOCK_SHAKE_TIME, config.BOSS_BLOCK_SHAKE_AMP)
         game_world.add_object(Effect('crit-hit', other.x, other.y, speed=HIT_FX_SPEED), game_world.LAYER_EFFECT)
         if self.hits >= config.BROOM_STUN_HITS:
@@ -432,7 +425,6 @@ class BroomWitch:
         self.player.enter_bullet_time(self)
 
     def on_bullet_timeout(self):
-        sound.play('teleport')
         self.state = 'leave'
         self.timer = config.MIDBOSS_LEAVE_TIME
 
@@ -476,7 +468,6 @@ class BroomWitch:
         return math.atan2((bottom + top) / 2 - y, (left + right) / 2 - x)
 
     def fire(self):
-        sound.play('fire')
         x, y = self.hand()
         aim = self.aim_at_player(x, y)
         kind = random.choice(SHOTS)
@@ -529,7 +520,6 @@ class BroomWitch:
         return config.SWARM_TIME + config.SWARM_CLEAR_TIME
 
     def start_fences(self):
-        sound.play('zap')
         rage = self.rage()
         speed = config.FENCE_SPEED[rage]
         half_gap = config.FENCE_GAP / 2
@@ -549,7 +539,6 @@ class BroomWitch:
         return (x - self.left()) / speed
 
     def start_press(self):
-        sound.play('zap')
         half = config.PRESS_CORRIDOR[self.rage()] / 2
         center = random.uniform(config.GROUND_TOP + half, config.SCREEN_H - half)
         for side, depth in ((1, config.SCREEN_H - center - half), (-1, center - half - config.GROUND_TOP)):

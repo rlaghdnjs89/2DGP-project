@@ -5,7 +5,6 @@ from pico2d import SDL_BUTTON_LEFT, SDL_KEYDOWN, SDL_MOUSEBUTTONDOWN, SDL_MOUSEM
 
 import config
 import game_world
-import sound
 from sprite import Effect, OneShot, Strip, get_image
 from ui import Button, draw_text, mouse_pos
 from upgrade_window import UpgradeWindow
@@ -142,7 +141,6 @@ class Rubble(Obstacle):
         self.bottom = config.SCREEN_H - (config.SCREEN_H - config.GROUND_TOP) * ratio * ratio
         self.top = self.bottom + config.RUBBLE_H
         if self.landed():
-            sound.play('rock')
             self.player.camera.shake(config.RUBBLE_SHAKE_TIME, config.RUBBLE_SHAKE_AMP)
 
     def draw(self, camera):
@@ -203,7 +201,6 @@ class Wall:
 
     def unseal(self):
         self.sealed = False
-        sound.play('seal_break')
         center_y = (config.GROUND_TOP + config.SCREEN_H) / 2
         effect = Effect('plasma-explosion', self.x + config.WALL_W / 2, center_y, scale=SEAL_BREAK_FX_SCALE)
         game_world.add_object(effect, game_world.LAYER_EFFECT)
@@ -260,7 +257,6 @@ class Wall:
         game_world.remove_collision('player:wall', self)
 
     def shatter(self):
-        sound.play('wall_break')
         self.player.next_wall = None
         game_world.remove_object(self)
         strip = Strip(WALL_BREAK_IMAGE, WALL_BREAK_FRAME_W)
@@ -304,7 +300,6 @@ class EvolutionAltar:
             if self.timer <= 0:
                 self.state = 'done'
                 self.player.altar = None
-                sound.play('ui_start')
 
     def is_stopped(self):
         return self.state in ('ready', 'countdown')
@@ -323,7 +318,6 @@ class EvolutionAltar:
     def start_challenge(self):
         self.state = 'countdown'
         self.timer = config.ALTAR_COUNTDOWN
-        sound.play('ui_start')
 
     def draw(self, camera):
         frame = int(self.time * ALTAR_FPS) % self.strip.count

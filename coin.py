@@ -3,7 +3,6 @@ import random
 
 import config
 import game_world
-import sound
 from sprite import Strip
 
 FRAME_W = 14
@@ -13,11 +12,10 @@ FPS = 12
 class Coin:
     """처치한 자리에서 튀어 올랐다가 플레이어에게 빨려 든다. 골드는 처치할 때 이미 들어와 있어 구덩이로 떨어져도 잃지 않는다."""
 
-    def __init__(self, x, y, player, audible):
+    def __init__(self, x, y, player):
         self.x = x
         self.y = y
         self.player = player
-        self.audible = audible
         self.vx = random.uniform(-config.COIN_POP_SPEED_X, config.COIN_POP_SPEED_X)
         self.vy = random.uniform(config.COIN_POP_SPEED_Y * 0.5, config.COIN_POP_SPEED_Y)
         self.time = 0
@@ -36,8 +34,6 @@ class Coin:
         # 달리는 플레이어를 따라잡도록 시간이 갈수록 빨라진다.
         step = (config.COIN_ABSORB_SPEED + config.COIN_ABSORB_ACCEL * (self.time - config.COIN_POP_TIME)) * dt
         if distance <= step:
-            if self.audible:
-                sound.play('coin')
             game_world.remove_object(self)
         else:
             self.x += dx / distance * step

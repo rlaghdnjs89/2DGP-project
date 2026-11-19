@@ -9,7 +9,6 @@ import config
 import game_world
 import record
 import skills
-import sound
 from coin import Coin
 from sprite import Effect, Strip, load_fx_sheet
 from ui import draw_overlay, mouse_pos
@@ -251,7 +250,6 @@ class Flurry:
 
     def hit_around(self):
         player = self.player
-        sound.play('slash')
         center_y = player.y + config.PLAYER_H / 2
         for monster in game_world.collision_pairs['player:monster'][1][:]:
             if math.hypot(monster.dash_x() - player.x, monster.dash_y() + config.PLAYER_H / 2 - center_y) <= config.FLURRY_RADIUS:
@@ -340,7 +338,6 @@ class Cut:
         player.bullet_target = None
         player.vy = 0
         player.hang_timer = 0
-        sound.play('cut_charge')
         self.dim_opacity = 0
         # 주변은 어두워지고, implosion의 어두운 구체가 플레이어를 가리지 않게 구체 위에 플레이어를 다시 그린다.
         dim = Layer(lambda camera: draw_overlay('assets/ui/black.png', self.dim_opacity))
@@ -491,7 +488,6 @@ class Player:
         state.enter()
 
     def jump(self):
-        sound.play('jump')
         self.vy = config.JUMP_SPEED
         self.jump_buffer = 0
         self.hang_timer = 0
@@ -517,7 +513,6 @@ class Player:
         return False
 
     def start_slash(self):
-        sound.play('slash')
         self.slash_buffer = 0
         spin = self.spin_ready()
         aim = self.gauge_target()
@@ -605,7 +600,6 @@ class Player:
         return min(in_range, key=dist2, default=None)
 
     def start_dash(self, target):
-        sound.play('dash')
         self.dash_buffer = 0
         self.dash_charges -= 1
         self.hang_timer = 0
@@ -617,7 +611,6 @@ class Player:
         self.change_state(self.dash_state)
 
     def blink(self):
-        sound.play('teleport')
         self.dash_buffer = 0
         self.dash_charges -= 1
         game_world.add_object(Effect('blink-out', self.x, self.y, speed=config.BLINK_FX_SPEED), game_world.LAYER_EFFECT)
@@ -637,13 +630,11 @@ class Player:
 
     def use_pierce(self):
         if record.has_skill('pierce') and self.pierce_cooldown <= 0 and self.can_use_skill_key():
-            sound.play('dash')
             if self.sword:
                 game_world.remove_object(self.sword)
             self.change_state(self.pierce_state)
 
     def finish_pierce(self):
-        sound.play('kill')
         game_world.add_object(Effect('crit-hit', self.x, self.y + config.PLAYER_H / 2, speed=DASH_KILL_FX_SPEED), game_world.LAYER_EFFECT)
         boss = self.boss
         # 등진 보스나 공중의 마녀처럼 높이가 다른 보스에게는 닿지 않는다.
@@ -678,7 +669,6 @@ class Player:
         self.change_state(self.jump_state)
 
     def land_dive(self):
-        sound.play('rock')
         self.freeze(config.DIVE_HIT_STOP)
         self.camera.shake(config.DIVE_SHAKE_TIME, config.DIVE_SHAKE_AMP)
         game_world.add_object(Effect('heavy-landing', self.x, self.y), game_world.LAYER_EFFECT)
@@ -703,7 +693,6 @@ class Player:
             self.dash_recharge = record.stat('dash_recharge')
 
     def enter_boss_fight(self, boss):
-        sound.play('boss_roar')
         self.boss = boss
 
     def end_boss_fight(self):
@@ -711,7 +700,6 @@ class Player:
         self.facing = 1
 
     def enter_midboss(self, midboss):
-        sound.play('boss_roar')
         self.midboss = midboss
         self.vy = 0
         self.hang_timer = 0
@@ -739,7 +727,6 @@ class Player:
 
     def arrive_at_altar(self):
         self.hp = self.max_hp
-        sound.play('heal')
         self.jump_buffer = 0
         self.slide_buffer = 0
         self.slash_buffer = 0
@@ -790,8 +777,6 @@ class Player:
             skills.cast_ultimate(skill, self, self.boss)
 
     def cut_target(self, target):
-        sound.play('cut')
-        sound.play('cut_boom')
         target.on_cut()
         self.cut_after_timer = config.CUT_AFTER_TIME
         self.camera.shake(config.CUT_SHAKE_TIME, config.CUT_SHAKE_AMP)
@@ -1032,7 +1017,6 @@ class Player:
         self.hp -= 1
         self.invincible_timer = config.INVINCIBLE_TIME
         self.combo = 0
-        sound.play('hurt')
         self.freeze(config.HURT_HIT_STOP)
         self.camera.shake(config.HURT_SHAKE_TIME, config.HURT_SHAKE_AMP)
         # player:ground 그룹을 먼저 처리하므로 이번 프레임의 착지 여부가 이미 반영되어 있다.
@@ -1079,25 +1063,21 @@ class Player:
         self.gold_fraction -= gained
         record.data['gold'] += gained
         self.run_gold += gained
-        for i in range(min(gained, config.COIN_MAX)):
-            game_world.add_object(Coin(x, y, self, i == 0), game_world.LAYER_EFFECT)
+        for _ in range(min(gained, config.COIN_MAX)):
+            game_world.add_object(Coin(x, y, self), game_world.LAYER_EFFECT)
 
     def on_parry(self, x, y):
-        sound.play('parry')
         self.gain_gold(config.PARRY_GOLD, x, y)
 
     def on_kill(self, monster, by_dash=False, bonus=0, perfect=False):
         self.gain_gold(monster.gold(by_dash, bonus), monster.dash_x(), monster.dash_y() + config.PLAYER_H / 2)
-        sound.play('kill')
         self.play_hit_feedback(monster, by_dash, perfect)
         self.kills += 1
         self.combo += 1
         if self.combo % config.COMBO_HEAL == 0 and self.hp < self.max_hp:
-            sound.play('heal')
             self.hp += 1
 
     def enter_stage(self, stage):
-        sound.play('gate')
         self.stage = stage
         self.art = PlayerArt(stage)
         record.data['best_stage'] = max(record.data['best_stage'], stage + 1)

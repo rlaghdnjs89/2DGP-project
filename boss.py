@@ -6,7 +6,6 @@ from pico2d import draw_rectangle
 import config
 import game_world
 import record
-import sound
 from bullet import Bullet
 from monster import Familiar, Monster
 from sprite import Effect, OneShot, Strip, get_image, load_fx_sheet
@@ -82,19 +81,17 @@ class FloorWave:
 class GroundHazard:
     """바닥에 범위를 표시했다가 정해진 시간 뒤 판정을 내는 공격."""
 
-    def __init__(self, boss, x, w, h, warning_time, impact_sound, hit_time=config.BOSS_STRIKE_TIME):
+    def __init__(self, boss, x, w, h, warning_time, hit_time=config.BOSS_STRIKE_TIME):
         self.boss = boss
         self.hit_time = hit_time
         self.left = x - w / 2
         self.right = x + w / 2
         self.h = h
         self.timer = warning_time
-        self.impact_sound = impact_sound
 
     def update(self, dt):
         self.timer -= dt
         if self.timer <= 0:
-            sound.play(self.impact_sound)
             self.boss.player.camera.shake(config.BOSS_BLOCK_SHAKE_TIME, config.BOSS_BLOCK_SHAKE_AMP)
             self.boss.add_attack(AttackBox(self.left, config.GROUND_TOP, self.right, config.GROUND_TOP + self.h, self.hit_time))
             game_world.remove_object(self)
@@ -219,7 +216,6 @@ class Boss(Monster):
         game_world.remove_object(self.status_fx.pop(name))
 
     def freeze(self):
-        sound.play('shield_block')
         self.freeze_timer = config.FREEZE_TIME
         effect = Effect('freeze', 0, 0, self, config.FREEZE_FX_SPEED, config.STATUS_FX['burning']['scale'])
         game_world.add_object(effect, game_world.LAYER_EFFECT)
@@ -239,7 +235,6 @@ class Boss(Monster):
         frozen_rate = config.FREEZE_DAMAGE_RATE if self.freeze_timer > 0 else 1
         self.hp -= damage * self.damage_rate() * frozen_rate
         self.flash = config.BOSS_FLASH_TIME
-        sound.play('boss_hit')
         if self.hp > 0:
             self.player.play_hit_feedback(self, by_dash)
             self.on_damaged()
@@ -269,7 +264,6 @@ class Boss(Monster):
                 self.slow_timer = config.FROST_SLOW_TIME
                 self.show_status('slowed')
         elif record.has_skill('bolt1') and random.random() < config.ZAP_CHANCE:
-            sound.play('zap')
             effect = Effect('zap-hit', self.x, self.y + self.H / 2)
             game_world.add_object(effect, game_world.LAYER_EFFECT)
             self.lose_hp(record.stat('attack') * config.ZAP_DAMAGE_RATIO)
@@ -319,7 +313,6 @@ class Boss(Monster):
         """베기를 튕겨내고 (x, y)에 방패를 띄운다. 화상은 방패를 무시한다."""
         if record.has_skill('fire1'):
             self.ignite()
-        sound.play('shield_block')
         self.player.freeze(config.BOSS_BLOCK_HIT_STOP)
         self.player.camera.shake(config.BOSS_BLOCK_SHAKE_TIME, config.BOSS_BLOCK_SHAKE_AMP)
         effect = Effect('shield-block', x, y, scale=config.BOSS_BLOCK_FX_SCALE, flip=self.player.x < self.x)
@@ -446,12 +439,11 @@ class Warden(Boss):
     def drop_rocks(self):
         player_x = self.player.x
         for x in (player_x - config.ROCK_SPREAD, player_x, player_x + config.ROCK_SPREAD):
-            self.add_hazard(GroundHazard(self, x, config.ROCK_W, config.ROCK_H, config.ROCK_WARNING_TIME, 'rock'))
+            self.add_hazard(GroundHazard(self, x, config.ROCK_W, config.ROCK_H, config.ROCK_WARNING_TIME))
             effect = Effect('boulder', x - config.ROCK_ARC_X * config.SPRITE_SCALE, self.y)
             game_world.add_object(effect, game_world.LAYER_EFFECT)
 
     def send_wave(self):
-        sound.play('boss_wave')
         self.player.camera.shake(config.BOSS_BLOCK_SHAKE_TIME, config.BOSS_BLOCK_SHAKE_AMP)
         front = self.x + self.facing * config.BOSS_W / 2
         effect = Effect('ground-slam', front, self.y, speed=config.BOSS_WAVE_FX_SPEED)
@@ -459,7 +451,6 @@ class Warden(Boss):
         self.add_attack(FloorWave(front, self.y, config.BOSS_WAVE_SPEED * self.time_rate(), self.facing, self.player.camera))
 
     def slam(self):
-        sound.play('boss_slam')
         hit = self.cleave['hits'][0]
         self.player.freeze(hit['freeze'] * config.BOSS_HIT_STOP_RATIO)
         self.player.camera.shake(hit['shake'], hit['amp'] * config.SPRITE_SCALE)
@@ -477,7 +468,6 @@ class Warden(Boss):
     def on_damaged(self):
         if not self.raging and self.hp <= self.MAX_HP * config.BOSS_RAGE_HP_RATIO:
             self.raging = True
-            sound.play('boss_roar')
             self.player.camera.shake(config.BOSS_DEATH_SHAKE_TIME, config.BOSS_DEATH_SHAKE_AMP)
 
     def on_slash(self, sword):
@@ -489,7 +479,6 @@ class Warden(Boss):
 
     def on_dash_hit(self):
         if self.state == 'guard':
-            sound.play('wall_break')
             self.enter('groggy', config.BOSS_GROGGY_TIME)
         super().on_dash_hit()
 
@@ -607,7 +596,6 @@ class Executor(Boss):
             self.start_eclipse()
 
     def start_eclipse(self):
-        sound.play('blackhole')
         self.clone = EclipseClone(self)
         for layer, obj in ((game_world.LAYER_EFFECT, self.clone), (game_world.LAYER_EFFECT, Darkness(self.player)),
                            (game_world.LAYER_WARNING, Effect('eclipse', self.player.camera.base_x + config.SCREEN_W / 2, config.SCREEN_H * 0.62, loop=True))):
@@ -628,7 +616,6 @@ class Executor(Boss):
     def start_duel(self):
         """마지막 패턴. 불릿 타임에서 좌+우 동시 클릭으로 승부한다."""
         self.duel_done = True
-        sound.play('boss_roar')
         self.enter('duel')
         self.player.enter_bullet_time(self)
 
@@ -681,7 +668,6 @@ class Executor(Boss):
     def strike(self):
         kind = EXEC_COMBO[self.combo_index]
         bottom, top = self.strike_range(kind)
-        sound.play('slash')
         for body in (self, self.clone) if self.clone else (self,):
             left, right = body.front_span(config.EXEC_STRIKE_REACH)
             self.add_attack(AttackBox(left, bottom, right, top))
@@ -718,11 +704,10 @@ class Executor(Boss):
             low, high = self.x + self.W, self.arena_right() - config.EXEC_PILLAR_W / 2
         for offset in (0, side * config.EXEC_PILLAR_SPREAD, -side * config.EXEC_PILLAR_SPREAD * 2):
             x = max(low, min(self.player.x + offset, high))
-            self.add_hazard(GroundHazard(self, x, config.EXEC_PILLAR_W, config.EXEC_PILLAR_H, config.EXEC_PILLAR_WARNING, 'flame', config.EXEC_PILLAR_HIT_TIME))
+            self.add_hazard(GroundHazard(self, x, config.EXEC_PILLAR_W, config.EXEC_PILLAR_H, config.EXEC_PILLAR_WARNING, config.EXEC_PILLAR_HIT_TIME))
             game_world.add_object(Effect('flame-pillar', x, self.y), game_world.LAYER_EFFECT)
 
     def throw_sword(self):
-        sound.play('fire')
         x, y = self.x + self.facing * self.W / 2, self.muzzle_y()
         sword = Bullet(x, y, self.player.x, self.player.y + config.PLAYER_H / 2, self, 'assets/monster/exec_sword.png', config.EXEC_SWORD_SPEED, EXEC_SWORD_FRAME_W)
         self.attacks.append(sword)
@@ -732,7 +717,6 @@ class Executor(Boss):
 
     def handle_collision(self, group, other):
         if group == 'reflected:mage':
-            sound.play('shield_block')
             self.player.camera.shake(config.BOSS_BLOCK_SHAKE_TIME, config.BOSS_BLOCK_SHAKE_AMP)
             self.enter('groggy', config.EXEC_GROGGY_TIME)
         else:
@@ -855,7 +839,6 @@ class Witch(Boss):
             self.enter('hole_windup', config.WITCH_HOLE_WINDUP)
 
     def fire_fan(self):
-        sound.play('fire')
         muzzle_y = self.muzzle_y()
         aim = math.atan2(self.player.y + config.PLAYER_H / 2 - muzzle_y, self.player.x - self.x)
         for i, kind in enumerate(WITCH_FAN):
@@ -868,7 +851,6 @@ class Witch(Boss):
                 game_world.add_collision_pair('sword:bullet', None, bullet)
 
     def summon(self):
-        sound.play('teleport')
         group = game_world.collision_pairs['player:monster'][1]
         self.familiars = [familiar for familiar in self.familiars if familiar in group]
         # 이미 떠 있는 사역마가 있으면 그만큼 덜 불러 3마리를 넘지 않게 한다.
@@ -885,7 +867,6 @@ class Witch(Boss):
             game_world.add_collision_pair('shard:monster', None, familiar)
 
     def open_hole(self):
-        sound.play('blackhole')
         self.hole = BlackHole(self.player, self.player.camera.base_x + config.SCREEN_W / 2, config.GROUND_TOP)
         self.attacks.append(self.hole)
         game_world.add_object(self.hole, game_world.LAYER_EFFECT)
@@ -907,7 +888,6 @@ class Witch(Boss):
         return random.choice(far)
 
     def vanish(self):
-        sound.play('teleport')
         game_world.add_object(Effect('blink-out', self.x, self.y, speed=config.BLINK_FX_SPEED, scale=config.BLINK_FX_SCALE), game_world.LAYER_EFFECT)
         self.hidden = True
         for group in WITCH_COLLISION_GROUPS:
