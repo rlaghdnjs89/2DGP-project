@@ -1152,5 +1152,7 @@ class Player:
             if self.bullet_target:
                 self.end_bullet_time()
             self.take_damage()
+        elif group == 'player:monster' and not other.CONTACT_DAMAGE:
+            return
         else:
             self.take_damage()

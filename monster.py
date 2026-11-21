@@ -84,6 +84,8 @@ class Monster:
     IS_BOSS = False
     # True면 베기 게이지가 거리 대신 타이밍(gauge_time, zone, gauge_cursor)을 보여 준다.
     TIMING_GAUGE = False
+    # False면 플레이어가 몸에 부딪혀도 피해를 입지 않는다. 칼로만 공격하는 적이다.
+    CONTACT_DAMAGE = True
 
     def __init__(self, x, y, player):
         self.x = x
@@ -231,6 +233,7 @@ class Swordsman(Monster):
     DASH_BONUS = 0
     AIRBORNE = False
     TIMING_GAUGE = True
+    CONTACT_DAMAGE = False
 
     def __init__(self, x, y, player):
         super().__init__(x, y, player)
