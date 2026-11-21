@@ -1112,7 +1112,8 @@ class Player:
         return self.boss is not None or self.state is self.cut_state
 
     def speed(self):
-        if self.state is self.cut_state:
+        # 절단과 마무리 베기 중에는 제자리에 선다.
+        if self.state is self.cut_state or self.state is self.finish_state:
             return 0
         if self.boss:
             if self.state is self.hit_state or self.state is self.dive_state:
