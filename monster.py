@@ -37,19 +37,22 @@ SWORDSMAN_TIMES = {
     'windup': config.SWORDSMAN_WINDUP_TIME,
     'strike': config.SWORDSMAN_STRIKE_TIME,
     'recover': config.SWORDSMAN_RECOVER_TIME,
+    'stun': config.SWORDSMAN_STUN_TIME,
 }
-SWORDSMAN_NEXT = {'windup': 'strike', 'strike': 'recover', 'recover': 'walk'}
+SWORDSMAN_NEXT = {'windup': 'strike', 'strike': 'recover', 'recover': 'walk', 'stun': 'walk'}
 # 'high'는 위에서 아래로 내려베기, 'mid'는 가로베기다. 플레이어 막기의 종류 이름과 같다.
 SWORDSMAN_ATTACKS = ('high', 'mid')
-SWORDSMAN_SHEETS = ('walk',) + tuple(f'{attack}_{phase}' for attack in SWORDSMAN_ATTACKS
-                                     for phase in ('windup', 'strike', 'recover'))
+SWORDSMAN_SHEETS = ('walk', 'stagger') + tuple(f'{attack}_{phase}' for attack in SWORDSMAN_ATTACKS
+                                               for phase in ('windup', 'strike', 'recover'))
 SWORDSMAN_BLOCK_FX_SCALE = 2
 # parry-red를 렌더링할 때 준 height(그림 px)
 SWORDSMAN_CLASH_H = 30
-# 튕겨 날아가는 동안 칼이 튕겨 올라간 stagger 그림을 이 속도로 한 번 재생하고 마지막 프레임에 머문다.
-SWORDSMAN_KNOCK_FPS = 8
-# 땅에 떨어지면 death 시트를 무릎 꿇는 프레임부터 재생한다. 앞 프레임은 선 채로 베이는 그림이다.
-SWORDSMAN_LAND_FRAME = 2
+# 기절하면 칼이 튕겨 올라간 stagger 그림을 이 속도로 한 번 재생하고 마지막 프레임에 머문다.
+SWORDSMAN_STAGGER_FPS = 8
+# 기절한 동안 머리 위에서 도는 별. 중간 보스의 기절 별과 같은 그림이다.
+SWORDSMAN_STARS_W = 56
+SWORDSMAN_STARS_FPS = 10
+SWORDSMAN_STARS_Y = config.SWORDSMAN_H + 12
 
 
 def swordsman_anchor(x, y):
@@ -207,7 +210,7 @@ class Goblin(Monster):
 
 
 class Swordsman(Monster):
-    """다가와서 상단 내려베기나 가로베기 중 하나를 무작위로 휘두른다. 맞는 막기(R 또는 F)로 막으면 튕겨 나가 죽는다."""
+    """다가와서 상단 내려베기나 가로베기 중 하나를 무작위로 휘두른다. 맞는 막기(R 또는 F)로 막으면 잠시 기절한다."""
     GOLD = config.SWORDSMAN_GOLD
     DASH_BONUS = 0
     AIRBORNE = False
@@ -217,8 +220,8 @@ class Swordsman(Monster):
         self.state = 'walk'
         self.attack = 'high'
         self.time = 0
-        self.knocked = False
         self.sprites = {name: Strip(f'assets/monster/swordsman_{name}.png', SWORDSMAN_FRAME_W) for name in SWORDSMAN_SHEETS}
+        self.stars = Strip('assets/monster/stun_stars.png', SWORDSMAN_STARS_W)
 
     def enter(self, state):
         self.state = state
@@ -266,22 +269,33 @@ class Swordsman(Monster):
         y = player.y + config.PLAYER_H * (1 if self.attack == 'high' else 0.6) - SWORDSMAN_CLASH_H * SWORDSMAN_BLOCK_FX_SCALE
         effect = Effect('parry-red', player.x + config.PLAYER_W / 2, y, scale=SWORDSMAN_BLOCK_FX_SCALE)
         game_world.add_object(effect, game_world.LAYER_EFFECT)
-        self.knocked = True
-        self.kill(bonus=config.SWORDSMAN_BLOCK_BONUS)
+        # 막힌 칼에 밀려 물러서므로, 달려오던 플레이어가 기절한 몸에 바로 부딪히지 않는다.
+        self.x += config.SWORDSMAN_BLOCK_PUSH
+        self.enter('stun')
+
+    def handle_collision(self, group, other):
+        if group == 'sword:monster' and self.state == 'stun':
+            self.kill(bonus=config.SWORDSMAN_STUN_BONUS, perfect=other.perfect_target is self)
+        else:
+            super().handle_collision(group, other)
 
     def draw(self, camera):
+        x, y = swordsman_anchor(self.x, self.y)
+        if self.state == 'stun':
+            sprite = self.sprites['stagger']
+            sprite.draw(min(int(self.time * SWORDSMAN_STAGGER_FPS), sprite.count - 1), x - camera.x, y - camera.y)
+            stars = int(self.time * SWORDSMAN_STARS_FPS) % self.stars.count
+            self.stars.draw(stars, self.x - camera.x, self.y + SWORDSMAN_STARS_Y - camera.y)
+            return
         if self.state == 'walk':
             sprite = self.sprites['walk']
             frame = int(self.time * SWORDSMAN_WALK_FPS) % sprite.count
         else:
             sprite = self.sprites[f'{self.attack}_{self.state}']
             frame = min(int(self.time / SWORDSMAN_TIMES[self.state] * sprite.count), sprite.count - 1)
-        x, y = swordsman_anchor(self.x, self.y)
         sprite.draw(frame, x - camera.x, y - camera.y)
 
     def make_death(self):
-        if self.knocked:
-            return SwordsmanKnockback(self.x, self.y)
         strip = Strip('assets/monster/swordsman_death.png', SWORDSMAN_FRAME_W)
         return OneShot(strip, DEATH_FPS, *swordsman_anchor(self.x, self.y))
 
@@ -291,43 +305,6 @@ class Swordsman(Monster):
 
     def dash_y(self):
         return self.y
-
-
-class SwordsmanKnockback:
-    """막혀서 튕겨 나가 죽는 검사. 칼이 튕겨 올라간 자세로 뒤로 날아가다 땅에 떨어지면 쓰러지고 사라진다."""
-
-    def __init__(self, x, y):
-        self.x = x
-        self.y = y
-        self.ground_y = y
-        self.vx = config.SWORDSMAN_KNOCK_SPEED_X
-        self.vy = config.SWORDSMAN_KNOCK_SPEED_Y
-        self.time = 0
-        self.landed = False
-        self.fly = Strip('assets/monster/swordsman_stagger.png', SWORDSMAN_FRAME_W)
-        self.fall = Strip('assets/monster/swordsman_death.png', SWORDSMAN_FRAME_W)
-
-    def update(self, dt):
-        self.time += dt
-        if self.landed:
-            if SWORDSMAN_LAND_FRAME + self.time * DEATH_FPS >= self.fall.count:
-                game_world.remove_object(self)
-            return
-        self.x += self.vx * dt
-        self.vy -= config.SWORDSMAN_KNOCK_GRAVITY * dt
-        self.y += self.vy * dt
-        # 구덩이 위에서 막혀도 선 자리 높이에 떨어진다. 바로 쓰러져 사라지므로 바닥을 찾지 않는다.
-        if self.y <= self.ground_y:
-            self.y = self.ground_y
-            self.landed = True
-            self.time = 0
-
-    def draw(self, camera):
-        x, y = swordsman_anchor(self.x, self.y)
-        if self.landed:
-            self.fall.draw(SWORDSMAN_LAND_FRAME + int(self.time * DEATH_FPS), x - camera.x, y - camera.y)
-        else:
-            self.fly.draw(min(int(self.time * SWORDSMAN_KNOCK_FPS), self.fly.count - 1), x - camera.x, y - camera.y)
 
 
 class Familiar(Monster):
