@@ -120,6 +120,9 @@ class Monster:
     def on_dash_hit(self):
         self.kill(by_dash=True)
 
+    def on_slash_out_of_reach(self):
+        """베기 게이지로 노리던 중 사거리 밖에서 벴을 때 불린다."""
+
     def on_dive_hit(self):
         self.kill()
 
@@ -302,6 +305,14 @@ class Swordsman(Monster):
         self.x += config.SWORDSMAN_BLOCK_PUSH
         self.enter('stun')
 
+    def miss(self):
+        """빗나간 베기. MISS를 띄우고 초록 칸을 새 자리로 옮긴다."""
+        game_world.add_object(MissText(self.x, self.y + MISS_Y), game_world.LAYER_EFFECT)
+        self.zone = random_zone()
+
+    def on_slash_out_of_reach(self):
+        self.miss()
+
     def gauge_cursor(self, time):
         """타이밍 게이지 커서의 위치(0~1). 끝에 닿으면 되돌아온다."""
         phase = time / config.SWORDSMAN_GAUGE_SWEEP_TIME % 2
@@ -318,11 +329,10 @@ class Swordsman(Monster):
         cursor = self.gauge_cursor(self.gauge_time - (config.SWORD_TIME - other.timer) - other.click_age)
         # 화면 표시와 손의 지연을 감안해 초록 칸 앞뒤로 GAUGE_GRACE초 동안 커서가 움직이는 만큼 더 봐준다.
         grace = config.SWORDSMAN_GAUGE_GRACE / config.SWORDSMAN_GAUGE_SWEEP_TIME
-        hit = self.zone - grace <= cursor <= self.zone + config.SWORDSMAN_GAUGE_ZONE + grace
-        self.zone = random_zone()
-        if not hit:
-            game_world.add_object(MissText(self.x, self.y + MISS_Y), game_world.LAYER_EFFECT)
+        if not self.zone - grace <= cursor <= self.zone + config.SWORDSMAN_GAUGE_ZONE + grace:
+            self.miss()
             return
+        self.zone = random_zone()
         self.hp -= 1
         if self.hp > 0:
             self.player.play_hit_feedback(self, False)

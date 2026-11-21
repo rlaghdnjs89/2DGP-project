@@ -557,6 +557,9 @@ class Player:
         spin = self.spin_ready()
         aim = self.gauge_target()
         perfect_target = aim[0] if aim and aim[1] <= aim[2] else None
+        # 게이지로 노리던 몬스터가 사거리 밖이면 칼이 닿지 않으니 따로 알린다. 검사는 MISS를 띄운다.
+        if aim and aim[1] > aim[2]:
+            aim[0].on_slash_out_of_reach()
         self.slash_step = (self.slash_step + 1) % len(SLASH_COMBO) if self.slash_combo_timer > 0 else 0
         self.slash_combo_timer = config.SLASH_COMBO_WINDOW
         self.slash_state.ANIMATION = SLASH_COMBO[self.slash_step]
