@@ -247,6 +247,8 @@ class Swordsman(Monster):
         self.attack = 'high'
         self.time = 0
         self.hp = config.SWORDSMAN_HP
+        # 일섬에 맞아 앞으로 더 밀려나야 하는 거리(px). 오른쪽이 +다.
+        self.push = 0
         self.gauge_time = 0
         self.zone = random_zone()
         # 칼은 SWORD_TIME 동안 매 프레임 닿으므로 한 번 휘두른 칼은 한 번만 판정한다.
@@ -275,6 +277,10 @@ class Swordsman(Monster):
         # 불릿 타임에는 하던 동작도 진행하지 않는다 (CT-3).
         if self.player.bullet_target:
             return
+        if self.push:
+            step = math.copysign(min(abs(self.push), config.SWORDSMAN_PUSH_SPEED * dt), self.push)
+            self.x += step
+            self.push -= step
         self.time += dt
         if self.time >= SWORDSMAN_TIMES[self.state]:
             self.enter(SWORDSMAN_NEXT[self.state])
@@ -303,6 +309,14 @@ class Swordsman(Monster):
         game_world.add_object(effect, game_world.LAYER_EFFECT)
         # 막힌 칼에 밀려 물러서므로, 달려오던 플레이어가 기절한 몸에 바로 부딪히지 않는다.
         self.x += config.SWORDSMAN_BLOCK_PUSH
+        self.enter('stun')
+
+    def on_dash_hit(self):
+        # 일섬으로는 베이지 않고 기절한다. 일섬은 검사 몸 한가운데에서 끝나므로 바로 벨 수 있게 플레이어 앞으로 밀어낸다.
+        player = self.player
+        player.freeze(config.DASH_HIT_STOP)
+        player.camera.shake(config.DASH_SHAKE_TIME, config.DASH_SHAKE_AMP)
+        self.push = player.x + player.facing * config.SWORDSMAN_DASH_STUN_GAP - self.x
         self.enter('stun')
 
     def miss(self):

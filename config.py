@@ -667,6 +667,9 @@ SWORDSMAN_BLOCK_SHAKE_AMP = 6
 # 막는 거리(REACH)에서 이만큼 밀려나도 제자리 베기(SWORD_REACH + PLAYER_W / 2 + SWORDSMAN_W / 2)가 닿게 짧게 둔다.
 SWORDSMAN_BLOCK_PUSH = 20
 SWORDSMAN_STUN_TIME = 1.0
+# 일섬(SPACE)에 맞으면 베이지 않고 기절하며, 플레이어 중심에서 이 거리(px)까지 PUSH_SPEED로 밀려난다. 베기 사거리 안이다.
+SWORDSMAN_DASH_STUN_GAP = 100
+SWORDSMAN_PUSH_SPEED = 900
 SWORDSMAN_GOLD = 8
 SWORDSMAN_STUN_BONUS = 4
 # SWORDSMAN_HP번 베어야 죽는다. 벨 때마다 머리 위 타이밍 게이지의 커서가 초록 칸 안에 있어야 맞고, 밖이면 빗나간다(MISS).
