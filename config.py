@@ -22,6 +22,8 @@ AIR_JUMPS = 1
 INPUT_BUFFER = 0.12
 # R(상단 막기)이나 F(중단 막기)를 짧게 눌러도 막는 최소 시간. 누르고 있으면 뗄 때까지 막는다.
 GUARD_TIME = 0.3
+# 검사를 처치한 마무리 베기(목 베기, 허리 베기)를 하는 시간. 그동안은 무적이다.
+FINISH_TIME = 0.6
 
 SLIDE_MAX_TIME = 1.0
 SLIDE_H = PLAYER_H * 0.5

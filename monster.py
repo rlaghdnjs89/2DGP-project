@@ -46,6 +46,10 @@ SWORDSMAN_ATTACKS = ('high', 'mid')
 SWORDSMAN_SHEETS = ('walk', 'stagger') + tuple(f'{attack}_{phase}' for attack in SWORDSMAN_ATTACKS
                                                for phase in ('windup', 'strike', 'recover'))
 SWORDSMAN_BLOCK_FX_SCALE = 2
+# 베기로 처치하면 목을 치거나('neck') 허리를 베는('torso') 마무리 중 하나가 나온다. 머리와 상체가 멀리 날아가 캔버스가 더 크다.
+SWORDSMAN_FINISHES = ('neck', 'torso')
+SWORDSMAN_FINISH_FRAME_W = 128
+SWORDSMAN_FINISH_FPS = 12
 # parry-red를 렌더링할 때 준 height(그림 px)
 SWORDSMAN_CLASH_H = 30
 # 기절하면 칼이 튕겨 올라간 stagger 그림을 이 속도로 한 번 재생하고 마지막 프레임에 머문다.
@@ -69,10 +73,11 @@ def random_zone():
     return random.uniform(0, 1 - config.SWORDSMAN_GAUGE_ZONE)
 
 
-def swordsman_anchor(x, y):
-    """검사 캔버스 중심의 게임 좌표. 몸통 중심이 x, 발이 y에 오게 한다."""
+def swordsman_anchor(x, y, frame_w=SWORDSMAN_FRAME_W):
+    """검사 캔버스 중심의 게임 좌표. 몸통 중심이 x, 발이 y에 오게 한다.
+    마무리 죽음의 128px 캔버스도 몸을 같은 자리(가운데에서 BODY_X 오른쪽, 바닥 FOOT_PAD 위)에 그렸다."""
     scale = config.SPRITE_SCALE
-    return x - SWORDSMAN_BODY_X * scale, y + (SWORDSMAN_FRAME_W / 2 - SWORDSMAN_FOOT_PAD) * scale
+    return x - SWORDSMAN_BODY_X * scale, y + (frame_w / 2 - SWORDSMAN_FOOT_PAD) * scale
 
 
 def monster_strip(name, frame_w):
@@ -249,6 +254,8 @@ class Swordsman(Monster):
         self.hp = config.SWORDSMAN_HP
         # 일섬에 맞아 앞으로 더 밀려나야 하는 거리(px). 오른쪽이 +다.
         self.push = 0
+        # 베기로 처치할 때 고른 마무리('neck', 'torso'). 그 밖의 방법으로 죽으면 None이다.
+        self.finish = None
         self.gauge_time = 0
         self.zone = random_zone()
         # 칼은 SWORD_TIME 동안 매 프레임 닿으므로 한 번 휘두른 칼은 한 번만 판정한다.
@@ -352,7 +359,12 @@ class Swordsman(Monster):
             self.player.play_hit_feedback(self, False)
             return
         bonus = config.SWORDSMAN_STUN_BONUS if self.state == 'stun' else 0
+        # 마무리 동작은 두 발로 서서 베는 그림이라 공중에서 벤 경우는 그냥 쓰러진다.
+        if self.player.on_ground:
+            self.finish = random.choice(SWORDSMAN_FINISHES)
         self.kill(bonus=bonus, perfect=other.perfect_target is self)
+        if self.finish:
+            self.player.start_finish(self.finish)
 
     def draw(self, camera):
         x, y = swordsman_anchor(self.x, self.y)
@@ -371,6 +383,9 @@ class Swordsman(Monster):
         sprite.draw(frame, x - camera.x, y - camera.y)
 
     def make_death(self):
+        if self.finish:
+            strip = Strip(f'assets/monster/swordsman_death_{self.finish}.png', SWORDSMAN_FINISH_FRAME_W)
+            return OneShot(strip, SWORDSMAN_FINISH_FPS, *swordsman_anchor(self.x, self.y, SWORDSMAN_FINISH_FRAME_W))
         strip = Strip('assets/monster/swordsman_death.png', SWORDSMAN_FRAME_W)
         return OneShot(strip, DEATH_FPS, *swordsman_anchor(self.x, self.y))
 

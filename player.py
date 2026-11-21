@@ -14,7 +14,7 @@ from sprite import Effect, Strip, load_fx_sheet
 from ui import draw_overlay, mouse_pos
 
 ANIMATION_FPS = {'run': 16, 'idle': 6, 'rise': 8, 'fall': 8, 'slide': 10, 'slash': 16, 'dash': 16, 'hit': 16, 'charge': 10, 'cut': 16,
-                 'guard_high': 20, 'guard_mid': 20}
+                 'guard_high': 20, 'guard_mid': 20, 'finish_neck': 14, 'finish_torso': 12}
 OTHER_BUTTON = {SDL_BUTTON_LEFT: SDL_BUTTON_RIGHT, SDL_BUTTON_RIGHT: SDL_BUTTON_LEFT}
 MOVE_KEYS = {SDLK_a: -1, SDLK_d: 1}
 GUARD_KEYS = {SDLK_r: 'high', SDLK_f: 'mid'}
@@ -447,6 +447,24 @@ class Guard:
             player.change_state(player.run_state if player.on_ground else player.jump_state)
 
 
+class Finish:
+    """검사를 처치한 마무리 베기. 목을 치거나 허리를 베는 동작을 한 번 재생하고 베어 낸 자세에 머물다 돌아간다."""
+
+    def __init__(self, player):
+        self.player = player
+        self.timer = 0
+        self.ANIMATION = 'finish_neck'
+
+    def enter(self):
+        self.timer = 0
+
+    def update(self, dt):
+        player = self.player
+        self.timer += dt
+        if self.timer >= config.FINISH_TIME:
+            player.change_state(player.run_state if player.on_ground else player.jump_state)
+
+
 class Player:
     def __init__(self, camera, stage=0):
         self.camera = camera
@@ -518,6 +536,7 @@ class Player:
         self.cut_state = Cut(self)
         self.hit_state = Hit(self)
         self.guard_state = Guard(self)
+        self.finish_state = Finish(self)
         self.state = self.run_state
 
     def change_state(self, state):
@@ -680,6 +699,11 @@ class Player:
             if self.sword:
                 game_world.remove_object(self.sword)
             self.change_state(self.pierce_state)
+
+    def start_finish(self, kind):
+        """검사를 처치한 마무리 베기를 한다. kind는 'neck'(목) 또는 'torso'(허리)다."""
+        self.finish_state.ANIMATION = f'finish_{kind}'
+        self.change_state(self.finish_state)
 
     def use_guard(self, kind):
         # 막는 중에 다시 누르면 다른 방향으로 바로 바꿔 들 수 있다.
@@ -1070,7 +1094,7 @@ class Player:
     def is_invincible(self):
         # 불릿 타임에는 장벽 외의 피해를 받지 않는다. 장벽에 닿으면 불릿 타임을 먼저 끝낸다.
         return (self.invincible_timer > 0 or self.bullet_target is not None or self.at_altar()
-                or self.state in (self.dash_state, self.pierce_state, self.flurry_state, self.cut_state))
+                or self.state in (self.dash_state, self.pierce_state, self.flurry_state, self.cut_state, self.finish_state))
 
     def take_damage(self):
         if self.is_invincible():
