@@ -37,16 +37,25 @@ SWORDSMAN_TIMES = {
     'windup': config.SWORDSMAN_WINDUP_TIME,
     'strike': config.SWORDSMAN_STRIKE_TIME,
     'recover': config.SWORDSMAN_RECOVER_TIME,
-    'stagger': config.SWORDSMAN_STAGGER_TIME,
 }
-SWORDSMAN_NEXT = {'windup': 'strike', 'strike': 'recover', 'recover': 'walk', 'stagger': 'walk'}
+SWORDSMAN_NEXT = {'windup': 'strike', 'strike': 'recover', 'recover': 'walk'}
 # 'high'는 위에서 아래로 내려베기, 'mid'는 가로베기다. 플레이어 막기의 종류 이름과 같다.
 SWORDSMAN_ATTACKS = ('high', 'mid')
-SWORDSMAN_SHEETS = ('walk', 'stagger') + tuple(f'{attack}_{phase}' for attack in SWORDSMAN_ATTACKS
-                                               for phase in ('windup', 'strike', 'recover'))
+SWORDSMAN_SHEETS = ('walk',) + tuple(f'{attack}_{phase}' for attack in SWORDSMAN_ATTACKS
+                                     for phase in ('windup', 'strike', 'recover'))
 SWORDSMAN_BLOCK_FX_SCALE = 2
 # parry-red를 렌더링할 때 준 height(그림 px)
 SWORDSMAN_CLASH_H = 30
+# 튕겨 날아가는 동안 칼이 튕겨 올라간 stagger 그림을 이 속도로 한 번 재생하고 마지막 프레임에 머문다.
+SWORDSMAN_KNOCK_FPS = 8
+# 땅에 떨어지면 death 시트를 무릎 꿇는 프레임부터 재생한다. 앞 프레임은 선 채로 베이는 그림이다.
+SWORDSMAN_LAND_FRAME = 2
+
+
+def swordsman_anchor(x, y):
+    """검사 캔버스 중심의 게임 좌표. 몸통 중심이 x, 발이 y에 오게 한다."""
+    scale = config.SPRITE_SCALE
+    return x - SWORDSMAN_BODY_X * scale, y + (SWORDSMAN_FRAME_W / 2 - SWORDSMAN_FOOT_PAD) * scale
 
 
 def monster_strip(name, frame_w):
@@ -198,7 +207,7 @@ class Goblin(Monster):
 
 
 class Swordsman(Monster):
-    """다가와서 상단 내려베기나 가로베기 중 하나를 무작위로 휘두른다. 맞는 막기(R 또는 F)로 막으면 빈틈을 보인다."""
+    """다가와서 상단 내려베기나 가로베기 중 하나를 무작위로 휘두른다. 맞는 막기(R 또는 F)로 막으면 튕겨 나가 죽는다."""
     GOLD = config.SWORDSMAN_GOLD
     DASH_BONUS = 0
     AIRBORNE = False
@@ -208,6 +217,7 @@ class Swordsman(Monster):
         self.state = 'walk'
         self.attack = 'high'
         self.time = 0
+        self.knocked = False
         self.sprites = {name: Strip(f'assets/monster/swordsman_{name}.png', SWORDSMAN_FRAME_W) for name in SWORDSMAN_SHEETS}
 
     def enter(self, state):
@@ -251,39 +261,29 @@ class Swordsman(Monster):
         player = self.player
         player.freeze(config.SWORDSMAN_BLOCK_HIT_STOP)
         player.camera.shake(config.SWORDSMAN_BLOCK_SHAKE_TIME, config.SWORDSMAN_BLOCK_SHAKE_AMP)
-        player.on_parry(self.x, self.y + config.SWORDSMAN_H / 2)
         # 상단은 머리 위에 가로로 든 칼에서, 중단은 가슴 앞에 세운 칼에서 붉은 불똥이 튄다.
         # 시트의 기준점은 불똥이 떨어지는 바닥이고 칼이 맞부딪힌 점은 그보다 SWORDSMAN_CLASH_H 위에 있다.
         y = player.y + config.PLAYER_H * (1 if self.attack == 'high' else 0.6) - SWORDSMAN_CLASH_H * SWORDSMAN_BLOCK_FX_SCALE
         effect = Effect('parry-red', player.x + config.PLAYER_W / 2, y, scale=SWORDSMAN_BLOCK_FX_SCALE)
         game_world.add_object(effect, game_world.LAYER_EFFECT)
-        self.x += config.SWORDSMAN_BLOCK_PUSH
-        self.enter('stagger')
-
-    def handle_collision(self, group, other):
-        if group == 'sword:monster' and self.state == 'stagger':
-            self.kill(bonus=config.SWORDSMAN_COUNTER_BONUS, perfect=other.perfect_target is self)
-        else:
-            super().handle_collision(group, other)
-
-    def anchor(self):
-        """캔버스 중심의 게임 좌표. 몸통 중심이 self.x, 발이 self.y에 오게 한다."""
-        scale = config.SPRITE_SCALE
-        return self.x - SWORDSMAN_BODY_X * scale, self.y + (SWORDSMAN_FRAME_W / 2 - SWORDSMAN_FOOT_PAD) * scale
+        self.knocked = True
+        self.kill(bonus=config.SWORDSMAN_BLOCK_BONUS)
 
     def draw(self, camera):
         if self.state == 'walk':
             sprite = self.sprites['walk']
             frame = int(self.time * SWORDSMAN_WALK_FPS) % sprite.count
         else:
-            sprite = self.sprites['stagger' if self.state == 'stagger' else f'{self.attack}_{self.state}']
+            sprite = self.sprites[f'{self.attack}_{self.state}']
             frame = min(int(self.time / SWORDSMAN_TIMES[self.state] * sprite.count), sprite.count - 1)
-        x, y = self.anchor()
+        x, y = swordsman_anchor(self.x, self.y)
         sprite.draw(frame, x - camera.x, y - camera.y)
 
     def make_death(self):
+        if self.knocked:
+            return SwordsmanKnockback(self.x, self.y)
         strip = Strip('assets/monster/swordsman_death.png', SWORDSMAN_FRAME_W)
-        return OneShot(strip, DEATH_FPS, *self.anchor())
+        return OneShot(strip, DEATH_FPS, *swordsman_anchor(self.x, self.y))
 
     def get_bb(self):
         half_w = config.SWORDSMAN_W / 2
@@ -291,6 +291,43 @@ class Swordsman(Monster):
 
     def dash_y(self):
         return self.y
+
+
+class SwordsmanKnockback:
+    """막혀서 튕겨 나가 죽는 검사. 칼이 튕겨 올라간 자세로 뒤로 날아가다 땅에 떨어지면 쓰러지고 사라진다."""
+
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+        self.ground_y = y
+        self.vx = config.SWORDSMAN_KNOCK_SPEED_X
+        self.vy = config.SWORDSMAN_KNOCK_SPEED_Y
+        self.time = 0
+        self.landed = False
+        self.fly = Strip('assets/monster/swordsman_stagger.png', SWORDSMAN_FRAME_W)
+        self.fall = Strip('assets/monster/swordsman_death.png', SWORDSMAN_FRAME_W)
+
+    def update(self, dt):
+        self.time += dt
+        if self.landed:
+            if SWORDSMAN_LAND_FRAME + self.time * DEATH_FPS >= self.fall.count:
+                game_world.remove_object(self)
+            return
+        self.x += self.vx * dt
+        self.vy -= config.SWORDSMAN_KNOCK_GRAVITY * dt
+        self.y += self.vy * dt
+        # 구덩이 위에서 막혀도 선 자리 높이에 떨어진다. 바로 쓰러져 사라지므로 바닥을 찾지 않는다.
+        if self.y <= self.ground_y:
+            self.y = self.ground_y
+            self.landed = True
+            self.time = 0
+
+    def draw(self, camera):
+        x, y = swordsman_anchor(self.x, self.y)
+        if self.landed:
+            self.fall.draw(SWORDSMAN_LAND_FRAME + int(self.time * DEATH_FPS), x - camera.x, y - camera.y)
+        else:
+            self.fly.draw(min(int(self.time * SWORDSMAN_KNOCK_FPS), self.fly.count - 1), x - camera.x, y - camera.y)
 
 
 class Familiar(Monster):
