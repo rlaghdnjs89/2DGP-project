@@ -304,6 +304,9 @@ class SwordsmanKnockback:
         self.vy = config.SWORDSMAN_KNOCK_SPEED_Y
         self.time = 0
         self.landed = False
+        # 떨어질 때 똑바로 서 있어야 쓰러지는 그림으로 이어지므로, 체공 시간 동안 정확히 KNOCK_TURNS바퀴 돈다.
+        self.turn = config.SWORDSMAN_KNOCK_TURNS * 2 * math.pi
+        self.spin = self.turn / (2 * self.vy / config.SWORDSMAN_KNOCK_GRAVITY)
         self.fly = Strip('assets/monster/swordsman_stagger.png', SWORDSMAN_FRAME_W)
         self.fall = Strip('assets/monster/swordsman_death.png', SWORDSMAN_FRAME_W)
 
@@ -326,8 +329,14 @@ class SwordsmanKnockback:
         x, y = swordsman_anchor(self.x, self.y)
         if self.landed:
             self.fall.draw(SWORDSMAN_LAND_FRAME + int(self.time * DEATH_FPS), x - camera.x, y - camera.y)
-        else:
-            self.fly.draw(min(int(self.time * SWORDSMAN_KNOCK_FPS), self.fly.count - 1), x - camera.x, y - camera.y)
+            return
+        # 뒤로 넘어가는 쪽(시계 방향)으로 돈다. 그림은 캔버스 중심을 축으로 돌므로 캔버스 중심도 몸통 중심 둘레로 같이 돌린다.
+        rad = -min(self.spin * self.time, self.turn)
+        cx, cy = self.x, self.y + config.SWORDSMAN_H / 2
+        c, s = math.cos(rad), math.sin(rad)
+        x, y = cx + (x - cx) * c - (y - cy) * s, cy + (x - cx) * s + (y - cy) * c
+        frame = min(int(self.time * SWORDSMAN_KNOCK_FPS), self.fly.count - 1)
+        self.fly.draw(frame, x - camera.x, y - camera.y, rad=rad)
 
 
 class Familiar(Monster):
