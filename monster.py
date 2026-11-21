@@ -45,6 +45,8 @@ SWORDSMAN_ATTACKS = ('high', 'mid')
 SWORDSMAN_SHEETS = ('walk', 'stagger') + tuple(f'{attack}_{phase}' for attack in SWORDSMAN_ATTACKS
                                                for phase in ('windup', 'strike', 'recover'))
 SWORDSMAN_BLOCK_FX_SCALE = 2
+# parry-red를 렌더링할 때 준 height(그림 px)
+SWORDSMAN_CLASH_H = 30
 
 
 def monster_strip(name, frame_w):
@@ -250,9 +252,10 @@ class Swordsman(Monster):
         player.freeze(config.SWORDSMAN_BLOCK_HIT_STOP)
         player.camera.shake(config.SWORDSMAN_BLOCK_SHAKE_TIME, config.SWORDSMAN_BLOCK_SHAKE_AMP)
         player.on_parry(self.x, self.y + config.SWORDSMAN_H / 2)
-        # 상단은 머리 위에 가로로 든 칼에서, 중단은 가슴 앞에 세운 칼에서 튄다.
-        y = player.y + config.PLAYER_H * (1 if self.attack == 'high' else 0.6)
-        effect = Effect('shield-block', player.x + config.PLAYER_W / 2, y, scale=SWORDSMAN_BLOCK_FX_SCALE, flip=player.x < self.x)
+        # 상단은 머리 위에 가로로 든 칼에서, 중단은 가슴 앞에 세운 칼에서 붉은 불똥이 튄다.
+        # 시트의 기준점은 불똥이 떨어지는 바닥이고 칼이 맞부딪힌 점은 그보다 SWORDSMAN_CLASH_H 위에 있다.
+        y = player.y + config.PLAYER_H * (1 if self.attack == 'high' else 0.6) - SWORDSMAN_CLASH_H * SWORDSMAN_BLOCK_FX_SCALE
+        effect = Effect('parry-red', player.x + config.PLAYER_W / 2, y, scale=SWORDSMAN_BLOCK_FX_SCALE)
         game_world.add_object(effect, game_world.LAYER_EFFECT)
         self.x += config.SWORDSMAN_BLOCK_PUSH
         self.enter('stagger')

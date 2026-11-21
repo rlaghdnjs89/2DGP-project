@@ -23,3 +23,4 @@
 | `fx/blink-out`, `fx/blink-in`, `fx/black-hole` | pixelfx, `arcane/blink-out`, `arcane/blink-in`, `shadow/black-hole`을 같은 방법에 `--fps 15`를 더해 렌더링 | MIT, Patch, Hugo Duprez |
 | `fx/heavy-cleave`, `fx/charge-up`, `fx/implosion`, `fx/plasma-explosion` | pixelfx, `melee/heavy-cleave`, `lightning/charge-up`, `explosions/implosion`, `explosions/plasma-explosion`을 같은 방법으로 렌더링 | MIT, Patch, Hugo Duprez |
 | `monster/swordsman_*` | [PixelLab](https://pixellab.ai) `create_image_pro_flash`로 디자인하고 `animate_image_pixminimax`로 움직인 뒤 `tools/make_swordsman_art.py`로 정리함. 원본은 `tools/monster_src/swordsman/` | PixelLab 이용 약관에 따라 생성자 소유 |
+| `fx/parry-red` | pixelfx, `impacts/parry`를 같은 방법에 `--opts`의 `palette`로 붉게 바꿔 렌더링 | MIT, Patch, Hugo Duprez |
