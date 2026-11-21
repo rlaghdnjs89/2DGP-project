@@ -1,0 +1,589 @@
+{
+ "frames": [
+  {
+   "filename": "blood-spray 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 150,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 150,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 150,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "blood-spray 1",
+   "frame": {
+    "x": 150,
+    "y": 0,
+    "w": 150,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 150,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 150,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "blood-spray 2",
+   "frame": {
+    "x": 300,
+    "y": 0,
+    "w": 150,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 150,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 150,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "blood-spray 3",
+   "frame": {
+    "x": 450,
+    "y": 0,
+    "w": 150,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 150,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 150,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "blood-spray 4",
+   "frame": {
+    "x": 0,
+    "y": 96,
+    "w": 150,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 150,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 150,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "blood-spray 5",
+   "frame": {
+    "x": 150,
+    "y": 96,
+    "w": 150,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 150,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 150,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "blood-spray 6",
+   "frame": {
+    "x": 300,
+    "y": 96,
+    "w": 150,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 150,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 150,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "blood-spray 7",
+   "frame": {
+    "x": 450,
+    "y": 96,
+    "w": 150,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 150,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 150,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "blood-spray 8",
+   "frame": {
+    "x": 0,
+    "y": 192,
+    "w": 150,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 150,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 150,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "blood-spray 9",
+   "frame": {
+    "x": 150,
+    "y": 192,
+    "w": 150,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 150,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 150,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "blood-spray 10",
+   "frame": {
+    "x": 300,
+    "y": 192,
+    "w": 150,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 150,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 150,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "blood-spray 11",
+   "frame": {
+    "x": 450,
+    "y": 192,
+    "w": 150,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 150,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 150,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "blood-spray 12",
+   "frame": {
+    "x": 0,
+    "y": 288,
+    "w": 150,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 150,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 150,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "blood-spray 13",
+   "frame": {
+    "x": 150,
+    "y": 288,
+    "w": 150,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 150,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 150,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "blood-spray 14",
+   "frame": {
+    "x": 300,
+    "y": 288,
+    "w": 150,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 150,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 150,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "blood-spray 15",
+   "frame": {
+    "x": 450,
+    "y": 288,
+    "w": 150,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 150,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 150,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "blood-spray 16",
+   "frame": {
+    "x": 0,
+    "y": 384,
+    "w": 150,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 150,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 150,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "blood-spray 17",
+   "frame": {
+    "x": 150,
+    "y": 384,
+    "w": 150,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 150,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 150,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "blood-spray 18",
+   "frame": {
+    "x": 300,
+    "y": 384,
+    "w": 150,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 150,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 150,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "blood-spray 19",
+   "frame": {
+    "x": 450,
+    "y": 384,
+    "w": 150,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 150,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 150,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "blood-spray 20",
+   "frame": {
+    "x": 0,
+    "y": 480,
+    "w": 150,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 150,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 150,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "blood-spray 21",
+   "frame": {
+    "x": 150,
+    "y": 480,
+    "w": 150,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 150,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 150,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "blood-spray 22",
+   "frame": {
+    "x": 300,
+    "y": 480,
+    "w": 150,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 150,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 150,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "blood-spray 23",
+   "frame": {
+    "x": 450,
+    "y": 480,
+    "w": 150,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 150,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 150,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "blood-spray 24",
+   "frame": {
+    "x": 0,
+    "y": 576,
+    "w": 150,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 150,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 150,
+    "h": 96
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "blood-spray.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 600,
+   "h": 672
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "blood-spray",
+    "from": 0,
+    "to": 24,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "impacts/blood-spray",
+   "name": "Blood spray",
+   "fps": 30,
+   "loop": false,
+   "frames": 25,
+   "frameSize": [
+    150,
+    96
+   ],
+   "pivot": [
+    44,
+    84
+   ],
+   "columns": 4
+  }
+ }
+}

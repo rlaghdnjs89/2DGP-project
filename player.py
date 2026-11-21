@@ -1108,6 +1108,9 @@ class Player:
             self.freeze(hit['freeze'] * config.SLASH_HIT_STOP_RATIO)
             self.camera.shake(hit['shake'], hit['amp'] * config.SPRITE_SCALE)
             effect = Effect('hit-spark', monster.dash_x(), y, speed=KILL_FX_SPEED, scale=KILL_FX_SCALE, flip=flip)
+        if monster.BLEEDS:
+            # 불꽃 대신 피가 튄다. 시트의 기준점은 피가 떨어지는 바닥이라 발 높이에 놓는다.
+            effect = Effect('blood-spray', monster.dash_x(), monster.y, flip=flip)
         game_world.add_object(effect, game_world.LAYER_EFFECT)
 
     def gain_gold(self, amount, x, y):

@@ -86,6 +86,8 @@ class Monster:
     TIMING_GAUGE = False
     # False면 플레이어가 몸에 부딪혀도 피해를 입지 않는다. 칼로만 공격하는 적이다.
     CONTACT_DAMAGE = True
+    # True면 베였을 때 불꽃 대신 피가 튄다(blood-spray).
+    BLEEDS = False
 
     def __init__(self, x, y, player):
         self.x = x
@@ -234,6 +236,7 @@ class Swordsman(Monster):
     AIRBORNE = False
     TIMING_GAUGE = True
     CONTACT_DAMAGE = False
+    BLEEDS = True
 
     def __init__(self, x, y, player):
         super().__init__(x, y, player)
