@@ -314,9 +314,11 @@ class Swordsman(Monster):
         if other is self.last_sword:
             return
         self.last_sword = other
-        # 닿은 순간이 아니라 클릭한 순간의 커서로 판정한다. 칼은 클릭한 프레임에 만들어지므로 그 뒤로 흐른 시간만큼 거슬러 올라간다.
-        cursor = self.gauge_cursor(self.gauge_time - (config.SWORD_TIME - other.timer))
-        hit = self.zone <= cursor <= self.zone + config.SWORDSMAN_GAUGE_ZONE
+        # 닿은 순간이 아니라 클릭한 순간의 커서로 판정한다. 칼이 나온 뒤 흐른 시간과, 눌러 둔 베기가 나오기까지 기다린 시간만큼 거슬러 올라간다.
+        cursor = self.gauge_cursor(self.gauge_time - (config.SWORD_TIME - other.timer) - other.click_age)
+        # 화면 표시와 손의 지연을 감안해 초록 칸 앞뒤로 GAUGE_GRACE초 동안 커서가 움직이는 만큼 더 봐준다.
+        grace = config.SWORDSMAN_GAUGE_GRACE / config.SWORDSMAN_GAUGE_SWEEP_TIME
+        hit = self.zone - grace <= cursor <= self.zone + config.SWORDSMAN_GAUGE_ZONE + grace
         self.zone = random_zone()
         if not hit:
             game_world.add_object(MissText(self.x, self.y + MISS_Y), game_world.LAYER_EFFECT)

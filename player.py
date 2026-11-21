@@ -371,10 +371,12 @@ class Cut:
 
 
 class Sword:
-    def __init__(self, player, spin, finisher, perfect_target):
+    def __init__(self, player, spin, finisher, perfect_target, click_age):
         self.player = player
         self.spin = spin
         self.finisher = finisher
+        # 베기를 누른 뒤 칼이 나오기까지 흐른 시간
+        self.click_age = click_age
         # 게이지가 허용 범위에 있을 때 벤 몬스터. 이 칼로 처치하면 더 강한 타격 연출을 낸다.
         self.perfect_target = perfect_target
         self.timer = config.SWORD_TIME
@@ -549,6 +551,8 @@ class Player:
         return False
 
     def start_slash(self):
+        # 베는 중에 눌러 둔 베기는 앞 베기가 끝난 뒤에 나가므로, 누른 뒤 흐른 시간을 칼에 넘겨 누른 순간으로 판정하게 한다.
+        click_age = config.INPUT_BUFFER - self.slash_buffer
         self.slash_buffer = 0
         spin = self.spin_ready()
         aim = self.gauge_target()
@@ -559,7 +563,7 @@ class Player:
         self.slash_state.prev_state = self.state
         self.change_state(self.slash_state)
         finisher = self.count_triple()
-        self.sword = Sword(self, spin, finisher, perfect_target)
+        self.sword = Sword(self, spin, finisher, perfect_target, click_age)
         game_world.add_object(self.sword, game_world.LAYER_EFFECT)
         self.play_slash_effect(spin, finisher)
         game_world.add_collision_pair('sword:monster', self.sword, None)

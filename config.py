@@ -675,6 +675,8 @@ SWORDSMAN_HP = 2
 SWORDSMAN_GAUGE_SWEEP_TIME = 0.6
 # 초록 칸의 폭(게이지 폭에 대한 비율). 한 번 휘두를 때마다 무작위 위치로 옮긴다.
 SWORDSMAN_GAUGE_ZONE = 0.2
+# 초록 칸 앞뒤로 커서가 이 시간(초) 동안 움직이는 만큼은 칸 밖이어도 맞은 것으로 본다. 화면에 보이는 칸은 그대로다.
+SWORDSMAN_GAUGE_GRACE = 0.05
 SWORDSMAN_MISS_TIME = 0.5
 
 GOBLIN_W = 50
