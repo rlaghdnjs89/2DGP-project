@@ -24,13 +24,12 @@ class Strip:
         self.scale = scale
         self.count = self.image.w // frame_w
 
-    def draw(self, frame, x, y, opacity=1, flip=False, rad=0):
-        """rad만큼 (x, y)를 축으로 반시계 방향으로 돌려 그린다."""
+    def draw(self, frame, x, y, opacity=1, flip=False):
         w, h = self.frame_w, self.image.h
         scale = self.scale
         self.image.opacify(opacity)
-        if flip or rad:
-            self.image.clip_composite_draw(frame * w, 0, w, h, rad, 'h' if flip else '', x, y, w * scale, h * scale)
+        if flip:
+            self.image.clip_composite_draw(frame * w, 0, w, h, 0, 'h', x, y, w * scale, h * scale)
         else:
             self.image.clip_draw(frame * w, 0, w, h, x, y, w * scale, h * scale)
         # opacify는 텍스처 자체를 바꾸므로 같은 이미지를 쓰는 다른 객체에 남지 않게 되돌린다.
