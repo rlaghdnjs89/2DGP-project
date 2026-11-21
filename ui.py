@@ -222,7 +222,8 @@ class HUD:
             draw_text(BOSS_NAME_SIZE, x, config.SCREEN_H * 0.58, f'운석을 피하며 반짝이는 탄을 튕겨 마녀를 {count}번 맞혀라', align=0.5)
 
     def draw_slash_gauge(self, camera):
-        """노리는 몬스터 머리 위의 베기 게이지. 다가갈수록 커서가 오른쪽으로 가고, 초록 칸 안에서 베면 맞는다."""
+        """노리는 몬스터 머리 위의 베기 게이지. 다가갈수록 커서가 오른쪽으로 가고, 초록 칸 안에서 베면 맞는다.
+        검사처럼 TIMING_GAUGE인 몬스터는 커서가 저절로 왕복하고, 사거리 안에서 커서가 초록 칸에 있을 때 베어야 맞는다."""
         aim = self.player.gauge_target()
         if aim is None:
             return
@@ -231,15 +232,22 @@ class HUD:
         right = left + GAUGE_W
         bottom = monster.get_bb()[3] - camera.y + GAUGE_GAP
         top = bottom + GAUGE_H
-        span = reach + config.SLASH_GAUGE_LEAD
-        # 커서는 플레이어가 다가가는 쪽으로 움직인다. 왼쪽을 보면 게이지를 뒤집는다.
-        facing = self.player.facing
-        near = right if facing > 0 else left
-        zone_edge = near - facing * GAUGE_W * reach / span
-        cursor = near - facing * GAUGE_W * gap / span
+        if monster.TIMING_GAUGE:
+            # 거리 대신 왕복하는 커서와 무작위 위치의 초록 칸을 보여 준다. 커서가 초록 칸 안일 때 벤 칼만 맞는다.
+            zone_left = left + GAUGE_W * monster.zone
+            zone_right = zone_left + GAUGE_W * config.SWORDSMAN_GAUGE_ZONE
+            cursor = left + GAUGE_W * monster.gauge_cursor(monster.gauge_time)
+        else:
+            span = reach + config.SLASH_GAUGE_LEAD
+            # 커서는 플레이어가 다가가는 쪽으로 움직인다. 왼쪽을 보면 게이지를 뒤집는다.
+            facing = self.player.facing
+            near = right if facing > 0 else left
+            zone_edge = near - facing * GAUGE_W * reach / span
+            zone_left, zone_right = min(zone_edge, near), max(zone_edge, near)
+            cursor = near - facing * GAUGE_W * gap / span
         ready = gap <= reach
         draw_rectangle(left, bottom, right, top, *BOSS_BAR_BG, 255, True)
-        draw_rectangle(min(zone_edge, near), bottom, max(zone_edge, near), top, *(GAUGE_READY_COLOR if ready else GAUGE_ZONE_COLOR), 255, True)
+        draw_rectangle(zone_left, bottom, zone_right, top, *(GAUGE_READY_COLOR if ready else GAUGE_ZONE_COLOR), 255, True)
         draw_rectangle(left, bottom, right, top, *(GOLD_COLOR if ready else BUTTON_BORDER), 255, False)
         draw_rectangle(cursor - GAUGE_CURSOR_W / 2, bottom - GAUGE_CURSOR_OVER, cursor + GAUGE_CURSOR_W / 2, top + GAUGE_CURSOR_OVER,
                        *TEXT_COLOR, 255, True)

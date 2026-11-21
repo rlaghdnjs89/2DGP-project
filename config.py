@@ -669,6 +669,13 @@ SWORDSMAN_BLOCK_PUSH = 20
 SWORDSMAN_STUN_TIME = 1.0
 SWORDSMAN_GOLD = 8
 SWORDSMAN_STUN_BONUS = 4
+# SWORDSMAN_HP번 베어야 죽는다. 벨 때마다 머리 위 타이밍 게이지의 커서가 초록 칸 안에 있어야 맞고, 밖이면 빗나간다(MISS).
+SWORDSMAN_HP = 2
+# 커서가 게이지 한쪽 끝에서 반대쪽 끝까지 가는 시간
+SWORDSMAN_GAUGE_SWEEP_TIME = 0.6
+# 초록 칸의 폭(게이지 폭에 대한 비율). 한 번 휘두를 때마다 무작위 위치로 옮긴다.
+SWORDSMAN_GAUGE_ZONE = 0.2
+SWORDSMAN_MISS_TIME = 0.5
 
 GOBLIN_W = 50
 # 1단 점프(150)로 여유 있게 넘도록 낮다.

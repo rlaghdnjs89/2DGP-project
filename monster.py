@@ -6,6 +6,7 @@ import game_world
 import skills
 from bullet import Bullet
 from sprite import Effect, OneShot, Strip
+from ui import draw_text
 
 GRUNT_FRAME_W = 262
 GRUNT_FPS = {'run': 5, 'windup': 1, 'attack': 1, 'recover': 1}
@@ -53,6 +54,19 @@ SWORDSMAN_STAGGER_FPS = 8
 SWORDSMAN_STARS_W = 56
 SWORDSMAN_STARS_FPS = 10
 SWORDSMAN_STARS_Y = config.SWORDSMAN_H + 12
+MISS_SIZE = 28
+MISS_COLOR = (245, 241, 232)
+# 밝은 안개 배경에서도 읽히도록 글자 아래에 어두운 그림자를 깐다.
+MISS_SHADOW_COLOR = (13, 10, 18)
+MISS_SHADOW = 2
+# 머리 위 베기 게이지(몸 위 48~60px)보다 위에 띄운다.
+MISS_Y = config.SWORDSMAN_H + 80
+MISS_RISE = 24
+
+
+def random_zone():
+    """검사 타이밍 게이지의 초록 칸 왼쪽 끝(0~1)을 무작위로 고른다."""
+    return random.uniform(0, 1 - config.SWORDSMAN_GAUGE_ZONE)
 
 
 def swordsman_anchor(x, y):
@@ -68,6 +82,8 @@ def monster_strip(name, frame_w):
 
 class Monster:
     IS_BOSS = False
+    # True면 베기 게이지가 거리 대신 타이밍(gauge_time, zone, gauge_cursor)을 보여 준다.
+    TIMING_GAUGE = False
 
     def __init__(self, x, y, player):
         self.x = x
@@ -214,12 +230,18 @@ class Swordsman(Monster):
     GOLD = config.SWORDSMAN_GOLD
     DASH_BONUS = 0
     AIRBORNE = False
+    TIMING_GAUGE = True
 
     def __init__(self, x, y, player):
         super().__init__(x, y, player)
         self.state = 'walk'
         self.attack = 'high'
         self.time = 0
+        self.hp = config.SWORDSMAN_HP
+        self.gauge_time = 0
+        self.zone = random_zone()
+        # 칼은 SWORD_TIME 동안 매 프레임 닿으므로 한 번 휘두른 칼은 한 번만 판정한다.
+        self.last_sword = None
         self.sprites = {name: Strip(f'assets/monster/swordsman_{name}.png', SWORDSMAN_FRAME_W) for name in SWORDSMAN_SHEETS}
         self.stars = Strip('assets/monster/stun_stars.png', SWORDSMAN_STARS_W)
 
@@ -228,6 +250,7 @@ class Swordsman(Monster):
         self.time = 0
 
     def update(self, dt):
+        self.gauge_time += dt
         gap = self.x - self.player.x
         if self.state == 'walk':
             self.time += dt
@@ -273,11 +296,31 @@ class Swordsman(Monster):
         self.x += config.SWORDSMAN_BLOCK_PUSH
         self.enter('stun')
 
+    def gauge_cursor(self, time):
+        """타이밍 게이지 커서의 위치(0~1). 끝에 닿으면 되돌아온다."""
+        phase = time / config.SWORDSMAN_GAUGE_SWEEP_TIME % 2
+        return phase if phase < 1 else 2 - phase
+
     def handle_collision(self, group, other):
-        if group == 'sword:monster' and self.state == 'stun':
-            self.kill(bonus=config.SWORDSMAN_STUN_BONUS, perfect=other.perfect_target is self)
-        else:
+        if group != 'sword:monster':
             super().handle_collision(group, other)
+            return
+        if other is self.last_sword:
+            return
+        self.last_sword = other
+        # 닿은 순간이 아니라 클릭한 순간의 커서로 판정한다. 칼은 클릭한 프레임에 만들어지므로 그 뒤로 흐른 시간만큼 거슬러 올라간다.
+        cursor = self.gauge_cursor(self.gauge_time - (config.SWORD_TIME - other.timer))
+        hit = self.zone <= cursor <= self.zone + config.SWORDSMAN_GAUGE_ZONE
+        self.zone = random_zone()
+        if not hit:
+            game_world.add_object(MissText(self.x, self.y + MISS_Y), game_world.LAYER_EFFECT)
+            return
+        self.hp -= 1
+        if self.hp > 0:
+            self.player.play_hit_feedback(self, False)
+            return
+        bonus = config.SWORDSMAN_STUN_BONUS if self.state == 'stun' else 0
+        self.kill(bonus=bonus, perfect=other.perfect_target is self)
 
     def draw(self, camera):
         x, y = swordsman_anchor(self.x, self.y)
@@ -305,6 +348,26 @@ class Swordsman(Monster):
 
     def dash_y(self):
         return self.y
+
+
+class MissText:
+    """빗나간 베기 위로 잠깐 떠오르는 MISS 글자."""
+
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+        self.time = 0
+
+    def update(self, dt):
+        self.time += dt
+        if self.time >= config.SWORDSMAN_MISS_TIME:
+            game_world.remove_object(self)
+
+    def draw(self, camera):
+        y = self.y + MISS_RISE * self.time / config.SWORDSMAN_MISS_TIME
+        x, y = self.x - camera.x, y - camera.y
+        draw_text(MISS_SIZE, x + MISS_SHADOW, y - MISS_SHADOW, 'MISS', MISS_SHADOW_COLOR, align=0.5)
+        draw_text(MISS_SIZE, x, y, 'MISS', MISS_COLOR, align=0.5)
 
 
 class Familiar(Monster):
