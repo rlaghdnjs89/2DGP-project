@@ -3,7 +3,7 @@ import math
 import os
 
 from pico2d import (SDL_BUTTON_LEFT, SDL_BUTTON_RIGHT, SDL_KEYDOWN, SDL_KEYUP, SDL_MOUSEBUTTONDOWN, SDL_MOUSEMOTION, SDLK_SPACE, SDLK_a,
-                    SDLK_d, SDLK_e, SDLK_q, SDLK_s, SDLK_w, get_time)
+                    SDLK_d, SDLK_e, SDLK_f, SDLK_q, SDLK_r, SDLK_s, SDLK_w, get_time)
 
 import config
 import game_world
@@ -13,7 +13,8 @@ from coin import Coin
 from sprite import Effect, Strip, load_fx_sheet
 from ui import draw_overlay, mouse_pos
 
-ANIMATION_FPS = {'run': 16, 'idle': 6, 'rise': 8, 'fall': 8, 'slide': 10, 'slash': 16, 'dash': 16, 'hit': 16, 'charge': 10, 'cut': 16}
+ANIMATION_FPS = {'run': 16, 'idle': 6, 'rise': 8, 'fall': 8, 'slide': 10, 'slash': 16, 'dash': 16, 'hit': 16, 'charge': 10, 'cut': 16,
+                 'guard_high': 20, 'guard_mid': 20}
 OTHER_BUTTON = {SDL_BUTTON_LEFT: SDL_BUTTON_RIGHT, SDL_BUTTON_RIGHT: SDL_BUTTON_LEFT}
 MOVE_KEYS = {SDLK_a: -1, SDLK_d: 1}
 ULTIMATES = ('fire3', 'ice3', 'bolt3')
@@ -412,6 +413,28 @@ class Hit:
             player.change_state(player.run_state if player.on_ground else player.jump_state)
 
 
+class Guard:
+    """막기. 'high'는 칼을 가로로 들어 머리 위를, 'mid'는 칼을 세로로 세워 몸 앞을 막는다."""
+
+    def __init__(self, player):
+        self.player = player
+        self.timer = 0
+        self.kind = 'high'
+
+    @property
+    def ANIMATION(self):
+        return f'guard_{self.kind}'
+
+    def enter(self):
+        self.timer = 0
+
+    def update(self, dt):
+        player = self.player
+        self.timer += dt
+        if self.timer >= config.GUARD_TIME:
+            player.change_state(player.run_state if player.on_ground else player.jump_state)
+
+
 class Player:
     def __init__(self, camera, stage=0):
         self.camera = camera
@@ -480,6 +503,7 @@ class Player:
         self.pierce_state = Pierce(self)
         self.cut_state = Cut(self)
         self.hit_state = Hit(self)
+        self.guard_state = Guard(self)
         self.state = self.run_state
 
     def change_state(self, state):
@@ -633,6 +657,12 @@ class Player:
             if self.sword:
                 game_world.remove_object(self.sword)
             self.change_state(self.pierce_state)
+
+    def use_guard(self, kind):
+        # 막는 중에 다시 누르면 다른 방향으로 바로 바꿔 들 수 있다.
+        if self.can_use_skill_key() or self.state is self.guard_state:
+            self.guard_state.kind = kind
+            self.change_state(self.guard_state)
 
     def finish_pierce(self):
         game_world.add_object(Effect('crit-hit', self.x, self.y + config.PLAYER_H / 2, speed=DASH_KILL_FX_SPEED), game_world.LAYER_EFFECT)
@@ -843,6 +873,10 @@ class Player:
             self.use_flurry()
         elif event.type == SDL_KEYDOWN and event.key == SDLK_e:
             self.use_pierce()
+        elif event.type == SDL_KEYDOWN and event.key == SDLK_r:
+            self.use_guard('high')
+        elif event.type == SDL_KEYDOWN and event.key == SDLK_f:
+            self.use_guard('mid')
 
     def freeze(self, time):
         self.hit_stop = max(self.hit_stop, time)

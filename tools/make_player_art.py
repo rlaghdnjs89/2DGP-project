@@ -42,6 +42,9 @@ SHEETS = {
         'charge': {'frames': 5, 'hold': True, 'fps': 3},
         # 터진 뒤 느린 시간 동안 처음의 치켜든 자세로 돌아가지 않게 내리벤 자세에 머문다.
         'cut': {'frames': 6, 'hold': True},
+        # 막는 시간이 짧아 칼을 빠르게 들어 올리고 막는 자세에 머문다.
+        'guard_high': {'frames': 3, 'hold': True, 'fps': 20},
+        'guard_mid': {'frames': 3, 'hold': True, 'fps': 20},
     },
     # 어둠에서 조금 풀려난 붉은 머리 검객. 왼팔에 아직 어둠이 남아 있다.
     'stage2': {
