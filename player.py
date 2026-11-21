@@ -583,7 +583,8 @@ class Player:
     def gauge_target(self):
         """베기 게이지를 띄울 (몬스터, 몬스터까지 남은 거리, 베기 사거리)를 돌려준다.
         앞에 있고 베기 높이에 걸치는 몬스터 중 가장 가까운 것이다. 남은 거리가 사거리 이하면 지금 베어 맞힐 수 있다."""
-        if self.bullet_target or not self.can_use_skill_key():
+        # 막는 중에도 클릭하면 막기를 끊고 바로 베므로 게이지를 보여 준다.
+        if self.bullet_target or not (self.can_use_skill_key() or self.state is self.guard_state):
             return None
         sword_left, sword_bottom, sword_right, sword_top = self.slash_bb(self.spin_ready())
         front = self.x + self.facing * config.PLAYER_W / 2
@@ -593,8 +594,11 @@ class Player:
             left, bottom, right, top = monster.get_bb()
             gap = left - front if self.facing > 0 else front - right
             # 이미 몸에 닿은 몬스터는 피해를 준 뒤라 노릴 대상이 아니다.
-            if 0 <= gap <= reach + config.SLASH_GAUGE_LEAD and bottom <= sword_top and top >= sword_bottom:
-                aims.append((gap, monster))
+            # 부딪혀도 피해가 없는 몬스터는 겹친 채로도 뒤쪽 끝이 칼 앞에 남아 있는 동안 계속 노린다.
+            far = right - front if self.facing > 0 else front - left
+            close = gap >= 0 or not monster.CONTACT_DAMAGE and far > 0
+            if close and gap <= reach + config.SLASH_GAUGE_LEAD and bottom <= sword_top and top >= sword_bottom:
+                aims.append((max(gap, 0), monster))
         if not aims:
             return None
         gap, monster = min(aims, key=lambda aim: aim[0])
