@@ -517,6 +517,7 @@ ISLAND_CHUNKS = {
 #   rock: 낮은 장애물, 점프           pillar: 높은 장애물, 슬라이딩
 #   pit: 1단 점프로 넘는 구덩이       pit_long: 2단 점프로 넘는 구덩이
 #   grunt: 달려와 베는 근접병         goblin: 웅크렸다가 달려드는 고블린
+#   swordsman: 상단·가로베기 검사, R 또는 F로 막는다
 #   mage: 지상 마법사                 mage_high: 발판 위 마법사
 #   bat: 서 있으면 부딪히는 사역마    bat_high: 점프하면 부딪히는 사역마
 #   spikes: 가시 바닥, 길게 점프      barricade: 방책, 2단 점프
@@ -566,6 +567,7 @@ PATTERNS = {
         (('bat', 0), ('pillar', 200), ('grunt', 620)),
         (('rubble', 0), ('bat', 240), ('rubble', 440)),
         (('rock', 0), ('grunt', 240), ('spikes', 480)),
+        (('swordsman', 0),),
     ),
     # 스테이지 1의 후반. 입력 넷 이상, 0.4~0.65초 간격으로 쉬지 않고 이어진다.
     'castle_rush': (
@@ -590,6 +592,8 @@ PATTERNS = {
         (('bat', 0), ('bat', 160), ('rock', 340), ('bat_high', 480), ('pillar', 660)),
         (('rock', 0), ('bat', 150), ('rock', 290), ('bat', 440), ('rock', 580)),
         (('pillar', 0), ('pillar', 230), ('rock', 520), ('spikes', 780), ('bat', 1000)),
+        (('swordsman', 0), ('swordsman', 460)),
+        (('pit', 0), ('swordsman', 520)),
     ),
     # 낭떠러지 앞 평지에 까는 조각. 일섬 충전을 기다리는 구간이므로 일섬을 쓰게 만드는 몬스터 없이 장애물만 둔다.
     # 낭떠러지 앞에 숨 돌릴 평지가 남도록 x는 800을 넘기지 않는다.
@@ -643,6 +647,26 @@ GRUNT_ATTACK_TIME = 0.15
 GRUNT_RECOVER_TIME = 0.4
 GRUNT_ATTACK_REACH = 50
 GRUNT_GOLD = 5
+
+# 스테이지 1 검사. 상단 내려베기는 R(상단 막기), 가로베기는 F(중단 막기)로만 막힌다.
+# First Cut처럼 예비 동작은 길게 보여 주고 타격은 한 프레임으로 짧게 끝낸다.
+SWORDSMAN_W = 60
+SWORDSMAN_H = 104
+SWORDSMAN_SPEED = 120
+SWORDSMAN_SIGHT = 700
+# 검사 중심에서 플레이어 중심까지 이 거리 안이면 칼이 닿는다.
+SWORDSMAN_REACH = 130
+SWORDSMAN_WINDUP_TIME = 0.5
+SWORDSMAN_STRIKE_TIME = 0.1
+SWORDSMAN_RECOVER_TIME = 0.4
+# 막히면 칼이 튕겨 뒤로 밀리고 이 시간 동안 빈틈을 보인다. 이때 베면 COUNTER_BONUS만큼 골드를 더 준다.
+SWORDSMAN_STAGGER_TIME = 0.7
+SWORDSMAN_BLOCK_PUSH = 70
+SWORDSMAN_BLOCK_HIT_STOP = 0.08
+SWORDSMAN_BLOCK_SHAKE_TIME = 0.12
+SWORDSMAN_BLOCK_SHAKE_AMP = 4
+SWORDSMAN_GOLD = 8
+SWORDSMAN_COUNTER_BONUS = 4
 
 GOBLIN_W = 50
 # 1단 점프(150)로 여유 있게 넘도록 낮다.

@@ -59,6 +59,9 @@ def init():
     # 중간 보스 옆 칸. 버틸 시간이 거의 끝난 채로 시작해 격파 연출을 바로 시험한다.
     dev_starts.append((Button(config.SCREEN_W / 2 + DEV_BUTTON_GAP, config.SCREEN_H * (0.6 - 0.11), DEV_BUTTON_W, DEV_BUTTON_H, '마녀 격파'),
                        config.MIDBOSS_STAGE, 'midboss_end'))
+    # 중간 보스 줄의 빈 스테이지 1 칸. 검사가 나오는 조각만 이어 막기를 바로 시험한다.
+    dev_starts.append((Button(config.SCREEN_W / 2 - DEV_BUTTON_GAP, config.SCREEN_H * (0.6 - 0.11), DEV_BUTTON_W, DEV_BUTTON_H, '검사 1'),
+                       0, 'swordsman'))
     dev_reset_button = Button(config.SCREEN_W / 2, config.SCREEN_H * 0.26, DEV_RESET_W, DEV_BUTTON_H, '테스트 강화 초기화')
     camera = Camera()
     time = 0

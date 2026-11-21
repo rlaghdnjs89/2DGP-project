@@ -1,10 +1,11 @@
 import math
+import random
 
 import config
 import game_world
 import skills
 from bullet import Bullet
-from sprite import OneShot, Strip
+from sprite import Effect, OneShot, Strip
 
 GRUNT_FRAME_W = 262
 GRUNT_FPS = {'run': 5, 'windup': 1, 'attack': 1, 'recover': 1}
@@ -23,6 +24,27 @@ MAGE_FRAME_W = 152
 MAGE_FPS = {'idle': 3, 'cast': 5}
 FAMILIAR_FRAME_W = 158
 FAMILIAR_FPS = 10
+
+# 검사는 STYLE.md 기준 그리드(그림 1px = 화면 2px)로 그린 96px 캔버스다.
+SWORDSMAN_FRAME_W = 96
+# 캔버스 중심보다 몸통 중심이 이만큼(그림 px) 오른쪽에 있다. 앞쪽(왼쪽)은 칼이 뻗을 자리다.
+SWORDSMAN_BODY_X = 7
+# 발 아래 여백(그림 px)
+SWORDSMAN_FOOT_PAD = 1
+SWORDSMAN_WALK_FPS = 8
+# 걷기 말고는 구간마다 시트를 따로 두고, 구간 시간 동안 한 번 재생한 뒤 마지막 프레임에 머문다.
+SWORDSMAN_TIMES = {
+    'windup': config.SWORDSMAN_WINDUP_TIME,
+    'strike': config.SWORDSMAN_STRIKE_TIME,
+    'recover': config.SWORDSMAN_RECOVER_TIME,
+    'stagger': config.SWORDSMAN_STAGGER_TIME,
+}
+SWORDSMAN_NEXT = {'windup': 'strike', 'strike': 'recover', 'recover': 'walk', 'stagger': 'walk'}
+# 'high'는 위에서 아래로 내려베기, 'mid'는 가로베기다. 플레이어 막기의 종류 이름과 같다.
+SWORDSMAN_ATTACKS = ('high', 'mid')
+SWORDSMAN_SHEETS = ('walk', 'stagger') + tuple(f'{attack}_{phase}' for attack in SWORDSMAN_ATTACKS
+                                               for phase in ('windup', 'strike', 'recover'))
+SWORDSMAN_BLOCK_FX_SCALE = 2
 
 
 def monster_strip(name, frame_w):
@@ -168,6 +190,103 @@ class Goblin(Monster):
     def get_bb(self):
         half_w = config.GOBLIN_W / 2
         return self.x - half_w, self.y, self.x + half_w, self.y + config.GOBLIN_H
+
+    def dash_y(self):
+        return self.y
+
+
+class Swordsman(Monster):
+    """다가와서 상단 내려베기나 가로베기 중 하나를 무작위로 휘두른다. 맞는 막기(R 또는 F)로 막으면 빈틈을 보인다."""
+    GOLD = config.SWORDSMAN_GOLD
+    DASH_BONUS = 0
+    AIRBORNE = False
+
+    def __init__(self, x, y, player):
+        super().__init__(x, y, player)
+        self.state = 'walk'
+        self.attack = 'high'
+        self.time = 0
+        self.sprites = {name: Strip(f'assets/monster/swordsman_{name}.png', SWORDSMAN_FRAME_W) for name in SWORDSMAN_SHEETS}
+
+    def enter(self, state):
+        self.state = state
+        self.time = 0
+
+    def update(self, dt):
+        gap = self.x - self.player.x
+        if self.state == 'walk':
+            self.time += dt
+            # 달려오는 플레이어가 타격 순간 칼끝에 닿도록 예비 동작 동안 좁혀질 거리만큼 일찍 시작한다.
+            # 불릿 타임에는 다가오기만 하고 공격은 시작하지 않는다 (CT-3).
+            closing = max(0, self.player.speed()) * config.SWORDSMAN_WINDUP_TIME
+            if not self.player.bullet_target and 0 <= gap <= config.SWORDSMAN_REACH + closing:
+                self.attack = random.choice(SWORDSMAN_ATTACKS)
+                self.enter('windup')
+            elif 0 <= gap <= config.SWORDSMAN_SIGHT:
+                self.x -= config.SWORDSMAN_SPEED * dt
+            return
+        # 불릿 타임에는 하던 동작도 진행하지 않는다 (CT-3).
+        if self.player.bullet_target:
+            return
+        self.time += dt
+        if self.time >= SWORDSMAN_TIMES[self.state]:
+            self.enter(SWORDSMAN_NEXT[self.state])
+            if self.state == 'strike':
+                self.strike()
+
+    def strike(self):
+        player = self.player
+        gap = self.x - player.x
+        # 뒤로 지나간 플레이어나 머리 위로 뛰어넘은 플레이어에게는 닿지 않는다.
+        if not -config.SWORDSMAN_W / 2 <= gap <= config.SWORDSMAN_REACH or player.y >= self.y + config.SWORDSMAN_H:
+            return
+        if player.state is player.guard_state and player.guard_state.kind == self.attack:
+            self.blocked()
+        else:
+            player.take_damage()
+
+    def blocked(self):
+        player = self.player
+        player.freeze(config.SWORDSMAN_BLOCK_HIT_STOP)
+        player.camera.shake(config.SWORDSMAN_BLOCK_SHAKE_TIME, config.SWORDSMAN_BLOCK_SHAKE_AMP)
+        player.on_parry(self.x, self.y + config.SWORDSMAN_H / 2)
+        # 상단은 머리 위에 가로로 든 칼에서, 중단은 가슴 앞에 세운 칼에서 튄다.
+        y = player.y + config.PLAYER_H * (1 if self.attack == 'high' else 0.6)
+        effect = Effect('shield-block', player.x + config.PLAYER_W / 2, y, scale=SWORDSMAN_BLOCK_FX_SCALE, flip=player.x < self.x)
+        game_world.add_object(effect, game_world.LAYER_EFFECT)
+        # 막자마자 막기 자세를 풀어 눌러 둔 반격 베기가 바로 나가게 한다.
+        player.change_state(player.run_state if player.on_ground else player.jump_state)
+        self.x += config.SWORDSMAN_BLOCK_PUSH
+        self.enter('stagger')
+
+    def handle_collision(self, group, other):
+        if group == 'sword:monster' and self.state == 'stagger':
+            self.kill(bonus=config.SWORDSMAN_COUNTER_BONUS, perfect=other.perfect_target is self)
+        else:
+            super().handle_collision(group, other)
+
+    def anchor(self):
+        """캔버스 중심의 게임 좌표. 몸통 중심이 self.x, 발이 self.y에 오게 한다."""
+        scale = config.SPRITE_SCALE
+        return self.x - SWORDSMAN_BODY_X * scale, self.y + (SWORDSMAN_FRAME_W / 2 - SWORDSMAN_FOOT_PAD) * scale
+
+    def draw(self, camera):
+        if self.state == 'walk':
+            sprite = self.sprites['walk']
+            frame = int(self.time * SWORDSMAN_WALK_FPS) % sprite.count
+        else:
+            sprite = self.sprites['stagger' if self.state == 'stagger' else f'{self.attack}_{self.state}']
+            frame = min(int(self.time / SWORDSMAN_TIMES[self.state] * sprite.count), sprite.count - 1)
+        x, y = self.anchor()
+        sprite.draw(frame, x - camera.x, y - camera.y)
+
+    def make_death(self):
+        strip = Strip('assets/monster/swordsman_death.png', SWORDSMAN_FRAME_W)
+        return OneShot(strip, DEATH_FPS, *self.anchor())
+
+    def get_bb(self):
+        half_w = config.SWORDSMAN_W / 2
+        return self.x - half_w, self.y, self.x + half_w, self.y + config.SWORDSMAN_H
 
     def dash_y(self):
         return self.y

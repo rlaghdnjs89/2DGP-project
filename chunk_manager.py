@@ -5,7 +5,7 @@ import config
 import game_world
 from boss import Executor, Warden, Witch
 from midboss import BroomWitch
-from monster import Familiar, Goblin, Grunt, Mage
+from monster import Familiar, Goblin, Grunt, Mage, Swordsman
 from obstacle import (Boulder, EvolutionAltar, Ground, Platform, Rubble, StageGate, Wall, make_barricade, make_beam,
                       make_high_obstacle, make_low_obstacle, make_spikes)
 
@@ -16,6 +16,7 @@ Chunk = namedtuple('Chunk', 'length obstacles pits monsters platforms', defaults
 PATTERN_MONSTERS = {
     'grunt': (Grunt, 0),
     'goblin': (Goblin, 0),
+    'swordsman': (Swordsman, 0),
     'mage': (Mage, 0),
     'mage_high': (Mage, config.MAGE_PLATFORM_H),
     'bat': (Familiar, config.BAT_H),
@@ -80,7 +81,8 @@ BOSSES = (Warden, Witch, Executor)
 class ChunkManager:
     def __init__(self, player, dev_goal=None):
         """dev_goal이 None이 아니면 개발자 테스트다. 원석에서 시작해 강화를 고르고, 원석 다음에 나올 것을 고른다.
-        'run'이면 달리기 구간의 처음, 'midboss'면 중간 보스, 'midboss_end'면 버틸 시간이 거의 끝난 중간 보스, 'boss'면 보스 아레나다."""
+        'run'이면 달리기 구간의 처음, 'midboss'면 중간 보스, 'midboss_end'면 버틸 시간이 거의 끝난 중간 보스, 'boss'면 보스 아레나다.
+        'swordsman'이면 달리기 구간이지만 검사가 나오는 조각만 고른다."""
         self.player = player
         self.dev_goal = dev_goal
         self.objects = []
@@ -186,6 +188,9 @@ class ChunkManager:
         return min(1, self.run_time / config.STAGE_RUN_TIME)
 
     def pick_pattern(self):
+        if self.dev_goal == 'swordsman':
+            return random.choice([pattern for tier in config.PATTERNS.values() for pattern in tier
+                                  if any(kind == 'swordsman' for kind, _ in pattern) and pattern != self.last_chunk])
         tiers = next(tiers for start, tiers in reversed(config.STAGES[self.stage]['pattern_tiers']) if self.progress() >= start)
         return random.choice([pattern for tier in tiers for pattern in config.PATTERNS[tier] if pattern != self.last_chunk])
 
