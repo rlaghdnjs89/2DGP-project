@@ -20,7 +20,7 @@ JUMP_SPEED = 2 * JUMP_HEIGHT / TIME_TO_APEX
 FALL_GRAVITY_RATIO = 1.5
 AIR_JUMPS = 1
 INPUT_BUFFER = 0.12
-# R(상단 막기)이나 F(중단 막기)를 누른 순간부터 막는 자세를 유지하는 시간
+# R(상단 막기)이나 F(중단 막기)를 짧게 눌러도 막는 최소 시간. 누르고 있으면 뗄 때까지 막는다.
 GUARD_TIME = 0.3
 
 SLIDE_MAX_TIME = 1.0

@@ -254,8 +254,6 @@ class Swordsman(Monster):
         y = player.y + config.PLAYER_H * (1 if self.attack == 'high' else 0.6)
         effect = Effect('shield-block', player.x + config.PLAYER_W / 2, y, scale=SWORDSMAN_BLOCK_FX_SCALE, flip=player.x < self.x)
         game_world.add_object(effect, game_world.LAYER_EFFECT)
-        # 막자마자 막기 자세를 풀어 눌러 둔 반격 베기가 바로 나가게 한다.
-        player.change_state(player.run_state if player.on_ground else player.jump_state)
         self.x += config.SWORDSMAN_BLOCK_PUSH
         self.enter('stagger')
 
