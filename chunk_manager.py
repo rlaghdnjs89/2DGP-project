@@ -89,6 +89,7 @@ class ChunkManager:
         self.last_chunk = None
         self.stage = player.stage
         self.run_time = 0
+        self.last_camera_x = 0
         self.altar_placed = False
         # 중간 보스가 아직 안 나왔으면 'ahead', 나와서 평지를 잇는 중이면 'active', 지나갔으면 'done'이다.
         self.midboss = 'ahead'
@@ -227,7 +228,11 @@ class ChunkManager:
         # 아레나를 붙인 뒤 다음 스테이지의 관문을 지나기 전까지는 달린 시간을 세지 않는다.
         # 개발자 테스트에서 시작 원석에 멈춰 있는 동안과 중간 보스전 동안도 세지 않는다.
         if not self.player.boss and not self.player.midboss and not self.player.altar and self.player.stage == self.stage:
-            self.run_time += dt
+            if config.STAGES[self.stage]['manual_move']:
+                self.run_time += max(0, camera.base_x - self.last_camera_x) / self.player.run_speed()
+            else:
+                self.run_time += dt
+        self.last_camera_x = camera.base_x
         if self.end_x <= camera.x + config.SCREEN_W:
             if self.run_time < config.STAGE_RUN_TIME:
                 self.spawn_run_chunk()

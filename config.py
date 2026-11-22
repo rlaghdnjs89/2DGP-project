@@ -32,7 +32,8 @@ STAGES = (
     # pattern_tiers는 달린 비율이 앞 값을 넘으면 그 등급에서 조각을 고른다. 없으면 직접 설계한 군도를 쓴다.
     # pattern_gap은 조각과 조각 사이의 빈 거리(px, 최소와 최대)다. 줄이면 쉴 틈이 줄어든다.
     # cliff_run_up은 낭떠러지 앞 평지에 까는 조각의 등급이다. None이면 평지를 비워 둔다.
-    {'name': '무너지는 고성', 'gravity': 1.0, 'speed': 1.25, 'gold_rate': 1,
+    # manual_move가 True이면 자동 달리기 대신 A, D로 직접 좌우 이동한다.
+    {'name': '무너지는 고성', 'gravity': 1.0, 'speed': 1.25, 'gold_rate': 1, 'manual_move': False,
      'pattern_tiers': ((0, ('easy',)), (0.1, ('easy', 'castle')), (0.3, ('castle',)), (0.55, ('castle', 'castle_rush')), (0.8, ('castle_rush',))),
      'pattern_gap': (260, 340), 'cliff_run_up': 'run_up',
      'low': ('assets/map/low_crate_big.png', 'assets/map/low_rock_big.png'), 'low_size': (84, 76), 'high': 'assets/map/high_pillar.png',
@@ -40,7 +41,7 @@ STAGES = (
      'background': (('assets/bg/phase1_far.png', 0.1), ('assets/bg/phase1_near.png', 0.35)),
      'ground': 'assets/map/ground_phase1.png',
      'platform': 'assets/map/platform_phase1.png', 'platform_cap': 'assets/map/platform_cap_phase1.png', 'arena_platforms': ()},
-    {'name': '무중력 균열', 'gravity': 0.6, 'speed': 1.25, 'gold_rate': 1.5,
+    {'name': '무중력 균열', 'gravity': 0.6, 'speed': 1.25, 'gold_rate': 1.5, 'manual_move': False,
      'pattern_tiers': (), 'pattern_gap': (420, 600), 'cliff_run_up': None,
      'low': ('assets/map/low_crate.png', 'assets/map/low_rock.png'), 'low_size': (60, 60), 'high': 'assets/map/high_pillar.png',
      'gate': 'assets/map/gate.png',
@@ -49,7 +50,7 @@ STAGES = (
      'platform': 'assets/map/platform_phase2.png', 'platform_cap': 'assets/map/platform_cap_phase2.png',
      # 아레나 시작 기준 (왼쪽, 오른쪽, 지면 위 높이). 카메라가 멈추면 화면 150~370px, 480~720px에 놓인다.
      'arena_platforms': ((375, 595, 130), (705, 945, 250))},
-    {'name': '폭주하는 심연', 'gravity': 1.0, 'speed': 1.75, 'gold_rate': 2,
+    {'name': '폭주하는 심연', 'gravity': 1.0, 'speed': 1.75, 'gold_rate': 2, 'manual_move': False,
      'pattern_tiers': ((0, ('normal',)), (0.3, ('normal', 'hard')), (0.65, ('hard',))),
      'pattern_gap': (420, 600), 'cliff_run_up': None,
      'low': ('assets/map/low_crate_phase3.png', 'assets/map/low_rock_phase3.png'), 'low_size': (60, 60), 'high': 'assets/map/high_pillar_phase3.png',

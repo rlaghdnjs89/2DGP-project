@@ -133,7 +133,7 @@ class Rubble(Obstacle):
         if self.landed():
             return
         if self.fall_time is None:
-            if self.left - self.player.x > self.player.speed() * config.RUBBLE_TRIGGER_TIME:
+            if self.left - self.player.x > self.player.run_speed() * config.RUBBLE_TRIGGER_TIME:
                 return
             self.fall_time = 0
         self.fall_time = min(config.RUBBLE_FALL_TIME, self.fall_time + dt)
@@ -195,7 +195,7 @@ class Wall:
             self.flight_time += dt
             return
         gap = self.x - (self.player.x + config.PLAYER_W / 2)
-        if not self.sealed and not self.bullet_time_started and gap <= self.player.speed() * config.WALL_ENTRY_TIME:
+        if not self.sealed and not self.bullet_time_started and gap <= self.player.run_speed() * config.WALL_ENTRY_TIME:
             self.bullet_time_started = True
             self.player.enter_bullet_time(self)
 
@@ -231,7 +231,7 @@ class Wall:
 
     def draw_warning(self):
         gap = self.x - self.player.x
-        if self.player.boss or self.player.bullet_target or not 0 < gap <= self.player.speed() * config.WALL_WARNING_TIME:
+        if self.player.boss or self.player.bullet_target or not 0 < gap <= self.player.run_speed() * config.WALL_WARNING_TIME:
             return
         if self.sealed:
             draw_text(WARNING_SIZE, config.SCREEN_W - 20, config.SCREEN_H * 0.62, '봉인된 장벽! 보스를 베어라', WARNING_COLOR, align=1)

@@ -730,6 +730,8 @@ class Player:
             if self.facing > 0:
                 return self.boss.arena_right() - half_w - config.BOSS_CONTACT_GAP
             return self.camera.base_x + half_w
+        if self.facing < 0:
+            return self.camera.base_x + config.PLAYER_W / 2
         if self.altar:
             return self.altar.stop_x()
         if self.next_wall:
@@ -982,6 +984,9 @@ class Player:
         elif self.bullet_target:
             # 보스 뒤에서 쓰러뜨려 장벽 코앞에서 불릿 타임이 시작돼도 입력할 시간이 다 남도록 불릿 타임 동안에는 장벽에 닿지 않는다 (CT-6).
             self.x = min(self.x, self.bullet_target.x - config.PLAYER_W / 2 - config.BOSS_CONTACT_GAP)
+        elif self.is_manual_move():
+            # 카메라는 뒤로 되감지 않으므로 화면 왼쪽 끝 밖으로는 나가지 못하게 막는다.
+            self.x = max(self.camera.base_x + config.PLAYER_W / 2, self.x)
         # 다음 충돌 처리에서 지면에 닿으면 다시 True가 된다.
         self.on_ground = False
 
@@ -1020,17 +1025,25 @@ class Player:
                 return
 
     def update_facing(self):
-        """보스전에서 움직이는 동안에는 가는 쪽을, 멈추면 보스 쪽을 본다. 돌진 중에는 처음 노린 쪽을 그대로 본다."""
-        if not self.boss or self.state in (self.dash_state, self.pierce_state):
+        """보스전이나 직접 이동 스테이지에서 보는 방향을 맞춘다. 돌진 중에는 처음 노린 쪽을 그대로 본다."""
+        if self.state in (self.dash_state, self.pierce_state):
             return
-        move = self.speed()
-        if move == 0 and self.on_boss_head:
-            # 머리 위에서 키를 떼면 보스 중심에서 먼 쪽으로 미끄러져 내려온다.
-            move = self.x - self.boss.x
-        if move:
-            self.facing = 1 if move > 0 else -1
-        elif self.x != self.boss.x:
-            self.facing = 1 if self.boss.x > self.x else -1
+        if self.boss:
+            move = self.speed()
+            if move == 0 and self.on_boss_head:
+                # 머리 위에서 키를 떼면 보스 중심에서 먼 쪽으로 미끄러져 내려온다.
+                move = self.x - self.boss.x
+            if move:
+                self.facing = 1 if move > 0 else -1
+            elif self.x != self.boss.x:
+                self.facing = 1 if self.boss.x > self.x else -1
+        elif self.is_manual_move():
+            if self.altar or self.bullet_target:
+                self.facing = 1
+            else:
+                move = self.speed()
+                if move:
+                    self.facing = 1 if move > 0 else -1
 
     def stay_in_arena(self, dt):
         """보스전에서 화면과 장벽 안에 머물고 보스 몸통을 뚫지 못한다. 보스 머리보다 높이 뛰면 위로 넘어갈 수 있다."""
@@ -1111,6 +1124,12 @@ class Player:
     def camera_locked(self):
         return self.boss is not None or self.state is self.cut_state
 
+    def is_manual_move(self):
+        return config.STAGES[self.stage]['manual_move']
+
+    def run_speed(self):
+        return config.SCROLL_SPEED * config.STAGES[self.stage]['speed']
+
     def speed(self):
         # 절단과 마무리 베기 중에는 제자리에 선다.
         if self.state is self.cut_state or self.state is self.finish_state:
@@ -1119,8 +1138,16 @@ class Player:
             if self.state is self.hit_state or self.state is self.dive_state:
                 return 0
             return self.held_axis(MOVE_KEYS) * config.BOSS_FIGHT_MOVE_SPEED
-        run_speed = config.SCROLL_SPEED * config.STAGES[self.stage]['speed']
-        return run_speed * self.altar.speed_ratio() if self.altar else run_speed
+        run_speed = self.run_speed()
+        if self.altar:
+            return run_speed * self.altar.speed_ratio()
+        if self.bullet_target:
+            return run_speed
+        if self.is_manual_move():
+            if self.state is self.hit_state or self.state is self.dive_state:
+                return 0
+            return self.held_axis(MOVE_KEYS) * run_speed
+        return run_speed
 
     def play_hit_feedback(self, monster, by_dash, perfect=False):
         y = monster.dash_y() + config.PLAYER_H / 2
@@ -1168,6 +1195,7 @@ class Player:
 
     def enter_stage(self, stage):
         self.stage = stage
+        self.facing = 1
         self.art = PlayerArt(stage)
         record.data['best_stage'] = max(record.data['best_stage'], stage + 1)
         self.invincible_timer = max(self.invincible_timer, config.STAGE_INVINCIBLE_TIME)

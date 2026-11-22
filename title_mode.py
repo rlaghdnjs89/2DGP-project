@@ -30,7 +30,7 @@ DEV_BUTTON_W = 220
 DEV_BUTTON_H = 56
 DEV_BUTTON_GAP = 250
 DEV_RESET_W = 300
-HELP = 'W 점프 (공중에서 2단)   S 슬라이딩   SPACE 일섬   좌클릭 베기   A D 보스전 이동   F 강화   ESC 일시 정지'
+HELP = 'W 점프 (공중에서 2단)   S 슬라이딩   SPACE 일섬   좌클릭 베기   A D 이동   F 강화   ESC 일시 정지'
 
 camera = None
 time = 0
