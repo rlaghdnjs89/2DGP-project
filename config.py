@@ -36,7 +36,8 @@ STAGES = (
     # spawn_monsters, spawn_boss가 False이면 해당 스테이지에서 일반 몬스터나 보스를 소환하지 않는다.
     {'name': '무너지는 고성', 'gravity': 1.0, 'speed': 1.25, 'gold_rate': 1, 'manual_move': False,
      'spawn_monsters': False, 'spawn_boss': False,
-     'pattern_tiers': ((0, ('easy',)), (0.1, ('easy', 'castle')), (0.3, ('castle',)), (0.55, ('castle', 'castle_rush')), (0.8, ('castle_rush',))),
+     # 장애물은 매복(AMBUSH_PROGRESS 0.5) 전까지만 깔고, 매복 뒤는 castle_rush로 넘긴다.
+     'pattern_tiers': ((0, ('easy',)), (0.1, ('easy', 'castle')), (0.3, ('castle',)), (0.5, ('castle_rush',))),
      'pattern_gap': (260, 340), 'cliff_run_up': None,
      'low': ('assets/map/low_crate_big.png', 'assets/map/low_rock_big.png'), 'low_size': (84, 76), 'high': 'assets/map/high_pillar.png',
      'gate': 'assets/map/gate.png',
@@ -503,7 +504,6 @@ PENDULUM_LENGTH = 490
 PENDULUM_SWING_DEG = 32
 PENDULUM_PERIOD = 1.6
 
-
 # 1단 점프 체공 거리는 약 250px, 2단 점프는 약 440px다.
 PIT_W_SHORT = 160
 PIT_W_LONG = 360
@@ -558,18 +558,43 @@ ISLAND_CHUNKS = {
 # boulder는 적어 둔 x보다 약 235px 앞에서, goblin은 약 200px 앞에서 만난다. 조각의 첫 요소로 쓸 때는 x를 그만큼 띄워
 # 앞 조각의 pillar, beam 바로 뒤에서 만나지 않게 한다. boulder가 굴러오는 길에는 구덩이나 다른 장애물을 두지 않는다.
 # barricade는 연달아 넘을 수 없으므로 조각의 마지막 요소로 두지 않는다.
+# axe는 축(x + 35)을 지나는 순간 슬라이딩 중이어야 하고, 점프하면 사슬에 걸린다. 앞뒤 120px 안에는 다른 장애물을 두지 않는다.
+# 슬라이딩은 최대 1초라 portcullis, axe를 400px 안에 둘을 이어 두면 한 번 일어섰다가 다시 슬라이딩해야 한다.
 PATTERNS = {
-    # 스테이지 1의 도입. 구덩이 없이 평지로 이어지고, 빈 조각과 검사 한 명을 번갈아 만난다.
+    # 스테이지 1의 도입. 구덩이 없이 평지로 이어진다. 입력 둘, 1~1.5초 간격으로 조각마다 장애물 하나를 익힌다.
     'easy': (
         (),
         (('swordsman', 0),),
+        (('rock', 0), ('rock', 400)),
+        (('pillar', 0), ('rock', 440)),
+        (('spikes', 0), ('rock', 460)),
+        (('beam', 0), ('rock', 620)),
+        (('barricade', 0), ('rock', 560)),
+        (('rubble', 0), ('rubble', 440)),
+        (('rock', 0), ('boulder', 700)),
+        (('portcullis', 0), ('rock', 480)),
+        (('rock', 0), ('portcullis', 420)),
+        (('axe', 0), ('rock', 480)),
+        (('rock', 0), ('axe', 440)),
     ),
-    # 스테이지 1의 중반.
+    # 스테이지 1의 중반(매복 전까지). 입력 셋에서 넷, 0.7~0.9초 간격으로 점프와 슬라이딩을 번갈아 요구한다.
     'castle': (
         (),
         (('swordsman', 0),),
+        (('rock', 0), ('spikes', 320), ('rock', 680)),
+        (('rock', 0), ('pillar', 280), ('rock', 560), ('pillar', 820)),
+        (('portcullis', 0), ('rock', 320), ('axe', 660)),
+        (('axe', 0), ('spikes', 340), ('portcullis', 740)),
+        (('rubble', 0), ('pillar', 280), ('rock', 580)),
+        (('barricade', 0), ('axe', 520), ('rock', 860)),
+        (('beam', 0), ('rock', 440), ('portcullis', 760)),
+        (('spikes', 0), ('spikes', 310), ('pillar', 620), ('rock', 980)),
+        (('rock', 0), ('rock', 280), ('boulder', 720)),
+        (('portcullis', 0), ('portcullis', 300), ('rock', 620)),
+        (('axe', 0), ('axe', 340), ('rock', 700)),
+        (('rubble', 0), ('axe', 360), ('rubble', 700)),
     ),
-    # 스테이지 1의 후반.
+    # 스테이지 1의 후반(매복 뒤). 장애물은 아직 두지 않았다.
     'castle_rush': (
         (),
         (('swordsman', 0),),
