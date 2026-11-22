@@ -433,8 +433,6 @@ class Warden(Boss):
             self.enter('strike', self.smash['hits'][0]['t'])
         elif self.state == 'strike':
             self.slam()
-            if self.raging:
-                self.drop_rocks()
             self.enter('recover', config.BOSS_RECOVER_TIME)
         elif self.state == 'wave_windup':
             self.send_wave()
@@ -444,13 +442,6 @@ class Warden(Boss):
             self.enter('wave_recover', config.BOSS_WAVE_RECOVER)
         else:
             self.enter('walk')
-
-    def drop_rocks(self):
-        player_x = self.player.x
-        for x in (player_x - config.ROCK_SPREAD, player_x, player_x + config.ROCK_SPREAD):
-            self.add_hazard(GroundHazard(self, x, config.ROCK_W, config.ROCK_H, config.ROCK_WARNING_TIME))
-            effect = Effect('boulder', x - config.ROCK_ARC_X * config.SPRITE_SCALE, self.y)
-            game_world.add_object(effect, game_world.LAYER_EFFECT)
 
     def send_wave(self):
         self.player.camera.shake(config.BOSS_BLOCK_SHAKE_TIME, config.BOSS_BLOCK_SHAKE_AMP)
