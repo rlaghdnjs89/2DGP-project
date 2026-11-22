@@ -498,11 +498,13 @@ PORTCULLIS_SHAKE_AMP = 6
 # 천장에 매달린 진자 도끼. 남은 거리로 흔들림을 정해 플레이어가 닿는 순간 날이 가장 낮게(pillar와 같은 70) 지나간다.
 # 날은 W×H 상자, LENGTH는 축에서 날 중심까지다. 그림(tools/make_castle_obstacle_art.py)은 축에서 날 아래 끝까지 LENGTH + H/2로 조립한다.
 # SWING_DEG만큼 기울면 날 아래 끝이 서 있는 머리보다 높아져, 맞는 때는 지나가는 순간뿐이다. 사슬에 닿아도 맞으므로 뛰어넘을 수 없다.
+# 축은 화면 위 바깥에 두어 사슬이 화면 밖에서 내려오게 한다. 화면 안에 두면 사슬 끝이 하늘에 떠 보인다.
+# SWING_DEG는 날이 좌우로 약 260px 휩쓸게 맞춘 값이다.
 PENDULUM_W = 88
 PENDULUM_H = 70
-PENDULUM_PIVOT_Y = SCREEN_H - 10
-PENDULUM_LENGTH = 485
-PENDULUM_SWING_DEG = 32
+PENDULUM_PIVOT_Y = SCREEN_H + 60
+PENDULUM_LENGTH = 555
+PENDULUM_SWING_DEG = 28
 PENDULUM_PERIOD = 1.6
 
 # 1단 점프 체공 거리는 약 250px, 2단 점프는 약 440px다.

@@ -14,9 +14,10 @@ SRC = os.path.join(TOOLS, 'map_src', 'stage1')
 OUT = os.path.join(TOOLS, '..', 'assets', 'map')
 # 바닥 위 70에서 화면 꼭대기(720)까지를 원본 픽셀(게임의 절반)로 잰 높이
 CEILING_H = 265
-# 진자 도끼 그림의 가운데 줄이 축이다. 날 아래 끝은 축에서 260줄(게임에서 520) 아래다.
-PENDULUM_PIVOT = 262
-PENDULUM_DROP = 260
+# 진자 도끼 그림의 가운데 줄이 축이다. 날 아래 끝은 축에서 295줄(게임에서 590) 아래다.
+# config의 PENDULUM_PIVOT_Y(780)에서 바닥 위 70(190)까지의 거리이고, 축은 화면 위 바깥에 있다.
+PENDULUM_PIVOT = 297
+PENDULUM_DROP = 295
 
 
 def load(name):
