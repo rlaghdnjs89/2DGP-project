@@ -61,6 +61,7 @@ BANNER_HOLD_TIME = 1.0
 BANNER_SHRINK_TIME = 0.5
 # 픽셀 폰트가 깨지지 않는 크기만 거쳐 줄어든다.
 BANNER_SIZES = (60, 48, 36, 24)
+AMBUSH_HELP = 'W/R 위 막기   S/F 가운데 막기   A D 이동'
 
 fonts = {}
 
@@ -218,6 +219,10 @@ class HUD:
         if ambush.in_standoff():
             draw_text(BOSS_INTRO_SIZE, x, config.SCREEN_H * 0.66, '포위당했다!', BOSS_INTRO_COLOR, align=0.5)
             draw_text(BOSS_NAME_SIZE, x, config.SCREEN_H * 0.58, 'A, D로 움직이며 양옆의 검사를 모두 처치하라', align=0.5)
+        if ambush.state not in ('intro', 'fight'):
+            return
+        # 매복에서는 W/S가 점프·슬라이딩 대신 막기가 되므로 아래 검은 띠 오른쪽에 알려 준다.
+        draw_text(DASH_SIZE, config.SCREEN_W - MARGIN, MARGIN + DASH_SIZE / 2, AMBUSH_HELP, GOLD_COLOR, align=1)
         if ambush.state != 'fight':
             return
         total = len(ambush.enemies)
