@@ -18,6 +18,8 @@ ANIMATION_FPS = {'run': 16, 'idle': 6, 'rise': 8, 'fall': 8, 'slide': 10, 'slash
 OTHER_BUTTON = {SDL_BUTTON_LEFT: SDL_BUTTON_RIGHT, SDL_BUTTON_RIGHT: SDL_BUTTON_LEFT}
 MOVE_KEYS = {SDLK_a: -1, SDLK_d: 1}
 GUARD_KEYS = {SDLK_r: 'high', SDLK_f: 'mid'}
+# 검사 매복에서는 점프와 슬라이딩 대신 W가 위 막기(R), S가 가운데 막기(F)가 된다.
+AMBUSH_GUARD_KEYS = {**GUARD_KEYS, SDLK_w: 'high', SDLK_s: 'mid'}
 ULTIMATES = ('fire3', 'ice3', 'bolt3')
 # 연달아 벨 때 차례로 나오는 기본 베기 동작
 SLASH_COMBO = ('slash', 'charge', 'cut')
@@ -785,6 +787,8 @@ class Player:
 
     def end_ambush(self):
         self.ambush = None
+        # 매복 중에 누른 W/S를 매복이 끝난 뒤에 떼면 막기 키로 지워지지 않으므로 여기서 비운다.
+        self.held_guard.clear()
         self.facing = 1
 
     def in_ambush_cutscene(self):
@@ -885,12 +889,13 @@ class Player:
             else:
                 self.held_move.discard(event.key)
             return
-        if event.type in (SDL_KEYDOWN, SDL_KEYUP) and event.key in GUARD_KEYS:
+        guard_keys = AMBUSH_GUARD_KEYS if self.ambush else GUARD_KEYS
+        if event.type in (SDL_KEYDOWN, SDL_KEYUP) and event.key in guard_keys:
             # 원석이나 불릿 타임 중에 뗀 키도 눌린 채로 남지 않게 항상 기록한다.
             if event.type == SDL_KEYDOWN:
-                self.held_guard.add(GUARD_KEYS[event.key])
+                self.held_guard.add(guard_keys[event.key])
             else:
-                self.held_guard.discard(GUARD_KEYS[event.key])
+                self.held_guard.discard(guard_keys[event.key])
         if event.type == SDL_MOUSEMOTION:
             # 비행이 시작되는 순간부터 커서를 따라가도록 항상 기록한다. 원석의 버튼도 이 이벤트를 쓰므로 아래로 그대로 넘긴다.
             self.mouse = mouse_pos(event)
@@ -915,7 +920,9 @@ class Player:
             elif event.type == SDL_KEYUP and event.key == SDLK_s:
                 self.s_held = False
             return
-        if event.type == SDL_KEYDOWN and event.key == SDLK_w:
+        if event.type == SDL_KEYDOWN and event.key in guard_keys:
+            self.use_guard(guard_keys[event.key])
+        elif event.type == SDL_KEYDOWN and event.key == SDLK_w:
             self.jump_buffer = config.INPUT_BUFFER
         elif event.type == SDL_KEYDOWN and event.key == SDLK_s:
             self.s_held = True
@@ -934,8 +941,6 @@ class Player:
             self.use_flurry()
         elif event.type == SDL_KEYDOWN and event.key == SDLK_e:
             self.use_pierce()
-        elif event.type == SDL_KEYDOWN and event.key in GUARD_KEYS:
-            self.use_guard(GUARD_KEYS[event.key])
 
     def freeze(self, time):
         self.hit_stop = max(self.hit_stop, time)
