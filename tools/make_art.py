@@ -1072,6 +1072,70 @@ def make_castle_obstacles():
     save(make_rubble(), 'map/rubble.png')
 
 
+def make_portcullis():
+    """성문의 내리닫이 쇠창살. 아래로 난 창살 끝이 떨어지는 쪽을 알려 준다. 열려 있을 때는 아래 끝만 화면에 보인다."""
+    w, h = 50, 265
+    img = new_frame(w, h)
+    iron, iron_light, iron_dark, rivet = hex_color('565a68'), hex_color('8d92a6'), hex_color('3a3d4a'), hex_color('2a2238')
+    bars = (3, 13, 23, 33, 43)
+    for x in bars:
+        rect(img, x, 0, x + 5, h - 9, iron)
+        rect(img, x, 0, x + 2, h - 9, iron_light)
+        rect(img, x + 4, 0, x + 5, h - 9, iron_dark)
+        polygon(img, [(x - 0.5, h - 9), (x + 5.5, h - 9), (x + 2.5, h - 1)], iron_light)
+        polygon(img, [(x + 2.5, h - 9), (x + 5.5, h - 9), (x + 2.5, h - 1)], iron)
+    for y in range(h - 34, 0, -38):
+        rect(img, 1, y, w - 1, y + 5, iron)
+        rect(img, 1, y, w - 1, y + 1, iron_light)
+        rect(img, 1, y + 4, w - 1, y + 5, iron_dark)
+        for x in bars:
+            rect(img, x + 1, y + 2, x + 4, y + 4, rivet)
+    return outlined(img, hex_color('1a1020'))
+
+
+def make_pendulum():
+    """천장 축에 사슬로 매달린 반달 도끼날. 그림 가운데가 축이라 게임에서 가운데를 기준으로 돌려 흔든다.
+    축에서 날 중심까지는 config.PENDULUM_LENGTH(490)의 절반이고, 날은 PENDULUM_W×H(70×60)의 절반 크기다."""
+    w, length, blade_w, blade_h = 40, 245, 35, 30
+    pivot = length + blade_h // 2 + 2
+    img = new_frame(w, pivot * 2)
+    cx = w / 2
+    iron, iron_light, iron_dark = hex_color('565a68'), hex_color('8d92a6'), hex_color('2a2238')
+    steel, edge, shade = hex_color('9aa0b4'), hex_color('dfe4f2'), hex_color('6b7086')
+    blade_top = pivot + length - blade_h // 2
+    # 날 안쪽 오목한 곳의 가장 낮은 점. 사슬이 여기에 물린다.
+    socket_y = blade_top + 13
+    for y in range(pivot, socket_y - 2, 8):
+        capsule(img, (cx, y), (cx, y + 5), 2.4, 2.4, iron if ((y - pivot) // 8) % 2 else iron_light)
+        disc(img, cx, y + 2.5, 1.0, iron_dark)
+    disc(img, cx, pivot, 5, iron)
+    disc(img, cx, pivot, 2.5, iron_dark)
+
+    def crescent(rx, ry):
+        """양 끝이 위로 솟은 초승달. 바깥 호를 왼쪽에서 오른쪽으로 돌고 안쪽 호로 돌아온다."""
+        arc_top = blade_top + 8
+        outer = [(cx + rx * math.cos(math.radians(a)), arc_top + ry * math.sin(math.radians(a))) for a in range(180, -1, -10)]
+        inner = [(cx + 11 * math.cos(math.radians(a)), arc_top + (socket_y - arc_top) * math.sin(math.radians(a))) for a in range(10, 171, 10)]
+        return [(cx - rx, blade_top)] + outer + [(cx + rx, blade_top)] + inner
+
+    polygon(img, crescent(blade_w / 2, blade_h - 8), edge)
+    polygon(img, crescent(blade_w / 2 - 2, blade_h - 11), steel)
+    px = img.load()
+    for y in range(blade_top, img.height):
+        for x in range(int(cx), w):
+            if px[x, y] == steel:
+                px[x, y] = shade
+    rect(img, cx - 3, socket_y - 5, cx + 3, socket_y + 2, iron)
+    rect(img, cx - 3, socket_y - 5, cx - 1, socket_y + 2, iron_light)
+    return outlined(img, hex_color('1a1020'))
+
+
+def make_castle_traps():
+    """스테이지 1에서 다가가면 움직이는 함정."""
+    save(make_portcullis(), 'map/portcullis.png')
+    save(make_pendulum(), 'map/pendulum.png')
+
+
 def make_pillar():
     w, h = 75, 265
     img = new_frame(w, h)
@@ -1335,6 +1399,7 @@ if __name__ == '__main__':
     make_platforms()
     make_obstacles()
     make_castle_obstacles()
+    make_castle_traps()
     make_gate()
     make_altar()
     make_coin()

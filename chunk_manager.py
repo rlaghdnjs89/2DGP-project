@@ -6,8 +6,8 @@ import game_world
 from boss import Executor, Warden, Witch
 from midboss import BroomWitch
 from monster import Familiar, Goblin, Grunt, Mage, Swordsman, SwordsmanAmbush
-from obstacle import (Boulder, EvolutionAltar, Ground, Platform, Rubble, StageGate, Wall, make_barricade, make_beam,
-                      make_high_obstacle, make_low_obstacle, make_spikes)
+from obstacle import (Boulder, EvolutionAltar, Ground, Pendulum, Platform, Portcullis, Rubble, StageGate, Wall, make_barricade,
+                      make_beam, make_high_obstacle, make_low_obstacle, make_spikes)
 
 Chunk = namedtuple('Chunk', 'length obstacles pits monsters platforms', defaults=((), (), (), ()))
 
@@ -31,6 +31,8 @@ PATTERN_OBSTACLES = {
     'beam': (make_beam, config.BEAM_W),
     'boulder': (Boulder, config.BOULDER_SIZE),
     'rubble': (Rubble, config.RUBBLE_W),
+    'portcullis': (Portcullis, config.PORTCULLIS_W),
+    'axe': (Pendulum, config.PENDULUM_W),
 }
 PATTERN_PITS = {'pit': config.PIT_W_SHORT, 'pit_long': config.PIT_W_LONG}
 
@@ -132,7 +134,9 @@ class ChunkManager:
     def add_obstacle(self, obstacle):
         self.objects.append(obstacle)
         game_world.add_object(obstacle, game_world.LAYER_MAP)
-        game_world.add_collision_pair('player:obstacle', None, obstacle)
+        # 진자 도끼는 기울어진 사슬까지 스스로 판정하므로 사각형 충돌 그룹에 넣지 않는다.
+        if not isinstance(obstacle, Pendulum):
+            game_world.add_collision_pair('player:obstacle', None, obstacle)
 
     def add_monster(self, monster):
         self.objects.append(monster)

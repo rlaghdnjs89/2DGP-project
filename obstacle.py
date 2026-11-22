@@ -17,6 +17,11 @@ BARRICADE_IMAGE = 'assets/map/barricade.png'
 BEAM_IMAGE = 'assets/map/beam.png'
 BOULDER_IMAGE = 'assets/map/boulder.png'
 RUBBLE_IMAGE = 'assets/map/rubble.png'
+PORTCULLIS_IMAGE = 'assets/map/portcullis.png'
+PENDULUM_IMAGE = 'assets/map/pendulum.png'
+PORTCULLIS_RATTLE_SPEED = 60
+# 사슬 판정은 축에서 날 윗변까지 이 간격으로 찍은 점이 플레이어 상자 안에 드는지로 본다.
+PENDULUM_CHAIN_STEP = 10
 WALL_TOP_IMAGE = 'assets/map/wall_top.png'
 WALL_BOTTOM_IMAGE = 'assets/map/wall_bottom.png'
 WALL_BREAK_IMAGE = 'assets/map/wall_break.png'
@@ -150,6 +155,82 @@ class Rubble(Obstacle):
             draw_rectangle(self.left - camera.x, bottom, self.right - camera.x, bottom + config.RUBBLE_WARNING_H,
                            *config.BOSS_STRIKE_WARNING_COLOR, 255, True)
         super().draw(camera)
+
+
+class Portcullis(Obstacle):
+    def __init__(self, left, stage, player):
+        bottom = config.GROUND_TOP + config.PORTCULLIS_OPEN_CLEARANCE
+        super().__init__(left, bottom, config.PORTCULLIS_W, config.SCREEN_H - bottom, PORTCULLIS_IMAGE)
+        self.player = player
+        # 떨리기 시작한 뒤 흐른 시간. 아직 열려 있으면 None이다.
+        self.time = None
+
+    def update(self, dt):
+        end = config.PORTCULLIS_RATTLE_TIME + config.PORTCULLIS_DROP_TIME
+        if self.time is None:
+            if self.left - self.player.x > self.player.run_speed() * config.PORTCULLIS_TRIGGER_TIME:
+                return
+            self.time = 0
+        if self.time >= end:
+            return
+        self.time = min(end, self.time + dt)
+        ratio = max(0, self.time - config.PORTCULLIS_RATTLE_TIME) / config.PORTCULLIS_DROP_TIME
+        drop = config.PORTCULLIS_OPEN_CLEARANCE - config.HIGH_OBSTACLE_CLEARANCE
+        # 윗변(self.top)은 천장에 둔 채 아래 끝만 내려 판정이 화면 위까지 이어지게 한다.
+        self.bottom = config.GROUND_TOP + config.PORTCULLIS_OPEN_CLEARANCE - drop * ratio * ratio
+        if self.time >= end:
+            self.player.camera.shake(config.PORTCULLIS_SHAKE_TIME, config.PORTCULLIS_SHAKE_AMP)
+
+    def draw(self, camera):
+        offset = 0
+        if self.time is not None and self.time < config.PORTCULLIS_RATTLE_TIME:
+            offset = config.PORTCULLIS_RATTLE_AMP * math.sin(self.time * PORTCULLIS_RATTLE_SPEED)
+        scale = config.SPRITE_SCALE
+        self.image.draw_to_origin(self.left + offset - camera.x, self.bottom - camera.y, self.image.w * scale, self.image.h * scale)
+
+
+class Pendulum:
+    def __init__(self, left, stage, player):
+        self.pivot_x = left + config.PENDULUM_W / 2
+        self.player = player
+        self.image = get_image(PENDULUM_IMAGE)
+        self.angle = 0
+
+    def blade_center(self):
+        return (self.pivot_x + config.PENDULUM_LENGTH * math.sin(self.angle),
+                config.PENDULUM_PIVOT_Y - config.PENDULUM_LENGTH * math.cos(self.angle))
+
+    def update(self, dt):
+        # 시간이 아니라 플레이어가 축에 닿기까지 남은 시간으로 각도를 정해, 언제 만나도 0도(가장 낮은 곳)에서 만난다.
+        # 남은 시간이 양수일 때 날은 오른쪽에 있다가 플레이어 쪽으로 휘둘러 온다.
+        remain = (self.pivot_x - self.player.x) / self.player.run_speed()
+        self.angle = math.radians(config.PENDULUM_SWING_DEG) * math.sin(2 * math.pi * remain / config.PENDULUM_PERIOD)
+        if self.hits(self.player.get_bb()):
+            self.player.take_damage()
+
+    def hits(self, bb):
+        left, bottom, right, top = bb
+        x, y = self.blade_center()
+        half_w, half_h = config.PENDULUM_W / 2, config.PENDULUM_H / 2
+        if x - half_w <= right and left <= x + half_w and y - half_h <= top and bottom <= y + half_h:
+            return True
+        dx, dy = math.sin(self.angle), -math.cos(self.angle)
+        for d in range(0, int(config.PENDULUM_LENGTH - half_h), PENDULUM_CHAIN_STEP):
+            px, py = self.pivot_x + dx * d, config.PENDULUM_PIVOT_Y + dy * d
+            if left <= px <= right and bottom <= py <= top:
+                return True
+        return False
+
+    def draw(self, camera):
+        # 그림의 가운데가 축이라 가운데를 기준으로 돌리면 축에 매달린 채 흔들린다.
+        scale = config.SPRITE_SCALE
+        self.image.composite_draw(self.angle, '', self.pivot_x - camera.x, config.PENDULUM_PIVOT_Y - camera.y,
+                                  self.image.w * scale, self.image.h * scale)
+
+    def get_bb(self):
+        # 판정은 update에서 사슬까지 직접 하므로 이 상자는 화면 밖으로 나간 것을 지울 때만 쓴다. 흔들리는 폭 전체다.
+        reach = config.PENDULUM_LENGTH * math.sin(math.radians(config.PENDULUM_SWING_DEG)) + config.PENDULUM_W / 2
+        return self.pivot_x - reach, config.GROUND_TOP, self.pivot_x + reach, config.SCREEN_H
 
 
 class StageGate:

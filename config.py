@@ -483,6 +483,26 @@ RUBBLE_FALL_TIME = 0.45
 RUBBLE_WARNING_H = 8
 RUBBLE_SHAKE_TIME = 0.15
 RUBBLE_SHAKE_AMP = 5
+# 내리닫이 쇠창살문. 열려 있을 때 아래 끝(470)은 2단 점프 머리 높이(약 400)보다 높아 닿지 않는다.
+# 플레이어가 TRIGGER_TIME초 거리 안에 오면 RATTLE_TIME초 떨린 뒤 DROP_TIME초 만에 떨어져 pillar처럼 슬라이딩 틈만 남긴다.
+PORTCULLIS_W = 100
+PORTCULLIS_OPEN_CLEARANCE = 470
+PORTCULLIS_TRIGGER_TIME = 0.9
+PORTCULLIS_RATTLE_TIME = 0.2
+PORTCULLIS_DROP_TIME = 0.25
+PORTCULLIS_RATTLE_AMP = 3
+PORTCULLIS_SHAKE_TIME = 0.12
+PORTCULLIS_SHAKE_AMP = 6
+# 천장에 매달린 진자 도끼. 남은 거리로 흔들림을 정해 플레이어가 닿는 순간 날이 가장 낮게(pillar와 같은 70) 지나간다.
+# 날은 W×H 상자, LENGTH는 축에서 날 중심까지다. 그림(tools/make_art.py의 make_pendulum)도 이 길이에 맞춰 그린다.
+# SWING_DEG만큼 기울면 날 아래 끝이 서 있는 머리보다 높아져, 맞는 때는 지나가는 순간뿐이다. 사슬에 닿아도 맞으므로 뛰어넘을 수 없다.
+PENDULUM_W = 70
+PENDULUM_H = 60
+PENDULUM_PIVOT_Y = SCREEN_H - 10
+PENDULUM_LENGTH = 490
+PENDULUM_SWING_DEG = 32
+PENDULUM_PERIOD = 1.6
+
 
 # 1단 점프 체공 거리는 약 250px, 2단 점프는 약 440px다.
 PIT_W_SHORT = 160
@@ -530,6 +550,8 @@ ISLAND_CHUNKS = {
 #   spikes: 가시 바닥, 길게 점프      barricade: 방책, 2단 점프
 #   beam: 매달린 통나무, 긴 슬라이딩  boulder: 굴러오는 바위, 점프
 #   rubble: 천장에서 떨어지는 낙석, 땅에 박힌 뒤 점프
+#   portcullis: 다가가면 떨어지는 쇠창살문, 슬라이딩
+#   axe: 닿는 순간 가장 낮게 지나가는 진자 도끼, 슬라이딩
 # 속도 400px/s에서 100px은 0.25초다. 1단 점프는 체공 0.64초(254px), 2단 점프는 약 1.1초(440px)다.
 # 만들 때 지킬 것: 슬라이딩 중에는 공격할 수 없으므로 pillar, beam 바로 뒤에 grunt, goblin을 두면 피할 수 없다.
 # 천장까지 막는 pillar 앞에 mage_high 발판을 두면 발판에 착지했을 때 넘을 수 없다. 고블린은 스테이지 속도와 상관없이 650px/s로 달린다.
