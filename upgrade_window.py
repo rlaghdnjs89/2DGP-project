@@ -36,7 +36,8 @@ UPGRADE_FX_SPEED = 1.5
 TAB_Y = PANEL_TOP - 32
 TAB_W = 110
 TAB_H = 40
-TAB_X = (760, 880)
+# 제목 '진화의 허수아비'(x 552~730)와 겹치지 않게 그 오른쪽에 둔다.
+TAB_X = (800, 920)
 COLUMNS = ('sword', 'move', 'fire', 'ice', 'bolt')
 NODE_W = 90
 NODE_H = 64
@@ -180,7 +181,7 @@ class SkillNode:
 
 
 class UpgradeWindow:
-    """진화의 원석 앞에서 F로 여는 강화 창. 여는 동안 세계는 멈추고 이펙트만 움직인다."""
+    """진화의 허수아비 앞에서 F로 여는 강화 창. 여는 동안 세계는 멈추고 이펙트만 움직인다."""
 
     def __init__(self, player, altar):
         self.player = player
@@ -248,7 +249,7 @@ class UpgradeWindow:
     def draw(self, camera):
         draw_rectangle(PANEL_LEFT, PANEL_BOTTOM, PANEL_RIGHT, PANEL_TOP, *PANEL_COLOR, 255, True)
         draw_rectangle(PANEL_LEFT, PANEL_BOTTOM, PANEL_RIGHT, PANEL_TOP, *BORDER_COLOR, 255, False)
-        draw_text(BIG_SIZE, LIST_LEFT, PANEL_TOP - 32, '진화의 원석')
+        draw_text(BIG_SIZE, LIST_LEFT, PANEL_TOP - 32, '진화의 허수아비')
         draw_text(BIG_SIZE, PANEL_RIGHT - 12, PANEL_TOP - 26, f'골드 {record.data["gold"]:,}', GOLD_COLOR, align=1)
         draw_text(SMALL_SIZE, PANEL_RIGHT - 12, PANEL_TOP - 50, f'이번 런 +{self.player.run_gold:,}', SUB_COLOR, align=1)
 

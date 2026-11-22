@@ -154,7 +154,7 @@ def draw_dev_panel(center_x):
     draw_overlay('assets/ui/black.png', DEV_OPACITY)
     draw_text(DEV_TITLE_SIZE, center_x, config.SCREEN_H * 0.86, '개발자 테스트', ACCENT_COLOR, align=0.5)
     draw_text(INFO_SIZE, center_x, config.SCREEN_H * 0.77, '골드 무제한 · 스킬트리 3단계까지 모두 열림 · 기록은 저장되지 않음', GOLD_COLOR, align=0.5)
-    draw_text(INFO_SIZE, center_x, config.SCREEN_H * 0.71, '진화의 원석에서 시작합니다. F로 강화 창을 열고, 배운 스킬을 다시 누르면 취소됩니다.', SUB_COLOR, align=0.5)
+    draw_text(INFO_SIZE, center_x, config.SCREEN_H * 0.71, '진화의 허수아비 앞에서 시작합니다. F로 강화 창을 열고, 배운 스킬을 다시 누르면 취소됩니다.', SUB_COLOR, align=0.5)
     for button, _, _ in dev_starts:
         button.draw()
     dev_reset_button.draw()

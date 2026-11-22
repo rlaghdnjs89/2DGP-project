@@ -352,7 +352,7 @@ class EvolutionAltar:
         self.state = 'far'
         self.timer = 0
         self.time = 0
-        self.strip = Strip('assets/map/altar.png', ALTAR_FRAME_W)
+        self.strip = Strip('assets/map/scarecrow.png', ALTAR_FRAME_W)
         self.button = Button(*CHALLENGE_BUTTON, '도전')
 
     def stop_x(self):
