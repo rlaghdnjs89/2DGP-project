@@ -337,9 +337,11 @@ class Boss(Monster):
     def on_pierce_hit(self):
         self.take_hit(record.stat('attack') * config.DASH_DAMAGE_RATIO * config.PIERCE_DAMAGE_RATIO, by_dash=True)
 
-    def draw_body(self, camera, body_sprites, name, fps, center_y):
+    def draw_body(self, camera, body_sprites, name, fps, center_y, hold=False):
+        """hold면 한 번 재생하고 마지막 프레임에 멈춘다."""
         sprite = (self.flash_sprites if self.flash > 0 else body_sprites)[name]
-        frame = int(self.time * fps) % sprite.count
+        frame = int(self.time * fps)
+        frame = min(frame, sprite.count - 1) if hold else frame % sprite.count
         x, y = self.x - camera.x, self.y + center_y - camera.y
         flip = self.facing > 0
         sprite.draw(frame, x, y, flip=flip)
@@ -348,8 +350,8 @@ class Boss(Monster):
             glow = config.BOSS_GLOW_OPACITY * (0.5 + 0.5 * math.sin(self.time * config.BOSS_GLOW_SPEED))
             self.flash_sprites[name].draw(frame, x, y, glow, flip)
 
-    def make_death_shot(self, path, frame_w, fps, center_y):
-        return OneShot(Strip(path, frame_w), fps, self.x, self.y + center_y, flip=self.facing > 0)
+    def make_death_shot(self, path, frame_w, fps, center_y, scale=config.SPRITE_SCALE):
+        return OneShot(Strip(path, frame_w, scale), fps, self.x, self.y + center_y, flip=self.facing > 0)
 
     def get_bb(self):
         half_w = self.W / 2
@@ -365,14 +367,19 @@ class Boss(Monster):
         return self.y
 
 
-WARDEN_FRAME_W = 172
-# 172칸 스프라이트의 발바닥은 아래에서 4칸 위에 있다. 발 위치에서 그림 중심까지의 높이다.
-WARDEN_CENTER_Y = 164
-WARDEN_FPS = {'idle': 5, 'walk': 9, 'windup': 6, 'attack': 6, 'recover': 5, 'guard': 4, 'groggy': 3}
+WARDEN_FRAME_W = 224
+WARDEN_FRAME_H = 256
+# PixelLab 그림은 다른 몬스터보다 촘촘해 2배로 그리면 몸이 판정보다 커진다. 판정(BOSS_W, BOSS_H)을 키우면 2단 점프로 넘지 못한다.
+WARDEN_SCALE = 1.5
+# 발바닥은 아래에서 4칸 위에 있다. 발 위치에서 그림 중심까지의 높이다.
+WARDEN_CENTER_Y = (WARDEN_FRAME_H / 2 - 4) * WARDEN_SCALE
+WARDEN_FPS = {'idle': 1, 'walk': 8, 'windup': 10, 'attack': 1, 'recover': 8, 'guard': 1, 'groggy': 1}
+# 망치를 머리 위로 든 채, 바닥에 박은 채 멈춰 있어 다음 공격과 빈틈이 보인다.
+WARDEN_HOLD = ('windup', 'recover')
 WARDEN_DEATH_FPS = 8
-WARDEN_ATTACK_FX = 'heavy-cleave'
+WARDEN_ATTACK_FX = 'hammer-smash'
 WARDEN_STATE_SPRITE = {'wait': 'idle', 'intro': 'idle', 'walk': 'walk', 'windup': 'windup', 'strike': 'attack', 'recover': 'recover',
-                       'guard': 'guard', 'groggy': 'groggy', 'wave_windup': 'windup', 'wave_gap': 'attack', 'wave_recover': 'recover'}
+                       'guard': 'guard', 'groggy': 'groggy', 'wave_windup': 'windup', 'wave_gap': 'recover', 'wave_recover': 'recover'}
 # 이 순서대로 공격을 돌린다. 내려찍기는 플레이어가 사거리에 들어올 때까지 걸어간다.
 WARDEN_PATTERN = ('slam', 'wave', 'slam', 'guard')
 
@@ -388,10 +395,10 @@ class Warden(Boss):
         super().__init__(x, y, player, wall)
         self.pattern = 0
         self.raging = False
-        self.cleave = load_fx_sheet(WARDEN_ATTACK_FX)[1]['meta']['pixelfx']['act']
-        self.sprites = {name: Strip(f'assets/monster/boss_{name}.png', WARDEN_FRAME_W) for name in WARDEN_FPS}
-        self.flash_sprites = {name: Strip(f'assets/monster/boss_{name}_flash.png', WARDEN_FRAME_W) for name in WARDEN_FPS}
-        self.rage_sprites = {name: Strip(f'assets/monster/boss_{name}_rage.png', WARDEN_FRAME_W) for name in WARDEN_FPS}
+        self.smash = load_fx_sheet(WARDEN_ATTACK_FX)[1]['meta']['pixelfx']['act']
+        self.sprites = {name: Strip(f'assets/monster/boss_{name}.png', WARDEN_FRAME_W, WARDEN_SCALE) for name in WARDEN_FPS}
+        self.flash_sprites = {name: Strip(f'assets/monster/boss_{name}_flash.png', WARDEN_FRAME_W, WARDEN_SCALE) for name in WARDEN_FPS}
+        self.rage_sprites = {name: Strip(f'assets/monster/boss_{name}_rage.png', WARDEN_FRAME_W, WARDEN_SCALE) for name in WARDEN_FPS}
 
     def think(self, dt):
         # 공격을 준비하거나 휘두르는 중에는 방향을 바꾸지 않아 넘어가면 피할 수 있다. 방패는 플레이어 쪽으로 돌려 든다.
@@ -411,7 +418,7 @@ class Warden(Boss):
             return
         self.pattern = (self.pattern + 1) % len(WARDEN_PATTERN)
         if attack == 'slam':
-            self.enter('windup', self.cleave['windup'])
+            self.enter('windup', self.smash['windup'])
         elif attack == 'wave':
             self.enter('wave_windup', config.BOSS_WAVE_WINDUP)
         else:
@@ -419,9 +426,11 @@ class Warden(Boss):
 
     def next_state(self):
         if self.state == 'windup':
-            effect = Effect(WARDEN_ATTACK_FX, self.x, self.y, scale=config.BOSS_FX_SCALE, flip=self.facing < 0)
+            # 이펙트의 망치가 그림의 망치가 바닥에 닿는 자리에 떨어지게 앞으로 옮긴다. 분노나 둔화에도 타격 시점이 맞게 같은 빠르기로 재생한다.
+            fx_x = self.x + self.facing * config.BOSS_SMASH_FX_X
+            effect = Effect(WARDEN_ATTACK_FX, fx_x, self.y, speed=self.time_rate(), scale=config.BOSS_FX_SCALE, flip=self.facing < 0)
             game_world.add_object(effect, game_world.LAYER_EFFECT)
-            self.enter('strike', self.cleave['hits'][0]['t'])
+            self.enter('strike', self.smash['hits'][0]['t'])
         elif self.state == 'strike':
             self.slam()
             if self.raging:
@@ -451,7 +460,7 @@ class Warden(Boss):
         self.add_attack(FloorWave(front, self.y, config.BOSS_WAVE_SPEED * self.time_rate(), self.facing, self.player.camera))
 
     def slam(self):
-        hit = self.cleave['hits'][0]
+        hit = self.smash['hits'][0]
         self.player.freeze(hit['freeze'] * config.BOSS_HIT_STOP_RATIO)
         self.player.camera.shake(hit['shake'], hit['amp'] * config.SPRITE_SCALE)
         left, right = self.front_span(config.BOSS_STRIKE_REACH)
@@ -495,10 +504,10 @@ class Warden(Boss):
             bottom = config.GROUND_TOP - 8 - camera.y
             draw_rectangle(left - camera.x, bottom, right - camera.x, bottom + 8, *config.BOSS_STRIKE_WARNING_COLOR, 255, True)
         name = WARDEN_STATE_SPRITE[self.state]
-        self.draw_body(camera, self.rage_sprites if self.raging else self.sprites, name, WARDEN_FPS[name], WARDEN_CENTER_Y)
+        self.draw_body(camera, self.rage_sprites if self.raging else self.sprites, name, WARDEN_FPS[name], WARDEN_CENTER_Y, name in WARDEN_HOLD)
 
     def make_death(self):
-        return self.make_death_shot('assets/monster/boss_death.png', WARDEN_FRAME_W, WARDEN_DEATH_FPS, WARDEN_CENTER_Y)
+        return self.make_death_shot('assets/monster/boss_death.png', WARDEN_FRAME_W, WARDEN_DEATH_FPS, WARDEN_CENTER_Y, WARDEN_SCALE)
 
 
 WITCH_FRAME_W = 96

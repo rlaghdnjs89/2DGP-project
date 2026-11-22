@@ -155,7 +155,9 @@ BOSS_STRIKE_REACH = 340
 BOSS_STRIKE_H = 110
 BOSS_STRIKE_WARNING_COLOR = (255, 70, 70)
 BOSS_FX_SCALE = 4
-# heavy-cleave의 멈춤 수치는 그대로 쓰면 내려찍을 때마다 흐름이 끊겨 줄여 쓴다.
+# hammer-smash의 망치는 기준점 앞 21칸(4배로 84)에 떨어지고, 수문장 그림의 망치는 몸 앞 106에 떨어진다.
+BOSS_SMASH_FX_X = 22
+# hammer-smash의 멈춤 수치는 그대로 쓰면 내려찍을 때마다 흐름이 끊겨 줄여 쓴다.
 BOSS_HIT_STOP_RATIO = 0.5
 BOSS_FLASH_TIME = 0.08
 BOSS_DEATH_FX_SCALE = 3

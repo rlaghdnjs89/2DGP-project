@@ -530,14 +530,6 @@ def draw_boss(pose):
     return flipped(outlined(img, B['outline']))
 
 
-def save_boss_strip(name, frames):
-    save(strip(frames), f'monster/boss_{name}.png')
-    # 맞은 순간 같은 프레임을 흰색으로 바꿔 그린다.
-    save(strip([tint_all(frame, (255, 255, 255)) for frame in frames]), f'monster/boss_{name}_flash.png')
-    # 분노 상태는 온몸이 붉게 달아오른다.
-    save(strip([tinted(frame, (255, 40, 30), 0.38) for frame in frames]), f'monster/boss_{name}_rage.png')
-
-
 def make_boss_wave():
     frames = []
     for i in range(4):
@@ -552,54 +544,6 @@ def make_boss_wave():
             rect(img, x, y, x + 2, y + 2, hex_color(rng.choice(['fff3c4', 'ffb347'])))
         frames.append(img)
     save(strip(frames), 'monster/boss_wave.png')
-
-
-def make_boss():
-    stance = {'front_leg': (30, -30), 'back_leg': (-24, -20)}
-    idle = [draw_boss(Pose(lean=8, tilt=-4, front_arm=(46, 24), back_arm=(10, 30), weapon=74 + i, scarf=i * 1.5, **stance)) for i in range(4)]
-    save_boss_strip('idle', idle)
-
-    walk = []
-    for i in range(6):
-        t = i / 6 * math.pi * 2
-
-        def leg(phase):
-            return 2 + 26 * math.cos(phase), -(10 + 50 * max(0, -math.sin(phase)))
-
-        walk.append(draw_boss(Pose(lean=12, tilt=-6, front_leg=leg(t), back_leg=leg(t + math.pi), front_arm=(46 + 6 * math.cos(t), 24),
-                                   back_arm=(-6 - 18 * math.cos(t), 30), weapon=74, scarf=t)))
-    save_boss_strip('walk', walk)
-
-    windup = [
-        draw_boss(Pose(lean=-8, tilt=6, front_arm=(164, -24), back_arm=(140, -20), weapon=-168, scarf=0, **stance)),
-        draw_boss(Pose(lean=-14, tilt=8, front_arm=(174, -30), back_arm=(150, -24), weapon=-156, scarf=1, **stance)),
-    ]
-    save_boss_strip('windup', windup)
-
-    attack = [
-        draw_boss(Pose(lean=14, tilt=-8, front_arm=(122, -12), back_arm=(96, -6), weapon=118, scarf=2, **stance)),
-        draw_boss(Pose(lean=30, tilt=-14, front_arm=(62, -6), back_arm=(44, 0), weapon=50, scarf=3, **stance)),
-    ]
-    save_boss_strip('attack', attack)
-
-    recover = [
-        draw_boss(Pose(lean=32, tilt=-16, front_arm=(56, 0), back_arm=(38, 4), weapon=44, scarf=i, **stance))
-        for i in (3, 4)
-    ]
-    save_boss_strip('recover', recover)
-
-    guard = [draw_boss(Pose(lean=6, tilt=-2, front_arm=(82, 14), back_arm=(30, 30), weapon=170, scarf=i, shield=True, **stance)) for i in (0, 1)]
-    save_boss_strip('guard', guard)
-
-    kneel = {'front_leg': (66, -90), 'back_leg': (-8, -100)}
-    groggy = [draw_boss(Pose(lean=38 + i * 3, tilt=-22, front_arm=(24, 6), back_arm=(14, 8), weapon=20, scarf=i, **kneel)) for i in (0, 1)]
-    save_boss_strip('groggy', groggy)
-
-    body = draw_boss(Pose(lean=-24, tilt=12, front_leg=(40, -44), back_leg=(10, -50), front_arm=(-120, 20), back_arm=(110, 20), weapon=-150))
-    death = [tint_all(body, (255, 245, 255))]
-    for i, (amount, tint) in enumerate(((0.15, (230, 190, 255)), (0.3, (200, 130, 255)), (0.5, (170, 100, 240)), (0.7, (130, 70, 200)), (0.88, (90, 50, 150)))):
-        death.append(dissolve(body, amount, 51 + i, tint, 6 + i * 8))
-    save(strip(death), 'monster/boss_death.png')
 
 
 # 심연의 집행자: 수문장과 같은 뼈대에 핏빛 갑옷과 검은 망토, 불타는 대검 --------------------
@@ -1176,7 +1120,6 @@ def make_ui():
 if __name__ == '__main__':
     make_player()
     make_projectiles()
-    make_boss()
     make_boss_wave()
     make_witch()
     make_broom_witch()
