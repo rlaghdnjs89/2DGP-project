@@ -22,6 +22,8 @@ class Camera:
         gap = 0 if target.midboss else target.x - config.PLAYER_SCREEN_X - (self.base_x + step)
         # 보스전 뒤에 플레이어가 기준 위치보다 뒤에 있어도 되감지 않고 따라올 때까지 기다린다.
         self.base_x += max(0, step + gap * min(1, config.CAMERA_CATCH_UP * dt))
+        # 성문과 보스방 앞에서는 그림에 맞춰 멈춘다.
+        self.base_x = min(self.base_x, target.camera_limit())
         self.x = self.base_x + self.offset_x
 
     def update_shake(self, dt):

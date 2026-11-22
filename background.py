@@ -47,7 +47,8 @@ class Lightning:
                 self.player.camera.shake(*config.LIGHTNING_THUNDER_SHAKE)
             if self.time >= self.end_time():
                 self.time = None
-        if self.chunks.ambush != 'done' or self.player.stage != config.AMBUSH_STAGE:
+        route = self.player.route
+        if self.chunks.ambush != 'done' or self.player.stage != config.AMBUSH_STAGE or (route and route.indoors()):
             self.wait = None
             return
         if self.wait is None:
@@ -164,12 +165,17 @@ class Rain:
         if random.random() < self.amount:
             self.splashes.append([screen_x + self.player.camera.base_x, 0])
 
+    def indoors(self):
+        # 성 안은 지붕 아래라 빗줄기를 그리지 않는다. 바깥 날씨는 그대로라 밖으로 나오면 곧바로 빗속이다.
+        route = self.player.route
+        return route is not None and route.indoors()
+
     def draw_far(self, camera):
-        if self.amount > 0:
+        if self.amount > 0 and not self.indoors():
             self.far.draw(self.amount, camera)
 
     def draw(self, camera):
-        if self.amount <= 0:
+        if self.amount <= 0 or self.indoors():
             return
         self.near.draw(self.amount, camera)
         bottom = config.GROUND_TOP + self.splash.image.h * config.SPRITE_SCALE / 2
@@ -191,3 +197,5 @@ class Background:
         draw_background(self.player.stage, camera, self.rain.amount, lightning.draw_bolt)
         lightning.draw_glow()
         self.rain.draw_far(camera)
+        if self.player.route:
+            self.player.route.draw_scenery(camera)

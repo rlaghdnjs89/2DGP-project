@@ -4,6 +4,7 @@ from collections import namedtuple
 import config
 import game_world
 from boss import Executor, Warden, Witch
+from castle_route import CastleRoute
 from midboss import BroomWitch
 from monster import Familiar, Goblin, Grunt, Mage, Swordsman, SwordsmanAmbush
 from obstacle import (Boulder, EvolutionAltar, Ground, Pendulum, Platform, Portcullis, Rubble, StageGate, Wall, make_barricade,
@@ -84,7 +85,8 @@ class ChunkManager:
     def __init__(self, player, dev_goal=None):
         """dev_goal이 None이 아니면 개발자 테스트다. 원석에서 시작해 강화를 고르고, 원석 다음에 나올 것을 고른다.
         'run'이면 달리기 구간의 처음, 'ambush'면 스테이지 1 검사 매복, 'after_ambush'면 매복 뒤 번개 구간,
-        'midboss'면 중간 보스, 'midboss_end'면 버틸 시간이 거의 끝난 중간 보스, 'boss'면 보스 아레나다."""
+        'midboss'면 중간 보스, 'midboss_end'면 버틸 시간이 거의 끝난 중간 보스, 'boss'면 보스 아레나,
+        'gate'면 스테이지 1 매복을 끝낸 빗속의 성문(그 뒤 복도와 보스방에 보스가 나온다)이다."""
         self.player = player
         self.dev_goal = dev_goal
         self.objects = []
@@ -104,8 +106,10 @@ class ChunkManager:
             self.end_x = config.SCREEN_W
             return
         self.spawn_altar()
-        if dev_goal == 'boss':
+        if dev_goal in ('boss', 'gate'):
             self.run_time = config.STAGE_RUN_TIME
+            if dev_goal == 'gate':
+                self.ambush = 'done'
         else:
             # 스테이지 끝의 원석은 따로 나와야 한다.
             self.altar_placed = False
@@ -164,14 +168,25 @@ class ChunkManager:
         self.end_x += config.ALTAR_CHUNK_LENGTH
         self.altar_placed = True
 
+    def spawn_castle_route(self):
+        route = CastleRoute(self.end_x + config.CASTLE_GATE_RUN_UP, self.player)
+        # 빗속 성문 위로 그리는 어두운 화면 전환이 이펙트까지 덮도록 경고 층에 둔다.
+        game_world.add_object(route, game_world.LAYER_WARNING)
+        # 보스방에서 카메라가 멈췄을 때 장벽이 화면 안 CASTLE_HALL_WALL_X에 오도록 아레나 시작을 맞춘다.
+        arena_x = route.hall_x + config.CASTLE_HALL_WALL_X - config.ARENA_WALL_OFFSET
+        self.add_ground(self.end_x, arena_x)
+        self.end_x = arena_x
+
     def spawn_arena(self):
+        if config.STAGES[self.stage]['castle_route']:
+            self.spawn_castle_route()
         self.add_ground(self.end_x, self.end_x + config.ARENA_LENGTH)
         for left, right, height in config.STAGES[self.stage]['arena_platforms']:
             self.add_platform(self.end_x + left, self.end_x + right, height)
         wall_x = self.end_x + config.ARENA_WALL_OFFSET
         # 마지막 보스를 쓰러뜨리면 바로 클리어이므로 뒤를 막는 장벽이 없다.
         wall = self.add_wall(wall_x) if self.stage + 1 < len(config.STAGES) else None
-        if config.STAGES[self.stage]['spawn_boss'] or self.dev_goal == 'boss':
+        if config.STAGES[self.stage]['spawn_boss'] or self.dev_goal in ('boss', 'gate'):
             self.add_monster(BOSSES[self.stage](wall_x - config.BOSS_WALL_GAP, config.GROUND_TOP, self.player, wall))
         elif wall:
             wall.sealed = False

@@ -34,8 +34,9 @@ STAGES = (
     # cliff_run_up은 낭떠러지 앞 평지에 까는 조각의 등급이다. None이면 평지를 비워 둔다.
     # manual_move가 True이면 자동 달리기 대신 A, D로 직접 좌우 이동한다.
     # spawn_monsters, spawn_boss가 False이면 해당 스테이지에서 일반 몬스터나 보스를 소환하지 않는다.
+    # castle_route가 True이면 원석 뒤에 성문, 복도, 보스방이 차례로 나온다(castle_route.py).
     {'name': '무너지는 고성', 'gravity': 1.0, 'speed': 1.25, 'gold_rate': 1, 'manual_move': False,
-     'spawn_monsters': False, 'spawn_boss': False,
+     'spawn_monsters': False, 'spawn_boss': False, 'castle_route': True,
      # 매복(AMBUSH_PROGRESS 0.5) 뒤에는 중반 조각에 후반 조각을 섞어 올리다가 0.75부터 후반 조각만 쓴다.
      'pattern_tiers': ((0, ('easy',)), (0.1, ('easy', 'castle')), (0.3, ('castle',)), (0.5, ('castle', 'castle_rush')), (0.75, ('castle_rush',))),
      'pattern_gap': (260, 340), 'cliff_run_up': None,
@@ -45,7 +46,7 @@ STAGES = (
      'ground': 'assets/map/ground_phase1.png',
      'platform': 'assets/map/platform_phase1.png', 'platform_cap': 'assets/map/platform_cap_phase1.png', 'arena_platforms': ()},
     {'name': '무중력 균열', 'gravity': 0.6, 'speed': 1.25, 'gold_rate': 1.5, 'manual_move': False,
-     'spawn_monsters': True, 'spawn_boss': True,
+     'spawn_monsters': True, 'spawn_boss': True, 'castle_route': False,
      'pattern_tiers': (), 'pattern_gap': (420, 600), 'cliff_run_up': None,
      'low': ('assets/map/low_crate.png', 'assets/map/low_rock.png'), 'low_size': (60, 60), 'high': 'assets/map/high_pillar.png',
      'gate': 'assets/map/gate.png',
@@ -55,7 +56,7 @@ STAGES = (
      # 아레나 시작 기준 (왼쪽, 오른쪽, 지면 위 높이). 카메라가 멈추면 화면 150~370px, 480~720px에 놓인다.
      'arena_platforms': ((375, 595, 130), (705, 945, 250))},
     {'name': '폭주하는 심연', 'gravity': 1.0, 'speed': 1.75, 'gold_rate': 2, 'manual_move': False,
-     'spawn_monsters': True, 'spawn_boss': True,
+     'spawn_monsters': True, 'spawn_boss': True, 'castle_route': False,
      'pattern_tiers': ((0, ('normal',)), (0.3, ('normal', 'hard')), (0.65, ('hard',))),
      'pattern_gap': (420, 600), 'cliff_run_up': None,
      'low': ('assets/map/low_crate_phase3.png', 'assets/map/low_rock_phase3.png'), 'low_size': (60, 60), 'high': 'assets/map/high_pillar_phase3.png',
@@ -745,6 +746,31 @@ LIGHTNING_THUNDER_DELAY = 0.35
 LIGHTNING_THUNDER_SHAKE = (0.5, 3)
 # 같은 쪽에서 다가오는 검사들이 한 자리에 겹치지 않도록 유지하는 최소 간격(px).
 AMBUSH_ENEMY_SPACING = 90
+
+# 스테이지 1 원석 뒤의 성문, 복도, 보스방. 그림 좌표는 원본 픽셀(화면의 절반)이며 x는 그림 왼쪽 끝, y는 바닥에서 잰다.
+# 원석 구간이 끝난 뒤 성문 그림(한 화면 폭) 왼쪽 끝까지 달리는 거리(px). 카메라가 성문 그림에 맞춰 멈추면 A, D로 걷는다.
+CASTLE_GATE_RUN_UP = SCREEN_W
+CASTLE_CORRIDOR_TILES = 4
+# 보스방에서 카메라가 멈췄을 때 장벽이 놓이는 화면 x. 카메라가 먼저 멈춘 뒤 플레이어가 화면 1/4에서 이만큼 더 걸어 들어가야
+# 보스와 BOSS_ENGAGE_GAP만큼 가까워져 보스전이 시작된다. 장벽(WALL_W)은 화면 안에 다 들어온다.
+CASTLE_HALL_ENTRY = 60
+CASTLE_HALL_WALL_X = PLAYER_SCREEN_X + CASTLE_HALL_ENTRY + BOSS_ENGAGE_GAP + BOSS_WALL_GAP
+CASTLE_DOOR_CENTER = (436, 62)
+CASTLE_DOOR_FPS = 12
+CASTLE_TORCHES = ((352, 64), (524, 64))
+CASTLE_PORTAL_X = 443
+# 문이 다 열린 뒤 포털이 작게 나타나는 시간, 커지려다 버티는 시간, 터진 뒤 가라앉는 시간(초)
+CASTLE_PORTAL_APPEAR = 0.3
+CASTLE_PORTAL_STRUGGLE = 2.4
+CASTLE_PORTAL_BURST_AT = CASTLE_PORTAL_APPEAR + CASTLE_PORTAL_STRUGGLE
+CASTLE_PORTAL_SETTLE = 0.35
+# portal-burst(pixelfx arcane/mana-burst) 시트에서 하얗게 터지는 7번째 프레임의 시각(30fps)
+CASTLE_BURST_FLASH = 7 / 30
+CASTLE_BURST_Y = 8
+CASTLE_BURST_SHAKE = (0.3, 10)
+# 포털이 다 열린 뒤 플레이어 중심이 포털 중심에서 이 거리(px) 안에 들어오면 들어간다.
+CASTLE_PORTAL_ENTER_W = 30
+CASTLE_FADE_TIME = 0.35
 
 GOBLIN_W = 50
 # 1단 점프(150)로 여유 있게 넘도록 낮다.

@@ -496,6 +496,8 @@ class Player:
         self.midboss = None
         self.ambush = None
         self.altar = None
+        # 스테이지 1 보스 앞의 성문, 복도, 보스방 구간(castle_route.CastleRoute). 그 구간이 화면에 있을 때만 있다.
+        self.route = None
         self.window = None
         self.next_wall = None
         self.flurry_cooldown = 0
@@ -719,6 +721,8 @@ class Player:
             return self.camera.base_x + half_w
         if self.facing < 0:
             return self.camera.base_x + config.PLAYER_W / 2
+        if self.route and self.route.manual():
+            return self.route.right_limit()
         if self.altar:
             return self.altar.stop_x()
         if self.next_wall:
@@ -1001,6 +1005,9 @@ class Player:
         elif self.is_manual_move():
             # 카메라는 뒤로 되감지 않으므로 화면 왼쪽 끝 밖으로는 나가지 못하게 막는다.
             self.x = max(self.camera.base_x + config.PLAYER_W / 2, self.x)
+            # 성문과 보스방에서는 카메라가 멈춰 있으므로 화면 오른쪽 끝 밖으로도 나가지 못한다.
+            if self.route and self.route.manual():
+                self.x = min(self.x, self.route.right_limit())
         # 다음 충돌 처리에서 지면에 닿으면 다시 True가 된다.
         self.on_ground = False
 
@@ -1143,8 +1150,11 @@ class Player:
     def camera_locked(self):
         return self.boss is not None or self.ambush is not None or self.state is self.cut_state
 
+    def camera_limit(self):
+        return self.route.camera_limit() if self.route else math.inf
+
     def is_manual_move(self):
-        return config.STAGES[self.stage]['manual_move']
+        return config.STAGES[self.stage]['manual_move'] or (self.route is not None and self.route.manual())
 
     def run_speed(self):
         return config.SCROLL_SPEED * config.STAGES[self.stage]['speed']
@@ -1152,6 +1162,8 @@ class Player:
     def speed(self):
         # 절단과 마무리 베기 중에는 제자리에 선다.
         if self.state is self.cut_state or self.state is self.finish_state:
+            return 0
+        if self.route and self.route.holds_player():
             return 0
         if self.ambush:
             if self.ambush.state == 'approach':

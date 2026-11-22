@@ -67,6 +67,9 @@ def init():
     # 검사 매복 아래 칸. 매복을 끝낸 뒤 번개가 치는 후반 달리기 구간을 바로 시험한다.
     dev_starts.append((Button(config.SCREEN_W / 2 - DEV_BUTTON_GAP, config.SCREEN_H * 0.42, DEV_BUTTON_W, DEV_BUTTON_H, '번개 질주'),
                        config.AMBUSH_STAGE, 'after_ambush'))
+    # 번개 질주 옆 칸. 원석 다음에 스테이지 1 성문이 나오고 복도 끝 보스방에 보스가 나온다.
+    dev_starts.append((Button(config.SCREEN_W / 2, config.SCREEN_H * 0.42, DEV_BUTTON_W, DEV_BUTTON_H, '고성 성문'),
+                       config.AMBUSH_STAGE, 'gate'))
     dev_reset_button = Button(config.SCREEN_W / 2, config.SCREEN_H * 0.21, DEV_RESET_W, DEV_BUTTON_H, '테스트 강화 초기화')
     camera = Camera()
     time = 0
