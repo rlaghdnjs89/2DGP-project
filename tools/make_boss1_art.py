@@ -7,6 +7,8 @@ tools/monster_src/boss1/<시트>.png 는 256x256 animate_image_pixminimax 결과
 - smash: 망치를 머리 위로 들었다가 내려찍고 제자리로 돌아온다 (seed 29). 6~8번은 생성기가 그린 폭발이 몸을 덮어 쓰지 않는다.
 - swing: smash 5번(머리 위)에서 9번(바닥)으로 내려오는 사이를 따로 만든 것. 1번만 쓴다.
 - idle: 숨 쉬기 (seed 5), guard: 방패를 앞으로 내밀고 버틴다 (seed 8), groggy: 무릎을 꿇고 망치에 기댄다 (seed 4).
+- charge: 방패를 앞세우고 제자리에서 달린다 (seed 9, guard 8번을 처음과 끝으로 준 charge_base에서 시작).
+- charge_stop: 달리다 멈춰 서서 숨을 고르고 제자리로 돌아온다 (seed 12, charge_base에서 base256까지).
 """
 import os
 import sys
@@ -35,6 +37,9 @@ STRIPS = (
     ('guard', 'guard', (1, 3, 8), False),
     # 망치가 바닥에 닿는 프레임에 먼지가 붙어 나온다. 2번은 팔 옆에 연기가, 5번은 망치 머리에 먼지가 섞여 있다.
     ('groggy', 'groggy', (1, 3, 7, 8), True),
+    ('charge', 'charge', (1, 2, 3, 4, 5, 6, 7, 8), False),
+    # 미끄러지며 망치 뒤에 이는 먼지는 동작의 일부라 남긴다. 5, 6번은 몸에 회색 연기가 덮여 있다.
+    ('charge_stop', 'charge_stop', (1, 2, 3, 4, 7, 8), False),
 )
 # 생성기가 남긴 불꽃과 속도선 조각. 몸에 붙지 않은 이보다 작은 덩어리를 지운다.
 MIN_BLOB = 40

@@ -134,6 +134,22 @@ BOSS_WAVE_H = 70
 BOSS_WAVE_FX_SPEED = 1.5
 BOSS_RAGE_HP_RATIO = 0.5
 BOSS_RAGE_SPEED = 1.3
+# 분노 중 돌진. 방패를 내밀고 준비한 뒤 보는 쪽 아레나 끝까지 달리고, 앞을 막은 플레이어에 부딪히면 멈춘다.
+# 판정은 몸통과 같아 2단 점프로 머리 위를 넘어야 피한다. 속도에는 분노 배율(1.3)이 곱해진다.
+BOSS_CHARGE_WINDUP = 0.8
+BOSS_CHARGE_SPEED = 800
+BOSS_CHARGE_RECOVER = 1.0
+# 몸통 판정(BOSS_W)보다 앞으로 나온 방패 앞면까지의 거리. 달리는 그림에서는 100, 숙이며 멈추는 그림에서는 130까지 나온다.
+# 돌진 판정은 달리는 그림에, 멈추는 자리는 멈춘 그림의 방패가 플레이어나 화면 끝을 덮지 않게 맞춘다.
+BOSS_CHARGE_FRONT = 100
+BOSS_CHARGE_STOP_FRONT = 130
+# 달리는 동안 발뒤꿈치에서 dirt-explosion을 이 간격으로 작게 터뜨리고 화면을 흔든다. 박차고 나가는 자리에서는 크게 터뜨린다.
+BOSS_CHARGE_DUST_INTERVAL = 0.14
+BOSS_CHARGE_DUST_SCALE = 1
+BOSS_CHARGE_DUST_SPEED = 1.5
+BOSS_CHARGE_BURST_SCALE = 2
+BOSS_CHARGE_SHAKE_AMP = 5
+BOSS_CHARGE_STOP_SHAKE_AMP = 12
 BOSS_GUARD_TIME = 2
 BOSS_GROGGY_TIME = 1
 BOSS_GROGGY_DAMAGE_RATE = 1.5

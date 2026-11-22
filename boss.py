@@ -373,19 +373,22 @@ WARDEN_FRAME_H = 256
 WARDEN_SCALE = 1.5
 # 발바닥은 아래에서 4칸 위에 있다. 발 위치에서 그림 중심까지의 높이다.
 WARDEN_CENTER_Y = (WARDEN_FRAME_H / 2 - 4) * WARDEN_SCALE
-WARDEN_FPS = {'idle': 6, 'walk': 8, 'windup': 10, 'attack': 1, 'recover': 8, 'guard': 10, 'groggy': 8}
-# 망치를 머리 위로 든 채, 바닥에 박은 채, 방패를 내민 채, 무릎을 꿇은 채 멈춰 있어 다음 공격과 빈틈이 보인다.
-WARDEN_HOLD = ('windup', 'recover', 'guard', 'groggy')
+WARDEN_FPS = {'idle': 6, 'walk': 8, 'windup': 10, 'attack': 1, 'recover': 8, 'guard': 10, 'groggy': 8, 'charge': 14, 'charge_stop': 8}
+# 망치를 머리 위로 든 채, 바닥에 박은 채, 방패를 내민 채, 무릎을 꿇은 채, 돌진을 멈춘 채 서 있어 다음 공격과 빈틈이 보인다.
+WARDEN_HOLD = ('windup', 'recover', 'guard', 'groggy', 'charge_stop')
+WARDEN_CHARGE_FX = 'dirt-explosion'
 WARDEN_DEATH_FPS = 8
 WARDEN_ATTACK_FX = 'hammer-smash'
 WARDEN_STATE_SPRITE = {'wait': 'idle', 'intro': 'idle', 'walk': 'walk', 'windup': 'windup', 'strike': 'attack', 'recover': 'recover',
-                       'guard': 'guard', 'groggy': 'groggy', 'wave_windup': 'windup', 'wave_gap': 'recover', 'wave_recover': 'recover'}
-# 이 순서대로 공격을 돌린다. 내려찍기는 플레이어가 사거리에 들어올 때까지 걸어간다.
+                       'guard': 'guard', 'groggy': 'groggy', 'wave_windup': 'windup', 'wave_gap': 'recover', 'wave_recover': 'recover',
+                       'charge_windup': 'guard', 'charge': 'charge', 'charge_recover': 'charge_stop'}
+# 이 순서대로 공격을 돌린다. 내려찍기는 플레이어가 사거리에 들어올 때까지 걸어간다. 분노하면 돌진부터 시작한다.
 WARDEN_PATTERN = ('slam', 'wave', 'slam', 'guard')
+WARDEN_RAGE_PATTERN = ('charge', 'slam', 'wave', 'charge', 'slam', 'guard')
 
 
 class Warden(Boss):
-    TELEGRAPH_STATES = ('windup', 'strike', 'wave_windup')
+    TELEGRAPH_STATES = ('windup', 'strike', 'wave_windup', 'charge_windup')
     NAME = '봉인의 수문장'
     MAX_HP = config.BOSS_HP
     W = config.BOSS_W
@@ -395,6 +398,8 @@ class Warden(Boss):
         super().__init__(x, y, player, wall)
         self.pattern = 0
         self.raging = False
+        self.charge_box = None
+        self.dust_timer = 0
         self.smash = load_fx_sheet(WARDEN_ATTACK_FX)[1]['meta']['pixelfx']['act']
         self.sprites = {name: Strip(f'assets/monster/boss_{name}.png', WARDEN_FRAME_W, WARDEN_SCALE) for name in WARDEN_FPS}
         self.flash_sprites = {name: Strip(f'assets/monster/boss_{name}_flash.png', WARDEN_FRAME_W, WARDEN_SCALE) for name in WARDEN_FPS}
@@ -406,23 +411,81 @@ class Warden(Boss):
             self.face_player()
         if self.state == 'walk':
             self.walk(dt)
+        elif self.state == 'charge':
+            self.charge(dt)
         else:
             self.timer -= dt
             if self.timer <= 0:
                 self.next_state()
 
     def walk(self, dt):
-        attack = WARDEN_PATTERN[self.pattern]
+        pattern = WARDEN_RAGE_PATTERN if self.raging else WARDEN_PATTERN
+        attack = pattern[self.pattern % len(pattern)]
         if attack == 'slam' and abs(self.x - self.player.x) > config.BOSS_ATTACK_RANGE:
             self.x += self.facing * config.BOSS_WALK_SPEED * dt
             return
-        self.pattern = (self.pattern + 1) % len(WARDEN_PATTERN)
+        self.pattern = (self.pattern + 1) % len(pattern)
         if attack == 'slam':
             self.enter('windup', self.smash['windup'])
         elif attack == 'wave':
             self.enter('wave_windup', config.BOSS_WAVE_WINDUP)
+        elif attack == 'charge':
+            self.enter('charge_windup', config.BOSS_CHARGE_WINDUP)
         else:
             self.enter('guard', config.BOSS_GUARD_TIME)
+
+    def charge_limits(self):
+        """돌진이 멈추는 양쪽 끝. 멈춘 그림의 방패 앞면이 화면 끝이나 장벽에 닿는 자리다."""
+        front = config.BOSS_CHARGE_STOP_FRONT
+        return self.player.camera.base_x + front, self.arena_right() - front
+
+    def charge_bb(self):
+        """몸통보다 앞으로 나온 방패 앞면까지가 돌진 판정이다."""
+        _, bottom, _, top = self.get_bb()
+        left, right = sorted((self.x - self.facing * self.W / 2, self.x + self.facing * config.BOSS_CHARGE_FRONT))
+        return left, bottom, right, top
+
+    def start_charge(self):
+        self.charge_box = AttackBox(*self.charge_bb(), time=math.inf)
+        self.add_attack(self.charge_box)
+        self.dust_timer = 0
+        self.burst_dust(self.x - self.facing * self.W / 2, config.BOSS_CHARGE_BURST_SCALE)
+        self.enter('charge')
+
+    def charge(self, dt):
+        """보는 쪽 아레나 끝까지 달린다. 앞을 막은 플레이어에 부딪히면 그 자리에 멈추고, 머리 위로 넘은 플레이어는 그대로 지나친다."""
+        left, right = self.charge_limits()
+        self.x = max(left, min(self.x + self.facing * config.BOSS_CHARGE_SPEED * dt, right))
+        box = self.charge_box
+        box.left, box.bottom, box.right, box.top = self.charge_bb()
+        self.dust_timer -= dt
+        if self.dust_timer <= 0:
+            self.dust_timer = config.BOSS_CHARGE_DUST_INTERVAL
+            effect = Effect(WARDEN_CHARGE_FX, self.x - self.facing * self.W / 2, self.y, speed=config.BOSS_CHARGE_DUST_SPEED,
+                            scale=config.BOSS_CHARGE_DUST_SCALE)
+            game_world.add_object(effect, game_world.LAYER_EFFECT)
+            self.player.camera.shake(config.BOSS_CHARGE_DUST_INTERVAL * 2, config.BOSS_CHARGE_SHAKE_AMP)
+        player = self.player
+        ahead = (player.x - self.x) * self.facing
+        if 0 < ahead < config.BOSS_CHARGE_FRONT + config.PLAYER_W / 2 and player.y < self.y + self.H:
+            # 판정은 이번 프레임의 충돌 처리까지 남겨 두고, 멈춘 그림의 방패 앞면이 플레이어 바로 앞에 오게 반동으로 물러선다.
+            box.timer = config.BOSS_STRIKE_TIME
+            self.x = player.x - self.facing * (config.BOSS_CHARGE_STOP_FRONT + config.PLAYER_W / 2 + config.BOSS_CONTACT_GAP)
+            self.stop_charge()
+        elif self.x in (left, right):
+            box.timer = 0
+            self.stop_charge()
+
+    def stop_charge(self):
+        # 멈추는 자리의 흙먼지는 발밑에 작게 터뜨린다. 앞에 크게 터뜨리면 방금 맞은 플레이어가 먼지에 가려 보이지 않는다.
+        self.burst_dust(self.x, config.BOSS_CHARGE_DUST_SCALE)
+        self.player.camera.shake(config.BOSS_DEATH_SHAKE_TIME, config.BOSS_CHARGE_STOP_SHAKE_AMP)
+        self.charge_box = None
+        self.enter('charge_recover', config.BOSS_CHARGE_RECOVER)
+
+    def burst_dust(self, x, scale):
+        effect = Effect(WARDEN_CHARGE_FX, x, self.y, scale=scale)
+        game_world.add_object(effect, game_world.LAYER_EFFECT)
 
     def next_state(self):
         if self.state == 'windup':
@@ -440,6 +503,8 @@ class Warden(Boss):
         elif self.state == 'wave_gap':
             self.send_wave()
             self.enter('wave_recover', config.BOSS_WAVE_RECOVER)
+        elif self.state == 'charge_windup':
+            self.start_charge()
         else:
             self.enter('walk')
 
@@ -463,11 +528,12 @@ class Warden(Boss):
     def damage_rate(self):
         if self.state == 'groggy':
             return config.BOSS_GROGGY_DAMAGE_RATE
-        return 1 if self.state == 'recover' else config.BOSS_ARMOR_DAMAGE_RATE
+        return 1 if self.state in ('recover', 'charge_recover') else config.BOSS_ARMOR_DAMAGE_RATE
 
     def on_damaged(self):
         if not self.raging and self.hp <= self.MAX_HP * config.BOSS_RAGE_HP_RATIO:
             self.raging = True
+            self.pattern = 0
             self.player.camera.shake(config.BOSS_DEATH_SHAKE_TIME, config.BOSS_DEATH_SHAKE_AMP)
 
     def on_slash(self, sword):
@@ -484,11 +550,15 @@ class Warden(Boss):
 
     def draw(self, camera):
         # 공격이 나가기 전에 맞을 범위를 바닥에 보여 준다.
-        if self.state in ('windup', 'strike', 'wave_windup'):
+        if self.state in ('windup', 'strike', 'wave_windup', 'charge_windup'):
             if self.state == 'wave_windup':
                 # 충격파는 보는 쪽 화면 끝까지 간다.
                 edge = camera.x + config.SCREEN_W if self.facing > 0 else camera.x
                 reach = abs(edge - self.x)
+            elif self.state == 'charge_windup':
+                # 돌진은 보는 쪽 아레나 끝까지 간다.
+                left, right = self.charge_limits()
+                reach = abs((right if self.facing > 0 else left) - self.x) + config.BOSS_CHARGE_FRONT
             else:
                 reach = config.BOSS_STRIKE_REACH
             left, right = self.front_span(reach)
