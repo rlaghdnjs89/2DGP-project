@@ -6,7 +6,7 @@ import game_world
 import record
 import result_mode
 import title_mode
-from background import Background
+from background import Background, Rain
 from camera import Camera
 from chunk_manager import ChunkManager
 from player import Player
@@ -34,8 +34,11 @@ def init():
     player = Player(camera, stage)
     chunks = ChunkManager(player, dev_goal)
     game_over_timer = None
-    game_world.add_object(Background(player), game_world.LAYER_BACKGROUND)
+    rain = Rain(player, chunks)
+    game_world.add_object(Background(player, rain), game_world.LAYER_BACKGROUND)
     game_world.add_object(player, game_world.LAYER_PLAYER)
+    # 근경 빗줄기는 캐릭터 앞에 내린다.
+    game_world.add_object(rain, game_world.LAYER_EFFECT)
     game_world.add_object(HUD(player, chunks), game_world.LAYER_UI)
     game_world.add_collision_pair('player:ground', player, None)
     game_world.add_collision_pair('player:gate', player, None)

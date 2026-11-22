@@ -10,6 +10,7 @@
 | `fx/sword-slash` | [pixelfx](https://github.com/patch-gg/pixelfx), `melee/sword-slash`를 `--sheet --no-actor --bg none`으로 렌더링 | MIT, Patch, Hugo Duprez |
 | `sound/` | 이 프로젝트의 `tools/make_audio.py`가 코드로 합성함 (Claude와 함께 작성) | 프로젝트 소유 |
 | `fx/impact-frame`, `fx/parry`, `fx/hit-spark`, `fx/crit-hit` | pixelfx, `impacts/`의 같은 이름 효과를 같은 방법으로 렌더링 | MIT, Patch, Hugo Duprez |
+| `bg/phase1_far_rain`, `bg/phase1_near_rain`, `bg/rain_*` | 이 프로젝트의 `tools/make_rain_art.py`가 만듦. 비 배경은 `bg/phase1_*`를 흐리게 하고 어두운 빗안개 색으로 바꿈, 빗줄기와 물보라는 코드로 그림 (Claude와 함께 작성) | 프로젝트 소유 |
 | `fx/level-up`, `fx/shield-block` | pixelfx, `ui/level-up`, `impacts/shield-block`을 같은 방법으로 렌더링 | MIT, Patch, Hugo Duprez |
 | `fx/dagger-flurry` | pixelfx, `melee/dagger-flurry`를 같은 방법에 `--fps 15`를 더해 렌더링 | MIT, Patch, Hugo Duprez |
 | `fx/spin-slash`, `fx/thrust`, `fx/double-slash` | pixelfx, `melee/`의 같은 이름 효과를 같은 방법으로 렌더링 | MIT, Patch, Hugo Duprez |

@@ -639,6 +639,15 @@ AMBUSH_INTRO_TIME = 1.5
 AMBUSH_STOP_X = (120, 220, 320)
 AMBUSH_SPAWN_MARGIN = 100
 
+# 매복이 다가오면 비가 내리기 시작해 스테이지 1이 끝날 때까지 이어진다. 배경은 흐린 그림으로 서서히 바뀐다.
+RAIN_BACKGROUND = ('assets/bg/phase1_far_rain.png', 'assets/bg/phase1_near_rain.png')
+RAIN_FADE_TIME = 3
+# (그림, 빗줄기 수, 낙하 속도 범위(px/초), 불투명도, 카메라를 따라 흐르는 비율). 원경은 배경 뒤, 근경은 캐릭터 앞에 그린다.
+RAIN_FAR = ('assets/bg/rain_far.png', 160, (650, 850), 0.45, 0.35)
+RAIN_NEAR = ('assets/bg/rain_near.png', 70, (1300, 1600), 0.6, 1.0)
+# 낙하 속도에 곱하는 가로 속도. 빗줄기 그림의 기울기(가로 1 : 세로 4)와 같다.
+RAIN_WIND = -0.25
+RAIN_SPLASH_FPS = 18
 # 같은 쪽에서 다가오는 검사들이 한 자리에 겹치지 않도록 유지하는 최소 간격(px).
 AMBUSH_ENEMY_SPACING = 90
 
