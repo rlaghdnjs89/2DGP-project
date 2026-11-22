@@ -37,6 +37,12 @@ FLIGHT_GRAVITY = 1200
 FLIGHT_SPIN = -5
 ALTAR_FRAME_W = 80
 ALTAR_FPS = 8
+# 허수아비 가슴 높이에서 납작한 타원을 그리며 도는 도깨비불(pixelfx fire/spirit-flame).
+# 수, 타원의 가로·세로 반지름과 지면 위 높이(px), 한 바퀴 시간(초). 뒤쪽 반 바퀴는 허수아비 뒤에 그린다.
+SPIRIT_COUNT = 3
+SPIRIT_ORBIT = (110, 22)
+SPIRIT_ORBIT_Y = 110
+SPIRIT_ORBIT_TIME = 3.6
 CHALLENGE_BUTTON = (config.SCREEN_W / 2, 150, 200, 56)
 COUNTDOWN_SIZE = 96
 PROMPT_SIZE = 24
@@ -354,6 +360,10 @@ class EvolutionAltar:
         self.time = 0
         self.strip = Strip('assets/map/scarecrow.png', ALTAR_FRAME_W)
         self.button = Button(*CHALLENGE_BUTTON, '도전')
+        self.spirits = [Effect('spirit-flame', x, config.GROUND_TOP, loop=True) for _ in range(SPIRIT_COUNT)]
+        # 도깨비불들이 똑같이 일렁이지 않게 시작 프레임을 어긋나게 둔다.
+        for i, spirit in enumerate(self.spirits):
+            spirit.index = i * len(spirit.frames) // SPIRIT_COUNT
 
     def stop_x(self):
         return self.x - config.ALTAR_STOP_GAP
@@ -367,6 +377,11 @@ class EvolutionAltar:
 
     def update(self, dt):
         self.time += dt
+        for i, spirit in enumerate(self.spirits):
+            spirit.update(dt)
+            angle = 2 * math.pi * (self.time / SPIRIT_ORBIT_TIME + i / SPIRIT_COUNT)
+            spirit.x = self.x + SPIRIT_ORBIT[0] * math.cos(angle)
+            spirit.y = config.GROUND_TOP + SPIRIT_ORBIT_Y + SPIRIT_ORBIT[1] * math.sin(angle)
         if self.state == 'far':
             if self.x - self.player.camera.x <= config.SCREEN_W:
                 self.state = 'approach'
@@ -403,7 +418,14 @@ class EvolutionAltar:
     def draw(self, camera):
         frame = int(self.time * ALTAR_FPS) % self.strip.count
         center_y = config.GROUND_TOP + self.strip.image.h * config.SPRITE_SCALE / 2
+        # 타원 위쪽(화면에서 높은 쪽)을 지나는 도깨비불이 뒤쪽이다.
+        behind = [spirit for spirit in self.spirits if spirit.y > config.GROUND_TOP + SPIRIT_ORBIT_Y]
+        for spirit in behind:
+            spirit.draw(camera)
         self.strip.draw(frame, self.x - camera.x, center_y - camera.y)
+        for spirit in self.spirits:
+            if spirit not in behind:
+                spirit.draw(camera)
         if self.state == 'ready':
             top = config.GROUND_TOP + self.strip.image.h * config.SPRITE_SCALE
             draw_text(PROMPT_SIZE, self.x - camera.x, top + 24 - camera.y, 'F 강화', align=0.5)
