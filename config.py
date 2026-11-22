@@ -33,15 +33,18 @@ STAGES = (
     # pattern_gap은 조각과 조각 사이의 빈 거리(px, 최소와 최대)다. 줄이면 쉴 틈이 줄어든다.
     # cliff_run_up은 낭떠러지 앞 평지에 까는 조각의 등급이다. None이면 평지를 비워 둔다.
     # manual_move가 True이면 자동 달리기 대신 A, D로 직접 좌우 이동한다.
+    # spawn_monsters, spawn_boss가 False이면 해당 스테이지에서 일반 몬스터나 보스를 소환하지 않는다.
     {'name': '무너지는 고성', 'gravity': 1.0, 'speed': 1.25, 'gold_rate': 1, 'manual_move': False,
+     'spawn_monsters': False, 'spawn_boss': False,
      'pattern_tiers': ((0, ('easy',)), (0.1, ('easy', 'castle')), (0.3, ('castle',)), (0.55, ('castle', 'castle_rush')), (0.8, ('castle_rush',))),
-     'pattern_gap': (260, 340), 'cliff_run_up': 'run_up',
+     'pattern_gap': (260, 340), 'cliff_run_up': None,
      'low': ('assets/map/low_crate_big.png', 'assets/map/low_rock_big.png'), 'low_size': (84, 76), 'high': 'assets/map/high_pillar.png',
      'gate': 'assets/map/gate.png',
      'background': (('assets/bg/phase1_far.png', 0.1), ('assets/bg/phase1_near.png', 0.35)),
      'ground': 'assets/map/ground_phase1.png',
      'platform': 'assets/map/platform_phase1.png', 'platform_cap': 'assets/map/platform_cap_phase1.png', 'arena_platforms': ()},
     {'name': '무중력 균열', 'gravity': 0.6, 'speed': 1.25, 'gold_rate': 1.5, 'manual_move': False,
+     'spawn_monsters': True, 'spawn_boss': True,
      'pattern_tiers': (), 'pattern_gap': (420, 600), 'cliff_run_up': None,
      'low': ('assets/map/low_crate.png', 'assets/map/low_rock.png'), 'low_size': (60, 60), 'high': 'assets/map/high_pillar.png',
      'gate': 'assets/map/gate.png',
@@ -51,6 +54,7 @@ STAGES = (
      # 아레나 시작 기준 (왼쪽, 오른쪽, 지면 위 높이). 카메라가 멈추면 화면 150~370px, 480~720px에 놓인다.
      'arena_platforms': ((375, 595, 130), (705, 945, 250))},
     {'name': '폭주하는 심연', 'gravity': 1.0, 'speed': 1.75, 'gold_rate': 2, 'manual_move': False,
+     'spawn_monsters': True, 'spawn_boss': True,
      'pattern_tiers': ((0, ('normal',)), (0.3, ('normal', 'hard')), (0.65, ('hard',))),
      'pattern_gap': (420, 600), 'cliff_run_up': None,
      'low': ('assets/map/low_crate_phase3.png', 'assets/map/low_rock_phase3.png'), 'low_size': (60, 60), 'high': 'assets/map/high_pillar_phase3.png',
@@ -533,80 +537,21 @@ ISLAND_CHUNKS = {
 # 앞 조각의 pillar, beam 바로 뒤에서 만나지 않게 한다. boulder가 굴러오는 길에는 구덩이나 다른 장애물을 두지 않는다.
 # barricade는 연달아 넘을 수 없으므로 조각의 마지막 요소로 두지 않는다.
 PATTERNS = {
-    # 스테이지 1의 도입. 입력 둘, 1초 안팎의 간격으로 조각마다 한 가지를 익힌다.
+    # 스테이지 1의 도입. 구덩이 없이 평지로 이어지고, 빈 조각과 검사 한 명을 번갈아 만난다.
     'easy': (
-        (('rock', 0), ('rock', 380)),
-        (('pillar', 0), ('rock', 440)),
-        (('grunt', 0), ('grunt', 300)),
-        (('rock', 0), ('goblin', 520)),
-        (('bat', 0), ('bat', 280)),
-        (('pit', 0), ('rock', 480)),
-        (('rock', 0), ('mage', 480)),
-        (('spikes', 0), ('rock', 460)),
-        (('barricade', 0), ('bat', 420)),
-        (('beam', 0), ('rock', 620)),
-        (('rock', 0), ('boulder', 700)),
-        (('rubble', 0), ('rubble', 420)),
+        (),
         (('swordsman', 0),),
     ),
-    # 스테이지 1의 중반. 입력 셋에서 넷, 0.5~0.8초 간격으로 점프, 슬라이딩, 베기를 번갈아 요구한다.
+    # 스테이지 1의 중반.
     'castle': (
-        (('rock', 0), ('spikes', 280), ('rock', 600), ('grunt', 860)),
-        (('pillar', 0), ('barricade', 400), ('grunt', 720)),
-        (('spikes', 0), ('bat', 300), ('rock', 500), ('bat', 700)),
-        (('goblin', 220), ('rock', 340), ('bat', 520)),
-        (('beam', 0), ('rock', 440), ('goblin', 740)),
-        (('rubble', 0), ('pillar', 280), ('rock', 580), ('goblin', 900)),
-        (('barricade', 0), ('spikes', 360), ('grunt', 700)),
-        (('rock', 0), ('rock', 280), ('boulder', 720), ('bat', 860)),
-        (('pit', 0), ('goblin', 400), ('rock', 540)),
-        (('mage', 0), ('beam', 260), ('rock', 740)),
-        (('mage_high', 0), ('grunt', 200), ('rock', 420)),
-        (('pillar', 0), ('boulder', 600), ('bat', 720)),
-        (('bat', 0), ('rock', 200), ('bat_high', 330), ('spikes', 540)),
-        (('grunt', 0), ('rubble', 240), ('grunt', 480)),
-        (('spikes', 0), ('spikes', 310), ('pillar', 620), ('rock', 980)),
-        (('pit', 0), ('barricade', 400), ('bat', 700)),
-        (('rock', 0), ('pillar', 280), ('rock', 560), ('pillar', 820)),
-        (('bat', 0), ('pillar', 200), ('grunt', 620)),
-        (('rubble', 0), ('bat', 240), ('rubble', 440)),
-        (('rock', 0), ('grunt', 240), ('spikes', 480)),
+        (),
         (('swordsman', 0),),
     ),
-    # 스테이지 1의 후반. 입력 넷 이상, 0.4~0.65초 간격으로 쉬지 않고 이어진다.
+    # 스테이지 1의 후반.
     'castle_rush': (
-        (('rock', 0), ('rock', 150), ('spikes', 440), ('bat', 700), ('goblin', 960)),
-        (('barricade', 0), ('pillar', 320), ('bat', 560), ('barricade', 720), ('grunt', 1060)),
-        (('spikes', 0), ('rock', 270), ('beam', 500), ('rock', 930), ('grunt', 1130)),
-        (('goblin', 220), ('goblin', 340), ('rock', 420), ('boulder', 860), ('bat', 1000)),
-        (('rubble', 0), ('rubble', 250), ('pillar', 500), ('grunt', 860), ('bat', 1020)),
-        (('pit_long', 0), ('bat_high', 170), ('spikes', 580), ('bat', 820)),
-        (('beam', 0), ('barricade', 500), ('spikes', 820), ('bat', 1060)),
-        (('rock', 0), ('bat_high', 130), ('rock', 290), ('bat', 450), ('pillar', 600)),
-        (('mage', 0), ('rock', 180), ('mage_high', 420), ('goblin', 660)),
-        (('grunt', 0), ('rock', 170), ('grunt', 330), ('pillar', 500), ('rock', 820)),
-        (('pillar', 0), ('rock', 260), ('pillar', 480), ('boulder', 1040)),
-        (('pit', 0), ('barricade', 400), ('pit', 760), ('rock', 1100), ('bat', 1300)),
-        (('boulder', 300), ('boulder', 540), ('spikes', 680), ('bat', 980)),
-        (('spikes', 0), ('barricade', 400), ('rock', 740), ('goblin', 1080)),
-        (('rock', 0), ('pillar', 250), ('rock', 530), ('pillar', 780), ('rock', 1060)),
-        (('spikes', 0), ('bat', 290), ('spikes', 460), ('grunt', 820), ('rock', 1060)),
-        (('rubble', 0), ('boulder', 500), ('rubble', 580), ('pillar', 860), ('grunt', 1240)),
-        (('barricade', 0), ('goblin', 540), ('beam', 620), ('rock', 1060)),
-        (('bat', 0), ('bat', 160), ('rock', 340), ('bat_high', 480), ('pillar', 660)),
-        (('rock', 0), ('bat', 150), ('rock', 290), ('bat', 440), ('rock', 580)),
-        (('pillar', 0), ('pillar', 230), ('rock', 520), ('spikes', 780), ('bat', 1000)),
+        (),
+        (('swordsman', 0),),
         (('swordsman', 0), ('swordsman', 460)),
-        (('pit', 0), ('swordsman', 520)),
-    ),
-    # 낭떠러지 앞 평지에 까는 조각. 일섬 충전을 기다리는 구간이므로 일섬을 쓰게 만드는 몬스터 없이 장애물만 둔다.
-    # 낭떠러지 앞에 숨 돌릴 평지가 남도록 x는 800을 넘기지 않는다.
-    'run_up': (
-        (('rock', 0), ('spikes', 320), ('rock', 680)),
-        (('pillar', 0), ('rock', 340), ('beam', 560)),
-        (('rubble', 0), ('barricade', 380), ('rubble', 760)),
-        (('spikes', 0), ('pillar', 330), ('boulder', 800)),
-        (('barricade', 0), ('rock', 360), ('rock', 660)),
     ),
     # 입력 둘에서 셋, 0.5~0.8초 간격으로 이어 간다.
     'normal': (

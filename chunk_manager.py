@@ -161,7 +161,10 @@ class ChunkManager:
         wall_x = self.end_x + config.ARENA_WALL_OFFSET
         # 마지막 보스를 쓰러뜨리면 바로 클리어이므로 뒤를 막는 장벽이 없다.
         wall = self.add_wall(wall_x) if self.stage + 1 < len(config.STAGES) else None
-        self.add_monster(BOSSES[self.stage](wall_x - config.BOSS_WALL_GAP, config.GROUND_TOP, self.player, wall))
+        if config.STAGES[self.stage]['spawn_boss'] or self.dev_goal == 'boss':
+            self.add_monster(BOSSES[self.stage](wall_x - config.BOSS_WALL_GAP, config.GROUND_TOP, self.player, wall))
+        elif wall:
+            wall.sealed = False
         self.end_x += config.ARENA_LENGTH
         self.last_chunk = None
         self.altar_placed = False
@@ -180,8 +183,9 @@ class ChunkManager:
             self.add_platform(self.end_x + left, self.end_x + right, height)
         for make, offset in built.obstacles:
             self.add_obstacle(make(self.end_x + offset, self.stage, self.player))
-        for make, offset, y in built.monsters:
-            self.add_monster(make(self.end_x + offset, y, self.player))
+        if config.STAGES[self.stage]['spawn_monsters']:
+            for make, offset, y in built.monsters:
+                self.add_monster(make(self.end_x + offset, y, self.player))
         self.end_x += built.length
         self.last_chunk = name
 
@@ -216,11 +220,12 @@ class ChunkManager:
         elif not config.STAGES[self.stage]['pattern_tiers']:
             name = random.choice([island for island in config.ISLAND_CHUNKS if island != self.last_chunk])
             self.spawn_chunk(build_island(name), name)
-        elif self.patterns_until_cliff == 0:
+        elif self.stage != 0 and self.patterns_until_cliff == 0:
             self.patterns_until_cliff = random.randint(config.CLIFF_EVERY_MIN, config.CLIFF_EVERY_MAX)
             self.spawn_chunk(build_cliff(self.stage), 'cliff')
         else:
-            self.patterns_until_cliff -= 1
+            if self.stage != 0:
+                self.patterns_until_cliff -= 1
             pattern = self.pick_pattern()
             self.spawn_chunk(build_pattern(pattern, self.stage), pattern)
 
