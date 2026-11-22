@@ -24,5 +24,6 @@
 | `fx/blink-out`, `fx/blink-in`, `fx/black-hole` | pixelfx, `arcane/blink-out`, `arcane/blink-in`, `shadow/black-hole`을 같은 방법에 `--fps 15`를 더해 렌더링 | MIT, Patch, Hugo Duprez |
 | `fx/heavy-cleave`, `fx/charge-up`, `fx/implosion`, `fx/plasma-explosion` | pixelfx, `melee/heavy-cleave`, `lightning/charge-up`, `explosions/implosion`, `explosions/plasma-explosion`을 같은 방법으로 렌더링 | MIT, Patch, Hugo Duprez |
 | `monster/swordsman_*` | [PixelLab](https://pixellab.ai) `create_image_pro_flash`로 디자인하고 `animate_image_pixminimax`로 움직인 뒤 `tools/make_swordsman_art.py`로 정리함. 원본은 `tools/monster_src/swordsman/` | PixelLab 이용 약관에 따라 생성자 소유 |
+| `map/low_rock_big`, `low_crate_big`, `spikes`, `barricade`, `beam`, `boulder`, `rubble`, `high_pillar_phase1`, `portcullis`, `pendulum` | [PixelLab](https://pixellab.ai) `create_image_pro_flash`로 스테이지 1 지면을 스타일 기준 삼아 그린 뒤 `tools/make_castle_obstacle_art.py`로 여백을 맞추고 사슬과 기둥 몸통을 이어 붙임. 원본은 `tools/map_src/stage1/` | PixelLab 이용 약관에 따라 생성자 소유 |
 | `fx/parry-red` | pixelfx, `impacts/parry`를 같은 방법에 `--opts`의 `palette`로 붉게 바꿔 렌더링 | MIT, Patch, Hugo Duprez |
 | `fx/blood-spray` | pixelfx 저장소에 이 프로젝트용으로 새로 작성한 `impacts/blood-spray`(Claude와 함께 작성)를 `--sheet --no-actor --bg none`으로 렌더링. 방울 처리는 pixelfx `nature/_lib.js`의 Drops를 씀 | MIT, Patch, Hugo Duprez (Drops), 효과 자체는 프로젝트 소유 |

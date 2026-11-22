@@ -39,7 +39,7 @@ STAGES = (
      # 장애물은 매복(AMBUSH_PROGRESS 0.5) 전까지만 깔고, 매복 뒤는 castle_rush로 넘긴다.
      'pattern_tiers': ((0, ('easy',)), (0.1, ('easy', 'castle')), (0.3, ('castle',)), (0.5, ('castle_rush',))),
      'pattern_gap': (260, 340), 'cliff_run_up': None,
-     'low': ('assets/map/low_crate_big.png', 'assets/map/low_rock_big.png'), 'low_size': (84, 76), 'high': 'assets/map/high_pillar.png',
+     'low': ('assets/map/low_crate_big.png', 'assets/map/low_rock_big.png'), 'low_size': (84, 76), 'high': 'assets/map/high_pillar_phase1.png',
      'gate': 'assets/map/gate.png',
      'background': (('assets/bg/phase1_far.png', 0.1), ('assets/bg/phase1_near.png', 0.35)),
      'ground': 'assets/map/ground_phase1.png',
@@ -463,22 +463,23 @@ CHUNK_MARGIN = 300
 HIGH_OBSTACLE_W = 150
 # 슬라이딩 높이(50)는 지나가고 서 있는 높이(100)는 부딪힌다.
 HIGH_OBSTACLE_CLEARANCE = 70
+# 스테이지 1 장애물의 판정 크기는 PixelLab 그림(tools/make_castle_obstacle_art.py) 크기의 2배다. 그림을 바꾸면 함께 고친다.
 # 가시 바닥. 낮지만 넓어 너무 일찍 뛰면 끝에 걸린다.
-SPIKES_W = 150
-SPIKES_H = 36
+SPIKES_W = 160
+SPIKES_H = 44
 # 방책. 1단 점프 높이(150)보다 높아 2단 점프로만 넘는다.
-BARRICADE_W = 70
-BARRICADE_H = 220
-# 매달린 통나무. pillar와 같은 높이에 길게 걸려 있어 오래 슬라이딩해야 한다. 스테이지 1 속도로 0.72초라 슬라이딩 최대 시간(1초) 안에 지나간다.
-# 2단 점프로 통나무 위(210)에 머무는 거리는 260px이라 뛰어넘을 수는 없다.
-BEAM_W = 300
-BEAM_H = 140
+BARRICADE_W = 78
+BARRICADE_H = 232
+# 매달린 통나무. pillar와 같은 높이에 길게 걸려 있어 오래 슬라이딩해야 한다. 스테이지 1 속도로 0.7초라 슬라이딩 최대 시간(1초) 안에 지나간다.
+# 2단 점프로 통나무 위(170)에 머무는 거리는 약 300px이라 통나무(290)와 몸 폭(60)을 함께 넘을 수는 없다.
+BEAM_W = 290
+BEAM_H = 100
 # 굴러오는 바위. 화면에 들어오면 굴러오기 시작해 제자리의 돌보다 빨리 다가온다.
 BOULDER_SIZE = 80
 BOULDER_SPEED = 220
 # 낙석. 플레이어가 TRIGGER_TIME초 거리 안에 오면 천장에서 떨어져 FALL_TIME초 뒤 땅에 박히고, 그 뒤에는 돌처럼 뛰어넘는다.
-RUBBLE_W = 80
-RUBBLE_H = 72
+RUBBLE_W = 96
+RUBBLE_H = 68
 RUBBLE_TRIGGER_TIME = 0.8
 RUBBLE_FALL_TIME = 0.45
 RUBBLE_WARNING_H = 8
@@ -486,7 +487,7 @@ RUBBLE_SHAKE_TIME = 0.15
 RUBBLE_SHAKE_AMP = 5
 # 내리닫이 쇠창살문. 열려 있을 때 아래 끝(470)은 2단 점프 머리 높이(약 400)보다 높아 닿지 않는다.
 # 플레이어가 TRIGGER_TIME초 거리 안에 오면 RATTLE_TIME초 떨린 뒤 DROP_TIME초 만에 떨어져 pillar처럼 슬라이딩 틈만 남긴다.
-PORTCULLIS_W = 100
+PORTCULLIS_W = 112
 PORTCULLIS_OPEN_CLEARANCE = 470
 PORTCULLIS_TRIGGER_TIME = 0.9
 PORTCULLIS_RATTLE_TIME = 0.2
@@ -495,12 +496,12 @@ PORTCULLIS_RATTLE_AMP = 3
 PORTCULLIS_SHAKE_TIME = 0.12
 PORTCULLIS_SHAKE_AMP = 6
 # 천장에 매달린 진자 도끼. 남은 거리로 흔들림을 정해 플레이어가 닿는 순간 날이 가장 낮게(pillar와 같은 70) 지나간다.
-# 날은 W×H 상자, LENGTH는 축에서 날 중심까지다. 그림(tools/make_art.py의 make_pendulum)도 이 길이에 맞춰 그린다.
+# 날은 W×H 상자, LENGTH는 축에서 날 중심까지다. 그림(tools/make_castle_obstacle_art.py)은 축에서 날 아래 끝까지 LENGTH + H/2로 조립한다.
 # SWING_DEG만큼 기울면 날 아래 끝이 서 있는 머리보다 높아져, 맞는 때는 지나가는 순간뿐이다. 사슬에 닿아도 맞으므로 뛰어넘을 수 없다.
-PENDULUM_W = 70
-PENDULUM_H = 60
+PENDULUM_W = 88
+PENDULUM_H = 70
 PENDULUM_PIVOT_Y = SCREEN_H - 10
-PENDULUM_LENGTH = 490
+PENDULUM_LENGTH = 485
 PENDULUM_SWING_DEG = 32
 PENDULUM_PERIOD = 1.6
 
