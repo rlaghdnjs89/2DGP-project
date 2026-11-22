@@ -379,6 +379,7 @@ WARDEN_FPS = {'idle': 6, 'walk': 8, 'windup': 10, 'attack': 1, 'recover': 8, 'gu
 WARDEN_HOLD = ('windup', 'recover', 'guard', 'groggy', 'charge_stop', 'quake_windup', 'quake_recover')
 WARDEN_CHARGE_FX = 'dirt-explosion'
 WARDEN_QUAKE_FX = 'earth-spike'
+WARDEN_THORN_FX = 'thorns'
 WARDEN_DEATH_FPS = 8
 WARDEN_ATTACK_FX = 'hammer-smash'
 WARDEN_STATE_SPRITE = {'wait': 'idle', 'intro': 'idle', 'walk': 'walk', 'windup': 'windup', 'strike': 'attack', 'recover': 'recover',
@@ -501,6 +502,8 @@ class Warden(Boss):
             self.enter('strike', self.smash['hits'][0]['t'])
         elif self.state == 'strike':
             self.slam()
+            if self.raging:
+                self.raise_thorns()
             self.enter('recover', config.BOSS_RECOVER_TIME)
         elif self.state == 'wave_windup':
             self.send_wave()
@@ -515,6 +518,14 @@ class Warden(Boss):
             self.enter('quake_recover', config.BOSS_QUAKE_RECOVER)
         else:
             self.enter('walk')
+
+    def raise_thorns(self):
+        """분노 중에는 망치가 떨어진 자리에서 앞으로 가시가 하나씩, 갈수록 크게 솟는다. 가시마다 솟는 순간 그 자리에 판정을 낸다."""
+        scale = config.BOSS_THORN_SCALE
+        origin = self.x + self.facing * config.BOSS_THORN_ORIGIN
+        game_world.add_object(Effect(WARDEN_THORN_FX, origin, self.y, scale=scale, flip=self.facing < 0), game_world.LAYER_EFFECT)
+        for x, w, h, t in config.BOSS_THORNS:
+            self.add_hazard(GroundHazard(self, origin + self.facing * x * scale, w * scale, h * scale, t))
 
     def quake(self):
         """방패로 땅을 찍어 플레이어가 선 자리와 양옆에서 바위가 솟게 한다. 바닥이 빛나며 갈라지는 동안 옆으로 비키거나 뛰어넘는다."""
