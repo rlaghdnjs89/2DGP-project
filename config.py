@@ -662,6 +662,23 @@ RAIN_NEAR = ('assets/bg/rain_near.png', 70, (1300, 1600), 0.6, 1.0)
 # 낙하 속도에 곱하는 가로 속도. 빗줄기 그림의 기울기(가로 1 : 세로 4)와 같다.
 RAIN_WIND = -0.25
 RAIN_SPLASH_FPS = 18
+# 매복을 클리어한 뒤 스테이지 1이 끝날 때까지 빗속 하늘에 번개가 친다.
+LIGHTNING_BOLTS = ('assets/bg/lightning_0.png', 'assets/bg/lightning_1.png', 'assets/bg/lightning_2.png')
+LIGHTNING_GLOW = 'assets/bg/lightning_glow.png'
+# 클리어 뒤 첫 번개까지의 시간과 그 뒤 번개 사이의 시간 범위(초).
+LIGHTNING_FIRST_DELAY = 0.8
+LIGHTNING_INTERVAL = (3.5, 7.5)
+# 번개 줄기 가운데가 놓일 화면 x 범위. 원경과 같은 비율로 카메라를 따라 흐른다.
+LIGHTNING_X = (180, SCREEN_W - 180)
+# 번쩍임의 (끝나는 시각, 밝기). 두 번 번쩍인 뒤 줄기는 빨리, 하늘빛은 천천히 사라진다.
+LIGHTNING_FLASH = ((0.05, 1.0), (0.1, 0.25), (0.17, 0.85))
+LIGHTNING_BOLT_FADE = 0.15
+LIGHTNING_GLOW_FADE = 0.5
+# 밝기가 1일 때 배경 위에 겹치는 하늘빛의 불투명도. 캐릭터보다 먼저 그려 배경만 밝힌다.
+LIGHTNING_GLOW_OPACITY = 0.35
+# 번쩍인 뒤 이만큼 지나 천둥이 울리며 화면이 약하게 흔들린다.
+LIGHTNING_THUNDER_DELAY = 0.35
+LIGHTNING_THUNDER_SHAKE = (0.5, 3)
 # 같은 쪽에서 다가오는 검사들이 한 자리에 겹치지 않도록 유지하는 최소 간격(px).
 AMBUSH_ENEMY_SPACING = 90
 
