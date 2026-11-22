@@ -24,12 +24,6 @@ SLASH_COMBO = ('slash', 'charge', 'cut')
 CHARGE_FX = 'charge-up'
 IMPLOSION_FX = 'implosion'
 BURST_FX = 'plasma-explosion'
-# 시트에서 검기가 빠르게 끝나도록 빨리 재생한다.
-SLASH_FX_SPEED = 1.6
-SLASH_FX_Y = 8
-THRUST_FX_SPEED = 2.5
-# 찌르기 검기 끝이 찌르기 사거리 끝에 닿는 크기다.
-THRUST_FX_SCALE = 1.3
 KILL_FX_SPEED = 1.5
 KILL_FX_SCALE = 2
 DASH_KILL_FX_SPEED = 2
@@ -587,7 +581,6 @@ class Player:
         finisher = self.count_triple()
         self.sword = Sword(self, spin, finisher, perfect_target, click_age)
         game_world.add_object(self.sword, game_world.LAYER_EFFECT)
-        self.play_slash_effect(spin, finisher)
         game_world.add_collision_pair('sword:monster', self.sword, None)
         game_world.add_collision_pair('sword:bullet', self.sword, None)
 
@@ -642,20 +635,6 @@ class Player:
             return False
         self.triple_timer = 0
         return True
-
-    def play_slash_effect(self, spin, finisher):
-        flip = self.facing < 0
-        if finisher:
-            game_world.add_object(Effect('double-slash', 0, SLASH_FX_Y, self, SLASH_FX_SPEED, flip=flip), game_world.LAYER_EFFECT)
-            return
-        if spin:
-            game_world.add_object(Effect('spin-slash', 0, SLASH_FX_Y, self, SLASH_FX_SPEED, flip=flip), game_world.LAYER_EFFECT)
-            return
-        # 각인이 있으면 검기가 그 원소의 색으로 바뀐다.
-        slash = 'sword-slash-' + record.data['element'] if record.data['element'] else 'sword-slash'
-        game_world.add_object(Effect(slash, 0, SLASH_FX_Y, self, SLASH_FX_SPEED, flip=flip), game_world.LAYER_EFFECT)
-        if record.has_skill('thrust'):
-            game_world.add_object(Effect('thrust', 0, 0, self, THRUST_FX_SPEED, THRUST_FX_SCALE, flip), game_world.LAYER_EFFECT)
 
     def find_dash_target(self):
         def dist2(monster):
