@@ -560,8 +560,9 @@ ISLAND_CHUNKS = {
 # 천장까지 막는 pillar 앞에 mage_high 발판을 두면 발판에 착지했을 때 넘을 수 없다. 고블린은 스테이지 속도와 상관없이 650px/s로 달린다.
 # boulder는 적어 둔 x보다 약 235px 앞에서, goblin은 약 200px 앞에서 만난다. 조각의 첫 요소로 쓸 때는 x를 그만큼 띄워
 # 앞 조각의 pillar, beam 바로 뒤에서 만나지 않게 한다. boulder가 굴러오는 길에는 구덩이나 다른 장애물을 두지 않는다.
-# barricade는 연달아 넘을 수 없으므로 조각의 마지막 요소로 두지 않는다.
-# axe는 축(x + 35)을 지나는 순간 슬라이딩 중이어야 하고, 점프하면 사슬에 걸린다. 앞뒤 120px 안에는 다른 장애물을 두지 않는다.
+# barricade는 연달아 넘을 수 없으므로 조각의 마지막 요소로 두지 않는다. 앞 조각의 rock을 넘고 착지한 뒤 2단 점프할 거리가
+# 모자라지 않도록 첫 요소로 쓸 때는 x를 100 띄운다(rock과 barricade 사이는 360 이상이어야 넘는다).
+# axe는 축(x + 44)을 지나는 순간 슬라이딩 중이어야 하고, 점프하면 사슬에 걸린다. 앞뒤 120px 안에는 다른 장애물을 두지 않는다.
 # 슬라이딩은 최대 1초라 portcullis, axe를 400px 안에 둘을 이어 두면 한 번 일어섰다가 다시 슬라이딩해야 한다.
 PATTERNS = {
     # 스테이지 1의 도입. 구덩이 없이 평지로 이어진다. 입력 둘, 1~1.5초 간격으로 조각마다 장애물 하나를 익힌다.
@@ -572,7 +573,7 @@ PATTERNS = {
         (('pillar', 0), ('rock', 440)),
         (('spikes', 0), ('rock', 460)),
         (('beam', 0), ('rock', 620)),
-        (('barricade', 0), ('rock', 560)),
+        (('barricade', 100), ('rock', 660)),
         (('rubble', 0), ('rubble', 440)),
         (('rock', 0), ('boulder', 700)),
         (('portcullis', 0), ('rock', 480)),
@@ -584,15 +585,15 @@ PATTERNS = {
     'castle': (
         (),
         (('swordsman', 0),),
-        (('rock', 0), ('spikes', 320), ('rock', 680)),
+        (('rock', 0), ('spikes', 360), ('rock', 720)),
         (('rock', 0), ('pillar', 280), ('rock', 560), ('pillar', 820)),
         (('portcullis', 0), ('rock', 320), ('axe', 660)),
         (('axe', 0), ('spikes', 340), ('portcullis', 740)),
         (('rubble', 0), ('pillar', 280), ('rock', 580)),
-        (('barricade', 0), ('axe', 520), ('rock', 860)),
+        (('barricade', 100), ('axe', 620), ('rock', 960)),
         (('beam', 0), ('rock', 440), ('portcullis', 760)),
         (('spikes', 0), ('spikes', 310), ('pillar', 620), ('rock', 980)),
-        (('rock', 0), ('rock', 280), ('boulder', 720)),
+        (('rock', 0), ('rock', 280), ('boulder', 800)),
         (('portcullis', 0), ('portcullis', 300), ('rock', 620)),
         (('axe', 0), ('axe', 340), ('rock', 700)),
         (('rubble', 0), ('axe', 360), ('rubble', 700)),
