@@ -519,11 +519,15 @@ class Warden(Boss):
     def quake(self):
         """방패로 땅을 찍어 플레이어가 선 자리와 양옆에서 바위가 솟게 한다. 바닥이 빛나며 갈라지는 동안 옆으로 비키거나 뛰어넘는다."""
         self.player.camera.shake(config.BOSS_QUAKE_SHAKE_TIME, config.BOSS_QUAKE_SHAKE_AMP)
-        warning = config.BOSS_QUAKE_RAM - config.BOSS_QUAKE_STOMP
+        # earth-spike는 시작 뒤 (RAM - STOMP)초에 바위가 솟으므로, 경고가 더 길면 그만큼 늦게 시작한다.
+        # 늦추는 동안은 첫 프레임(아무것도 없는 바닥)에 머문다.
+        delay = config.BOSS_QUAKE_WARNING - (config.BOSS_QUAKE_RAM - config.BOSS_QUAKE_STOMP)
         for offset in (-config.BOSS_QUAKE_SPREAD, 0, config.BOSS_QUAKE_SPREAD):
             x = self.player.x + offset
-            self.add_hazard(GroundHazard(self, x, config.BOSS_QUAKE_W, config.BOSS_QUAKE_H, warning))
-            game_world.add_object(Effect(WARDEN_QUAKE_FX, x, self.y), game_world.LAYER_EFFECT)
+            self.add_hazard(GroundHazard(self, x, config.BOSS_QUAKE_W, config.BOSS_QUAKE_H, config.BOSS_QUAKE_WARNING))
+            effect = Effect(WARDEN_QUAKE_FX, x, self.y)
+            effect.elapsed = -delay * 1000
+            game_world.add_object(effect, game_world.LAYER_EFFECT)
 
     def send_wave(self):
         self.player.camera.shake(config.BOSS_BLOCK_SHAKE_TIME, config.BOSS_BLOCK_SHAKE_AMP)

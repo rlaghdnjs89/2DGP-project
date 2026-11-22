@@ -151,10 +151,12 @@ BOSS_CHARGE_BURST_SCALE = 2
 BOSS_CHARGE_SHAKE_AMP = 5
 BOSS_CHARGE_STOP_SHAKE_AMP = 12
 # 방패로 땅을 찍어 플레이어가 선 자리와 양옆(SPREAD)에서 바위를 솟게 한다. 시간은 pixelfx moves/earth-stomp의 act를 옮겨 왔다.
-# 준비(windup) 0.5초 뒤 0.06초에 방패가 땅에 닿고, 0.49초에 바위가 솟는다. 그 사이 0.43초 동안 바닥이 빛나며 갈라진다.
+# 준비(windup) 0.5초 뒤 0.06초에 방패가 땅에 닿고, earth-stomp에서는 0.49초에 바위가 솟는다.
+# 피할 시간을 늘려 방패가 땅에 닿은 뒤 WARNING초에 솟게 한다. 바닥 경고는 그동안 계속 보이고, 바닥은 솟기 0.34초 전부터 빛나며 갈라진다.
 BOSS_QUAKE_WINDUP = 0.5
 BOSS_QUAKE_STOMP = 0.06
 BOSS_QUAKE_RAM = 0.49
+BOSS_QUAKE_WARNING = 0.6
 BOSS_QUAKE_RECOVER = 1.2
 BOSS_QUAKE_SHAKE_TIME = 0.2
 BOSS_QUAKE_SHAKE_AMP = 6
