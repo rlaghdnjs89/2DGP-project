@@ -36,8 +36,8 @@ STAGES = (
     # spawn_monsters, spawn_boss가 False이면 해당 스테이지에서 일반 몬스터나 보스를 소환하지 않는다.
     {'name': '무너지는 고성', 'gravity': 1.0, 'speed': 1.25, 'gold_rate': 1, 'manual_move': False,
      'spawn_monsters': False, 'spawn_boss': False,
-     # 장애물은 매복(AMBUSH_PROGRESS 0.5) 전까지만 깔고, 매복 뒤는 castle_rush로 넘긴다.
-     'pattern_tiers': ((0, ('easy',)), (0.1, ('easy', 'castle')), (0.3, ('castle',)), (0.5, ('castle_rush',))),
+     # 매복(AMBUSH_PROGRESS 0.5) 뒤에는 중반 조각에 후반 조각을 섞어 올리다가 0.75부터 후반 조각만 쓴다.
+     'pattern_tiers': ((0, ('easy',)), (0.1, ('easy', 'castle')), (0.3, ('castle',)), (0.5, ('castle', 'castle_rush')), (0.75, ('castle_rush',))),
      'pattern_gap': (260, 340), 'cliff_run_up': None,
      'low': ('assets/map/low_crate_big.png', 'assets/map/low_rock_big.png'), 'low_size': (84, 76), 'high': 'assets/map/high_pillar_phase1.png',
      'gate': 'assets/map/gate.png',
@@ -598,11 +598,24 @@ PATTERNS = {
         (('axe', 0), ('axe', 340), ('rock', 700)),
         (('rubble', 0), ('axe', 360), ('rubble', 700)),
     ),
-    # 스테이지 1의 후반(매복 뒤). 장애물은 아직 두지 않았다.
+    # 스테이지 1의 후반(매복 뒤). 입력 넷에서 다섯, 0.45~0.7초 간격으로 쉬지 않고 이어지고 2단 점프도 섞는다.
     'castle_rush': (
         (),
         (('swordsman', 0),),
         (('swordsman', 0), ('swordsman', 460)),
+        (('rock', 0), ('rock', 150), ('spikes', 500), ('portcullis', 860)),
+        (('barricade', 100), ('pillar', 460), ('rock', 740), ('axe', 1060)),
+        (('spikes', 0), ('rock', 270), ('beam', 500), ('rock', 930)),
+        (('rubble', 0), ('rubble', 250), ('pillar', 500), ('portcullis', 800)),
+        (('axe', 0), ('rock', 300), ('axe', 600), ('spikes', 900)),
+        (('beam', 0), ('barricade', 560), ('spikes', 920), ('portcullis', 1240)),
+        (('pillar', 0), ('rock', 260), ('pillar', 480), ('boulder', 1040)),
+        (('portcullis', 0), ('rock', 300), ('portcullis', 560), ('rock', 860)),
+        (('boulder', 300), ('boulder', 540), ('spikes', 740)),
+        (('rock', 0), ('pillar', 250), ('rock', 530), ('pillar', 780), ('rock', 1060)),
+        (('axe', 0), ('axe', 300), ('axe', 600), ('rock', 900)),
+        (('spikes', 0), ('portcullis', 380), ('rubble', 700), ('axe', 1000)),
+        (('barricade', 100), ('beam', 640), ('rock', 1100)),
     ),
     # 입력 둘에서 셋, 0.5~0.8초 간격으로 이어 간다.
     'normal': (
