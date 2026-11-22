@@ -67,6 +67,8 @@ class CastleRoute:
         self.time = 0
         self.fade = 0
         self.burst_started = False
+        # 복도의 진화의 허수아비. 구간을 깐 ChunkManager가 넣는다. 허수아비에서 도전한 뒤에는 보스방으로 자동으로 달려간다.
+        self.altar = None
         player.route = self
 
     def portal_age(self):
@@ -76,7 +78,7 @@ class CastleRoute:
         return self.portal_age() >= config.CASTLE_PORTAL_BURST_AT + config.CASTLE_PORTAL_SETTLE
 
     def manual(self):
-        return self.state in ('gate', 'corridor')
+        return self.state == 'gate' or (self.state == 'corridor' and self.altar.state != 'done')
 
     def holds_player(self):
         return self.state == 'enter'

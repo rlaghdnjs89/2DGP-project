@@ -164,6 +164,7 @@ class ChunkManager:
         altar = EvolutionAltar(x, self.player)
         self.objects.append(altar)
         game_world.add_object(altar, game_world.LAYER_MAP)
+        return altar
 
     def spawn_altar(self):
         self.add_ground(self.end_x, self.end_x + config.ALTAR_CHUNK_LENGTH)
@@ -179,7 +180,7 @@ class ChunkManager:
         arena_x = route.hall_x + config.CASTLE_HALL_WALL_X - config.ARENA_WALL_OFFSET
         self.add_ground(self.end_x, arena_x)
         # 진화의 허수아비는 성 밖이 아니라 복도 안, 보스방이 화면에 들어오기 전에 둔다.
-        self.add_altar(route.hall_x - config.CASTLE_ALTAR_GAP)
+        route.altar = self.add_altar(route.hall_x - config.CASTLE_ALTAR_GAP)
         self.end_x = arena_x
 
     def spawn_arena(self):
