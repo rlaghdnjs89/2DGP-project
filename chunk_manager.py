@@ -218,7 +218,8 @@ class ChunkManager:
             self.spawn_flat(config.SCREEN_W)
         elif self.ambush == 'ahead' and self.stage == config.AMBUSH_STAGE and self.progress() >= config.AMBUSH_PROGRESS:
             self.ambush = 'active'
-            game_world.add_object(SwordsmanAmbush(self.end_x, self.player), game_world.LAYER_MONSTER)
+            # 번개 섬광이 검사와 이펙트까지 덮도록 경고 층에 둔다.
+            game_world.add_object(SwordsmanAmbush(self.end_x, self.player), game_world.LAYER_WARNING)
             # 매복은 카메라가 이 평지의 시작에 닿으면 시작한다. 전투 뒤 다시 달릴 평지까지 화면 두 개 길이로 깐다.
             self.spawn_flat(2 * config.SCREEN_W)
         elif self.midboss == 'ahead' and self.stage == config.MIDBOSS_STAGE and self.progress() >= config.MIDBOSS_PROGRESS:

@@ -207,12 +207,21 @@ class HUD:
             draw_text(BOSS_INTRO_SIZE, x, config.SCREEN_H * 0.66, f'{boss.NAME} 등장', BOSS_INTRO_COLOR, align=0.5)
             draw_text(BOSS_NAME_SIZE, x, config.SCREEN_H * 0.58, hint, align=0.5)
 
+    def draw_letterbox(self, ambush):
+        bar_h = config.AMBUSH_LETTERBOX_H * ambush.letterbox()
+        if bar_h > 0:
+            draw_rectangle(0, 0, config.SCREEN_W, bar_h, 0, 0, 0, 255, True)
+            draw_rectangle(0, config.SCREEN_H - bar_h, config.SCREEN_W, config.SCREEN_H, 0, 0, 0, 255, True)
+
     def draw_ambush(self, ambush):
-        if ambush.state not in ('intro', 'fight'):
+        x = config.SCREEN_W / 2
+        if ambush.in_standoff():
+            draw_text(BOSS_INTRO_SIZE, x, config.SCREEN_H * 0.66, '포위당했다!', BOSS_INTRO_COLOR, align=0.5)
+            draw_text(BOSS_NAME_SIZE, x, config.SCREEN_H * 0.58, 'A, D로 움직이며 양옆의 검사를 모두 처치하라', align=0.5)
+        if ambush.state != 'fight':
             return
         total = len(ambush.enemies)
         alive = ambush.alive_count()
-        x = config.SCREEN_W / 2
         left = x - BOSS_BAR_W / 2
         right = left + BOSS_BAR_W
         bottom = config.SCREEN_H - BOSS_BAR_TOP
@@ -220,9 +229,6 @@ class HUD:
         draw_rectangle(left, bottom, right, bottom + BOSS_BAR_H, *BOSS_BAR_BG, 255, True)
         draw_rectangle(left, bottom, left + BOSS_BAR_W * alive / total, bottom + BOSS_BAR_H, *BOSS_BAR_COLOR, 255, True)
         draw_rectangle(left, bottom, right, bottom + BOSS_BAR_H, 240, 240, 250, 255, False)
-        if ambush.state == 'intro':
-            draw_text(BOSS_INTRO_SIZE, x, config.SCREEN_H * 0.66, f'{ambush.NAME}!', BOSS_INTRO_COLOR, align=0.5)
-            draw_text(BOSS_NAME_SIZE, x, config.SCREEN_H * 0.58, 'A, D로 움직이며 양옆의 검사를 모두 처치하라', align=0.5)
 
     def draw_counter(self, midboss):
         """중간 보스의 반격 단계. 막대 아래 칸에 튕겨 낸 탄으로 맞힌 횟수를 채우고, 반격이 시작될 때는 화면 가운데에 알린다."""
@@ -279,6 +285,9 @@ class HUD:
         draw_rectangle(left, y, left + BULLET_BAR_W * remain, y + BULLET_BAR_H, *BULLET_BAR_COLOR, 255, True)
 
     def draw(self, camera):
+        # 매복의 검은 띠는 하트와 일섬 표시가 가려지지 않도록 HUD보다 먼저 그린다.
+        if self.player.ambush:
+            self.draw_letterbox(self.player.ambush)
         if self.player.bullet_target:
             self.draw_bullet_time()
         self.draw_slash_gauge(camera)

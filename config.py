@@ -634,7 +634,21 @@ SWORDSMAN_MISS_TIME = 0.5
 # 양옆에서 검사가 3명씩 나와 모두 처치할 때까지 A, D로 이동하며 싸운다.
 AMBUSH_STAGE = 0
 AMBUSH_PROGRESS = 0.5
-AMBUSH_INTRO_TIME = 1.5
+# 포위 연출. 번개가 치고, 왼쪽 검사들이 먼저 다음에 오른쪽 검사들이 한 명씩 걸어 들어와 멈춘 뒤 잠깐 대치하고 싸움이 시작된다.
+# 시간은 등장 연출이 시작된 때부터 잰다(초).
+AMBUSH_ENTER_START = 0.3
+AMBUSH_SIDE_GAP = 0.6
+AMBUSH_ROW_GAP = 0.15
+AMBUSH_ENTER_TIME = 1.0
+AMBUSH_STANDOFF_TIME = 0.8
+AMBUSH_THUNDER_SHAKE = (0.5, 9)
+AMBUSH_STANDOFF_SHAKE = (0.2, 4)
+# 번개 섬광의 (끝나는 시각, 흰 화면 불투명도). 두 번 번쩍인 뒤 흐려진다.
+AMBUSH_FLASH = ((0.05, 0.85), (0.1, 0.15), (0.16, 0.7))
+AMBUSH_FLASH_FADE = 0.35
+# 플레이어가 가운데로 가는 동안 위아래에서 들어오는 검은 띠의 높이(px)와 들어오고 나가는 시간.
+AMBUSH_LETTERBOX_H = 64
+AMBUSH_LETTERBOX_TIME = 0.4
 # 화면 밖에서 걸어 들어와 멈추는 자리. 왼쪽 끝에서의 거리(px)이며 오른쪽은 대칭이다.
 AMBUSH_STOP_X = (120, 220, 320)
 AMBUSH_SPAWN_MARGIN = 100

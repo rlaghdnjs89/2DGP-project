@@ -6,7 +6,7 @@ import game_world
 import skills
 from bullet import Bullet
 from sprite import Effect, OneShot, Strip
-from ui import draw_text
+from ui import draw_overlay, draw_text
 
 GRUNT_FRAME_W = 262
 GRUNT_FPS = {'run': 5, 'windup': 1, 'attack': 1, 'recover': 1}
@@ -33,6 +33,10 @@ SWORDSMAN_BODY_X = 7
 # 발 아래 여백(그림 px)
 SWORDSMAN_FOOT_PAD = 1
 SWORDSMAN_WALK_FPS = 8
+# 매복 등장에서 빠르게 걸어 들어와도 다리가 걷기 속도의 이 배수보다 빨리 움직이지 않게 한다.
+AMBUSH_MAX_STRIDE = 2.5
+# 검사들이 나오기 시작하고 이만큼(초) 뒤에 플레이어가 그쪽을 돌아본다.
+AMBUSH_LOOK_DELAY = 0.15
 # 걷기 말고는 구간마다 시트를 따로 두고, 구간 시간 동안 한 번 재생한 뒤 마지막 프레임에 머문다.
 SWORDSMAN_TIMES = {
     'windup': config.SWORDSMAN_WINDUP_TIME,
@@ -472,18 +476,27 @@ class SwordsmanAmbush:
         self.state = 'intro'
         self.timer = 0
         self.player.facing = 1
+        self.player.camera.shake(*config.AMBUSH_THUNDER_SHAKE)
         entry_dist = config.AMBUSH_STOP_X[-1] + config.AMBUSH_SPAWN_MARGIN
-        for stop_x in config.AMBUSH_STOP_X:
-            for side in (-1, 1):
+        for side_index, side in enumerate((-1, 1)):
+            # 플레이어에게 가장 가까이 설 검사가 앞장서고 나머지가 뒤따른다.
+            for row, stop_x in enumerate(reversed(config.AMBUSH_STOP_X)):
                 target_x = self.left + stop_x if side < 0 else self.right - stop_x
                 start_x = target_x + side * entry_dist
+                delay = config.AMBUSH_ENTER_START + side_index * config.AMBUSH_SIDE_GAP + row * config.AMBUSH_ROW_GAP
                 enemy = Swordsman(start_x, config.GROUND_TOP, self.player, facing=-side, ambush=self)
                 self.enemies.append(enemy)
-                self.entries.append((enemy, start_x, target_x))
+                self.entries.append((enemy, start_x, target_x, delay))
                 game_world.add_object(enemy, game_world.LAYER_MONSTER)
 
+    def standoff_start(self):
+        return max(delay for *_, delay in self.entries) + config.AMBUSH_ENTER_TIME
+
+    def in_standoff(self):
+        return self.state == 'intro' and self.timer >= self.standoff_start()
+
     def start_fight(self):
-        for enemy, _, target_x in self.entries:
+        for enemy, _, target_x, _ in self.entries:
             enemy.x = target_x
             enemy.time = 0
             game_world.add_collision_pair('player:monster', None, enemy)
@@ -491,6 +504,27 @@ class SwordsmanAmbush:
             game_world.add_collision_pair('shard:monster', None, enemy)
         self.player.facing = 1
         self.state = 'fight'
+
+    def update_intro(self, dt):
+        was_standoff = self.in_standoff()
+        self.timer += dt
+        for enemy, start_x, target_x, delay in self.entries:
+            u = min(1, max(0, (self.timer - delay) / config.AMBUSH_ENTER_TIME))
+            # 빠르게 다가와 설 자리에서 느려지며 멈춘다. 다리는 움직이는 속도에 맞춰 놀린다.
+            enemy.x = start_x + (target_x - start_x) * (1 - (1 - u) ** 2)
+            if 0 < u < 1:
+                speed = 2 * (1 - u) * abs(target_x - start_x) / config.AMBUSH_ENTER_TIME
+                enemy.time += dt * min(AMBUSH_MAX_STRIDE, speed / config.SWORDSMAN_SPEED)
+            else:
+                enemy.time = 0
+        # 검사가 나오는 쪽을 차례로 돌아본다.
+        left_seen = config.AMBUSH_ENTER_START + AMBUSH_LOOK_DELAY
+        right_seen = left_seen + config.AMBUSH_SIDE_GAP
+        self.player.facing = -1 if left_seen <= self.timer < right_seen else 1
+        if not was_standoff and self.in_standoff():
+            self.player.camera.shake(*config.AMBUSH_STANDOFF_SHAKE)
+        if self.timer >= self.standoff_start() + config.AMBUSH_STANDOFF_TIME:
+            self.start_fight()
 
     def update(self, dt):
         if self.state == 'wait':
@@ -500,28 +534,50 @@ class SwordsmanAmbush:
                 self.center_x = self.left + config.SCREEN_W / 2
                 self.approach_dir = 1 if self.player.x <= self.center_x else -1
                 self.state = 'approach'
+                self.timer = 0
                 self.player.enter_ambush(self)
         elif self.state == 'approach':
+            self.timer += dt
             if (self.player.x - self.center_x) * self.approach_dir >= 0:
                 self.player.x = self.center_x
                 if self.player.state is self.player.run_state and self.player.y <= config.GROUND_TOP:
                     self.start_intro()
         elif self.state == 'intro':
-            self.timer += dt
-            t = min(1, self.timer / config.AMBUSH_INTRO_TIME)
-            for enemy, start_x, target_x in self.entries:
-                enemy.x = start_x + (target_x - start_x) * t
-                enemy.time += dt
-            self.player.facing = -1 if 0.45 <= t < 0.8 else 1
-            if self.timer >= config.AMBUSH_INTRO_TIME:
-                self.start_fight()
+            self.update_intro(dt)
         elif self.state == 'fight':
             if self.alive_count() == 0 and self.player.state is not self.player.finish_state:
+                self.state = 'clear'
+                self.timer = 0
+        elif self.state == 'clear':
+            # 검은 띠가 다 빠진 뒤에 다시 달린다.
+            self.timer += dt
+            if self.timer >= config.AMBUSH_LETTERBOX_TIME:
                 self.player.end_ambush()
                 game_world.remove_object(self)
 
+    def letterbox(self):
+        """위아래 검은 띠가 들어온 비율. 가운데로 가는 동안 들어와 검사를 모두 처치할 때까지 남는다."""
+        if self.state == 'approach':
+            return min(1, self.timer / config.AMBUSH_LETTERBOX_TIME)
+        if self.state in ('intro', 'fight'):
+            return 1
+        if self.state == 'clear':
+            return max(0, 1 - self.timer / config.AMBUSH_LETTERBOX_TIME)
+        return 0
+
+    def flash_opacity(self):
+        if self.state != 'intro':
+            return 0
+        for end, opacity in config.AMBUSH_FLASH:
+            if self.timer < end:
+                return opacity
+        last_end, last_opacity = config.AMBUSH_FLASH[-1]
+        return max(0, last_opacity * (1 - (self.timer - last_end) / config.AMBUSH_FLASH_FADE))
+
     def draw(self, camera):
-        pass
+        opacity = self.flash_opacity()
+        if opacity > 0:
+            draw_overlay('assets/ui/white.png', opacity)
 
 
 class MissText:
