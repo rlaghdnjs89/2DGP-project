@@ -73,11 +73,11 @@ def random_zone():
     return random.uniform(0, 1 - config.SWORDSMAN_GAUGE_ZONE)
 
 
-def swordsman_anchor(x, y, frame_w=SWORDSMAN_FRAME_W):
+def swordsman_anchor(x, y, frame_w=SWORDSMAN_FRAME_W, facing=-1):
     """검사 캔버스 중심의 게임 좌표. 몸통 중심이 x, 발이 y에 오게 한다.
     마무리 죽음의 128px 캔버스도 몸을 같은 자리(가운데에서 BODY_X 오른쪽, 바닥 FOOT_PAD 위)에 그렸다."""
     scale = config.SPRITE_SCALE
-    return x - SWORDSMAN_BODY_X * scale, y + (frame_w / 2 - SWORDSMAN_FOOT_PAD) * scale
+    return x + facing * SWORDSMAN_BODY_X * scale, y + (frame_w / 2 - SWORDSMAN_FOOT_PAD) * scale
 
 
 def monster_strip(name, frame_w):
@@ -246,13 +246,15 @@ class Swordsman(Monster):
     CONTACT_DAMAGE = False
     BLEEDS = True
 
-    def __init__(self, x, y, player):
+    def __init__(self, x, y, player, facing=-1, ambush=None):
         super().__init__(x, y, player)
+        self.facing = facing
+        self.ambush = ambush
         self.state = 'walk'
         self.attack = 'high'
         self.time = 0
         self.hp = config.SWORDSMAN_HP
-        # 일섬에 맞아 앞으로 더 밀려나야 하는 거리(px). 오른쪽이 +다.
+        # 일섬에 맞아 밀려나야 하는 거리(px). 오른쪽이 +다.
         self.push = 0
         # 베기로 처치할 때 고른 마무리('neck', 'torso'). 그 밖의 방법으로 죽으면 None이다.
         self.finish = None
@@ -267,19 +269,36 @@ class Swordsman(Monster):
         self.state = state
         self.time = 0
 
+    def clamp_to_ambush(self):
+        if self.ambush and self.ambush.state == 'fight':
+            half_w = config.SWORDSMAN_W / 2
+            self.x = max(self.ambush.left + half_w, min(self.x, self.ambush.right - half_w))
+
     def update(self, dt):
+        # 매복 등장 연출 동안은 SwordsmanAmbush가 위치를 옮긴다.
+        if self.ambush and self.ambush.state != 'fight':
+            return
         self.gauge_time += dt
-        gap = self.x - self.player.x
         if self.state == 'walk':
-            self.time += dt
-            # 달려오는 플레이어가 타격 순간 칼끝에 닿도록 예비 동작 동안 좁혀질 거리만큼 일찍 시작한다.
+            if self.ambush and self.player.x != self.x:
+                self.facing = 1 if self.player.x > self.x else -1
+            gap = (self.player.x - self.x) * self.facing
+            # 다가오는 플레이어가 타격 순간 칼끝에 닿도록 예비 동작 동안 좁혀질 거리만큼 일찍 시작한다.
             # 불릿 타임에는 다가오기만 하고 공격은 시작하지 않는다 (CT-3).
-            closing = max(0, self.player.speed()) * config.SWORDSMAN_WINDUP_TIME
-            if not self.player.bullet_target and 0 <= gap <= config.SWORDSMAN_REACH + closing:
+            closing = max(0, -self.player.speed() * self.facing) * config.SWORDSMAN_WINDUP_TIME
+            if (not self.player.bullet_target and 0 <= gap <= config.SWORDSMAN_REACH + closing
+                    and (not self.ambush or self.ambush.can_attack(self))):
                 self.attack = random.choice(SWORDSMAN_ATTACKS)
                 self.enter('windup')
-            elif 0 <= gap <= config.SWORDSMAN_SIGHT:
-                self.x -= config.SWORDSMAN_SPEED * dt
+            elif (0 <= gap <= config.SWORDSMAN_SIGHT or self.ambush) and (
+                    not self.ambush or (gap > config.SWORDSMAN_REACH and not self.ambush.is_blocked_ahead(self))):
+                self.time += dt
+                self.x += self.facing * config.SWORDSMAN_SPEED * dt
+            elif self.ambush:
+                self.time = 0
+            else:
+                self.time += dt
+            self.clamp_to_ambush()
             return
         # 불릿 타임에는 하던 동작도 진행하지 않는다 (CT-3).
         if self.player.bullet_target:
@@ -288,6 +307,7 @@ class Swordsman(Monster):
             step = math.copysign(min(abs(self.push), config.SWORDSMAN_PUSH_SPEED * dt), self.push)
             self.x += step
             self.push -= step
+            self.clamp_to_ambush()
         self.time += dt
         if self.time >= SWORDSMAN_TIMES[self.state]:
             self.enter(SWORDSMAN_NEXT[self.state])
@@ -296,7 +316,7 @@ class Swordsman(Monster):
 
     def strike(self):
         player = self.player
-        gap = self.x - player.x
+        gap = (player.x - self.x) * self.facing
         # 뒤로 지나간 플레이어나 머리 위로 뛰어넘은 플레이어에게는 닿지 않는다.
         if not -config.SWORDSMAN_W / 2 <= gap <= config.SWORDSMAN_REACH or player.y >= self.y + config.SWORDSMAN_H:
             return
@@ -307,15 +327,19 @@ class Swordsman(Monster):
 
     def blocked(self):
         player = self.player
+        if self.ambush:
+            player.facing = -self.facing
         player.freeze(config.SWORDSMAN_BLOCK_HIT_STOP)
         player.camera.shake(config.SWORDSMAN_BLOCK_SHAKE_TIME, config.SWORDSMAN_BLOCK_SHAKE_AMP)
         # 상단은 머리 위에 가로로 든 칼에서, 중단은 가슴 앞에 세운 칼에서 붉은 불똥이 튄다.
         # 시트의 기준점은 불똥이 떨어지는 바닥이고 칼이 맞부딪힌 점은 그보다 SWORDSMAN_CLASH_H 위에 있다.
         y = player.y + config.PLAYER_H * (1 if self.attack == 'high' else 0.6) - SWORDSMAN_CLASH_H * SWORDSMAN_BLOCK_FX_SCALE
-        effect = Effect('parry-red', player.x + config.PLAYER_W / 2, y, scale=SWORDSMAN_BLOCK_FX_SCALE)
+        effect = Effect('parry-red', player.x - self.facing * config.PLAYER_W / 2, y,
+                        scale=SWORDSMAN_BLOCK_FX_SCALE, flip=self.facing > 0)
         game_world.add_object(effect, game_world.LAYER_EFFECT)
         # 막힌 칼에 밀려 물러서므로, 달려오던 플레이어가 기절한 몸에 바로 부딪히지 않는다.
-        self.x += config.SWORDSMAN_BLOCK_PUSH
+        self.x -= self.facing * config.SWORDSMAN_BLOCK_PUSH
+        self.clamp_to_ambush()
         self.enter('stun')
 
     def on_dash_hit(self):
@@ -323,7 +347,11 @@ class Swordsman(Monster):
         player = self.player
         player.freeze(config.DASH_HIT_STOP)
         player.camera.shake(config.DASH_SHAKE_TIME, config.DASH_SHAKE_AMP)
-        self.push = player.x + player.facing * config.SWORDSMAN_DASH_STUN_GAP - self.x
+        target_x = player.x + player.facing * config.SWORDSMAN_DASH_STUN_GAP
+        if self.ambush:
+            half_w = config.SWORDSMAN_W / 2
+            target_x = max(self.ambush.left + half_w, min(target_x, self.ambush.right - half_w))
+        self.push = target_x - self.x
         self.enter('stun')
 
     def miss(self):
@@ -367,10 +395,11 @@ class Swordsman(Monster):
             self.player.start_finish(self.finish)
 
     def draw(self, camera):
-        x, y = swordsman_anchor(self.x, self.y)
+        x, y = swordsman_anchor(self.x, self.y, facing=self.facing)
+        flip = self.facing > 0
         if self.state == 'stun':
             sprite = self.sprites['stagger']
-            sprite.draw(min(int(self.time * SWORDSMAN_STAGGER_FPS), sprite.count - 1), x - camera.x, y - camera.y)
+            sprite.draw(min(int(self.time * SWORDSMAN_STAGGER_FPS), sprite.count - 1), x - camera.x, y - camera.y, flip=flip)
             stars = int(self.time * SWORDSMAN_STARS_FPS) % self.stars.count
             self.stars.draw(stars, self.x - camera.x, self.y + SWORDSMAN_STARS_Y - camera.y)
             return
@@ -380,14 +409,15 @@ class Swordsman(Monster):
         else:
             sprite = self.sprites[f'{self.attack}_{self.state}']
             frame = min(int(self.time / SWORDSMAN_TIMES[self.state] * sprite.count), sprite.count - 1)
-        sprite.draw(frame, x - camera.x, y - camera.y)
+        sprite.draw(frame, x - camera.x, y - camera.y, flip=flip)
 
     def make_death(self):
+        flip = self.facing > 0
         if self.finish:
             strip = Strip(f'assets/monster/swordsman_death_{self.finish}.png', SWORDSMAN_FINISH_FRAME_W)
-            return OneShot(strip, SWORDSMAN_FINISH_FPS, *swordsman_anchor(self.x, self.y, SWORDSMAN_FINISH_FRAME_W))
+            return OneShot(strip, SWORDSMAN_FINISH_FPS, *swordsman_anchor(self.x, self.y, SWORDSMAN_FINISH_FRAME_W, self.facing), flip=flip)
         strip = Strip('assets/monster/swordsman_death.png', SWORDSMAN_FRAME_W)
-        return OneShot(strip, DEATH_FPS, *swordsman_anchor(self.x, self.y))
+        return OneShot(strip, DEATH_FPS, *swordsman_anchor(self.x, self.y, facing=self.facing), flip=flip)
 
     def get_bb(self):
         half_w = config.SWORDSMAN_W / 2
@@ -395,6 +425,103 @@ class Swordsman(Monster):
 
     def dash_y(self):
         return self.y
+
+
+class SwordsmanAmbush:
+    """스테이지 1 중간 매복. 카메라가 멈추고 플레이어가 화면 가운데에 선 뒤, 양옆에서 검사 3명씩 걸어 나와 모두 처치할 때까지 싸운다."""
+    NAME = '검사의 매복'
+
+    def __init__(self, start_x, player):
+        self.start_x = start_x
+        self.player = player
+        self.state = 'wait'
+        self.timer = 0
+        self.left = 0
+        self.right = 0
+        self.center_x = 0
+        self.approach_dir = 1
+        self.enemies = []
+        self.entries = []
+
+    def approach_speed(self):
+        if (self.center_x - self.player.x) * self.approach_dir <= 0:
+            return 0
+        return self.approach_dir * self.player.run_speed()
+
+    def alive_count(self):
+        return sum(not enemy.dead for enemy in self.enemies)
+
+    def is_blocked_ahead(self, enemy):
+        index = self.enemies.index(enemy)
+        for i, other in enumerate(self.enemies):
+            if other is enemy or other.dead:
+                continue
+            # 플레이어 반대쪽에 있는 검사는 길을 막지 않는다.
+            if (self.player.x - other.x) * enemy.facing < 0:
+                continue
+            dist = (other.x - enemy.x) * enemy.facing
+            if 0 < dist < config.AMBUSH_ENEMY_SPACING or (dist == 0 and i < index):
+                return True
+        return False
+
+    def can_attack(self, enemy):
+        return not any(other is not enemy and not other.dead and other.state in ('windup', 'strike')
+                       for other in self.enemies)
+
+    def start_intro(self):
+        self.state = 'intro'
+        self.timer = 0
+        self.player.facing = 1
+        entry_dist = config.AMBUSH_STOP_X[-1] + config.AMBUSH_SPAWN_MARGIN
+        for stop_x in config.AMBUSH_STOP_X:
+            for side in (-1, 1):
+                target_x = self.left + stop_x if side < 0 else self.right - stop_x
+                start_x = target_x + side * entry_dist
+                enemy = Swordsman(start_x, config.GROUND_TOP, self.player, facing=-side, ambush=self)
+                self.enemies.append(enemy)
+                self.entries.append((enemy, start_x, target_x))
+                game_world.add_object(enemy, game_world.LAYER_MONSTER)
+
+    def start_fight(self):
+        for enemy, _, target_x in self.entries:
+            enemy.x = target_x
+            enemy.time = 0
+            game_world.add_collision_pair('player:monster', None, enemy)
+            game_world.add_collision_pair('sword:monster', None, enemy)
+            game_world.add_collision_pair('shard:monster', None, enemy)
+        self.player.facing = 1
+        self.state = 'fight'
+
+    def update(self, dt):
+        if self.state == 'wait':
+            if self.player.camera.base_x >= self.start_x:
+                self.left = self.player.camera.base_x
+                self.right = self.left + config.SCREEN_W
+                self.center_x = self.left + config.SCREEN_W / 2
+                self.approach_dir = 1 if self.player.x <= self.center_x else -1
+                self.state = 'approach'
+                self.player.enter_ambush(self)
+        elif self.state == 'approach':
+            if (self.player.x - self.center_x) * self.approach_dir >= 0:
+                self.player.x = self.center_x
+                if self.player.state is self.player.run_state and self.player.y <= config.GROUND_TOP:
+                    self.start_intro()
+        elif self.state == 'intro':
+            self.timer += dt
+            t = min(1, self.timer / config.AMBUSH_INTRO_TIME)
+            for enemy, start_x, target_x in self.entries:
+                enemy.x = start_x + (target_x - start_x) * t
+                enemy.time += dt
+            self.player.facing = -1 if 0.45 <= t < 0.8 else 1
+            if self.timer >= config.AMBUSH_INTRO_TIME:
+                self.start_fight()
+        elif self.state == 'fight':
+            if self.alive_count() == 0 and self.player.state is not self.player.finish_state:
+                self.player.end_ambush()
+                game_world.remove_object(self)
+
+    def draw(self, camera):
+        pass
 
 
 class MissText:

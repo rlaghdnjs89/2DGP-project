@@ -207,6 +207,23 @@ class HUD:
             draw_text(BOSS_INTRO_SIZE, x, config.SCREEN_H * 0.66, f'{boss.NAME} 등장', BOSS_INTRO_COLOR, align=0.5)
             draw_text(BOSS_NAME_SIZE, x, config.SCREEN_H * 0.58, hint, align=0.5)
 
+    def draw_ambush(self, ambush):
+        if ambush.state not in ('intro', 'fight'):
+            return
+        total = len(ambush.enemies)
+        alive = ambush.alive_count()
+        x = config.SCREEN_W / 2
+        left = x - BOSS_BAR_W / 2
+        right = left + BOSS_BAR_W
+        bottom = config.SCREEN_H - BOSS_BAR_TOP
+        draw_text(BOSS_NAME_SIZE, x, bottom + BOSS_BAR_H + 16, f'{ambush.NAME}  ({alive}/{total})', align=0.5)
+        draw_rectangle(left, bottom, right, bottom + BOSS_BAR_H, *BOSS_BAR_BG, 255, True)
+        draw_rectangle(left, bottom, left + BOSS_BAR_W * alive / total, bottom + BOSS_BAR_H, *BOSS_BAR_COLOR, 255, True)
+        draw_rectangle(left, bottom, right, bottom + BOSS_BAR_H, 240, 240, 250, 255, False)
+        if ambush.state == 'intro':
+            draw_text(BOSS_INTRO_SIZE, x, config.SCREEN_H * 0.66, f'{ambush.NAME}!', BOSS_INTRO_COLOR, align=0.5)
+            draw_text(BOSS_NAME_SIZE, x, config.SCREEN_H * 0.58, 'A, D로 움직이며 양옆의 검사를 모두 처치하라', align=0.5)
+
     def draw_counter(self, midboss):
         """중간 보스의 반격 단계. 막대 아래 칸에 튕겨 낸 탄으로 맞힌 횟수를 채우고, 반격이 시작될 때는 화면 가운데에 알린다."""
         x = config.SCREEN_W / 2
@@ -293,12 +310,15 @@ class HUD:
         self.draw_dash()
         boss = self.player.boss
         midboss = self.player.midboss
+        ambush = self.player.ambush
         if boss:
             self.draw_boss(boss, boss.hp / boss.MAX_HP, 'A, D로 움직여 베어라')
         elif midboss:
             self.draw_boss(midboss, midboss.remain / config.MIDBOSS_TIME, '마우스를 따라 날아 버티고, 반짝이는 탄은 베어 튕겨 내라')
             if midboss.state == 'counter':
                 self.draw_counter(midboss)
+        elif ambush:
+            self.draw_ambush(ambush)
         elif not self.player.window:
             self.draw_progress()
 

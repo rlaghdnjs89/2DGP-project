@@ -5,7 +5,7 @@ import config
 import game_world
 from boss import Executor, Warden, Witch
 from midboss import BroomWitch
-from monster import Familiar, Goblin, Grunt, Mage, Swordsman
+from monster import Familiar, Goblin, Grunt, Mage, Swordsman, SwordsmanAmbush
 from obstacle import (Boulder, EvolutionAltar, Ground, Platform, Rubble, StageGate, Wall, make_barricade, make_beam,
                       make_high_obstacle, make_low_obstacle, make_spikes)
 
@@ -81,8 +81,7 @@ BOSSES = (Warden, Witch, Executor)
 class ChunkManager:
     def __init__(self, player, dev_goal=None):
         """dev_goal이 None이 아니면 개발자 테스트다. 원석에서 시작해 강화를 고르고, 원석 다음에 나올 것을 고른다.
-        'run'이면 달리기 구간의 처음, 'midboss'면 중간 보스, 'midboss_end'면 버틸 시간이 거의 끝난 중간 보스, 'boss'면 보스 아레나다.
-        'swordsman'이면 달리기 구간이지만 검사가 나오는 조각만 고른다."""
+        'run'이면 달리기 구간의 처음, 'ambush'면 스테이지 1 검사 매복, 'midboss'면 중간 보스, 'midboss_end'면 버틸 시간이 거의 끝난 중간 보스, 'boss'면 보스 아레나다."""
         self.player = player
         self.dev_goal = dev_goal
         self.objects = []
@@ -91,7 +90,8 @@ class ChunkManager:
         self.run_time = 0
         self.last_camera_x = 0
         self.altar_placed = False
-        # 중간 보스가 아직 안 나왔으면 'ahead', 나와서 평지를 잇는 중이면 'active', 지나갔으면 'done'이다.
+        # 중간 매복과 중간 보스가 아직 안 나왔으면 'ahead', 평지를 잇는 중이면 'active', 지나갔으면 'done'이다.
+        self.ambush = 'ahead'
         self.midboss = 'ahead'
         self.patterns_until_cliff = random.randint(config.CLIFF_EVERY_MIN, config.CLIFF_EVERY_MAX)
         self.end_x = 0
@@ -106,7 +106,9 @@ class ChunkManager:
         else:
             # 스테이지 끝의 원석은 따로 나와야 한다.
             self.altar_placed = False
-            if dev_goal in ('midboss', 'midboss_end'):
+            if dev_goal == 'ambush':
+                self.run_time = config.STAGE_RUN_TIME * config.AMBUSH_PROGRESS
+            elif dev_goal in ('midboss', 'midboss_end'):
                 self.run_time = config.STAGE_RUN_TIME * config.MIDBOSS_PROGRESS
 
     def add_ground(self, left, right):
@@ -193,22 +195,32 @@ class ChunkManager:
         return min(1, self.run_time / config.STAGE_RUN_TIME)
 
     def pick_pattern(self):
-        if self.dev_goal == 'swordsman':
-            return random.choice([pattern for tier in config.PATTERNS.values() for pattern in tier
-                                  if any(kind == 'swordsman' for kind, _ in pattern) and pattern != self.last_chunk])
         tiers = next(tiers for start, tiers in reversed(config.STAGES[self.stage]['pattern_tiers']) if self.progress() >= start)
-        return random.choice([pattern for tier in tiers for pattern in config.PATTERNS[tier] if pattern != self.last_chunk])
+        patterns = [pattern for tier in tiers for pattern in config.PATTERNS[tier]]
+        choices = [pattern for pattern in patterns if pattern != self.last_chunk]
+        return random.choice(choices or patterns)
 
     def spawn_flat(self, length):
         self.add_ground(self.end_x, self.end_x + length)
         self.end_x += length
 
     def spawn_run_chunk(self):
+        if self.ambush == 'active':
+            if not self.player.ambush:
+                self.ambush = 'done'
+            else:
+                self.spawn_flat(config.SCREEN_W)
+                return
         if self.midboss == 'active':
             # 날아다니는 동안에는 평지만 잇고, 비행이 끝난 뒤에도 내려앉을 평지를 한 번 더 깐다.
             if not self.player.midboss:
                 self.midboss = 'done'
             self.spawn_flat(config.SCREEN_W)
+        elif self.ambush == 'ahead' and self.stage == config.AMBUSH_STAGE and self.progress() >= config.AMBUSH_PROGRESS:
+            self.ambush = 'active'
+            game_world.add_object(SwordsmanAmbush(self.end_x, self.player), game_world.LAYER_MONSTER)
+            # 매복은 카메라가 이 평지의 시작에 닿으면 시작한다. 전투 뒤 다시 달릴 평지까지 화면 두 개 길이로 깐다.
+            self.spawn_flat(2 * config.SCREEN_W)
         elif self.midboss == 'ahead' and self.stage == config.MIDBOSS_STAGE and self.progress() >= config.MIDBOSS_PROGRESS:
             self.midboss = 'active'
             witch = BroomWitch(self.end_x, self.player)
@@ -232,7 +244,7 @@ class ChunkManager:
     def update(self, camera, dt):
         # 아레나를 붙인 뒤 다음 스테이지의 관문을 지나기 전까지는 달린 시간을 세지 않는다.
         # 개발자 테스트에서 시작 원석에 멈춰 있는 동안과 중간 보스전 동안도 세지 않는다.
-        if not self.player.boss and not self.player.midboss and not self.player.altar and self.player.stage == self.stage:
+        if not self.player.boss and not self.player.midboss and not self.player.ambush and not self.player.altar and self.player.stage == self.stage:
             if config.STAGES[self.stage]['manual_move']:
                 self.run_time += max(0, camera.base_x - self.last_camera_x) / self.player.run_speed()
             else:

@@ -630,6 +630,18 @@ SWORDSMAN_GAUGE_ZONE = 0.2
 SWORDSMAN_GAUGE_GRACE = 0.05
 SWORDSMAN_MISS_TIME = 0.5
 
+# 스테이지 1의 중간 매복. 달리기 구간을 이 비율만큼 달리면 카메라가 멈추고 플레이어가 화면 가운데에 선 뒤,
+# 양옆에서 검사가 3명씩 나와 모두 처치할 때까지 A, D로 이동하며 싸운다.
+AMBUSH_STAGE = 0
+AMBUSH_PROGRESS = 0.5
+AMBUSH_INTRO_TIME = 1.5
+# 화면 밖에서 걸어 들어와 멈추는 자리. 왼쪽 끝에서의 거리(px)이며 오른쪽은 대칭이다.
+AMBUSH_STOP_X = (120, 220, 320)
+AMBUSH_SPAWN_MARGIN = 100
+
+# 같은 쪽에서 다가오는 검사들이 한 자리에 겹치지 않도록 유지하는 최소 간격(px).
+AMBUSH_ENEMY_SPACING = 90
+
 GOBLIN_W = 50
 # 1단 점프(150)로 여유 있게 넘도록 낮다.
 GOBLIN_H = 60

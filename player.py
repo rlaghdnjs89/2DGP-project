@@ -492,6 +492,7 @@ class Player:
         record.data['best_stage'] = max(record.data['best_stage'], self.stage + 1)
         self.boss = None
         self.midboss = None
+        self.ambush = None
         self.altar = None
         self.window = None
         self.next_wall = None
@@ -603,7 +604,7 @@ class Player:
         """베기 게이지를 띄울 (몬스터, 몬스터까지 남은 거리, 베기 사거리)를 돌려준다.
         앞에 있고 베기 높이에 걸치는 몬스터 중 가장 가까운 것이다. 남은 거리가 사거리 이하면 지금 베어 맞힐 수 있다."""
         # 막는 중에도 클릭하면 막기를 끊고 바로 베므로 게이지를 보여 준다.
-        if self.bullet_target or not (self.can_use_skill_key() or self.state is self.guard_state):
+        if self.bullet_target or self.in_ambush_cutscene() or not (self.can_use_skill_key() or self.state is self.guard_state):
             return None
         sword_left, sword_bottom, sword_right, sword_top = self.slash_bb(self.spin_ready())
         front = self.x + self.facing * config.PLAYER_W / 2
@@ -709,6 +710,11 @@ class Player:
             if self.facing > 0:
                 return self.boss.arena_right() - half_w - config.BOSS_CONTACT_GAP
             return self.camera.base_x + half_w
+        if self.ambush:
+            half_w = config.PLAYER_W / 2
+            if self.facing > 0:
+                return self.camera.base_x + config.SCREEN_W - half_w
+            return self.camera.base_x + half_w
         if self.facing < 0:
             return self.camera.base_x + config.PLAYER_W / 2
         if self.altar:
@@ -766,6 +772,23 @@ class Player:
         self.midboss = None
         # 비행이 끝나면 떨어지는 동안 공중 점프를 쓸 수 있다.
         self.air_jumps = config.AIR_JUMPS
+
+    def enter_ambush(self, ambush):
+        self.ambush = ambush
+        self.jump_buffer = 0
+        self.slide_buffer = 0
+        self.slash_buffer = 0
+        self.dash_buffer = 0
+        self.s_held = False
+        if self.state in (self.slide_state, self.guard_state):
+            self.change_state(self.run_state)
+
+    def end_ambush(self):
+        self.ambush = None
+        self.facing = 1
+
+    def in_ambush_cutscene(self):
+        return self.ambush is not None and self.ambush.state in ('approach', 'intro')
 
     def streak_to(self, x, y):
         """지나온 길에 잔상을 남기며 (x, y)로 단숨에 옮겨 간다."""
@@ -877,6 +900,10 @@ class Player:
             if event.type == SDL_KEYUP and event.key == SDLK_s:
                 self.s_held = False
             return
+        if self.in_ambush_cutscene():
+            if event.type == SDL_KEYUP and event.key == SDLK_s:
+                self.s_held = False
+            return
         if self.bullet_target:
             # 불릿 타임 중 마우스는 동시 클릭 판정에만 쓰고 다른 입력은 받지 않는다 (CT-2, Q3).
             if event.type == SDL_MOUSEBUTTONDOWN:
@@ -960,6 +987,9 @@ class Player:
                 self.vy = min(self.vy, 0)
         if self.boss:
             self.stay_in_arena(dt)
+        elif self.ambush:
+            half_w = config.PLAYER_W / 2
+            self.x = max(self.camera.base_x + half_w, min(self.x, self.camera.base_x + config.SCREEN_W - half_w))
         elif self.bullet_target:
             # 보스 뒤에서 쓰러뜨려 장벽 코앞에서 불릿 타임이 시작돼도 입력할 시간이 다 남도록 불릿 타임 동안에는 장벽에 닿지 않는다 (CT-6).
             self.x = min(self.x, self.bullet_target.x - config.PLAYER_W / 2 - config.BOSS_CONTACT_GAP)
@@ -1016,6 +1046,11 @@ class Player:
                 self.facing = 1 if move > 0 else -1
             elif self.x != self.boss.x:
                 self.facing = 1 if self.boss.x > self.x else -1
+        elif self.ambush:
+            if self.ambush.state in ('approach', 'fight'):
+                move = self.speed()
+                if move:
+                    self.facing = 1 if move > 0 else -1
         elif self.is_manual_move():
             if self.altar or self.bullet_target:
                 self.facing = 1
@@ -1085,7 +1120,7 @@ class Player:
 
     def is_invincible(self):
         # 불릿 타임에는 장벽 외의 피해를 받지 않는다. 장벽에 닿으면 불릿 타임을 먼저 끝낸다.
-        return (self.invincible_timer > 0 or self.bullet_target is not None or self.at_altar()
+        return (self.invincible_timer > 0 or self.bullet_target is not None or self.at_altar() or self.in_ambush_cutscene()
                 or self.state in (self.dash_state, self.pierce_state, self.flurry_state, self.cut_state, self.finish_state))
 
     def take_damage(self):
@@ -1101,7 +1136,7 @@ class Player:
             self.change_state(self.hit_state)
 
     def camera_locked(self):
-        return self.boss is not None or self.state is self.cut_state
+        return self.boss is not None or self.ambush is not None or self.state is self.cut_state
 
     def is_manual_move(self):
         return config.STAGES[self.stage]['manual_move']
@@ -1113,6 +1148,12 @@ class Player:
         # 절단과 마무리 베기 중에는 제자리에 선다.
         if self.state is self.cut_state or self.state is self.finish_state:
             return 0
+        if self.ambush:
+            if self.ambush.state == 'approach':
+                return self.ambush.approach_speed()
+            if self.ambush.state != 'fight' or self.state is self.hit_state or self.state is self.dive_state:
+                return 0
+            return self.held_axis(MOVE_KEYS) * config.BOSS_FIGHT_MOVE_SPEED
         if self.boss:
             if self.state is self.hit_state or self.state is self.dive_state:
                 return 0
