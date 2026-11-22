@@ -373,9 +373,9 @@ WARDEN_FRAME_H = 256
 WARDEN_SCALE = 1.5
 # 발바닥은 아래에서 4칸 위에 있다. 발 위치에서 그림 중심까지의 높이다.
 WARDEN_CENTER_Y = (WARDEN_FRAME_H / 2 - 4) * WARDEN_SCALE
-WARDEN_FPS = {'idle': 1, 'walk': 8, 'windup': 10, 'attack': 1, 'recover': 8, 'guard': 1, 'groggy': 1}
-# 망치를 머리 위로 든 채, 바닥에 박은 채 멈춰 있어 다음 공격과 빈틈이 보인다.
-WARDEN_HOLD = ('windup', 'recover')
+WARDEN_FPS = {'idle': 6, 'walk': 8, 'windup': 10, 'attack': 1, 'recover': 8, 'guard': 10, 'groggy': 8}
+# 망치를 머리 위로 든 채, 바닥에 박은 채, 방패를 내민 채, 무릎을 꿇은 채 멈춰 있어 다음 공격과 빈틈이 보인다.
+WARDEN_HOLD = ('windup', 'recover', 'guard', 'groggy')
 WARDEN_DEATH_FPS = 8
 WARDEN_ATTACK_FX = 'hammer-smash'
 WARDEN_STATE_SPRITE = {'wait': 'idle', 'intro': 'idle', 'walk': 'walk', 'windup': 'windup', 'strike': 'attack', 'recover': 'recover',

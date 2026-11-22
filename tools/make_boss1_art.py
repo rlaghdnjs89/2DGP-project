@@ -6,7 +6,7 @@ tools/monster_src/boss1/<시트>.png 는 256x256 animate_image_pixminimax 결과
 - walk: 걷기 (seed 3)
 - smash: 망치를 머리 위로 들었다가 내려찍고 제자리로 돌아온다 (seed 29). 6~8번은 생성기가 그린 폭발이 몸을 덮어 쓰지 않는다.
 - swing: smash 5번(머리 위)에서 9번(바닥)으로 내려오는 사이를 따로 만든 것. 1번만 쓴다.
-대기, 방패, 그로기는 아직 애니메이션이 없어 디자인 그대로인 walk 0번을 쓴다.
+- idle: 숨 쉬기 (seed 5), guard: 방패를 앞으로 내밀고 버틴다 (seed 8), groggy: 무릎을 꿇고 망치에 기댄다 (seed 4).
 """
 import os
 import sys
@@ -24,27 +24,33 @@ SIZE = 256
 CENTER_X = 118
 FRAME_W = 224
 
+# (저장 이름, 시트, 쓸 프레임, 발밑 먼지를 지울지)
 STRIPS = (
-    ('idle', 'walk', (0,)),
-    ('walk', 'walk', (1, 2, 3, 4, 5, 6, 7, 8)),
-    ('windup', 'smash', (1, 2, 3, 4, 5)),
-    ('attack', 'swing', (1,)),
-    ('recover', 'smash', (9, 10, 11, 12, 13, 14, 15, 16)),
-    ('guard', 'walk', (0,)),
-    ('groggy', 'walk', (0,)),
+    ('idle', 'idle', (1, 2, 3, 4, 5, 6, 7, 8), False),
+    ('walk', 'walk', (1, 2, 3, 4, 5, 6, 7, 8), False),
+    ('windup', 'smash', (1, 2, 3, 4, 5), False),
+    ('attack', 'swing', (1,), False),
+    ('recover', 'smash', (9, 10, 11, 12, 13, 14, 15, 16), False),
+    # 2번은 방패에 속도선이 붙어 있다.
+    ('guard', 'guard', (1, 3, 8), False),
+    # 망치가 바닥에 닿는 프레임에 먼지가 붙어 나온다. 2번은 팔 옆에 연기가, 5번은 망치 머리에 먼지가 섞여 있다.
+    ('groggy', 'groggy', (1, 3, 7, 8), True),
 )
 # 생성기가 남긴 불꽃과 속도선 조각. 몸에 붙지 않은 이보다 작은 덩어리를 지운다.
 MIN_BLOB = 40
+# 발밑 먼지를 찾는 높이. 방패의 흰 부적 술은 이보다 위에 있다.
+DUST_TOP = 220
 
 
-def load_frame(sheet, index):
+def load_frame(sheet, index, dust=False):
     src = Image.open(os.path.join(SRC, f'{sheet}.png')).convert('RGBA')
     left = index * SIZE + CENTER_X - FRAME_W // 2
     frame = src.crop((left, 0, left + FRAME_W, SIZE))
     px = frame.load()
     for y in range(frame.height):
         for x in range(frame.width):
-            if px[x, y][3] < 200:
+            r, g, b, a = px[x, y]
+            if a < 200 or (dust and y >= DUST_TOP and min(r, g, b) > 110):
                 px[x, y] = (0, 0, 0, 0)
             else:
                 px[x, y] = px[x, y][:3] + (255,)
@@ -61,8 +67,8 @@ def save_strip(name, frames):
 
 
 def main():
-    for name, sheet, indices in STRIPS:
-        save_strip(name, [load_frame(sheet, i) for i in indices])
+    for name, sheet, indices, dust in STRIPS:
+        save_strip(name, [load_frame(sheet, i, dust) for i in indices])
         print(f'boss_{name}.png  {len(indices)} frames')
     body = load_frame('walk', 0)
     death = [tint_all(body, (255, 245, 255))]
