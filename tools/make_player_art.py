@@ -54,6 +54,22 @@ SHEETS = {
     'stage2': {
         'idle': {'frames': 4},
         'run': {'frames': 6},
+        'rise': {'frames': 4, 'hold': True},
+        'fall': {'frames': 3, 'hold': True},
+        'slide': {'frames': 3, 'hold': True, 'fps': 16},
+        # 칼집에서 뽑으며 베는 발도술
+        'slash': {'frames': 4},
+        'dash': {'frames': 3},
+        'hit': {'frames': 4},
+        # 칼자루를 쥐고 낮게 웅크려 발도를 준비하는 자세에 머문다.
+        'charge': {'frames': 5, 'hold': True, 'fps': 3},
+        # 웅크린 자세에서 칼을 뽑아 비스듬히 올려 벤 자세에 머문다.
+        'cut': {'frames': 6, 'hold': True},
+        'guard_high': {'frames': 3, 'hold': True, 'fps': 20},
+        'guard_mid': {'frames': 3, 'hold': True, 'fps': 20},
+        # 시트는 베는 순간부터 그렸다.
+        'finish_neck': {'frames': 5, 'hold': True, 'fps': 14},
+        'finish_torso': {'frames': 5, 'hold': True, 'fps': 12},
     },
 }
 
