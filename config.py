@@ -751,6 +751,9 @@ AMBUSH_ENEMY_SPACING = 90
 # 원석 구간이 끝난 뒤 성문 그림(한 화면 폭) 왼쪽 끝까지 달리는 거리(px). 카메라가 성문 그림에 맞춰 멈추면 A, D로 걷는다.
 CASTLE_GATE_RUN_UP = SCREEN_W
 CASTLE_CORRIDOR_TILES = 4
+# 복도의 진화의 허수아비에서 보스방 그림 왼쪽 끝까지의 거리(px). 허수아비 앞(ALTAR_STOP_GAP)에 선 플레이어가 화면 1/4에 있으면
+# 화면 오른쪽 끝은 허수아비에서 SCREEN_W * 3 / 4 - ALTAR_STOP_GAP(830) 앞이므로, 그보다 멀어야 보스방과 보스가 보이지 않는다.
+CASTLE_ALTAR_GAP = 900
 # 보스방에서 카메라가 멈췄을 때 장벽이 놓이는 화면 x. 카메라가 먼저 멈춘 뒤 플레이어가 화면 1/4에서 이만큼 더 걸어 들어가야
 # 보스와 BOSS_ENGAGE_GAP만큼 가까워져 보스전이 시작된다. 장벽(WALL_W)은 화면 안에 다 들어온다.
 CASTLE_HALL_ENTRY = 60

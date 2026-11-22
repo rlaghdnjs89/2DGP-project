@@ -160,11 +160,14 @@ class ChunkManager:
         game_world.add_collision_pair('player:wall', None, wall)
         return wall
 
-    def spawn_altar(self):
-        self.add_ground(self.end_x, self.end_x + config.ALTAR_CHUNK_LENGTH)
-        altar = EvolutionAltar(self.end_x + config.ALTAR_OFFSET, self.player)
+    def add_altar(self, x):
+        altar = EvolutionAltar(x, self.player)
         self.objects.append(altar)
         game_world.add_object(altar, game_world.LAYER_MAP)
+
+    def spawn_altar(self):
+        self.add_ground(self.end_x, self.end_x + config.ALTAR_CHUNK_LENGTH)
+        self.add_altar(self.end_x + config.ALTAR_OFFSET)
         self.end_x += config.ALTAR_CHUNK_LENGTH
         self.altar_placed = True
 
@@ -175,6 +178,8 @@ class ChunkManager:
         # 보스방에서 카메라가 멈췄을 때 장벽이 화면 안 CASTLE_HALL_WALL_X에 오도록 아레나 시작을 맞춘다.
         arena_x = route.hall_x + config.CASTLE_HALL_WALL_X - config.ARENA_WALL_OFFSET
         self.add_ground(self.end_x, arena_x)
+        # 진화의 허수아비는 성 밖이 아니라 복도 안, 보스방이 화면에 들어오기 전에 둔다.
+        self.add_altar(route.hall_x - config.CASTLE_ALTAR_GAP)
         self.end_x = arena_x
 
     def spawn_arena(self):
@@ -277,7 +282,7 @@ class ChunkManager:
         if self.end_x <= camera.x + config.SCREEN_W:
             if self.run_time < config.STAGE_RUN_TIME:
                 self.spawn_run_chunk()
-            elif not self.altar_placed:
+            elif not self.altar_placed and not config.STAGES[self.stage]['castle_route']:
                 self.spawn_altar()
             else:
                 self.spawn_arena()

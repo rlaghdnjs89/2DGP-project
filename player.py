@@ -1065,7 +1065,7 @@ class Player:
                 if move:
                     self.facing = 1 if move > 0 else -1
         elif self.is_manual_move():
-            if self.altar or self.bullet_target:
+            if self.at_altar() or self.bullet_target:
                 self.facing = 1
             else:
                 move = self.speed()
@@ -1180,7 +1180,8 @@ class Player:
                 return 0
             return self.held_axis(MOVE_KEYS) * config.BOSS_FIGHT_MOVE_SPEED
         run_speed = self.run_speed()
-        if self.altar:
+        # 직접 걷는 곳에서는 허수아비 앞까지 걸어가야 하고, 멈춘 뒤 도전할 때까지는 서 있는다.
+        if self.altar and (self.altar.is_stopped() or not self.is_manual_move()):
             return run_speed * self.altar.speed_ratio()
         if self.bullet_target:
             return run_speed
