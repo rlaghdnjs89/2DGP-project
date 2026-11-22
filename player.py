@@ -1003,7 +1003,8 @@ class Player:
             # 보스 뒤에서 쓰러뜨려 장벽 코앞에서 불릿 타임이 시작돼도 입력할 시간이 다 남도록 불릿 타임 동안에는 장벽에 닿지 않는다 (CT-6).
             self.x = min(self.x, self.bullet_target.x - config.PLAYER_W / 2 - config.BOSS_CONTACT_GAP)
         elif self.is_manual_move():
-            # 카메라는 뒤로 되감지 않으므로 화면 왼쪽 끝 밖으로는 나가지 못하게 막는다.
+            # 카메라는 대개 뒤로 되감지 않으므로 화면 왼쪽 끝 밖으로는 나가지 못하게 막는다.
+            # 성 안에서는 카메라가 뒤로도 따라오므로 이 끝은 복도 입구에서만 걸린다.
             self.x = max(self.camera.base_x + config.PLAYER_W / 2, self.x)
             # 성문과 보스방에서는 카메라가 멈춰 있으므로 화면 오른쪽 끝 밖으로도 나가지 못한다.
             if self.route and self.route.manual():
@@ -1152,6 +1153,9 @@ class Player:
 
     def camera_limit(self):
         return self.route.camera_limit() if self.route else math.inf
+
+    def camera_floor(self):
+        return self.route.camera_floor() if self.route else None
 
     def is_manual_move(self):
         return config.STAGES[self.stage]['manual_move'] or (self.route is not None and self.route.manual())

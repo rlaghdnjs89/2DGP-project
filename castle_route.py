@@ -52,7 +52,7 @@ class CastleRoute:
         self.portals = {size: Effect(f'castle-portal-{size}', self.portal_x, config.GROUND_TOP, flip=True)
                         for size in STRUGGLE_SIZES + BURST_SIZES}
         # 'approach' 성문으로 달려오는 중, 'gate' 성문 앞, 'enter' 포털로 들어가며 화면이 어두워지는 중,
-        # 'corridor' 복도, 'hall' 보스방에 멈춘 카메라, 'done' 보스전이나 발도술이 시작돼 평소대로 돌아감
+        # 'corridor' 복도와 그 끝의 보스방(앞뒤로 걸을 수 있고 카메라는 보스방에서 멈춤), 'done' 보스전이나 발도술이 시작돼 평소대로 돌아감
         self.state = 'approach'
         # 성문 앞에 도착한 뒤 지난 시간
         self.time = 0
@@ -67,7 +67,7 @@ class CastleRoute:
         return self.portal_age() >= config.CASTLE_PORTAL_BURST_AT + config.CASTLE_PORTAL_SETTLE
 
     def manual(self):
-        return self.state in ('gate', 'corridor', 'hall')
+        return self.state in ('gate', 'corridor')
 
     def holds_player(self):
         return self.state == 'enter'
@@ -78,9 +78,13 @@ class CastleRoute:
     def camera_limit(self):
         if self.state in ('approach', 'gate', 'enter'):
             return self.gate_x
-        if self.state in ('corridor', 'hall'):
+        if self.state == 'corridor':
             return self.hall_x
         return math.inf
+
+    def camera_floor(self):
+        """카메라가 되돌아갈 수 있는 왼쪽 끝. 성 안에서만 뒤로 돌아갈 수 있고 그 밖에서는 None이다."""
+        return self.corridor_x if self.state == 'corridor' else None
 
     def right_limit(self):
         return self.camera_limit() + config.SCREEN_W - config.PLAYER_W / 2
@@ -104,15 +108,10 @@ class CastleRoute:
                 self.enter_corridor()
         elif self.state == 'corridor':
             self.fade = max(0, self.fade - dt / config.CASTLE_FADE_TIME)
-            if camera.base_x >= self.hall_x:
-                self.state = 'hall'
-            elif self.player.boss or self.player.bullet_target:
-                # 일섬이나 순간이동으로 카메라를 앞질러 보스전이나 발도술이 먼저 시작되면 카메라를 보스방에 맞춘다.
+            if self.player.boss or self.player.bullet_target:
+                # 일섬이나 순간이동으로 카메라를 앞질러 보스전이나 발도술이 시작돼도 카메라는 보스방에 맞춘다.
                 camera.base_x = self.hall_x
                 camera.x = camera.base_x + camera.offset_x
-                self.state = 'done'
-        elif self.state == 'hall':
-            if self.player.boss or self.player.bullet_target:
                 self.state = 'done'
         elif camera.x > self.hall_x + config.SCREEN_W:
             self.player.route = None
