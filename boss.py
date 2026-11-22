@@ -373,22 +373,25 @@ WARDEN_FRAME_H = 256
 WARDEN_SCALE = 1.5
 # 발바닥은 아래에서 4칸 위에 있다. 발 위치에서 그림 중심까지의 높이다.
 WARDEN_CENTER_Y = (WARDEN_FRAME_H / 2 - 4) * WARDEN_SCALE
-WARDEN_FPS = {'idle': 6, 'walk': 8, 'windup': 10, 'attack': 1, 'recover': 8, 'guard': 10, 'groggy': 8, 'charge': 14, 'charge_stop': 8}
+WARDEN_FPS = {'idle': 6, 'walk': 8, 'windup': 10, 'attack': 1, 'recover': 8, 'guard': 10, 'groggy': 8, 'charge': 14, 'charge_stop': 8,
+              'quake_windup': 10, 'quake_recover': 8}
 # 망치를 머리 위로 든 채, 바닥에 박은 채, 방패를 내민 채, 무릎을 꿇은 채, 돌진을 멈춘 채 서 있어 다음 공격과 빈틈이 보인다.
-WARDEN_HOLD = ('windup', 'recover', 'guard', 'groggy', 'charge_stop')
+WARDEN_HOLD = ('windup', 'recover', 'guard', 'groggy', 'charge_stop', 'quake_windup', 'quake_recover')
 WARDEN_CHARGE_FX = 'dirt-explosion'
+WARDEN_QUAKE_FX = 'earth-spike'
 WARDEN_DEATH_FPS = 8
 WARDEN_ATTACK_FX = 'hammer-smash'
 WARDEN_STATE_SPRITE = {'wait': 'idle', 'intro': 'idle', 'walk': 'walk', 'windup': 'windup', 'strike': 'attack', 'recover': 'recover',
                        'guard': 'guard', 'groggy': 'groggy', 'wave_windup': 'windup', 'wave_gap': 'recover', 'wave_recover': 'recover',
-                       'charge_windup': 'guard', 'charge': 'charge', 'charge_recover': 'charge_stop'}
+                       'charge_windup': 'guard', 'charge': 'charge', 'charge_recover': 'charge_stop',
+                       'quake_windup': 'quake_windup', 'quake_recover': 'quake_recover'}
 # 이 순서대로 공격을 돌린다. 내려찍기는 플레이어가 사거리에 들어올 때까지 걸어간다. 분노하면 돌진부터 시작한다.
-WARDEN_PATTERN = ('slam', 'wave', 'slam', 'guard')
-WARDEN_RAGE_PATTERN = ('charge', 'slam', 'wave', 'charge', 'slam', 'guard')
+WARDEN_PATTERN = ('slam', 'wave', 'slam', 'quake', 'guard')
+WARDEN_RAGE_PATTERN = ('charge', 'slam', 'quake', 'wave', 'charge', 'slam', 'guard')
 
 
 class Warden(Boss):
-    TELEGRAPH_STATES = ('windup', 'strike', 'wave_windup', 'charge_windup')
+    TELEGRAPH_STATES = ('windup', 'strike', 'wave_windup', 'charge_windup', 'quake_windup')
     NAME = '봉인의 수문장'
     MAX_HP = config.BOSS_HP
     W = config.BOSS_W
@@ -431,6 +434,8 @@ class Warden(Boss):
             self.enter('wave_windup', config.BOSS_WAVE_WINDUP)
         elif attack == 'charge':
             self.enter('charge_windup', config.BOSS_CHARGE_WINDUP)
+        elif attack == 'quake':
+            self.enter('quake_windup', config.BOSS_QUAKE_WINDUP + config.BOSS_QUAKE_STOMP)
         else:
             self.enter('guard', config.BOSS_GUARD_TIME)
 
@@ -505,8 +510,20 @@ class Warden(Boss):
             self.enter('wave_recover', config.BOSS_WAVE_RECOVER)
         elif self.state == 'charge_windup':
             self.start_charge()
+        elif self.state == 'quake_windup':
+            self.quake()
+            self.enter('quake_recover', config.BOSS_QUAKE_RECOVER)
         else:
             self.enter('walk')
+
+    def quake(self):
+        """방패로 땅을 찍어 플레이어가 선 자리와 양옆에서 바위가 솟게 한다. 바닥이 빛나며 갈라지는 동안 옆으로 비키거나 뛰어넘는다."""
+        self.player.camera.shake(config.BOSS_QUAKE_SHAKE_TIME, config.BOSS_QUAKE_SHAKE_AMP)
+        warning = config.BOSS_QUAKE_RAM - config.BOSS_QUAKE_STOMP
+        for offset in (-config.BOSS_QUAKE_SPREAD, 0, config.BOSS_QUAKE_SPREAD):
+            x = self.player.x + offset
+            self.add_hazard(GroundHazard(self, x, config.BOSS_QUAKE_W, config.BOSS_QUAKE_H, warning))
+            game_world.add_object(Effect(WARDEN_QUAKE_FX, x, self.y), game_world.LAYER_EFFECT)
 
     def send_wave(self):
         self.player.camera.shake(config.BOSS_BLOCK_SHAKE_TIME, config.BOSS_BLOCK_SHAKE_AMP)
