@@ -31,3 +31,5 @@
 | `fx/torch`, `fx/castle-portal-*`, `fx/portal-burst` | pixelfx, `fire/torch`, `arcane/portal`(`--fps 15`, 크기별 `width`, `height`), `arcane/mana-burst`를 `--sheet --no-actor --bg none`으로 렌더링. 포털과 폭발은 `--opts`의 `palette`로 크림슨으로 바꿈. `tools/make_castle_route_art.py`가 여백을 자름 | MIT, Patch, Hugo Duprez |
 | `map/scarecrow` | [PixelLab](https://pixellab.ai) `create_image_pro`로 성문 돌벽을 스타일 기준 삼아 그리고 `animate_image_pixminimax`로 부적과 지푸라기가 날리게 움직인 뒤 `tools/make_scarecrow_art.py`로 붉은 폭발이 터진 프레임을 버리고 바닥에 맞춤. 원본은 `tools/map_src/scarecrow/` | PixelLab 이용 약관에 따라 생성자 소유 |
 | `fx/spirit-flame` | pixelfx, `fire/spirit-flame`을 `--sheet --no-actor --bg none --fps 15`로 렌더링. `tools/make_scarecrow_art.py`가 여백을 자름 | MIT, Patch, Hugo Duprez |
+| `fx/brazier-shadow` | pixelfx, `fire/brazier`를 `--sheet --no-actor --bg none --fps 15`에 `--opts`의 `palette`를 `PAL.shadow`로 바꿔 렌더링. `tools/make_castle_route_art.py`가 여백을 자름 | MIT, Patch, Hugo Duprez |
+| `bg/castle_hall`의 화로 자리 | [PixelLab](https://pixellab.ai) `inpaint_image_pro_flash`로 원래 화로를 지운 빈 바닥과 벽 조각. 원본은 `tools/map_src/stage1/route/hall_*_empty.png` | PixelLab 이용 약관에 따라 생성자 소유 |

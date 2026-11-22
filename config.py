@@ -763,6 +763,9 @@ CASTLE_DOOR_FPS = 12
 CASTLE_TORCHES = ((352, 64), (524, 64))
 # 복도 그림 한 칸(기둥 두 개)마다 기둥에 거는 횃불. x는 칸 왼쪽 끝에서 잰다.
 CASTLE_CORRIDOR_TORCHES = ((19, 144), (191, 144))
+# 보스방 화로(pixelfx fire/brazier, shadow 팔레트)의 다리가 닿는 자리. 그림 속 원래 화로 자리로, 안쪽 둘은 바닥 더 깊이 있다.
+# 오른쪽 앞 화로는 장벽(CASTLE_HALL_WALL_X)에 가리지 않게 원래 자리(553)보다 안쪽에 둔다.
+CASTLE_HALL_BRAZIERS = ((85, 20), (144, 42), (495, 42), (540, 20))
 CASTLE_PORTAL_X = 443
 # 문이 다 열린 뒤 포털이 작게 나타나는 시간, 커지려다 버티는 시간, 터진 뒤 가라앉는 시간(초)
 CASTLE_PORTAL_APPEAR = 0.3

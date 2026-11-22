@@ -5,6 +5,8 @@
 tools/map_src/stage1/route/ 의 원본은 PixelLab 결과 그대로다.
 - gate, corridor, hall: create_image_pro 640x360 장면. 아래 60줄은 지면 띠라 게임의 Ground가 그리므로 잘라 낸다.
 - door_0~8: 닫힌 문(inpaint_image_pro_flash)에서 열린 문(gate의 문 부분)까지 animate_image_pixminimax로 이은 192x136 프레임.
+- hall_left_empty, hall_right_empty: hall의 양쪽 화로 자리를 inpaint_image_pro_flash로 빈 바닥과 벽으로 채운 192x124 조각.
+  게임이 그 자리에 pixelfx 화로(config.CASTLE_HALL_BRAZIERS)를 놓는다.
 성문은 하늘과 왼쪽 풍경을 지워 성벽과 문루만 남긴다. 달리기 배경 위로 밀려 들어오기 때문이다.
 그림에 그려진 빗줄기는 게임의 비와 겹치므로 지운다.
 """
@@ -25,6 +27,8 @@ FLOOR = 300
 DOOR_AT = (340, 170)
 # 복도에서 이음매 없이 반복되는 기둥 두 칸
 CORRIDOR_TILE = (230, 569)
+# 보스방의 화로를 지운 조각을 붙일 왼쪽 위 (원본 픽셀)
+HALL_EMPTY_AT = {'hall_left_empty': (32, 176), 'hall_right_empty': (416, 176)}
 # 반복 칸 안에서 기둥에 걸린 등롱 자리 (왼쪽, 위, 오른쪽, 아래). 게임이 그 자리에 횃불(config.CASTLE_CORRIDOR_TORCHES)을 걸므로
 # 바로 아래 기둥을 위로 옮겨 덮어 지운다.
 CORRIDOR_LANTERNS = ((11, 140, 28, 180), (183, 140, 201, 180))
@@ -32,6 +36,8 @@ CORRIDOR_LANTERNS = ((11, 140, 28, 180), (183, 140, 201, 180))
 CRIMSON = ['#12040a', '#2e0a14', '#5a0f1e', '#7a1028', '#b81c30', '#e8263d', '#ff8a8a', '#ffffff']
 # 포털이 버티는 동안(10~45%)과 터진 뒤 가라앉는 동안(115~100%) 쓰는 크기. 100%는 폭 28, 높이 44다.
 PORTAL_SIZES = (10, 15, 20, 25, 30, 35, 40, 45, 100, 105, 110, 115)
+# pixelfx PAL.shadow. 보스방 화로를 보랏빛 그림자 불로 바꾼다.
+SHADOW = ['#050308', '#0f0a18', '#1c1230', '#2c1a4a', '#432468', '#5e3290', '#8048b8', '#a970e0']
 SHEET_W = 2048
 
 
@@ -111,7 +117,10 @@ def room_art():
     for left, top, right, bottom in CORRIDOR_LANTERNS:
         tile.paste(tile.crop((left, bottom, right, 2 * bottom - top)), (left, top))
     tile.save(os.path.join(ASSETS, 'bg', 'castle_corridor.png'))
-    load('hall').crop((0, 0, 640, FLOOR)).save(os.path.join(ASSETS, 'bg', 'castle_hall.png'))
+    hall = load('hall')
+    for name, at in HALL_EMPTY_AT.items():
+        hall.paste(load(name), at)
+    hall.crop((0, 0, 640, FLOOR)).save(os.path.join(ASSETS, 'bg', 'castle_hall.png'))
 
 
 def render(effect, out, opts=None, fps=None):
@@ -155,6 +164,7 @@ def fx_art():
     with tempfile.TemporaryDirectory() as out:
         save_fx(*render('fire/torch', out), 'torch')
         save_fx(*render('arcane/mana-burst', out, {'palette': CRIMSON}), 'portal-burst')
+        save_fx(*render('fire/brazier', out, {'palette': SHADOW}, fps=15), 'brazier-shadow')
         for size in PORTAL_SIZES:
             opts = {'palette': CRIMSON, 'width': round(28 * size / 100), 'height': round(44 * size / 100)}
             save_fx(*render('arcane/portal', os.path.join(out, str(size)), opts, fps=15), f'castle-portal-{size}')

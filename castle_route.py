@@ -52,9 +52,11 @@ class CastleRoute:
         tile_w = self.corridor.w * scale
         self.torches += [Effect('torch', self.corridor_x + i * tile_w + x * scale, config.GROUND_TOP + y * scale, loop=True)
                          for i in range(config.CASTLE_CORRIDOR_TILES) for x, y in config.CASTLE_CORRIDOR_TORCHES]
-        # 횃불들이 똑같이 흔들리지 않게 시작 프레임을 어긋나게 둔다.
-        for i, torch in enumerate(self.torches):
-            torch.index = i * TORCH_PHASE_STEP % len(torch.frames)
+        self.braziers = [Effect('brazier-shadow', self.hall_x + x * scale, config.GROUND_TOP + y * scale, loop=True)
+                         for x, y in config.CASTLE_HALL_BRAZIERS]
+        # 불들이 똑같이 흔들리지 않게 시작 프레임을 어긋나게 둔다.
+        for i, fire in enumerate(self.torches + self.braziers):
+            fire.index = i * TORCH_PHASE_STEP % len(fire.frames)
         # 붙여 받은 pixelfx 예시의 flip: true 대로 소용돌이 방향을 뒤집는다.
         self.portals = {size: Effect(f'castle-portal-{size}', self.portal_x, config.GROUND_TOP, flip=True)
                         for size in STRUGGLE_SIZES + BURST_SIZES}
@@ -97,8 +99,8 @@ class CastleRoute:
         return self.camera_limit() + config.SCREEN_W - config.PLAYER_W / 2
 
     def update(self, dt):
-        for torch in self.torches:
-            torch.update(dt)
+        for fire in self.torches + self.braziers:
+            fire.update(dt)
         camera = self.player.camera
         if self.state == 'approach':
             if camera.base_x >= self.gate_x:
@@ -153,6 +155,9 @@ class CastleRoute:
         for torch in self.torches[len(config.CASTLE_TORCHES):]:
             torch.draw(camera)
         self.draw_room(self.hall, self.hall_x, camera)
+        if self.hall_x < camera.x + config.SCREEN_W:
+            for brazier in self.braziers:
+                brazier.draw(camera)
 
     def draw_room(self, image, left, camera):
         scale = config.SPRITE_SCALE
