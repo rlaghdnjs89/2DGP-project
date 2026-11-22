@@ -83,7 +83,8 @@ BOSSES = (Warden, Witch, Executor)
 class ChunkManager:
     def __init__(self, player, dev_goal=None):
         """dev_goal이 None이 아니면 개발자 테스트다. 원석에서 시작해 강화를 고르고, 원석 다음에 나올 것을 고른다.
-        'run'이면 달리기 구간의 처음, 'ambush'면 스테이지 1 검사 매복, 'midboss'면 중간 보스, 'midboss_end'면 버틸 시간이 거의 끝난 중간 보스, 'boss'면 보스 아레나다."""
+        'run'이면 달리기 구간의 처음, 'ambush'면 스테이지 1 검사 매복, 'after_ambush'면 매복 뒤 번개 구간,
+        'midboss'면 중간 보스, 'midboss_end'면 버틸 시간이 거의 끝난 중간 보스, 'boss'면 보스 아레나다."""
         self.player = player
         self.dev_goal = dev_goal
         self.objects = []
@@ -110,6 +111,9 @@ class ChunkManager:
             self.altar_placed = False
             if dev_goal == 'ambush':
                 self.run_time = config.STAGE_RUN_TIME * config.AMBUSH_PROGRESS
+            elif dev_goal == 'after_ambush':
+                self.run_time = config.STAGE_RUN_TIME * config.AMBUSH_PROGRESS
+                self.ambush = 'done'
             elif dev_goal in ('midboss', 'midboss_end'):
                 self.run_time = config.STAGE_RUN_TIME * config.MIDBOSS_PROGRESS
 

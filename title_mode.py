@@ -50,19 +50,24 @@ def init():
     dev_open = False
     dev_starts = []
     for row, (goal, label) in enumerate((('run', '스테이지'), ('midboss', '중간 보스'), ('boss', '보스'))):
+        # 보스 줄은 스테이지 1의 번개 질주 줄 아래에 둔다.
+        y = config.SCREEN_H * (0.62 - (3 if goal == 'boss' else row) * 0.1)
         for stage in range(len(config.STAGES)):
             # 중간 보스는 스테이지 2에만 있다.
             if goal == 'midboss' and stage != config.MIDBOSS_STAGE:
                 continue
             x = config.SCREEN_W / 2 + (stage - (len(config.STAGES) - 1) / 2) * DEV_BUTTON_GAP
-            dev_starts.append((Button(x, config.SCREEN_H * (0.6 - row * 0.11), DEV_BUTTON_W, DEV_BUTTON_H, f'{label} {stage + 1}'), stage, goal))
+            dev_starts.append((Button(x, y, DEV_BUTTON_W, DEV_BUTTON_H, f'{label} {stage + 1}'), stage, goal))
     # 중간 보스 옆 칸. 버틸 시간이 거의 끝난 채로 시작해 격파 연출을 바로 시험한다.
-    dev_starts.append((Button(config.SCREEN_W / 2 + DEV_BUTTON_GAP, config.SCREEN_H * (0.6 - 0.11), DEV_BUTTON_W, DEV_BUTTON_H, '마녀 격파'),
+    dev_starts.append((Button(config.SCREEN_W / 2 + DEV_BUTTON_GAP, config.SCREEN_H * 0.52, DEV_BUTTON_W, DEV_BUTTON_H, '마녀 격파'),
                        config.MIDBOSS_STAGE, 'midboss_end'))
     # 중간 보스 줄의 빈 스테이지 1 칸. 스테이지 1의 검사 매복을 바로 시험한다.
-    dev_starts.append((Button(config.SCREEN_W / 2 - DEV_BUTTON_GAP, config.SCREEN_H * (0.6 - 0.11), DEV_BUTTON_W, DEV_BUTTON_H, '검사 매복'),
+    dev_starts.append((Button(config.SCREEN_W / 2 - DEV_BUTTON_GAP, config.SCREEN_H * 0.52, DEV_BUTTON_W, DEV_BUTTON_H, '검사 매복'),
                        config.AMBUSH_STAGE, 'ambush'))
-    dev_reset_button = Button(config.SCREEN_W / 2, config.SCREEN_H * 0.26, DEV_RESET_W, DEV_BUTTON_H, '테스트 강화 초기화')
+    # 검사 매복 아래 칸. 매복을 끝낸 뒤 번개가 치는 후반 달리기 구간을 바로 시험한다.
+    dev_starts.append((Button(config.SCREEN_W / 2 - DEV_BUTTON_GAP, config.SCREEN_H * 0.42, DEV_BUTTON_W, DEV_BUTTON_H, '번개 질주'),
+                       config.AMBUSH_STAGE, 'after_ambush'))
+    dev_reset_button = Button(config.SCREEN_W / 2, config.SCREEN_H * 0.21, DEV_RESET_W, DEV_BUTTON_H, '테스트 강화 초기화')
     camera = Camera()
     time = 0
     player_art = PlayerArt(0)
@@ -150,5 +155,5 @@ def draw_dev_panel(center_x):
     for button, _, _ in dev_starts:
         button.draw()
     dev_reset_button.draw()
-    draw_text(INFO_SIZE, center_x, config.SCREEN_H * 0.18, '고른 강화는 게임을 끄기 전까지 다음 테스트에도 남습니다', SUB_COLOR, align=0.5)
+    draw_text(INFO_SIZE, center_x, config.SCREEN_H * 0.13, '고른 강화는 게임을 끄기 전까지 다음 테스트에도 남습니다', SUB_COLOR, align=0.5)
     draw_text(INFO_SIZE, center_x, 40, 'F1 또는 ESC 닫기', align=0.5)

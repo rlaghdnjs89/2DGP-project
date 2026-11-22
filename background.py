@@ -136,7 +136,8 @@ class Rain:
         self.player = player
         self.chunks = chunks
         # 0이면 맑고 1이면 비가 가장 세다. 배경도 이 비율만큼 흐린 그림으로 바뀐다.
-        self.amount = 0
+        # 매복을 이미 끝낸 상태로 시작하는 테스트에서는 처음부터 비가 쏟아지게 둔다.
+        self.amount = 1 if chunks.ambush == 'done' and player.stage == config.AMBUSH_STAGE else 0
         self.last_camera_x = player.camera.base_x
         self.far = RainLayer(config.RAIN_FAR)
         self.near = RainLayer(config.RAIN_NEAR)
