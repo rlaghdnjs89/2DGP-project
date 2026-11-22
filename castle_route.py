@@ -14,6 +14,7 @@ HALL_IMAGE = 'assets/bg/castle_hall.png'
 STRUGGLE_SIZES = (10, 15, 20, 25, 30, 35, 40, 45)
 BURST_SIZES = (100, 105, 110, 115)
 HINT_SIZE = 24
+TORCH_PHASE_STEP = 23
 
 
 def portal_size(age):
@@ -48,6 +49,12 @@ class CastleRoute:
         self.hall_x = self.corridor_x + self.corridor.w * scale * config.CASTLE_CORRIDOR_TILES
         self.portal_x = gate_x + config.CASTLE_PORTAL_X * scale
         self.torches = [Effect('torch', gate_x + x * scale, config.GROUND_TOP + y * scale, loop=True) for x, y in config.CASTLE_TORCHES]
+        tile_w = self.corridor.w * scale
+        self.torches += [Effect('torch', self.corridor_x + i * tile_w + x * scale, config.GROUND_TOP + y * scale, loop=True)
+                         for i in range(config.CASTLE_CORRIDOR_TILES) for x, y in config.CASTLE_CORRIDOR_TORCHES]
+        # 횃불들이 똑같이 흔들리지 않게 시작 프레임을 어긋나게 둔다.
+        for i, torch in enumerate(self.torches):
+            torch.index = i * TORCH_PHASE_STEP % len(torch.frames)
         # 붙여 받은 pixelfx 예시의 flip: true 대로 소용돌이 방향을 뒤집는다.
         self.portals = {size: Effect(f'castle-portal-{size}', self.portal_x, config.GROUND_TOP, flip=True)
                         for size in STRUGGLE_SIZES + BURST_SIZES}
@@ -143,6 +150,8 @@ class CastleRoute:
         tile_w = self.corridor.w * scale
         for i in range(config.CASTLE_CORRIDOR_TILES):
             self.draw_room(self.corridor, self.corridor_x + i * tile_w, camera)
+        for torch in self.torches[len(config.CASTLE_TORCHES):]:
+            torch.draw(camera)
         self.draw_room(self.hall, self.hall_x, camera)
 
     def draw_room(self, image, left, camera):
@@ -156,7 +165,7 @@ class CastleRoute:
         frame = min(self.doors.count - 1, int(self.time * config.CASTLE_DOOR_FPS))
         door_x, door_y = config.CASTLE_DOOR_CENTER
         self.doors.draw(frame, self.gate_x + door_x * scale - camera.x, config.GROUND_TOP + door_y * scale - camera.y)
-        for torch in self.torches:
+        for torch in self.torches[:len(config.CASTLE_TORCHES)]:
             torch.draw(camera)
         age = self.portal_age()
         if self.state != 'approach' and age >= 0:

@@ -25,6 +25,9 @@ FLOOR = 300
 DOOR_AT = (340, 170)
 # 복도에서 이음매 없이 반복되는 기둥 두 칸
 CORRIDOR_TILE = (230, 569)
+# 반복 칸 안에서 기둥에 걸린 등롱 자리 (왼쪽, 위, 오른쪽, 아래). 게임이 그 자리에 횃불(config.CASTLE_CORRIDOR_TORCHES)을 걸므로
+# 바로 아래 기둥을 위로 옮겨 덮어 지운다.
+CORRIDOR_LANTERNS = ((11, 140, 28, 180), (183, 140, 201, 180))
 # 플레이어 칼끝과 같은 스테이지 1 강조색으로 만든 8단계 크림슨
 CRIMSON = ['#12040a', '#2e0a14', '#5a0f1e', '#7a1028', '#b81c30', '#e8263d', '#ff8a8a', '#ffffff']
 # 포털이 버티는 동안(10~45%)과 터진 뒤 가라앉는 동안(115~100%) 쓰는 크기. 100%는 폭 28, 높이 44다.
@@ -104,7 +107,10 @@ def gate_art():
 
 
 def room_art():
-    load('corridor').crop((CORRIDOR_TILE[0], 0, CORRIDOR_TILE[1], FLOOR)).save(os.path.join(ASSETS, 'bg', 'castle_corridor.png'))
+    tile = load('corridor').crop((CORRIDOR_TILE[0], 0, CORRIDOR_TILE[1], FLOOR))
+    for left, top, right, bottom in CORRIDOR_LANTERNS:
+        tile.paste(tile.crop((left, bottom, right, 2 * bottom - top)), (left, top))
+    tile.save(os.path.join(ASSETS, 'bg', 'castle_corridor.png'))
     load('hall').crop((0, 0, 640, FLOOR)).save(os.path.join(ASSETS, 'bg', 'castle_hall.png'))
 
 

@@ -758,6 +758,8 @@ CASTLE_HALL_WALL_X = PLAYER_SCREEN_X + CASTLE_HALL_ENTRY + BOSS_ENGAGE_GAP + BOS
 CASTLE_DOOR_CENTER = (436, 62)
 CASTLE_DOOR_FPS = 12
 CASTLE_TORCHES = ((352, 64), (524, 64))
+# 복도 그림 한 칸(기둥 두 개)마다 기둥에 거는 횃불. x는 칸 왼쪽 끝에서 잰다.
+CASTLE_CORRIDOR_TORCHES = ((19, 144), (191, 144))
 CASTLE_PORTAL_X = 443
 # 문이 다 열린 뒤 포털이 작게 나타나는 시간, 커지려다 버티는 시간, 터진 뒤 가라앉는 시간(초)
 CASTLE_PORTAL_APPEAR = 0.3
