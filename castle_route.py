@@ -116,7 +116,7 @@ class CastleRoute:
             self.time += dt
             self.fade = min(1, self.fade + dt / config.CASTLE_FADE_TIME)
             if self.fade >= 1:
-                self.enter_corridor()
+                self.enter_corridor(self.corridor_x)
         elif self.state == 'corridor':
             self.fade = max(0, self.fade - dt / config.CASTLE_FADE_TIME)
             if self.player.boss or self.player.bullet_target:
@@ -138,14 +138,20 @@ class CastleRoute:
         if age - dt < config.CASTLE_PORTAL_BURST_AT <= age:
             self.player.camera.shake(*config.CASTLE_BURST_SHAKE)
 
-    def enter_corridor(self):
+    def enter_corridor(self, left):
+        """화면 왼쪽 끝이 left인 곳으로 들어간다. 포털로 들어가면 복도 입구다."""
         player, camera = self.player, self.player.camera
-        camera.base_x = self.corridor_x
+        camera.base_x = left
         camera.x = camera.base_x + camera.offset_x
-        player.x = self.corridor_x + config.PLAYER_SCREEN_X
+        player.x = left + config.PLAYER_SCREEN_X
         player.y = config.GROUND_TOP
         player.vy = 0
         self.state = 'corridor'
+
+    def skip_to_hall(self):
+        """개발자 테스트에서 성문과 복도를 건너뛰고 보스방 입구에서 시작한다. 복도의 허수아비는 지난 것으로 친다."""
+        self.altar.state = 'done'
+        self.enter_corridor(self.hall_x)
 
     def draw_scenery(self, camera):
         scale = config.SPRITE_SCALE
