@@ -124,6 +124,9 @@ class CastleRoute:
                 camera.base_x = self.hall_x
                 camera.x = camera.base_x + camera.offset_x
                 self.state = 'done'
+            elif not self.player.next_wall and self.altar.state == 'done':
+                # 보스와 장벽이 없으면 보스방에서 카메라를 멈추지 않고 그대로 달려 지나간다.
+                self.state = 'done'
         elif camera.x > self.hall_x + config.SCREEN_W:
             self.player.route = None
             game_world.remove_object(self)

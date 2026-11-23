@@ -195,19 +195,19 @@ class ChunkManager:
         for left, right, height in config.STAGES[self.stage]['arena_platforms']:
             self.add_platform(self.end_x + left, self.end_x + right, height)
         wall_x = self.end_x + config.ARENA_WALL_OFFSET
-        # 마지막 보스를 쓰러뜨리면 바로 클리어이므로 뒤를 막는 장벽이 없다.
-        wall = self.add_wall(wall_x) if self.stage + 1 < len(config.STAGES) else None
-        if config.STAGES[self.stage]['spawn_boss'] or self.dev_goal in ('boss', 'boss_end', 'gate'):
+        has_next = self.stage + 1 < len(config.STAGES)
+        spawn_boss = config.STAGES[self.stage]['spawn_boss'] or self.dev_goal in ('boss', 'boss_end', 'gate')
+        # 마지막 보스를 쓰러뜨리면 바로 클리어이므로 뒤를 막는 장벽이 없다. 보스가 없으면 장벽 없이 그대로 달려 지나간다.
+        wall = self.add_wall(wall_x) if has_next and spawn_boss else None
+        if spawn_boss:
             boss = BOSSES[self.stage](wall_x - config.BOSS_WALL_GAP, config.GROUND_TOP, self.player, wall)
             if self.dev_goal == 'boss_end':
                 boss.hp = config.BOSS_DEV_END_HP
             self.add_monster(boss)
-        elif wall:
-            wall.sealed = False
         self.end_x += config.ARENA_LENGTH
         self.last_chunk = None
         self.altar_placed = False
-        if wall:
+        if has_next:
             self.stage += 1
             self.run_time = 0
             self.add_gate(self.stage)
