@@ -462,21 +462,16 @@ class Finish:
 
 
 class Execute:
-    """스테이지 1 보스 처형. Warden.execute와 boss.Ascension이 정한 동작을 재생하고, Ascension이 end_execution으로 끝낸다.
-    목을 벤 뒤에는 잠시 떠 있다가 보스 뒤로 베고 지나가 착지한다."""
+    """스테이지 1 보스 처형. Warden.execute와 boss.Ascension이 정한 동작을 재생하고, Ascension이 end_execution으로 끝낸다."""
 
     def __init__(self, player):
         self.player = player
-        self.timer = 0
         self.ANIMATION = 'charge'
         # 있으면 그 시간 동안 모든 프레임을 한 번 재생한다.
         self.duration = None
-        # 목을 벤 뒤 내려앉을 자리
-        self.land = None
         self.body = None
 
     def enter(self):
-        self.timer = 0
         # 무릎 꿇은 보스와 겹쳐 서고, 목을 베는 순간 터지는 빛과 집중선에 가리지 않게 동작마다 맨 위에 다시 그린다.
         if self.body:
             game_world.remove_object(self.body)
@@ -484,11 +479,7 @@ class Execute:
         game_world.add_object(self.body, game_world.LAYER_EFFECT)
 
     def update(self, dt):
-        player = self.player
-        self.timer += dt
-        if self.land and self.timer >= config.BOSS_EXEC_HANG_TIME:
-            player.streak_to(*self.land)
-            self.land = None
+        pass
 
 
 class Player:
@@ -724,16 +715,15 @@ class Player:
         self.finish_state.ANIMATION = f'finish_{kind}'
         self.change_state(self.finish_state)
 
-    def play_execution(self, animation, x, y, facing, land=None, duration=None):
-        """보스 처형 중 (x, y)로 단숨에 옮겨 가 facing 쪽을 보고 animation을 재생한다. land가 있으면 그 자리에 떠 있다가 land로 내려앉는다."""
+    def play_execution(self, animation, x, y, facing, duration=None):
+        """보스 처형 중 (x, y)로 단숨에 옮겨 가 facing 쪽을 보고 animation을 재생한다."""
         if (x, y) != (self.x, self.y):
             self.streak_to(x, y)
         self.facing = facing
         self.vy = 0
-        self.hang_timer = config.BOSS_EXEC_HANG_TIME if land else 0
+        self.hang_timer = 0
         self.execute_state.ANIMATION = animation
         self.execute_state.duration = duration
-        self.execute_state.land = land
         self.change_state(self.execute_state)
 
     def end_execution(self):

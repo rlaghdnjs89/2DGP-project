@@ -443,7 +443,7 @@ class Warden(Boss):
         self.enter('exec_start')
 
     def execute(self, dt):
-        """플레이어가 방패 앞에 나타나 칼을 내려쳐 방패를 반으로 가르고, 무릎 꿇고 고개 숙인 보스 앞으로 뛰어올라 목을 벤다."""
+        """플레이어가 방패 앞에 나타나 칼을 내려쳐 방패를 반으로 가르고, 무릎 꿇고 고개 숙인 보스를 꿰뚫고 뒤로 지나가며 목을 벤다."""
         player = self.player
         self.timer -= dt
         # 플레이어는 보스를 보고 선다. 목을 베면 보스전이 끝나 플레이어가 오른쪽을 보게 되므로 늘 정해 준다.
@@ -464,8 +464,8 @@ class Warden(Boss):
             super().fall(self.kill_by_dash)
             # 머리가 날아가고 피가 솟는 동안 시간이 느려진다. 멈춤(히트 스톱)이 끝난 뒤부터 잰다.
             player.slow_timer = config.BOSS_EXEC_SLOW_TIME
-            land = (self.x - self.facing * config.BOSS_EXEC_LAND_X, self.y)
-            player.play_execution('finish_neck', self.x + self.facing * config.BOSS_EXEC_NECK_X, self.y + config.BOSS_EXEC_NECK_Y, facing, land)
+            # 방패를 가른 자리에서 잔상을 남기며 보스 뒤로 곧장 지나가, 등을 돌린 채 벤 자세로 선다.
+            player.play_execution('finish_neck', self.x - self.facing * config.BOSS_EXEC_LAND_X, self.y, facing)
             # 몸은 앞으로 엎어지므로 엎어진 몸통에서 빛과 기운이 나온다.
             ascension = Ascension(player, self.x + self.facing * config.ASCEND_BODY_X, self.y, self.wall)
             game_world.add_object(ascension, game_world.LAYER_EFFECT)
