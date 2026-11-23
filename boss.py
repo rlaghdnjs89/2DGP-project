@@ -681,14 +681,14 @@ class Warden(Boss):
 
 class Ascension:
     """수문장의 목을 벤 뒤 이어지는 연출. 엎어진 몸에서 빛(holy/sunburst)이 떠오르고, 플레이어가 걸어가 F로 획득하면
-    빛기둥(holy/holy-pillar)이 플레이어에게 내리꽂혀 다음 스테이지 모습으로 바뀐다. 그 기세에 장벽이 무너져 차원 절단 없이 다음 스테이지로 간다."""
+    빛이 플레이어에게 빨려 들어간 뒤 빛기둥(holy/holy-pillar)이 내리꽂혀 다음 스테이지 모습으로 바뀐다. 그 기세에 장벽이 무너져 차원 절단 없이 다음 스테이지로 간다."""
 
     def __init__(self, player, x, y, wall):
         self.player = player
         self.x = x
         self.y = y
         self.wall = wall
-        # 'fall'은 몸이 엎어지는 중, 'ready'는 빛을 획득하기를 기다리는 중, 'rise'는 빛기둥 속에서 바뀌는 중이다.
+        # 'fall'은 몸이 엎어지는 중, 'ready'는 빛을 획득하기를 기다리는 중, 'rise'는 빛을 빨아들이고 빛기둥 속에서 바뀌는 중이다.
         self.state = 'fall'
         self.time = 0
         self.light = None
@@ -698,13 +698,25 @@ class Ascension:
 
     def collect(self):
         player = self.player
-        game_world.remove_object(self.light)
         player.relic = None
-        # 빛줄기가 내리꽂힐 때까지 칼을 머리 위로 들어 올린다.
-        player.play_execution('charge', player.x, player.y, player.facing, duration=config.ASCEND_PILLAR_HIT)
-        game_world.add_object(Effect('holy-pillar', player.x, player.y), game_world.LAYER_EFFECT)
+        # 빛을 빨아들이고 빛줄기가 내리꽂힐 때까지 칼을 머리 위로 들어 올린다.
+        player.play_execution('charge', player.x, player.y, player.facing, duration=config.ASCEND_ABSORB_TIME + config.ASCEND_PILLAR_HIT)
         self.state = 'rise'
         self.time = 0
+
+    def absorb(self):
+        """빛이 작아지며 점점 빨라져 플레이어 가슴으로 빨려 들어간다. 다 들어가면 빛기둥이 열린다."""
+        player = self.player
+        k = min(1, self.time / config.ASCEND_ABSORB_TIME)
+        pull = k * k
+        start_y = self.y + config.ASCEND_LIGHT_Y
+        self.light.x = self.x + (player.x - self.x) * pull
+        self.light.y = start_y + (player.y + config.PLAYER_H / 2 - start_y) * pull
+        self.light.scale = config.ASCEND_LIGHT_SCALE + (config.ASCEND_ABSORB_SCALE - config.ASCEND_LIGHT_SCALE) * pull
+        if k >= 1:
+            game_world.remove_object(self.light)
+            self.light = None
+            game_world.add_object(Effect('holy-pillar', player.x, player.y), game_world.LAYER_EFFECT)
 
     def update(self, dt):
         before = self.time
@@ -723,11 +735,13 @@ class Ascension:
                 player.end_execution()
                 self.state = 'ready'
         elif self.state == 'rise':
-            if reached(config.ASCEND_PILLAR_HIT):
+            if self.light:
+                self.absorb()
+            if reached(config.ASCEND_ABSORB_TIME + config.ASCEND_PILLAR_HIT):
                 player.evolve()
                 player.camera.shake(config.BOSS_DEATH_SHAKE_TIME, config.BOSS_DEATH_SHAKE_AMP)
                 self.wall.shatter()
-            if reached(config.ASCEND_END_TIME):
+            if reached(config.ASCEND_ABSORB_TIME + config.ASCEND_END_TIME):
                 player.end_execution()
                 game_world.remove_object(self)
 

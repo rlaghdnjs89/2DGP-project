@@ -187,8 +187,9 @@ BOSS_EXEC_SLOW_TIME = 1.4
 BOSS_EXEC_SLOW_SCALE = 0.15
 # 처형 뒤 빛 획득 연출(boss.Ascension). 몸이 바닥에 닿으면(목을 벤 뒤 게임 시간 LIGHT_TIME, 사망 그림 13번째 프레임)
 # 엎어진 몸통(몸 앞 BODY_X)에서 pixelfx holy/sunburst가 떠올라 계속 빛나고, FREE_TIME부터 플레이어가 A, D로 걸을 수 있다.
-# 빛에서 REACH 안에서 F를 누르면 획득해 플레이어 자리에 holy/holy-pillar가 열리고, 빛줄기가 내리꽂히는 순간(획득 뒤 PILLAR_HIT, 소스의 HIT)
-# 스테이지 2 모습으로 바뀌며 장벽이 무너진다. 빛기둥이 걷히면(END_TIME, 소스의 LIFT) 다시 달린다.
+# 빛에서 REACH 안에서 F를 누르면 획득해, 빛이 ABSORB_TIME 동안 LIGHT_SCALE배에서 ABSORB_SCALE배로 작아지며 점점 빨라져 플레이어 가슴으로 빨려 들어간다.
+# 다 들어가면 플레이어 자리에 holy/holy-pillar가 열리고, 빛줄기가 내리꽂히는 순간(그 뒤 PILLAR_HIT, 소스의 HIT)
+# 스테이지 2 모습으로 바뀌며 장벽이 무너진다. 빛기둥이 걷히면(그 뒤 END_TIME, 소스의 LIFT) 다시 달린다.
 ASCEND_BODY_X = 40
 ASCEND_LIGHT_TIME = 1.1
 ASCEND_LIGHT_Y = 40
@@ -197,6 +198,8 @@ ASCEND_FREE_TIME = 1.2
 ASCEND_REACH = 70
 ASCEND_PROMPT_SIZE = 24
 ASCEND_PROMPT_Y = 110
+ASCEND_ABSORB_TIME = 0.5
+ASCEND_ABSORB_SCALE = 0.3
 ASCEND_PILLAR_HIT = 0.66
 ASCEND_END_TIME = 2.75
 ASCEND_FLASH_OPACITY = 0.6
