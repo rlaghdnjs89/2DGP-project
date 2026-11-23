@@ -737,6 +737,7 @@ class Ascension:
         elif self.state == 'rise':
             if self.light:
                 self.absorb()
+            player.glow = self.glow()
             if reached(config.ASCEND_ABSORB_TIME + config.ASCEND_PILLAR_HIT):
                 player.evolve()
                 player.camera.shake(config.BOSS_DEATH_SHAKE_TIME, config.BOSS_DEATH_SHAKE_AMP)
@@ -744,6 +745,18 @@ class Ascension:
             if reached(config.ASCEND_ABSORB_TIME + config.ASCEND_END_TIME):
                 player.end_execution()
                 game_world.remove_object(self)
+
+    def glow(self):
+        """플레이어 몸이 빛나는 세기. 빛이 다가오며 빛나기 시작해 빛줄기가 내리꽂힐 때까지 밝아지고, 모습이 바뀐 뒤 사그라든다."""
+        t = self.time
+        hit = config.ASCEND_ABSORB_TIME + config.ASCEND_PILLAR_HIT
+        if t < config.ASCEND_ABSORB_TIME:
+            level = config.ASCEND_GLOW_START * (t / config.ASCEND_ABSORB_TIME) ** 2
+        elif t < hit:
+            level = config.ASCEND_GLOW_START + (1 - config.ASCEND_GLOW_START) * (t - config.ASCEND_ABSORB_TIME) / config.ASCEND_PILLAR_HIT
+        else:
+            level = max(0, 1 - (t - hit) / config.ASCEND_GLOW_FADE)
+        return level * (1 - config.ASCEND_GLOW_PULSE * (0.5 + 0.5 * math.sin(t * config.ASCEND_GLOW_PULSE_SPEED)))
 
     def draw(self, camera):
         if self.in_reach():

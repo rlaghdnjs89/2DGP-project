@@ -29,6 +29,7 @@
 | `fx/thorns` | pixelfx, `nature/thorns`를 같은 방법에 `--opts`의 `glow`를 주황·빨강으로, `soil`을 회보라 돌 색으로 바꾸고 `last`를 0.75, `span`을 80으로 주어 렌더링. 마지막 가시 크기 배율 `last`와 가시 간격 `span` 옵션은 이 프로젝트를 위해 pixelfx 저장소의 `thorns.js`에 더함(Claude와 함께 작성) | MIT, Patch, Hugo Duprez |
 | `fx/sunburst` | pixelfx, `holy/sunburst`를 `--sheet --no-actor --bg none`으로 렌더링 | MIT, Patch, Hugo Duprez |
 | `fx/holy-pillar` | pixelfx, `holy/holy-pillar`를 같은 방법으로 렌더링 | MIT, Patch, Hugo Duprez |
+| `player/stage1/charge_glow`, `player/stage2/charge_glow` | 이 프로젝트의 `tools/make_player_glow.py`가 같은 폴더의 `charge`를 금빛 실루엣으로 바꿔 만듦 (Claude와 함께 작성) | 원본 그림과 같음 |
 | `fx/earth-spike` | pixelfx, `nature/earth-spike`를 `fx/dirt-explosion`과 같은 방법으로 회보라 돌 색으로 바꿔 렌더링. 보스 동작 시간은 `moves/earth-stomp`의 act를 따름 | MIT, Patch, Hugo Duprez |
 | `fx/dirt-explosion` | pixelfx, `explosions/dirt-explosion`을 같은 방법에 `--opts`의 `palette`로 성 바닥의 회보라 돌 색으로 바꿔 렌더링 | MIT, Patch, Hugo Duprez |
 | `fx/parry-red` | pixelfx, `impacts/parry`를 같은 방법에 `--opts`의 `palette`로 붉게 바꿔 렌더링 | MIT, Patch, Hugo Duprez |

@@ -203,6 +203,16 @@ ASCEND_PILLAR_HIT = 0.66
 ASCEND_END_TIME = 2.75
 ASCEND_FLASH_OPACITY = 0.6
 ASCEND_FLASH_TIME = 0.4
+# 빛을 흡수하면 몸이 금빛으로 빛난다. 빛이 다가오는 동안 GLOW_START까지, 다 흡수한 뒤 빛줄기가 내리꽂힐 때까지 1까지 밝아지고,
+# 모습이 바뀐 뒤 GLOW_FADE초 동안 사그라든다. 세기는 GLOW_PULSE만큼 맥동한다.
+# 몸 뒤 여덟 방향 GLOW_RIM px에 금빛 실루엣을 깔아 테두리를 두르고, 몸 위에는 옅게 겹쳐 몸의 형태가 보이게 한다(tools/make_player_glow.py).
+ASCEND_GLOW_START = 0.5
+ASCEND_GLOW_FADE = 0.8
+ASCEND_GLOW_PULSE = 0.3
+ASCEND_GLOW_PULSE_SPEED = 14
+ASCEND_GLOW_RIM = 2
+ASCEND_GLOW_RIM_OPACITY = 1
+ASCEND_GLOW_BODY_OPACITY = 0.3
 # 거리는 보스 중심에서 플레이어 쪽으로 잰다. 방패 가운데는 몸 앞 40이다.
 # 플레이어가 설 자리(앞 CUT_X, 뒤 LAND_X)가 화면이나 장벽 밖으로 나가지 않게 보스를 아레나 끝에서 MARGIN만큼 떨어뜨린다.
 BOSS_EXEC_MARGIN = 200

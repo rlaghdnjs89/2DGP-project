@@ -45,6 +45,8 @@ class PlayerArt:
             with open(f'{path}/meta.json', encoding='utf-8') as f:
                 metas[path] = json.load(f)
         self.sprites, self.center_y, self.fps = {}, {}, {}
+        # 몸이 빛날 때 겹쳐 그리는 금빛 실루엣. tools/make_player_glow.py가 만든 애니메이션에만 있다.
+        self.glow = {}
         # 반복하지 않고 마지막 프레임에 머무는 애니메이션
         self.hold = set()
         for name, fps in ANIMATION_FPS.items():
@@ -52,6 +54,8 @@ class PlayerArt:
             meta = metas[path]
             # 원본 해상도에 맞춰 줄인 그림이라 늘리지 않고 그린다.
             self.sprites[name] = Strip(f'{path}/{name}.png', meta['frame_w'], 1)
+            if os.path.exists(f'{path}/{name}_glow.png'):
+                self.glow[name] = Strip(f'{path}/{name}_glow.png', meta['frame_w'], 1)
             self.center_y[name] = meta['center_y']
             self.fps[name] = meta['fps'].get(name, fps)
             if name in meta['hold']:
@@ -60,12 +64,20 @@ class PlayerArt:
     def draw(self, name, time, x, y, opacity=1, flip=False, duration=None):
         """발이 (x, y)에 닿게 그린다. duration이 있으면 그 시간 동안 모든 프레임을 한 번 재생한다."""
         sprite = self.sprites[name]
-        if duration:
-            frame = min(int(time / duration * sprite.count), sprite.count - 1)
-        else:
-            frame = int(time * self.fps[name])
-            frame = min(frame, sprite.count - 1) if name in self.hold else frame % sprite.count
+        frame = self.frame(name, time, duration)
         sprite.draw(frame, x, y + self.center_y[name], opacity, flip)
+
+    def frame(self, name, time, duration):
+        count = self.sprites[name].count
+        if duration:
+            return min(int(time / duration * count), count - 1)
+        frame = int(time * self.fps[name])
+        return min(frame, count - 1) if name in self.hold else frame % count
+
+    def draw_glow(self, name, time, x, y, opacity, flip, duration):
+        """draw와 같은 자리에 금빛 실루엣을 그린다. 실루엣이 없는 애니메이션이면 그리지 않는다."""
+        if name in self.glow:
+            self.glow[name].draw(self.frame(name, time, duration), x, y + self.center_y[name], opacity, flip)
 
 
 class Run:
@@ -475,7 +487,7 @@ class Execute:
         # 무릎 꿇은 보스와 겹쳐 서고, 목을 베는 순간 터지는 빛과 집중선에 가리지 않게 동작마다 맨 위에 다시 그린다.
         if self.body:
             game_world.remove_object(self.body)
-        self.body = Layer(self.player.draw)
+        self.body = Layer(self.player.draw_shining)
         game_world.add_object(self.body, game_world.LAYER_EFFECT)
 
     def update(self, dt):
@@ -523,6 +535,8 @@ class Player:
         self.next_wall = None
         # 스테이지 1 보스를 처형한 뒤 몸에서 떠오른 빛(boss.Ascension). 획득할 때까지만 있고, 그동안은 A, D로 걷는다.
         self.relic = None
+        # 빛을 흡수해 몸이 빛나는 세기(0~1). boss.Ascension이 정한다.
+        self.glow = 0
         self.flurry_cooldown = 0
         self.pierce_cooldown = 0
         self.ultimate_cooldown = 0
@@ -740,6 +754,19 @@ class Player:
         game_world.remove_object(self.execute_state.body)
         game_world.add_object(self.execute_state.body, game_world.LAYER_EFFECT)
         game_world.add_object(Flash(config.ASCEND_FLASH_OPACITY, config.ASCEND_FLASH_TIME), game_world.LAYER_EFFECT)
+
+    def draw_shining(self, camera):
+        """처형 중 맨 위에 다시 그리는 몸. 빛나는 동안에는 몸 뒤에 금빛 테두리를 두르고 몸 위에도 금빛을 겹친다."""
+        if self.glow <= 0:
+            self.draw(camera)
+            return
+        name, time, duration = self.animation_name(), self.animation_time, self.execute_state.duration
+        x, y, flip = self.x - camera.x, self.y - camera.y, self.facing < 0
+        rim = config.ASCEND_GLOW_RIM
+        for dx, dy in ((-rim, 0), (rim, 0), (0, -rim), (0, rim), (-rim, -rim), (rim, -rim), (-rim, rim), (rim, rim)):
+            self.art.draw_glow(name, time, x + dx, y + dy, self.glow * config.ASCEND_GLOW_RIM_OPACITY, flip, duration)
+        self.draw(camera)
+        self.art.draw_glow(name, time, x, y, self.glow * config.ASCEND_GLOW_BODY_OPACITY, flip, duration)
 
     def in_execution(self):
         """스테이지 1 보스를 처형하고 빛을 획득해 바뀌는 연출 중인지. 장벽 앞에서 벌어지므로 그동안 장벽의 불릿 타임과 경고를 멈춘다."""
