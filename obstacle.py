@@ -282,7 +282,9 @@ class Wall:
             self.flight_time += dt
             return
         gap = self.x - (self.player.x + config.PLAYER_W / 2)
-        if not self.sealed and not self.bullet_time_started and gap <= self.player.run_speed() * config.WALL_ENTRY_TIME:
+        # 스테이지 1 보스는 장벽 앞에서 처형되므로 처형 연출이 끝난 뒤에 불릿 타임을 시작한다.
+        executing = self.player.state is self.player.execute_state
+        if not self.sealed and not self.bullet_time_started and not executing and gap <= self.player.run_speed() * config.WALL_ENTRY_TIME:
             self.bullet_time_started = True
             self.player.enter_bullet_time(self)
 

@@ -85,7 +85,7 @@ class ChunkManager:
     def __init__(self, player, dev_goal=None):
         """dev_goal이 None이 아니면 개발자 테스트다. 원석에서 시작해 강화를 고르고, 원석 다음에 나올 것을 고른다.
         'run'이면 달리기 구간의 처음, 'ambush'면 스테이지 1 검사 매복, 'after_ambush'면 매복 뒤 번개 구간,
-        'midboss'면 중간 보스, 'midboss_end'면 버틸 시간이 거의 끝난 중간 보스, 'boss'면 보스 아레나,
+        'midboss'면 중간 보스, 'midboss_end'면 버틸 시간이 거의 끝난 중간 보스, 'boss'면 보스 아레나, 'boss_end'면 HP가 거의 없는 보스의 아레나,
         'gate'면 스테이지 1 매복을 끝낸 빗속의 성문(그 뒤 복도와 보스방에 보스가 나온다)이다."""
         self.player = player
         self.dev_goal = dev_goal
@@ -106,7 +106,7 @@ class ChunkManager:
             self.end_x = config.SCREEN_W
             return
         self.spawn_altar()
-        if dev_goal in ('boss', 'gate'):
+        if dev_goal in ('boss', 'boss_end', 'gate'):
             self.run_time = config.STAGE_RUN_TIME
             if dev_goal == 'gate':
                 self.ambush = 'done'
@@ -192,8 +192,11 @@ class ChunkManager:
         wall_x = self.end_x + config.ARENA_WALL_OFFSET
         # 마지막 보스를 쓰러뜨리면 바로 클리어이므로 뒤를 막는 장벽이 없다.
         wall = self.add_wall(wall_x) if self.stage + 1 < len(config.STAGES) else None
-        if config.STAGES[self.stage]['spawn_boss'] or self.dev_goal in ('boss', 'gate'):
-            self.add_monster(BOSSES[self.stage](wall_x - config.BOSS_WALL_GAP, config.GROUND_TOP, self.player, wall))
+        if config.STAGES[self.stage]['spawn_boss'] or self.dev_goal in ('boss', 'boss_end', 'gate'):
+            boss = BOSSES[self.stage](wall_x - config.BOSS_WALL_GAP, config.GROUND_TOP, self.player, wall)
+            if self.dev_goal == 'boss_end':
+                boss.hp = config.BOSS_DEV_END_HP
+            self.add_monster(boss)
         elif wall:
             wall.sealed = False
         self.end_x += config.ARENA_LENGTH

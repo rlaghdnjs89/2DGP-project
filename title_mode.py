@@ -70,6 +70,9 @@ def init():
     # 번개 질주 옆 칸. 원석 다음에 스테이지 1 성문이 나오고 복도 끝 보스방에 보스가 나온다.
     dev_starts.append((Button(config.SCREEN_W / 2, config.SCREEN_H * 0.42, DEV_BUTTON_W, DEV_BUTTON_H, '고성 성문'),
                        config.AMBUSH_STAGE, 'gate'))
+    # 보스 1 왼쪽 칸. HP가 1 남은 스테이지 1 보스가 나와 한 번 베면 처형 연출을 바로 시험한다.
+    dev_starts.append((Button(config.SCREEN_W / 2 - 2 * DEV_BUTTON_GAP, config.SCREEN_H * 0.32, DEV_BUTTON_W, DEV_BUTTON_H, '수문장 처형'),
+                       0, 'boss_end'))
     dev_reset_button = Button(config.SCREEN_W / 2, config.SCREEN_H * 0.21, DEV_RESET_W, DEV_BUTTON_H, '테스트 강화 초기화')
     camera = Camera()
     time = 0

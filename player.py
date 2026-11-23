@@ -461,6 +461,42 @@ class Finish:
             player.change_state(player.run_state if player.on_ground else player.jump_state)
 
 
+class Execute:
+    """스테이지 1 보스 처형. Warden.execute가 정한 동작을 재생한다.
+    목을 벤 뒤에는 잠시 떠 있다가 보스 뒤로 베고 지나가 착지하고, 등 뒤에서 보스가 쓰러질 때까지 그대로 선다."""
+
+    def __init__(self, player):
+        self.player = player
+        self.timer = 0
+        self.ANIMATION = 'charge'
+        # 있으면 그 시간 동안 모든 프레임을 한 번 재생한다.
+        self.duration = None
+        # 목을 벤 뒤 내려앉을 자리
+        self.land = None
+        self.body = None
+
+    def enter(self):
+        self.timer = 0
+        # 무릎 꿇은 보스와 겹쳐 서고, 목을 베는 순간 터지는 빛과 집중선에 가리지 않게 동작마다 맨 위에 다시 그린다.
+        if self.body:
+            game_world.remove_object(self.body)
+        self.body = Layer(self.player.draw)
+        game_world.add_object(self.body, game_world.LAYER_EFFECT)
+
+    def update(self, dt):
+        player = self.player
+        self.timer += dt
+        if self.land and self.timer >= config.BOSS_EXEC_HANG_TIME:
+            player.streak_to(*self.land)
+            self.land = None
+        if self.ANIMATION == 'finish_neck' and self.timer >= config.BOSS_EXEC_AFTER_TIME:
+            game_world.remove_object(self.body)
+            self.body = None
+            # 보스전은 이미 끝났으므로 Player.end_boss_fight처럼 다시 달려 갈 오른쪽을 본다.
+            player.facing = 1
+            player.change_state(player.run_state if player.on_ground else player.jump_state)
+
+
 class Player:
     def __init__(self, camera, stage=0):
         self.camera = camera
@@ -536,6 +572,7 @@ class Player:
         self.hit_state = Hit(self)
         self.guard_state = Guard(self)
         self.finish_state = Finish(self)
+        self.execute_state = Execute(self)
         self.state = self.run_state
 
     def change_state(self, state):
@@ -688,6 +725,18 @@ class Player:
         """검사를 처치한 마무리 베기를 한다. kind는 'neck'(목) 또는 'torso'(허리)다."""
         self.finish_state.ANIMATION = f'finish_{kind}'
         self.change_state(self.finish_state)
+
+    def play_execution(self, animation, x, y, facing, land=None, duration=None):
+        """보스 처형 중 (x, y)로 단숨에 옮겨 가 facing 쪽을 보고 animation을 재생한다. land가 있으면 그 자리에 떠 있다가 land로 내려앉는다."""
+        if (x, y) != (self.x, self.y):
+            self.streak_to(x, y)
+        self.facing = facing
+        self.vy = 0
+        self.hang_timer = config.BOSS_EXEC_HANG_TIME if land else 0
+        self.execute_state.ANIMATION = animation
+        self.execute_state.duration = duration
+        self.execute_state.land = land
+        self.change_state(self.execute_state)
 
     def use_guard(self, kind):
         # 막는 중에 다시 누르면 다른 방향으로 바로 바꿔 들 수 있다.
@@ -1119,7 +1168,10 @@ class Player:
         blink = self.invincible_timer > 0 and int(self.invincible_timer * config.BLINK_HZ) % 2 == 0
         opacity = config.BLINK_OPACITY if blink else 1
         # 베기는 공격 속도 강화로 짧아져도 휘두르는 끝 동작까지 보이게 상태 길이에 맞춰 재생한다.
-        duration = record.stat('attack_speed') if self.state is self.slash_state else None
+        if self.state is self.slash_state:
+            duration = record.stat('attack_speed')
+        else:
+            duration = self.execute_state.duration if self.state is self.execute_state else None
         self.art.draw(self.animation_name(), self.animation_time, self.x - camera.x, self.y - camera.y, opacity, flip, duration)
 
     def get_bb(self):
@@ -1134,7 +1186,7 @@ class Player:
     def is_invincible(self):
         # 불릿 타임에는 장벽 외의 피해를 받지 않는다. 장벽에 닿으면 불릿 타임을 먼저 끝낸다.
         return (self.invincible_timer > 0 or self.bullet_target is not None or self.at_altar() or self.in_ambush_cutscene()
-                or self.state in (self.dash_state, self.pierce_state, self.flurry_state, self.cut_state, self.finish_state))
+                or self.state in (self.dash_state, self.pierce_state, self.flurry_state, self.cut_state, self.finish_state, self.execute_state))
 
     def take_damage(self):
         if self.is_invincible():
@@ -1149,7 +1201,8 @@ class Player:
             self.change_state(self.hit_state)
 
     def camera_locked(self):
-        return self.boss is not None or self.ambush is not None or self.state is self.cut_state
+        # 목을 베면 보스전은 끝나지만 쓰러지는 보스가 화면에 남도록 처형이 끝날 때까지 멈춰 둔다.
+        return self.boss is not None or self.ambush is not None or self.state in (self.cut_state, self.execute_state)
 
     def camera_limit(self):
         return self.route.camera_limit() if self.route else math.inf
@@ -1164,8 +1217,8 @@ class Player:
         return config.SCROLL_SPEED * config.STAGES[self.stage]['speed']
 
     def speed(self):
-        # 절단과 마무리 베기 중에는 제자리에 선다.
-        if self.state is self.cut_state or self.state is self.finish_state:
+        # 절단과 마무리 베기, 처형 중에는 제자리에 선다.
+        if self.state in (self.cut_state, self.finish_state, self.execute_state):
             return 0
         if self.route and self.route.holds_player():
             return 0

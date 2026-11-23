@@ -273,21 +273,27 @@ class Boss(Monster):
         if self.dead:
             return
         self.dead = True
-        self.player.on_kill(self, by_dash)
         for name in list(self.status_fx):
             self.hide_status(name)
+        for attack in self.attacks:
+            game_world.remove_object(attack)
+        self.fall(by_dash)
+
+    def fall(self, by_dash):
+        self.player.on_kill(self, by_dash)
         if self.player.stage not in record.data['bosses']:
             record.data['bosses'].append(self.player.stage)
         self.die()
         self.player.end_boss_fight()
-        for attack in self.attacks:
-            game_world.remove_object(attack)
         if self.wall:
             self.wall.unseal()
         else:
             self.player.cleared = True
         self.player.freeze(config.BOSS_DEATH_HIT_STOP)
         self.player.camera.shake(config.BOSS_DEATH_SHAKE_TIME, config.BOSS_DEATH_SHAKE_AMP)
+        self.burst()
+
+    def burst(self):
         center_y = self.y + self.H / 2
         game_world.add_object(Effect('plasma-explosion', self.x, center_y, scale=config.BOSS_DEATH_FX_SCALE), game_world.LAYER_EFFECT)
 
@@ -374,18 +380,21 @@ WARDEN_SCALE = 1.5
 # 발바닥은 아래에서 4칸 위에 있다. 발 위치에서 그림 중심까지의 높이다.
 WARDEN_CENTER_Y = (WARDEN_FRAME_H / 2 - 4) * WARDEN_SCALE
 WARDEN_FPS = {'idle': 6, 'walk': 8, 'windup': 10, 'attack': 1, 'recover': 8, 'guard': 10, 'groggy': 8, 'charge': 14, 'charge_stop': 8,
-              'quake_windup': 10, 'quake_recover': 8}
+              'quake_windup': 10, 'quake_recover': 8, 'break': 12}
 # 망치를 머리 위로 든 채, 바닥에 박은 채, 방패를 내민 채, 무릎을 꿇은 채, 돌진을 멈춘 채 서 있어 다음 공격과 빈틈이 보인다.
-WARDEN_HOLD = ('windup', 'recover', 'guard', 'groggy', 'charge_stop', 'quake_windup', 'quake_recover')
+WARDEN_HOLD = ('windup', 'recover', 'guard', 'groggy', 'charge_stop', 'quake_windup', 'quake_recover', 'break')
 WARDEN_CHARGE_FX = 'dirt-explosion'
 WARDEN_QUAKE_FX = 'earth-spike'
 WARDEN_THORN_FX = 'thorns'
-WARDEN_DEATH_FPS = 8
+# 목이 잘려 쓰러진 뒤 누워 있다가 흩어진다. 머리가 뒤로 멀리 날아가 다른 그림보다 넓다.
+WARDEN_DEATH_FPS = 12
+WARDEN_DEATH_FRAME_W = 272
 WARDEN_ATTACK_FX = 'hammer-smash'
 WARDEN_STATE_SPRITE = {'wait': 'idle', 'intro': 'idle', 'walk': 'walk', 'windup': 'windup', 'strike': 'attack', 'recover': 'recover',
                        'guard': 'guard', 'groggy': 'groggy', 'wave_windup': 'windup', 'wave_gap': 'recover', 'wave_recover': 'recover',
                        'charge_windup': 'guard', 'charge': 'charge', 'charge_recover': 'charge_stop',
-                       'quake_windup': 'quake_windup', 'quake_recover': 'quake_recover'}
+                       'quake_windup': 'quake_windup', 'quake_recover': 'quake_recover',
+                       'exec_start': 'groggy', 'exec_kneel': 'groggy', 'exec_break': 'break'}
 # 이 순서대로 공격을 돌린다. 내려찍기는 플레이어가 사거리에 들어올 때까지 걸어간다. 분노하면 돌진부터 시작한다.
 WARDEN_PATTERN = ('slam', 'wave', 'slam', 'quake', 'guard')
 WARDEN_RAGE_PATTERN = ('charge', 'slam', 'quake', 'wave', 'charge', 'slam', 'guard')
@@ -404,10 +413,71 @@ class Warden(Boss):
         self.raging = False
         self.charge_box = None
         self.dust_timer = 0
+        self.kill_by_dash = False
         self.smash = load_fx_sheet(WARDEN_ATTACK_FX)[1]['meta']['pixelfx']['act']
         self.sprites = {name: Strip(f'assets/monster/boss_{name}.png', WARDEN_FRAME_W, WARDEN_SCALE) for name in WARDEN_FPS}
         self.flash_sprites = {name: Strip(f'assets/monster/boss_{name}_flash.png', WARDEN_FRAME_W, WARDEN_SCALE) for name in WARDEN_FPS}
         self.rage_sprites = {name: Strip(f'assets/monster/boss_{name}_rage.png', WARDEN_FRAME_W, WARDEN_SCALE) for name in WARDEN_FPS}
+
+    def update(self, dt):
+        if not self.dead:
+            super().update(dt)
+            return
+        self.time += dt
+        self.flash = max(0, self.flash - dt)
+        self.execute(dt)
+
+    def fall(self, by_dash):
+        """HP가 다 닳으면 바로 쓰러지지 않고 처형 연출을 한다. 분노는 꺼진다."""
+        self.kill_by_dash = by_dash
+        self.raging = False
+        self.face_player()
+        # 플레이어가 보스 앞에 설 자리가 화면이나 장벽 밖으로 나가지 않게 한다.
+        margin = config.BOSS_EXEC_MARGIN
+        self.x = max(self.player.camera.base_x + margin, min(self.x, self.arena_right() - margin))
+        self.player.play_hit_feedback(self, by_dash)
+        self.player.freeze(config.BOSS_DEATH_HIT_STOP)
+        self.player.camera.shake(config.BOSS_DEATH_SHAKE_TIME, config.BOSS_DEATH_SHAKE_AMP)
+        # 일섬이나 관통으로 쓰러뜨리면 그 동작이 끝나며 플레이어 상태를 바꾸므로, 플레이어는 다음 프레임에 처형으로 넘긴다.
+        self.enter('exec_start')
+
+    def execute(self, dt):
+        """플레이어가 방패 앞에 나타나 칼을 내려쳐 방패를 반으로 가르고, 무릎 꿇고 고개 숙인 보스 앞으로 뛰어올라 목을 벤다."""
+        player = self.player
+        self.timer -= dt
+        # 플레이어는 보스를 보고 선다. 목을 베면 보스전이 끝나 플레이어가 오른쪽을 보게 되므로 늘 정해 준다.
+        facing = -self.facing
+        if self.state == 'exec_kneel' and self.timer <= config.BOSS_EXEC_SWING_TIME < self.timer + dt:
+            # 무릎을 다 꿇는 순간 칼이 방패에 닿게 내려치기 시작한다.
+            player.play_execution('cut', player.x, player.y, facing)
+        if self.timer > 0:
+            return
+        if self.state == 'exec_start':
+            raise_time = config.BOSS_EXEC_KNEEL_TIME - config.BOSS_EXEC_SWING_TIME
+            player.play_execution('charge', self.x + self.facing * config.BOSS_EXEC_CUT_X, self.y, facing, duration=raise_time)
+            self.enter('exec_kneel', config.BOSS_EXEC_KNEEL_TIME)
+        elif self.state == 'exec_kneel':
+            self.split_shield()
+            self.enter('exec_break', config.BOSS_EXEC_BREAK_TIME)
+        else:
+            super().fall(self.kill_by_dash)
+            land = (self.x - self.facing * config.BOSS_EXEC_LAND_X, self.y)
+            player.play_execution('finish_neck', self.x + self.facing * config.BOSS_EXEC_NECK_X, self.y + config.BOSS_EXEC_NECK_Y, facing, land)
+
+    def split_shield(self):
+        self.player.freeze(config.BOSS_EXEC_BREAK_HIT_STOP)
+        self.player.camera.shake(config.BOSS_DEATH_SHAKE_TIME, config.BOSS_EXEC_BREAK_SHAKE_AMP)
+        x = self.x + self.facing * config.BOSS_EXEC_SHIELD_X
+        effect = Effect('crit-hit', x, self.y + config.BOSS_H / 2, speed=config.BOSS_EXEC_FX_SPEED, scale=config.BOSS_EXEC_FX_SCALE,
+                        flip=self.facing > 0)
+        game_world.add_object(effect, game_world.LAYER_EFFECT)
+
+    def burst(self):
+        # 목을 벤 순간 화면 가득 집중선이 터진다. 피와 날아가는 머리는 사망 그림에 있다.
+        camera = self.player.camera
+        effect = Effect('impact-frame', camera.base_x + config.SCREEN_W / 2, camera.y + config.SCREEN_H / 2, speed=config.IMPACT_FRAME_SPEED,
+                        scale=config.IMPACT_FRAME_SCALE)
+        game_world.add_object(effect, game_world.LAYER_EFFECT)
 
     def think(self, dt):
         # 공격을 준비하거나 휘두르는 중에는 방향을 바꾸지 않아 넘어가면 피할 수 있다. 방패는 플레이어 쪽으로 돌려 든다.
@@ -600,7 +670,7 @@ class Warden(Boss):
         self.draw_body(camera, self.rage_sprites if self.raging else self.sprites, name, WARDEN_FPS[name], WARDEN_CENTER_Y, name in WARDEN_HOLD)
 
     def make_death(self):
-        return self.make_death_shot('assets/monster/boss_death.png', WARDEN_FRAME_W, WARDEN_DEATH_FPS, WARDEN_CENTER_Y, WARDEN_SCALE)
+        return self.make_death_shot('assets/monster/boss_death.png', WARDEN_DEATH_FRAME_W, WARDEN_DEATH_FPS, WARDEN_CENTER_Y, WARDEN_SCALE)
 
 
 WITCH_FRAME_W = 96

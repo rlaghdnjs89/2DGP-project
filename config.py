@@ -173,6 +173,29 @@ BOSS_THORN_SCALE = 3
 BOSS_THORN_ORIGIN = 106
 BOSS_THORNS = ((10, 6, 12, 0.23), (26, 7.8, 19.2, 0.305), (42, 9.6, 26.4, 0.38),
                (58, 11.4, 33.6, 0.455), (74, 13.2, 40.8, 0.53), (90, 11.25, 36, 0.605))
+# HP가 다 닳으면 처형 연출로 쓰러진다. 보스가 무릎을 꿇는 동안(groggy 4프레임) 플레이어가 방패 앞에 나타나 칼을 들고,
+# 다 꿇는 순간 내려쳐(cut 2번 프레임) 방패를 반으로 가른다. 방패가 떨어지고(break 8프레임) 고개를 숙이면 뛰어올라 목을 벤다.
+BOSS_EXEC_KNEEL_TIME = 0.5
+BOSS_EXEC_SWING_TIME = 0.125
+BOSS_EXEC_BREAK_TIME = 1.1
+# 목을 벤 뒤 HANG초 떠 있다가 보스 뒤(몸 뒤 LAND_X)로 베고 지나가 내려앉는다. 목 없는 몸은 앞으로 엎어지므로 플레이어와 겹치지 않는다.
+# 몸이 다 엎어질 때까지(사망 그림 13번째 프레임) 등을 돌린 채 서 있고, 장벽 불릿 타임은 그 뒤에 시작한다.
+BOSS_EXEC_HANG_TIME = 0.3
+BOSS_EXEC_AFTER_TIME = 1.2
+BOSS_EXEC_LAND_X = 170
+# 거리는 보스 중심에서 플레이어 쪽으로 잰다. 방패 가운데는 몸 앞 40, 숙인 목은 높이 130쯤에 있다.
+# 플레이어가 설 자리(앞 CUT_X, 뒤 LAND_X)가 화면이나 장벽 밖으로 나가지 않게 보스를 아레나 끝에서 MARGIN만큼 떨어뜨린다.
+BOSS_EXEC_MARGIN = 200
+BOSS_EXEC_CUT_X = 115
+BOSS_EXEC_SHIELD_X = 40
+BOSS_EXEC_NECK_X = 60
+BOSS_EXEC_NECK_Y = 55
+BOSS_EXEC_BREAK_HIT_STOP = 0.15
+BOSS_EXEC_BREAK_SHAKE_AMP = 10
+BOSS_EXEC_FX_SPEED = 1.5
+BOSS_EXEC_FX_SCALE = 2
+# 개발자 테스트의 '수문장 처형'은 HP가 이만큼 남은 보스로 시작해 한 번 베면 쓰러진다.
+BOSS_DEV_END_HP = 1
 BOSS_GUARD_TIME = 2
 BOSS_GROGGY_TIME = 1
 BOSS_GROGGY_DAMAGE_RATE = 1.5
