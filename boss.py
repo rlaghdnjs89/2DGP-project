@@ -465,6 +465,9 @@ class Warden(Boss):
             player.slow_timer = config.BOSS_EXEC_SLOW_TIME
             land = (self.x - self.facing * config.BOSS_EXEC_LAND_X, self.y)
             player.play_execution('finish_neck', self.x + self.facing * config.BOSS_EXEC_NECK_X, self.y + config.BOSS_EXEC_NECK_Y, facing, land)
+            # 몸은 앞으로 엎어지므로 엎어진 몸통에서 빛과 기운이 나온다.
+            ascension = Ascension(player, self.x + self.facing * config.ASCEND_BODY_X, self.y, self.wall)
+            game_world.add_object(ascension, game_world.LAYER_EFFECT)
 
     def split_shield(self):
         self.player.freeze(config.BOSS_EXEC_BREAK_HIT_STOP)
@@ -673,6 +676,49 @@ class Warden(Boss):
 
     def make_death(self):
         return self.make_death_shot('assets/monster/boss_death.png', WARDEN_DEATH_FRAME_W, WARDEN_DEATH_FPS, WARDEN_CENTER_Y, WARDEN_SCALE)
+
+
+class Ascension:
+    """수문장의 목을 벤 뒤 이어지는 연출. 엎어진 몸에서 빛이 터지고 붉은 기운이 빠져나와 플레이어에게 흡수되며,
+    내리꽂힌 빛기둥 속에서 플레이어가 다음 스테이지 모습으로 바뀐다. 그 기세에 장벽이 무너져 차원 절단 없이 다음 스테이지로 간다.
+    시간은 목을 벤 때부터 잰다."""
+
+    def __init__(self, player, body_x, body_y, wall):
+        self.player = player
+        self.body_x = body_x
+        self.body_y = body_y
+        self.wall = wall
+        self.time = 0
+
+    def update(self, dt):
+        before = self.time
+        self.time += dt
+
+        def reached(at):
+            return before < at <= self.time
+
+        player = self.player
+        if reached(config.ASCEND_SUN_TIME):
+            effect = Effect('sunburst', self.body_x, self.body_y + config.ASCEND_SUN_Y, scale=config.ASCEND_SUN_SCALE)
+            game_world.add_object(effect, game_world.LAYER_EFFECT)
+        if reached(config.ASCEND_DRAIN_TIME):
+            # life-steal은 시전자 가슴으로 오른쪽 104칸 앞의 대상에서 구슬이 날아온다. 몸이 왼쪽에 있으면 뒤집고, 플레이어는 몸을 보고 칼을 들어 받는다.
+            side = 1 if self.body_x > player.x else -1
+            effect = Effect('life-steal', player.x, player.y, scale=config.ASCEND_DRAIN_SCALE, flip=side < 0)
+            game_world.add_object(effect, game_world.LAYER_EFFECT)
+            player.play_execution('charge', player.x, player.y, side, duration=config.ASCEND_RAISE_TIME)
+        if reached(config.ASCEND_PILLAR_TIME):
+            game_world.add_object(Effect('holy-pillar', player.x, player.y), game_world.LAYER_EFFECT)
+        if reached(config.ASCEND_PILLAR_TIME + config.ASCEND_PILLAR_HIT):
+            player.evolve()
+            player.camera.shake(config.BOSS_DEATH_SHAKE_TIME, config.BOSS_DEATH_SHAKE_AMP)
+            self.wall.shatter()
+        if reached(config.ASCEND_END_TIME):
+            player.end_execution()
+            game_world.remove_object(self)
+
+    def draw(self, camera):
+        pass
 
 
 WITCH_FRAME_W = 96

@@ -462,8 +462,8 @@ class Finish:
 
 
 class Execute:
-    """스테이지 1 보스 처형. Warden.execute가 정한 동작을 재생한다.
-    목을 벤 뒤에는 잠시 떠 있다가 보스 뒤로 베고 지나가 착지하고, 등 뒤에서 보스가 쓰러질 때까지 그대로 선다."""
+    """스테이지 1 보스 처형. Warden.execute와 Ascension이 정한 동작을 재생하고, Ascension이 end_execution으로 끝낸다.
+    목을 벤 뒤에는 잠시 떠 있다가 보스 뒤로 베고 지나가 착지한다."""
 
     def __init__(self, player):
         self.player = player
@@ -489,12 +489,6 @@ class Execute:
         if self.land and self.timer >= config.BOSS_EXEC_HANG_TIME:
             player.streak_to(*self.land)
             self.land = None
-        if self.ANIMATION == 'finish_neck' and self.timer >= config.BOSS_EXEC_AFTER_TIME:
-            game_world.remove_object(self.body)
-            self.body = None
-            # 보스전은 이미 끝났으므로 Player.end_boss_fight처럼 다시 달려 갈 오른쪽을 본다.
-            player.facing = 1
-            player.change_state(player.run_state if player.on_ground else player.jump_state)
 
 
 class Player:
@@ -739,6 +733,21 @@ class Player:
         self.execute_state.duration = duration
         self.execute_state.land = land
         self.change_state(self.execute_state)
+
+    def end_execution(self):
+        game_world.remove_object(self.execute_state.body)
+        self.execute_state.body = None
+        # 보스전은 이미 끝났으므로 end_boss_fight처럼 다시 달려 갈 오른쪽을 본다.
+        self.facing = 1
+        self.change_state(self.run_state if self.on_ground else self.jump_state)
+
+    def evolve(self):
+        """스테이지 1 보스를 처형하고 힘을 흡수해 다음 스테이지 모습으로 바뀐다. 스테이지 자체는 성문을 지날 때 바뀐다."""
+        self.art = PlayerArt(self.stage + 1)
+        # 바뀐 모습이 빛기둥에 가리지 않게 빛기둥 위로 다시 올린다.
+        game_world.remove_object(self.execute_state.body)
+        game_world.add_object(self.execute_state.body, game_world.LAYER_EFFECT)
+        game_world.add_object(Flash(config.ASCEND_FLASH_OPACITY, config.ASCEND_FLASH_TIME), game_world.LAYER_EFFECT)
 
     def use_guard(self, kind):
         # 막는 중에 다시 누르면 다른 방향으로 바로 바꿔 들 수 있다.

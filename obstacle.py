@@ -282,7 +282,7 @@ class Wall:
             self.flight_time += dt
             return
         gap = self.x - (self.player.x + config.PLAYER_W / 2)
-        # 스테이지 1 보스는 장벽 앞에서 처형되므로 처형 연출이 끝난 뒤에 불릿 타임을 시작한다.
+        # 스테이지 1 보스는 장벽 앞에서 처형되고, 처형 연출 중에 장벽을 무너뜨려 차원 절단 없이 지나간다.
         executing = self.player.state is self.player.execute_state
         if not self.sealed and not self.bullet_time_started and not executing and gap <= self.player.run_speed() * config.WALL_ENTRY_TIME:
             self.bullet_time_started = True
@@ -320,7 +320,8 @@ class Wall:
 
     def draw_warning(self):
         gap = self.x - self.player.x
-        if self.player.boss or self.player.bullet_target or not 0 < gap <= self.player.run_speed() * config.WALL_WARNING_TIME:
+        executing = self.player.state is self.player.execute_state
+        if self.player.boss or self.player.bullet_target or executing or not 0 < gap <= self.player.run_speed() * config.WALL_WARNING_TIME:
             return
         if self.sealed:
             draw_text(WARNING_SIZE, config.SCREEN_W - 20, config.SCREEN_H * 0.62, '봉인된 장벽! 보스를 베어라', WARNING_COLOR, align=1)

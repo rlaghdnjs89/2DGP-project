@@ -27,6 +27,9 @@
 | `monster/swordsman_*` | [PixelLab](https://pixellab.ai) `create_image_pro_flash`로 디자인하고 `animate_image_pixminimax`로 움직인 뒤 `tools/make_swordsman_art.py`로 정리함. 원본은 `tools/monster_src/swordsman/` | PixelLab 이용 약관에 따라 생성자 소유 |
 | `map/low_rock_big`, `low_crate_big`, `spikes`, `barricade`, `beam`, `boulder`, `rubble`, `high_pillar_phase1`, `portcullis`, `pendulum` | [PixelLab](https://pixellab.ai) `create_image_pro_flash`로 스테이지 1 지면을 스타일 기준 삼아 그린 뒤 `tools/make_castle_obstacle_art.py`로 여백을 맞추고 사슬과 기둥 몸통을 이어 붙임. 원본은 `tools/map_src/stage1/` | PixelLab 이용 약관에 따라 생성자 소유 |
 | `fx/thorns` | pixelfx, `nature/thorns`를 같은 방법에 `--opts`의 `glow`를 주황·빨강으로, `soil`을 회보라 돌 색으로 바꾸고 `last`를 0.75, `span`을 80으로 주어 렌더링. 마지막 가시 크기 배율 `last`와 가시 간격 `span` 옵션은 이 프로젝트를 위해 pixelfx 저장소의 `thorns.js`에 더함(Claude와 함께 작성) | MIT, Patch, Hugo Duprez |
+| `fx/sunburst` | pixelfx, `holy/sunburst`를 `--sheet --no-actor --bg none`으로 렌더링한 4초 반복 시트를 `tools/fade_fx_sheet.py`로 2.4초만 잘라 0.3초 동안 나타나고 0.8초 동안 사라지게 함 | MIT, Patch, Hugo Duprez |
+| `fx/life-steal` | pixelfx, `shadow/life-steal`을 같은 방법에 `--opts`의 `actor`를 크기 0인 인물로 주어 렌더링(시전자 실루엣이 붉게 물드는 부분을 빼기 위해서다. `--no-actor`만으로는 기본 인물이 그려진다) | MIT, Patch, Hugo Duprez |
+| `fx/holy-pillar` | pixelfx, `holy/holy-pillar`를 같은 방법으로 렌더링 | MIT, Patch, Hugo Duprez |
 | `fx/earth-spike` | pixelfx, `nature/earth-spike`를 `fx/dirt-explosion`과 같은 방법으로 회보라 돌 색으로 바꿔 렌더링. 보스 동작 시간은 `moves/earth-stomp`의 act를 따름 | MIT, Patch, Hugo Duprez |
 | `fx/dirt-explosion` | pixelfx, `explosions/dirt-explosion`을 같은 방법에 `--opts`의 `palette`로 성 바닥의 회보라 돌 색으로 바꿔 렌더링 | MIT, Patch, Hugo Duprez |
 | `fx/parry-red` | pixelfx, `impacts/parry`를 같은 방법에 `--opts`의 `palette`로 붉게 바꿔 렌더링 | MIT, Patch, Hugo Duprez |
