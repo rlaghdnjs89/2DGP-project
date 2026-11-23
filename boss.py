@@ -461,6 +461,8 @@ class Warden(Boss):
             self.enter('exec_break', config.BOSS_EXEC_BREAK_TIME)
         else:
             super().fall(self.kill_by_dash)
+            # 머리가 날아가고 피가 솟는 동안 시간이 느려진다. 멈춤(히트 스톱)이 끝난 뒤부터 잰다.
+            player.slow_timer = config.BOSS_EXEC_SLOW_TIME
             land = (self.x - self.facing * config.BOSS_EXEC_LAND_X, self.y)
             player.play_execution('finish_neck', self.x + self.facing * config.BOSS_EXEC_NECK_X, self.y + config.BOSS_EXEC_NECK_Y, facing, land)
 

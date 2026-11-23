@@ -101,6 +101,8 @@ def update(dt):
         dt *= config.BULLET_TIME_SCALE
     elif player.cut_after_timer > 0:
         dt *= player.tick_cut_after(dt)
+    elif player.slow_timer > 0:
+        dt *= player.tick_slow_motion(dt)
 
     game_world.update(dt)
     game_world.handle_collisions()
