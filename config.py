@@ -865,6 +865,17 @@ CASTLE_BURST_SHAKE = (0.3, 10)
 # 포털이 다 열린 뒤 플레이어 중심이 포털 중심에서 이 거리(px) 안에 들어오면 들어간다.
 CASTLE_PORTAL_ENTER_W = 30
 CASTLE_FADE_TIME = 0.35
+# 보스방 오른쪽에 이어지는 뒤편. 보스전이 끝나면 A, D로 걸어 들어가 분수에서 HP를 채우고 돌문의 포털로 스테이지 2에 들어간다.
+# 좌표는 왼쪽 끝 기둥을 잘라 낸 그림(assets/bg/castle_hall_back.png) 기준이다.
+CASTLE_BACK_FOUNTAIN = (190, 8)
+CASTLE_BACK_TORCHES = ((312, 100), (452, 100))
+# 돌문 문턱 가운데. 포털 바닥이 문턱에 닿는다.
+CASTLE_BACK_PORTAL = (382, 48)
+# 플레이어 중심이 분수 중심에서 이 거리(px) 안에 있으면 F로 마셔 HP를 CASTLE_FOUNTAIN_HEAL칸 채운다. 한 번만 마실 수 있다.
+CASTLE_FOUNTAIN_REACH = 90
+CASTLE_FOUNTAIN_HEAL = 2
+# 뒤편 끝에서 스테이지 2가 시작되는 곳까지의 빈 거리(px). 카메라가 뒤편에서 멈추므로 보이지 않는다.
+CASTLE_EXIT_GAP = SCREEN_W
 
 GOBLIN_W = 50
 # 1단 점프(150)로 여유 있게 넘도록 낮다.

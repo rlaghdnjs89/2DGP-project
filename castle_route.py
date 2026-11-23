@@ -10,11 +10,14 @@ DOOR_IMAGE = 'assets/map/castle_gate_door.png'
 DOOR_FRAME_W = 192
 CORRIDOR_IMAGE = 'assets/bg/castle_corridor.png'
 HALL_IMAGE = 'assets/bg/castle_hall.png'
+BACK_IMAGE = 'assets/bg/castle_hall_back.png'
 # tools/make_castle_route_art.py가 만드는 포털 크기(%). 버티는 동안은 45%를 넘지 않고, 터지면 115%에서 100%로 가라앉는다.
 STRUGGLE_SIZES = (10, 15, 20, 25, 30, 35, 40, 45)
 BURST_SIZES = (100, 105, 110, 115)
 HINT_SIZE = 24
 TORCH_PHASE_STEP = 23
+# 분수 바닥에서 'F 회복' 글자까지의 높이(px). 물줄기 위에 뜬다.
+FOUNTAIN_PROMPT_Y = 210
 
 
 def portal_size(age):
@@ -35,7 +38,8 @@ def portal_size(age):
 
 class CastleRoute:
     """스테이지 1 보스 앞 구간. 성문에 닿으면 카메라가 멈추고 A, D로 걷는다.
-    문이 열리고 그 안의 포털이 버티다 터지면 들어가 복도를 지나고, 카메라가 멈추는 보스방에서 보스와 싸운다."""
+    문이 열리고 그 안의 포털이 버티다 터지면 들어가 복도를 지나고, 카메라가 멈추는 보스방에서 보스와 싸운다.
+    보스전이 끝나면 보스방 뒤편으로 걸어 들어가 분수에서 HP를 채우고, 돌문의 포털로 스테이지 2가 시작되는 곳에 간다."""
 
     def __init__(self, gate_x, player):
         scale = config.SPRITE_SCALE
@@ -47,6 +51,11 @@ class CastleRoute:
         self.gate_x = gate_x
         self.corridor_x = gate_x + config.SCREEN_W
         self.hall_x = self.corridor_x + self.corridor.w * scale * config.CASTLE_CORRIDOR_TILES
+        self.back = get_image(BACK_IMAGE)
+        self.back_x = self.hall_x + self.hall.w * scale
+        self.back_end = self.back_x + self.back.w * scale
+        # 스테이지 2가 시작되는 곳. 구간을 깐 ChunkManager가 여기서부터 스테이지 2를 잇는다.
+        self.exit_x = self.back_end + config.CASTLE_EXIT_GAP
         self.portal_x = gate_x + config.CASTLE_PORTAL_X * scale
         self.torches = [Effect('torch', gate_x + x * scale, config.GROUND_TOP + y * scale, loop=True) for x, y in config.CASTLE_TORCHES]
         tile_w = self.corridor.w * scale
@@ -54,14 +63,24 @@ class CastleRoute:
                          for i in range(config.CASTLE_CORRIDOR_TILES) for x, y in config.CASTLE_CORRIDOR_TORCHES]
         self.braziers = [Effect('brazier-shadow', self.hall_x + x * scale, config.GROUND_TOP + y * scale, loop=True)
                          for x, y in config.CASTLE_HALL_BRAZIERS]
+        self.back_torches = [Effect('torch', self.back_x + x * scale, config.GROUND_TOP + y * scale, loop=True)
+                             for x, y in config.CASTLE_BACK_TORCHES]
+        x, y = config.CASTLE_BACK_FOUNTAIN
+        self.fountain = Effect('fountain', self.back_x + x * scale, config.GROUND_TOP + y * scale, loop=True)
+        self.fountain_used = False
+        x, y = config.CASTLE_BACK_PORTAL
+        self.back_portal = Effect('back-portal', self.back_x + x * scale, config.GROUND_TOP + y * scale, loop=True)
+        self.back_props = self.back_torches + [self.fountain, self.back_portal]
         # 불들이 똑같이 흔들리지 않게 시작 프레임을 어긋나게 둔다.
-        for i, fire in enumerate(self.torches + self.braziers):
+        for i, fire in enumerate(self.torches + self.braziers + self.back_torches):
             fire.index = i * TORCH_PHASE_STEP % len(fire.frames)
         # 붙여 받은 pixelfx 예시의 flip: true 대로 소용돌이 방향을 뒤집는다.
         self.portals = {size: Effect(f'castle-portal-{size}', self.portal_x, config.GROUND_TOP, flip=True)
                         for size in STRUGGLE_SIZES + BURST_SIZES}
         # 'approach' 성문으로 달려오는 중, 'gate' 성문 앞, 'enter' 포털로 들어가며 화면이 어두워지는 중,
-        # 'corridor' 복도와 그 끝의 보스방(앞뒤로 걸을 수 있고 카메라는 보스방에서 멈춤), 'done' 보스전이나 발도술이 시작돼 평소대로 돌아감
+        # 'corridor' 복도와 그 끝의 보스방(앞뒤로 걸을 수 있고 카메라는 보스방에서 멈춤), 'done' 보스전이 시작됐거나 보스 없이 보스방으로 달려가는 중,
+        # 'back' 보스전이 끝나 보스방과 뒤편을 걷는 중(카메라는 뒤편에서 멈춤), 'exit' 뒤편 포털로 들어가며 화면이 어두워지는 중,
+        # 'arrive' 스테이지 2가 시작되는 곳에서 화면이 다시 밝아지는 중
         self.state = 'approach'
         # 성문 앞에 도착한 뒤 지난 시간
         self.time = 0
@@ -78,30 +97,45 @@ class CastleRoute:
         return self.portal_age() >= config.CASTLE_PORTAL_BURST_AT + config.CASTLE_PORTAL_SETTLE
 
     def manual(self):
-        return self.state == 'gate' or (self.state == 'corridor' and self.altar.state != 'done')
+        return self.state in ('gate', 'back') or (self.state == 'corridor' and self.altar.state != 'done')
 
     def holds_player(self):
-        return self.state == 'enter'
+        return self.state in ('enter', 'exit')
 
     def indoors(self):
-        return self.corridor_x <= self.player.x < self.hall_x + config.SCREEN_W
+        return self.corridor_x <= self.player.x < self.back_end
 
     def camera_limit(self):
         if self.state in ('approach', 'gate', 'enter'):
             return self.gate_x
         if self.state == 'corridor':
             return self.hall_x
+        if self.state in ('back', 'exit'):
+            return self.back_end - config.SCREEN_W
         return math.inf
 
     def camera_floor(self):
         """카메라가 되돌아갈 수 있는 왼쪽 끝. 성 안에서만 뒤로 돌아갈 수 있고 그 밖에서는 None이다."""
-        return self.corridor_x if self.state == 'corridor' else None
+        if self.state == 'corridor':
+            return self.corridor_x
+        if self.state in ('back', 'exit'):
+            return self.hall_x
+        return None
+
+    def fountain_in_reach(self):
+        player = self.player
+        return (self.state == 'back' and not self.fountain_used and player.hp < player.max_hp
+                and abs(player.x - self.fountain.x) <= config.CASTLE_FOUNTAIN_REACH)
+
+    def drink(self):
+        self.fountain_used = True
+        self.player.hp = min(self.player.max_hp, self.player.hp + config.CASTLE_FOUNTAIN_HEAL)
 
     def right_limit(self):
         return self.camera_limit() + config.SCREEN_W - config.PLAYER_W / 2
 
     def update(self, dt):
-        for fire in self.torches + self.braziers:
+        for fire in self.torches + self.braziers + self.back_props:
             fire.update(dt)
         camera = self.player.camera
         if self.state == 'approach':
@@ -125,11 +159,24 @@ class CastleRoute:
                 camera.x = camera.base_x + camera.offset_x
                 self.state = 'done'
             elif not self.player.next_wall and self.altar.state == 'done':
-                # 보스와 장벽이 없으면 보스방에서 카메라를 멈추지 않고 그대로 달려 지나간다.
+                # 보스와 장벽이 없으면 보스방까지 그대로 달려간다.
                 self.state = 'done'
-        elif camera.x > self.hall_x + config.SCREEN_W:
-            self.player.route = None
-            game_world.remove_object(self)
+        elif self.state == 'done':
+            # 보스를 처형한 뒤 빛을 획득해 장벽이 무너지고 연출이 끝나면 걸을 수 있다.
+            if not self.player.next_wall and not self.player.camera_locked() and camera.base_x >= self.hall_x:
+                self.state = 'back'
+        elif self.state == 'back':
+            if abs(self.player.x - self.back_portal.x) <= config.CASTLE_PORTAL_ENTER_W:
+                self.state = 'exit'
+        elif self.state == 'exit':
+            self.fade = min(1, self.fade + dt / config.CASTLE_FADE_TIME)
+            if self.fade >= 1:
+                self.leave()
+        elif self.state == 'arrive':
+            self.fade = max(0, self.fade - dt / config.CASTLE_FADE_TIME)
+            if self.fade <= 0:
+                self.player.route = None
+                game_world.remove_object(self)
 
     def update_portal(self, dt):
         age = self.portal_age()
@@ -151,6 +198,17 @@ class CastleRoute:
         player.vy = 0
         self.state = 'corridor'
 
+    def leave(self):
+        """스테이지 2가 시작되는 곳에 서서 다음 스테이지로 들어간다. 화면이 다시 밝아지는 동안 달리기 시작한다."""
+        player, camera = self.player, self.player.camera
+        camera.base_x = self.exit_x
+        camera.x = camera.base_x + camera.offset_x
+        player.x = self.exit_x + config.PLAYER_SCREEN_X
+        player.y = config.GROUND_TOP
+        player.vy = 0
+        player.enter_stage(player.stage + 1)
+        self.state = 'arrive'
+
     def skip_to_hall(self):
         """개발자 테스트에서 성문과 복도를 건너뛰고 보스방 입구에서 시작한다. 복도의 허수아비는 지난 것으로 친다."""
         self.altar.state = 'done'
@@ -169,6 +227,10 @@ class CastleRoute:
         if self.hall_x < camera.x + config.SCREEN_W:
             for brazier in self.braziers:
                 brazier.draw(camera)
+        self.draw_room(self.back, self.back_x, camera)
+        if self.back_x < camera.x + config.SCREEN_W:
+            for prop in self.back_props:
+                prop.draw(camera)
 
     def draw_room(self, image, left, camera):
         scale = config.SPRITE_SCALE
@@ -193,5 +255,7 @@ class CastleRoute:
     def draw(self, camera):
         if self.state == 'gate' and not self.portal_ready():
             draw_text(HINT_SIZE, config.SCREEN_W / 2, config.GROUND_TOP / 2, 'A D 이동', align=0.5)
+        if self.fountain_in_reach():
+            draw_text(HINT_SIZE, self.fountain.x - camera.x, self.fountain.y + FOUNTAIN_PROMPT_Y - camera.y, 'F 회복', align=0.5)
         if self.fade > 0:
             draw_overlay('assets/ui/black.png', self.fade)

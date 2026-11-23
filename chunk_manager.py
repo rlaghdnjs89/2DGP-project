@@ -187,10 +187,10 @@ class ChunkManager:
         # 진화의 허수아비는 성 밖이 아니라 복도 안, 보스방이 화면에 들어오기 전에 둔다.
         route.altar = self.add_altar(route.hall_x - config.CASTLE_ALTAR_GAP)
         self.end_x = arena_x
+        return route
 
     def spawn_arena(self):
-        if config.STAGES[self.stage]['castle_route']:
-            self.spawn_castle_route()
+        route = self.spawn_castle_route() if config.STAGES[self.stage]['castle_route'] else None
         self.add_ground(self.end_x, self.end_x + config.ARENA_LENGTH)
         for left, right, height in config.STAGES[self.stage]['arena_platforms']:
             self.add_platform(self.end_x + left, self.end_x + right, height)
@@ -205,12 +205,21 @@ class ChunkManager:
                 boss.hp = config.BOSS_DEV_END_HP
             self.add_monster(boss)
         self.end_x += config.ARENA_LENGTH
+        if route:
+            # 보스방 뒤편 끝까지 바닥을 잇는다. 다음 스테이지는 뒤편 포털로 건너가는 화면 밖 지점에서 시작하므로 관문이 없다.
+            self.add_ground(self.end_x, route.back_end)
+            self.end_x = route.exit_x
         self.last_chunk = None
         self.altar_placed = False
         if has_next:
             self.stage += 1
             self.run_time = 0
-            self.add_gate(self.stage)
+            if route:
+                # 포털에서 나와 반응할 시간을 주도록 첫 화면은 평지로 둔다.
+                self.add_ground(self.end_x, self.end_x + config.SCREEN_W)
+                self.end_x += config.SCREEN_W
+            else:
+                self.add_gate(self.stage)
 
     def spawn_chunk(self, built, name):
         ground_left = self.end_x

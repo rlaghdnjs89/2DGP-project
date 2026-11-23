@@ -7,6 +7,8 @@ tools/map_src/stage1/route/ 의 원본은 PixelLab 결과 그대로다.
 - door_0~8: 닫힌 문(inpaint_image_pro_flash)에서 열린 문(gate의 문 부분)까지 animate_image_pixminimax로 이은 192x136 프레임.
 - hall_left_empty, hall_right_empty: hall의 양쪽 화로 자리를 inpaint_image_pro_flash로 빈 바닥과 벽으로 채운 192x124 조각.
   게임이 그 자리에 pixelfx 화로(config.CASTLE_HALL_BRAZIERS)를 놓는다.
+- hall_back: hall을 스타일과 참조로 넣은 create_image_pro 640x360 장면. 보스방 오른쪽에 이어지는 뒤편이다.
+  보스방 오른쪽 끝 기둥과 나란히 서지 않게 왼쪽 끝 기둥(BACK_PILLAR_W)을 잘라 낸다.
 성문은 하늘과 왼쪽 풍경을 지워 성벽과 문루만 남긴다. 달리기 배경 위로 밀려 들어오기 때문이다.
 그림에 그려진 빗줄기는 게임의 비와 겹치므로 지운다.
 """
@@ -39,6 +41,9 @@ PORTAL_SIZES = (10, 15, 20, 25, 30, 35, 40, 45, 100, 105, 110, 115)
 # pixelfx PAL.shadow. 보스방 화로를 보랏빛 그림자 불로 바꾼다.
 SHADOW = ['#050308', '#0f0a18', '#1c1230', '#2c1a4a', '#432468', '#5e3290', '#8048b8', '#a970e0']
 SHEET_W = 2048
+BACK_PILLAR_W = 52
+# 보스방 뒤편 돌문 안을 채우는 포털의 가로, 세로 반지름 (pixelfx arcane/portal 기본 보라 팔레트)
+BACK_PORTAL_SIZE = (30, 44)
 
 
 def load(name):
@@ -123,6 +128,14 @@ def room_art():
     hall.crop((0, 0, 640, FLOOR)).save(os.path.join(ASSETS, 'bg', 'castle_hall.png'))
 
 
+def back_art():
+    load('hall_back').crop((BACK_PILLAR_W, 0, 640, FLOOR)).save(os.path.join(ASSETS, 'bg', 'castle_hall_back.png'))
+    with tempfile.TemporaryDirectory() as out:
+        save_fx(*render('water/fountain', out), 'fountain')
+        width, height = BACK_PORTAL_SIZE
+        save_fx(*render('arcane/portal', out, {'width': width, 'height': height}, fps=15), 'back-portal')
+
+
 def render(effect, out, opts=None, fps=None):
     args = ['node', 'tools/render.mjs', effect, '--sheet', '--no-actor', '--bg', 'none', '--out', out]
     if opts:
@@ -173,4 +186,5 @@ def fx_art():
 if __name__ == '__main__':
     gate_art()
     room_art()
+    back_art()
     fx_art()

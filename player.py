@@ -1015,6 +1015,8 @@ class Player:
             return
         if event.type == SDL_KEYDOWN and event.key == SDLK_f and self.relic and self.relic.in_reach():
             self.relic.collect()
+        elif event.type == SDL_KEYDOWN and event.key == SDLK_f and self.route and self.route.fountain_in_reach():
+            self.route.drink()
         elif event.type == SDL_KEYDOWN and event.key in guard_keys:
             self.use_guard(guard_keys[event.key])
         elif event.type == SDL_KEYDOWN and event.key == SDLK_w:
