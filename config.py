@@ -185,23 +185,20 @@ BOSS_EXEC_LAND_X = 170
 # 머리가 가장 높이 날아오르고 피가 다 솟을 때까지(사망 그림 6번째 프레임)를 느리게 보인다.
 BOSS_EXEC_SLOW_TIME = 1.4
 BOSS_EXEC_SLOW_SCALE = 0.15
-# 처형 뒤 흡수 연출(boss.Ascension). 시간은 목을 벤 때부터 잰 게임 시간이다.
-# 몸이 바닥에 닿으면(사망 그림 13번째 프레임) 엎어진 몸통(몸 앞 BODY_X)에서 pixelfx holy/sunburst가 2.4초 동안 빛나고,
-# DRAIN_TIME에 shadow/life-steal의 붉은 구슬이 몸에서 빠져나와 0.87~1.33초 뒤 플레이어 가슴에 흡수된다.
-# life-steal의 대상은 시전자 앞 104칸이라 2배로 그리면 208px 앞, 몸통과 거의 같은 자리다.
-# 마지막 구슬이 흡수될 즈음 holy/holy-pillar가 열리고, 빛줄기가 내리꽂히는 순간(PILLAR_HIT, 소스의 HIT) 플레이어가 스테이지 2 모습으로 바뀌며 장벽이 무너진다.
-# 빛기둥이 걷히면(소스의 LIFT 2.75초) 다시 달린다.
+# 처형 뒤 빛 획득 연출(boss.Ascension). 몸이 바닥에 닿으면(목을 벤 뒤 게임 시간 LIGHT_TIME, 사망 그림 13번째 프레임)
+# 엎어진 몸통(몸 앞 BODY_X)에서 pixelfx holy/sunburst가 떠올라 계속 빛나고, FREE_TIME부터 플레이어가 A, D로 걸을 수 있다.
+# 빛에서 REACH 안에서 F를 누르면 획득해 플레이어 자리에 holy/holy-pillar가 열리고, 빛줄기가 내리꽂히는 순간(획득 뒤 PILLAR_HIT, 소스의 HIT)
+# 스테이지 2 모습으로 바뀌며 장벽이 무너진다. 빛기둥이 걷히면(END_TIME, 소스의 LIFT) 다시 달린다.
 ASCEND_BODY_X = 40
-ASCEND_SUN_TIME = 1.1
-ASCEND_SUN_Y = 30
-ASCEND_SUN_SCALE = 2
-ASCEND_DRAIN_TIME = 1.5
-ASCEND_DRAIN_SCALE = 2
-# 구슬이 날아오는 동안 칼을 머리 위로 들어 올린다(charge).
-ASCEND_RAISE_TIME = 0.8
-ASCEND_PILLAR_TIME = 2.4
+ASCEND_LIGHT_TIME = 1.1
+ASCEND_LIGHT_Y = 40
+ASCEND_LIGHT_SCALE = 2
+ASCEND_FREE_TIME = 1.2
+ASCEND_REACH = 70
+ASCEND_PROMPT_SIZE = 24
+ASCEND_PROMPT_Y = 110
 ASCEND_PILLAR_HIT = 0.66
-ASCEND_END_TIME = 5.1
+ASCEND_END_TIME = 2.75
 ASCEND_FLASH_OPACITY = 0.6
 ASCEND_FLASH_TIME = 0.4
 # 거리는 보스 중심에서 플레이어 쪽으로 잰다. 방패 가운데는 몸 앞 40, 숙인 목은 높이 130쯤에 있다.

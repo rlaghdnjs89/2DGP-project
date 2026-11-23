@@ -9,6 +9,7 @@ import record
 from bullet import Bullet
 from monster import Familiar, Monster
 from sprite import Effect, OneShot, Strip, get_image, load_fx_sheet
+from ui import draw_text
 
 
 WAVE_FRAME_W = 48
@@ -679,15 +680,30 @@ class Warden(Boss):
 
 
 class Ascension:
-    """수문장의 목을 벤 뒤 이어지는 연출. 엎어진 몸에서 빛이 터지고 붉은 기운이 빠져나와 플레이어에게 흡수되며,
-    내리꽂힌 빛기둥 속에서 플레이어가 다음 스테이지 모습으로 바뀐다. 그 기세에 장벽이 무너져 차원 절단 없이 다음 스테이지로 간다.
-    시간은 목을 벤 때부터 잰다."""
+    """수문장의 목을 벤 뒤 이어지는 연출. 엎어진 몸에서 빛(holy/sunburst)이 떠오르고, 플레이어가 걸어가 F로 획득하면
+    빛기둥(holy/holy-pillar)이 플레이어에게 내리꽂혀 다음 스테이지 모습으로 바뀐다. 그 기세에 장벽이 무너져 차원 절단 없이 다음 스테이지로 간다."""
 
-    def __init__(self, player, body_x, body_y, wall):
+    def __init__(self, player, x, y, wall):
         self.player = player
-        self.body_x = body_x
-        self.body_y = body_y
+        self.x = x
+        self.y = y
         self.wall = wall
+        # 'fall'은 몸이 엎어지는 중, 'ready'는 빛을 획득하기를 기다리는 중, 'rise'는 빛기둥 속에서 바뀌는 중이다.
+        self.state = 'fall'
+        self.time = 0
+        self.light = None
+
+    def in_reach(self):
+        return self.state == 'ready' and abs(self.player.x - self.x) <= config.ASCEND_REACH
+
+    def collect(self):
+        player = self.player
+        game_world.remove_object(self.light)
+        player.relic = None
+        # 빛줄기가 내리꽂힐 때까지 칼을 머리 위로 들어 올린다.
+        player.play_execution('charge', player.x, player.y, player.facing, duration=config.ASCEND_PILLAR_HIT)
+        game_world.add_object(Effect('holy-pillar', player.x, player.y), game_world.LAYER_EFFECT)
+        self.state = 'rise'
         self.time = 0
 
     def update(self, dt):
@@ -698,27 +714,26 @@ class Ascension:
             return before < at <= self.time
 
         player = self.player
-        if reached(config.ASCEND_SUN_TIME):
-            effect = Effect('sunburst', self.body_x, self.body_y + config.ASCEND_SUN_Y, scale=config.ASCEND_SUN_SCALE)
-            game_world.add_object(effect, game_world.LAYER_EFFECT)
-        if reached(config.ASCEND_DRAIN_TIME):
-            # life-steal은 시전자 가슴으로 오른쪽 104칸 앞의 대상에서 구슬이 날아온다. 몸이 왼쪽에 있으면 뒤집고, 플레이어는 몸을 보고 칼을 들어 받는다.
-            side = 1 if self.body_x > player.x else -1
-            effect = Effect('life-steal', player.x, player.y, scale=config.ASCEND_DRAIN_SCALE, flip=side < 0)
-            game_world.add_object(effect, game_world.LAYER_EFFECT)
-            player.play_execution('charge', player.x, player.y, side, duration=config.ASCEND_RAISE_TIME)
-        if reached(config.ASCEND_PILLAR_TIME):
-            game_world.add_object(Effect('holy-pillar', player.x, player.y), game_world.LAYER_EFFECT)
-        if reached(config.ASCEND_PILLAR_TIME + config.ASCEND_PILLAR_HIT):
-            player.evolve()
-            player.camera.shake(config.BOSS_DEATH_SHAKE_TIME, config.BOSS_DEATH_SHAKE_AMP)
-            self.wall.shatter()
-        if reached(config.ASCEND_END_TIME):
-            player.end_execution()
-            game_world.remove_object(self)
+        if self.state == 'fall':
+            if reached(config.ASCEND_LIGHT_TIME):
+                self.light = Effect('sunburst', self.x, self.y + config.ASCEND_LIGHT_Y, scale=config.ASCEND_LIGHT_SCALE, loop=True)
+                game_world.add_object(self.light, game_world.LAYER_EFFECT)
+                player.relic = self
+            if reached(config.ASCEND_FREE_TIME):
+                player.end_execution()
+                self.state = 'ready'
+        elif self.state == 'rise':
+            if reached(config.ASCEND_PILLAR_HIT):
+                player.evolve()
+                player.camera.shake(config.BOSS_DEATH_SHAKE_TIME, config.BOSS_DEATH_SHAKE_AMP)
+                self.wall.shatter()
+            if reached(config.ASCEND_END_TIME):
+                player.end_execution()
+                game_world.remove_object(self)
 
     def draw(self, camera):
-        pass
+        if self.in_reach():
+            draw_text(config.ASCEND_PROMPT_SIZE, self.x - camera.x, self.y + config.ASCEND_PROMPT_Y - camera.y, 'F 획득', align=0.5)
 
 
 WITCH_FRAME_W = 96

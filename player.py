@@ -462,7 +462,7 @@ class Finish:
 
 
 class Execute:
-    """스테이지 1 보스 처형. Warden.execute와 Ascension이 정한 동작을 재생하고, Ascension이 end_execution으로 끝낸다.
+    """스테이지 1 보스 처형. Warden.execute와 boss.Ascension이 정한 동작을 재생하고, Ascension이 end_execution으로 끝낸다.
     목을 벤 뒤에는 잠시 떠 있다가 보스 뒤로 베고 지나가 착지한다."""
 
     def __init__(self, player):
@@ -530,6 +530,8 @@ class Player:
         self.route = None
         self.window = None
         self.next_wall = None
+        # 스테이지 1 보스를 처형한 뒤 몸에서 떠오른 빛(boss.Ascension). 획득할 때까지만 있고, 그동안은 A, D로 걷는다.
+        self.relic = None
         self.flurry_cooldown = 0
         self.pierce_cooldown = 0
         self.ultimate_cooldown = 0
@@ -748,6 +750,10 @@ class Player:
         game_world.remove_object(self.execute_state.body)
         game_world.add_object(self.execute_state.body, game_world.LAYER_EFFECT)
         game_world.add_object(Flash(config.ASCEND_FLASH_OPACITY, config.ASCEND_FLASH_TIME), game_world.LAYER_EFFECT)
+
+    def in_execution(self):
+        """스테이지 1 보스를 처형하고 빛을 획득해 바뀌는 연출 중인지. 장벽 앞에서 벌어지므로 그동안 장벽의 불릿 타임과 경고를 멈춘다."""
+        return self.relic is not None or self.state is self.execute_state
 
     def use_guard(self, kind):
         # 막는 중에 다시 누르면 다른 방향으로 바로 바꿔 들 수 있다.
@@ -990,7 +996,9 @@ class Player:
             elif event.type == SDL_KEYUP and event.key == SDLK_s:
                 self.s_held = False
             return
-        if event.type == SDL_KEYDOWN and event.key in guard_keys:
+        if event.type == SDL_KEYDOWN and event.key == SDLK_f and self.relic and self.relic.in_reach():
+            self.relic.collect()
+        elif event.type == SDL_KEYDOWN and event.key in guard_keys:
             self.use_guard(guard_keys[event.key])
         elif event.type == SDL_KEYDOWN and event.key == SDLK_w:
             self.jump_buffer = config.INPUT_BUFFER
@@ -1075,6 +1083,9 @@ class Player:
             # 성문과 보스방에서는 카메라가 멈춰 있으므로 화면 오른쪽 끝 밖으로도 나가지 못한다.
             if self.route and self.route.manual():
                 self.x = min(self.x, self.route.right_limit())
+            if self.relic:
+                # 빛을 획득하기 전에는 장벽을 지나가지 못한다.
+                self.x = min(self.x, self.next_wall.x - config.PLAYER_W / 2 - config.BOSS_CONTACT_GAP)
         # 다음 충돌 처리에서 지면에 닿으면 다시 True가 된다.
         self.on_ground = False
 
@@ -1218,8 +1229,8 @@ class Player:
             self.change_state(self.hit_state)
 
     def camera_locked(self):
-        # 목을 베면 보스전은 끝나지만 쓰러지는 보스가 화면에 남도록 처형이 끝날 때까지 멈춰 둔다.
-        return self.boss is not None or self.ambush is not None or self.state in (self.cut_state, self.execute_state)
+        # 목을 베면 보스전은 끝나지만 처형과 빛 획득이 끝날 때까지 보스방에 멈춰 둔다.
+        return self.boss is not None or self.ambush is not None or self.in_execution() or self.state is self.cut_state
 
     def camera_limit(self):
         return self.route.camera_limit() if self.route else math.inf
@@ -1228,7 +1239,7 @@ class Player:
         return self.route.camera_floor() if self.route else None
 
     def is_manual_move(self):
-        return config.STAGES[self.stage]['manual_move'] or (self.route is not None and self.route.manual())
+        return self.relic is not None or config.STAGES[self.stage]['manual_move'] or (self.route is not None and self.route.manual())
 
     def run_speed(self):
         return config.SCROLL_SPEED * config.STAGES[self.stage]['speed']
