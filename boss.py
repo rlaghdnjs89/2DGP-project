@@ -765,7 +765,10 @@ class Ascension:
 
 WITCH_FRAME_W = 96
 WITCH_CENTER_Y = 90
-WITCH_FPS = {'float': 8, 'cast': 8}
+# 구미호 원화를 줄인 떠 있기 그림(tools/make_fox_boss_art.py)이라 1배로 그린다. 시전 중에도 이 그림을 쓴다.
+WITCH_FLOAT_FRAME_W = 680
+WITCH_FLOAT_CENTER_Y = 84
+WITCH_FLOAT_FPS = 8
 WITCH_DEATH_FPS = 8
 WITCH_CIRCLE_FRAME_W = 48
 WITCH_CIRCLE_FPS = 12
@@ -1050,8 +1053,8 @@ class Witch(Boss):
         self.familiars = []
         self.hole = None
         self.slash_hits = 0
-        self.sprites = {name: Strip(f'assets/monster/witch_{name}.png', WITCH_FRAME_W) for name in WITCH_FPS}
-        self.flash_sprites = {name: Strip(f'assets/monster/witch_{name}_flash.png', WITCH_FRAME_W) for name in WITCH_FPS}
+        self.sprites = {'float': Strip('assets/monster/witch_float.png', WITCH_FLOAT_FRAME_W, 1)}
+        self.flash_sprites = {'float': Strip('assets/monster/witch_float_flash.png', WITCH_FLOAT_FRAME_W, 1)}
         game_world.add_collision_pair('reflected:mage', None, self)
 
     def muzzle_y(self):
@@ -1191,8 +1194,7 @@ class Witch(Boss):
     def draw(self, camera):
         if self.hidden:
             return
-        name = 'cast' if self.state in WITCH_CAST_STATES else 'float'
-        self.draw_body(camera, self.sprites, name, WITCH_FPS[name], WITCH_CENTER_Y)
+        self.draw_body(camera, self.sprites, 'float', WITCH_FLOAT_FPS, WITCH_FLOAT_CENTER_Y)
 
     def make_death(self):
         return self.make_death_shot('assets/monster/witch_death.png', WITCH_FRAME_W, WITCH_DEATH_FPS, WITCH_CENTER_Y)

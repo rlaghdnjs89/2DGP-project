@@ -656,11 +656,6 @@ def draw_witch(bob, arm_lift, glow):
     return flipped(img)
 
 
-def save_witch_strip(name, frames):
-    save(strip(frames), f'monster/witch_{name}.png')
-    save(strip([tint_all(frame, (255, 255, 255)) for frame in frames]), f'monster/witch_{name}_flash.png')
-
-
 def witch_death_frames(body):
     """하얗게 번쩍인 뒤 보랏빛 조각으로 흩어진다."""
     death = [tint_all(body, (255, 240, 255))]
@@ -670,8 +665,7 @@ def witch_death_frames(body):
 
 
 def make_witch():
-    save_witch_strip('float', [draw_witch(math.sin(i / 6 * math.pi * 2) * 2, 0, False) for i in range(6)])
-    save_witch_strip('cast', [draw_witch(-2, 10 + i * 3, True) for i in range(3)])
+    # 떠 있기 스트립은 구미호 원화 그림으로 바꿨다: tools/make_fox_boss_art.py
     save(strip(witch_death_frames(draw_witch(0, 0, False))), 'monster/witch_death.png')
 
     frames = []
