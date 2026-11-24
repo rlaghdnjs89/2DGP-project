@@ -33,6 +33,7 @@
 | `fx/earth-spike` | pixelfx, `nature/earth-spike`를 `fx/dirt-explosion`과 같은 방법으로 회보라 돌 색으로 바꿔 렌더링. 보스 동작 시간은 `moves/earth-stomp`의 act를 따름 | MIT, Patch, Hugo Duprez |
 | `fx/dirt-explosion` | pixelfx, `explosions/dirt-explosion`을 같은 방법에 `--opts`의 `palette`로 성 바닥의 회보라 돌 색으로 바꿔 렌더링 | MIT, Patch, Hugo Duprez |
 | `fx/parry-red` | pixelfx, `impacts/parry`를 같은 방법에 `--opts`의 `palette`로 붉게 바꿔 렌더링 | MIT, Patch, Hugo Duprez |
+| `fx/star-fall` | pixelfx, `arcane/star-fall`을 `--sheet --no-actor --bg none`으로 렌더링 | MIT, Patch, Hugo Duprez |
 | `fx/blood-spray` | pixelfx 저장소에 이 프로젝트용으로 새로 작성한 `impacts/blood-spray`(Claude와 함께 작성)를 `--sheet --no-actor --bg none`으로 렌더링. 방울 처리는 pixelfx `nature/_lib.js`의 Drops를 씀 | MIT, Patch, Hugo Duprez (Drops), 효과 자체는 프로젝트 소유 |
 | `map/castle_gate`, `map/castle_gate_door`, `bg/castle_corridor`, `bg/castle_hall` | [PixelLab](https://pixellab.ai) `create_image_pro`로 스테이지 1 화면을 스타일 기준 삼아 성문, 복도, 보스방을 그리고, 닫힌 문은 `inpaint_image_pro_flash`, 문이 열리는 동작은 `animate_image_pixminimax`로 만듦. `tools/make_castle_route_art.py`가 성문의 하늘을 지우고 그림 속 빗줄기를 지우며 복도의 반복 구간을 자름. 원본은 `tools/map_src/stage1/route/` | PixelLab 이용 약관에 따라 생성자 소유 |
 | `fx/torch`, `fx/castle-portal-*`, `fx/portal-burst` | pixelfx, `fire/torch`, `arcane/portal`(`--fps 15`, 크기별 `width`, `height`), `arcane/mana-burst`를 `--sheet --no-actor --bg none`으로 렌더링. 포털과 폭발은 `--opts`의 `palette`로 크림슨으로 바꿈. `tools/make_castle_route_art.py`가 여백을 자름 | MIT, Patch, Hugo Duprez |
