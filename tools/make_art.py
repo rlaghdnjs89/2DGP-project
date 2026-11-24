@@ -665,8 +665,7 @@ def witch_death_frames(body):
 
 
 def make_witch():
-    # 떠 있기 스트립은 구미호 원화 그림으로 바꿨다: tools/make_fox_boss_art.py
-    save(strip(witch_death_frames(draw_witch(0, 0, False))), 'monster/witch_death.png')
+    # 떠 있기, 시전, 사망 스트립은 PixelLab 구미호 그림으로 바꿨다: tools/make_fox_boss_art.py
 
     frames = []
     for i in range(6):

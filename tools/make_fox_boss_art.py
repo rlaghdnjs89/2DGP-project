@@ -1,185 +1,75 @@
-"""사용자가 준 구미호 원화(스테이지 2 보스)를 다시 그리지 않고 부위별로 움직여 떠 있기 스트립을 만든다.
+"""PixelLab으로 만든 스테이지 2 보스(구미호 무녀) 애니메이션을 게임용 스트립으로 나눈다.
 
 실행: python tools/make_fox_boss_art.py  (Pillow 필요, 게임 실행에는 필요 없다)
 
-tools/monster_src/fox_boss/concept.png 는 초록 배경 원화(1376x768)다.
-- 몸과 꼬리는 한 덩어리다. 꼬리와 흩날리는 머리카락만 뿌리에서 끝으로 갈수록 크게 물결치게 격자로 비튼다.
-- 방울은 손잡이 아래를 떼어 손을 축으로 흔든다.
-- 떨어져 떠 있는 부적 4장과 보라 소용돌이 3개(주변 불티 포함)는 따로 떼어 부적은 팔랑이고 소용돌이는 돈다.
-게임에서는 1배로 그린다. 꼬리가 뒤로 길어서 몸이 프레임 가운데에 오도록 왼쪽을 비워 둔다.
+tools/monster_src/fox_boss/ 의 만든 과정:
+- concept.png: 사용자가 준 초록 배경 원화. 배경과 떠 있는 부적, 소용돌이를 지우고 252x134로 줄여 style_image로 넣었다.
+- design.png: create_image_pro_flash 256x148 (seed 41). 사용자가 이 디자인으로 확정했다. base256.png는 256x256 캔버스에 올린 것.
+- float/: animate_image_pixminimax 8프레임, 처음과 끝을 base256으로 고정한 떠 있기 반복 (seed 11). 0번은 입력 프레임, 8번은 0번과 같다.
+- cast/: 같은 방식의 시전 (seed 7). 1-4: 방울을 머리 위로 들어 흔든다. 5는 흰 폭발이, 6-7은 분홍 고리가 몸을 덮고 방울이 사라져 쓰지 않는다.
+- swing/: cast 4번에서 base256까지 방울을 앞으로 휘두르는 4프레임 (seed 23). 1: 휘두르는 잔상, 2: 앞으로 겨눔.
+  2번은 둘레에 점선 고리가 붙고 방울이 사라져서, 떨어진 작은 조각을 지우고 base256의 방울을 손에 다시 붙인다.
 """
-import math
 import os
+import sys
 
 from PIL import Image
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(TOOLS, 'monster_src', 'fox_boss', 'concept.png')
-OUT = os.path.join(TOOLS, '..', 'assets', 'monster')
+sys.path.insert(0, TOOLS)
+from make_art import save, strip, tint_all, witch_death_frames  # noqa: E402
+from make_swordsman_art import drop_small_blobs  # noqa: E402
 
-FRAMES = 8
-SCALE = 0.34
-# 원화에서 몸통(판정 상자) 가운데의 x. 게임의 boss.x가 이 세로줄이다.
-BODY_X = 335
-PAD = 60
-BELL_BOX = (100, 203, 172, 292)
-BELL_PIVOT = (153, 199)
-TAIL_ROOT_X = 600
-WAVE_AMP = 10
-BOB = 5
+SRC = os.path.join(TOOLS, 'monster_src', 'fox_boss')
+# 256 캔버스에서 몸통(판정 상자) 가운데의 x. 게임의 boss.x가 이 세로줄이다.
+BODY_X = 64
+# 겨누는 프레임에서 사라진 방울과 끈. 팔이 기본 자세보다 2px 오른쪽에 있다.
+BELL_BOX = (0, 97, 16, 122)
+BELL_SHIFT = 2
+MIN_BLOB = 60
 
 
-def key_green(img):
-    px = img.load()
-    for y in range(img.height):
-        for x in range(img.width):
-            r, g, b, a = px[x, y]
-            if g > 150 and g > r + 60 and g > b + 60:
-                px[x, y] = (0, 0, 0, 0)
-            elif g > r + 25 and g > b + 25:
-                px[x, y] = (r, min(g, max(r, b)), b, a)
+def load(*parts):
+    return Image.open(os.path.join(SRC, *parts)).convert('RGBA')
 
 
-def components(img):
-    w, h = img.size
-    px = img.load()
-    seen = bytearray(w * h)
-    comps = []
-    for y0 in range(h):
-        for x0 in range(w):
-            if seen[y0 * w + x0] or not px[x0, y0][3]:
-                continue
-            stack = [(x0, y0)]
-            seen[y0 * w + x0] = 1
-            comp = []
-            while stack:
-                x, y = stack.pop()
-                comp.append((x, y))
-                for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-                    if 0 <= nx < w and 0 <= ny < h and not seen[ny * w + nx] and px[nx, ny][3]:
-                        seen[ny * w + nx] = 1
-                        stack.append((nx, ny))
-            comps.append(comp)
-    return sorted(comps, key=len, reverse=True)
-
-
-def summary(comp, px):
-    xs = [p[0] for p in comp]
-    ys = [p[1] for p in comp]
-    r = sum(px[p][0] for p in comp) / len(comp)
-    b = sum(px[p][2] for p in comp) / len(comp)
-    return ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2), r, b
-
-
-def split_parts(img):
-    """(몸, 부적 목록, 소용돌이 목록)을 원화 크기 레이어로 나눈다. 레이어마다 (그림, 중심)이다."""
-    px = img.load()
-    comps = [c for c in components(img) if len(c) >= 15]
-    body = [comps[0]]
-    big = [(c, *summary(c, px)) for c in comps[1:] if len(c) > 1000]
-    talismans = [[c] for c, _, r, b in big if r > b]
-    orbs = [[c] for c, _, r, b in big if b > r]
-    centers = {id(g): summary(g[0], px)[0] for g in talismans + orbs}
-    # 불티와 연기 조각은 색이 같은 가장 가까운 부적이나 소용돌이에 붙여 함께 움직인다.
-    for c in comps[1:]:
-        if len(c) > 1000:
-            continue
-        center, r, b = summary(c, px)
-        groups = talismans if r > b + 20 else orbs if b > r + 10 else []
-        near = min(groups, key=lambda g: math.dist(center, centers[id(g)]), default=None)
-        if near is not None and math.dist(center, centers[id(near)]) < 140:
-            near.append(c)
-        else:
-            body.append(c)
-
-    def layer(group):
-        out = Image.new('RGBA', img.size)
-        op = out.load()
-        for c in group:
-            for p in c:
-                op[p] = px[p]
-        return out
-    return layer(body), [(layer(g), centers[id(g)]) for g in talismans], [(layer(g), centers[id(g)]) for g in orbs]
-
-
-def smooth(t):
-    t = max(0.0, min(1.0, t))
-    return t * t * (3 - 2 * t)
-
-
-def wave_weight(x, y):
-    tail = smooth((x - TAIL_ROOT_X) / 260)
-    hair = smooth((x - 390) / 180) * (1 - smooth((y - 250) / 60)) * (1 - smooth((120 - y) / 40))
-    return max(tail, 0.8 * hair)
-
-
-def warp(img, phase):
-    w, h = img.size
-    step = 16
-
-    def source(x, y):
-        weight = wave_weight(x, y)
-        a = phase - (x - TAIL_ROOT_X) / 90
-        return x - WAVE_AMP * 0.35 * weight * math.cos(a), y - WAVE_AMP * weight * math.sin(a)
-    mesh = []
-    for y in range(0, h, step):
-        for x in range(0, w, step):
-            x1, y1 = min(x + step, w), min(y + step, h)
-            mesh.append(((x, y, x1, y1), source(x, y) + source(x, y1) + source(x1, y1) + source(x1, y)))
-    return img.transform((w, h), Image.MESH, mesh, Image.BICUBIC)
-
-
-def float_frame(body, bell, talismans, orbs, phase):
-    w, h = body.size
-    canvas = Image.new('RGBA', (w + 2 * PAD, h + 2 * PAD))
-    bob = round(BOB * math.sin(phase))
-    for orb, center in orbs:
-        spun = orb.rotate(-math.degrees(phase) * 2, Image.BICUBIC, center=center)
-        canvas.alpha_composite(spun, (PAD, PAD + bob + round(3 * math.sin(phase + center[0] / 200))))
-    canvas.alpha_composite(warp(body, phase), (PAD, PAD + bob))
-    canvas.alpha_composite(bell.rotate(5 * math.sin(phase + 1), Image.BICUBIC, center=BELL_PIVOT), (PAD, PAD + bob))
-    for i, (talisman, center) in enumerate(talismans):
-        flutter = talisman.rotate(4 * math.sin(phase * 2 + i), Image.BICUBIC, center=center)
-        canvas.alpha_composite(flutter, (PAD, PAD + bob + round(6 * math.sin(phase + i * 1.7))))
-    return canvas
-
-
-def tint_white(img):
-    out = img.copy()
-    px = out.load()
-    for y in range(out.height):
-        for x in range(out.width):
-            if px[x, y][3]:
-                px[x, y] = (255, 255, 255, px[x, y][3])
-    return out
+def point_frame():
+    img = load('swing', '2.png')
+    drop_small_blobs(img, MIN_BLOB)
+    base = load('base256.png')
+    px, bp = img.load(), base.load()
+    for y in range(BELL_BOX[1], BELL_BOX[3]):
+        for x in range(BELL_BOX[0], BELL_BOX[2]):
+            if bp[x, y][3] and not px[x + BELL_SHIFT, y][3]:
+                px[x + BELL_SHIFT, y] = bp[x, y]
+    return img
 
 
 def main():
-    img = Image.open(SRC).convert('RGBA')
-    key_green(img)
-    body, talismans, orbs = split_parts(img)
-    bell = Image.new('RGBA', body.size)
-    bell.paste(body.crop(BELL_BOX), BELL_BOX[:2])
-    body.paste((0, 0, 0, 0), BELL_BOX)
-    frames = [float_frame(body, bell, talismans, orbs, 2 * math.pi * i / FRAMES) for i in range(FRAMES)]
-    box = frames[0].getbbox()
-    for f in frames[1:]:
-        b = f.getbbox()
-        box = (min(box[0], b[0]), min(box[1], b[1]), max(box[2], b[2]), max(box[3], b[3]))
-    small = []
-    for f in frames:
-        f = f.crop(box).convert('RGBa')
-        small.append(f.resize((round(f.width * SCALE), round(f.height * SCALE)), Image.LANCZOS).convert('RGBA'))
-    fw, fh = small[0].size
-    body_x = round((BODY_X + PAD - box[0]) * SCALE)
-    frame_w = 2 * max(body_x, fw - body_x)
-    left = frame_w // 2 - body_x
-    sheet = Image.new('RGBA', (frame_w * FRAMES, fh))
-    for i, f in enumerate(small):
-        sheet.alpha_composite(f, (i * frame_w + left, 0))
-    sheet.save(os.path.join(OUT, 'witch_float.png'))
-    tint_white(sheet).save(os.path.join(OUT, 'witch_float_flash.png'))
-    print('frame', frame_w, fh)
+    strips = {
+        'float': [load('float', f'{i}.png') for i in range(8)],
+        'cast': [load('cast', f'{i}.png') for i in (1, 2, 3, 4)] + [load('swing', '1.png'), point_frame()],
+    }
+    box = None
+    for frames in strips.values():
+        for f in frames:
+            b = f.getbbox()
+            box = b if box is None else (min(box[0], b[0]), min(box[1], b[1]), max(box[2], b[2]), max(box[3], b[3]))
+    # 몸통이 프레임 가운데에 오도록 좌우를 같은 폭으로 자른다.
+    half = max(BODY_X - box[0], box[2] - BODY_X)
+    crop = (BODY_X - half, box[1], BODY_X + half, box[3])
+
+    def cut(img):
+        out = Image.new('RGBA', (crop[2] - crop[0], crop[3] - crop[1]))
+        out.alpha_composite(img.crop((max(0, crop[0]), crop[1], min(img.width, crop[2]), crop[3])), (max(0, -crop[0]), 0))
+        return out
+    for name, frames in strips.items():
+        frames = [cut(f) for f in frames]
+        save(strip(frames), f'monster/witch_{name}.png')
+        save(strip([tint_all(f, (255, 255, 255)) for f in frames]), f'monster/witch_{name}_flash.png')
+    save(strip(witch_death_frames(cut(load('base256.png')))), 'monster/witch_death.png')
+    feet = 206 - crop[1]
+    print('frame', crop[2] - crop[0], crop[3] - crop[1], 'feet row from top', feet)
 
 
 if __name__ == '__main__':
