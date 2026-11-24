@@ -1,12 +1,12 @@
 {
  "frames": [
   {
-   "filename": "star-fall 0",
+   "filename": "star-fall-sky 0",
    "frame": {
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -14,21 +14,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 1",
+   "filename": "star-fall-sky 1",
    "frame": {
     "x": 232,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -36,21 +36,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 2",
+   "filename": "star-fall-sky 2",
    "frame": {
     "x": 464,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -58,21 +58,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 3",
+   "filename": "star-fall-sky 3",
    "frame": {
     "x": 696,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -80,21 +80,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 4",
+   "filename": "star-fall-sky 4",
    "frame": {
     "x": 928,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -102,21 +102,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 5",
+   "filename": "star-fall-sky 5",
    "frame": {
     "x": 1160,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -124,21 +124,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 6",
+   "filename": "star-fall-sky 6",
    "frame": {
     "x": 1392,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -146,21 +146,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 7",
+   "filename": "star-fall-sky 7",
    "frame": {
     "x": 1624,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -168,21 +168,65 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 8",
+   "filename": "star-fall-sky 8",
+   "frame": {
+    "x": 1856,
+    "y": 0,
+    "w": 232,
+    "h": 288
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 232,
+    "h": 288
+   },
+   "sourceSize": {
+    "w": 232,
+    "h": 288
+   },
+   "duration": 33
+  },
+  {
+   "filename": "star-fall-sky 9",
+   "frame": {
+    "x": 2088,
+    "y": 0,
+    "w": 232,
+    "h": 288
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 232,
+    "h": 288
+   },
+   "sourceSize": {
+    "w": 232,
+    "h": 288
+   },
+   "duration": 33
+  },
+  {
+   "filename": "star-fall-sky 10",
    "frame": {
     "x": 0,
-    "y": 172,
+    "y": 288,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -190,21 +234,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 9",
+   "filename": "star-fall-sky 11",
    "frame": {
     "x": 232,
-    "y": 172,
+    "y": 288,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -212,21 +256,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 10",
+   "filename": "star-fall-sky 12",
    "frame": {
     "x": 464,
-    "y": 172,
+    "y": 288,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -234,21 +278,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 11",
+   "filename": "star-fall-sky 13",
    "frame": {
     "x": 696,
-    "y": 172,
+    "y": 288,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -256,21 +300,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 12",
+   "filename": "star-fall-sky 14",
    "frame": {
     "x": 928,
-    "y": 172,
+    "y": 288,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -278,21 +322,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 13",
+   "filename": "star-fall-sky 15",
    "frame": {
     "x": 1160,
-    "y": 172,
+    "y": 288,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -300,21 +344,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 14",
+   "filename": "star-fall-sky 16",
    "frame": {
     "x": 1392,
-    "y": 172,
+    "y": 288,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -322,21 +366,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 15",
+   "filename": "star-fall-sky 17",
    "frame": {
     "x": 1624,
-    "y": 172,
+    "y": 288,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -344,21 +388,65 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 16",
+   "filename": "star-fall-sky 18",
+   "frame": {
+    "x": 1856,
+    "y": 288,
+    "w": 232,
+    "h": 288
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 232,
+    "h": 288
+   },
+   "sourceSize": {
+    "w": 232,
+    "h": 288
+   },
+   "duration": 33
+  },
+  {
+   "filename": "star-fall-sky 19",
+   "frame": {
+    "x": 2088,
+    "y": 288,
+    "w": 232,
+    "h": 288
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 232,
+    "h": 288
+   },
+   "sourceSize": {
+    "w": 232,
+    "h": 288
+   },
+   "duration": 33
+  },
+  {
+   "filename": "star-fall-sky 20",
    "frame": {
     "x": 0,
-    "y": 344,
+    "y": 576,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -366,21 +454,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 17",
+   "filename": "star-fall-sky 21",
    "frame": {
     "x": 232,
-    "y": 344,
+    "y": 576,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -388,21 +476,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 18",
+   "filename": "star-fall-sky 22",
    "frame": {
     "x": 464,
-    "y": 344,
+    "y": 576,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -410,21 +498,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 19",
+   "filename": "star-fall-sky 23",
    "frame": {
     "x": 696,
-    "y": 344,
+    "y": 576,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -432,21 +520,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 20",
+   "filename": "star-fall-sky 24",
    "frame": {
     "x": 928,
-    "y": 344,
+    "y": 576,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -454,21 +542,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 21",
+   "filename": "star-fall-sky 25",
    "frame": {
     "x": 1160,
-    "y": 344,
+    "y": 576,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -476,21 +564,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 22",
+   "filename": "star-fall-sky 26",
    "frame": {
     "x": 1392,
-    "y": 344,
+    "y": 576,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -498,21 +586,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 23",
+   "filename": "star-fall-sky 27",
    "frame": {
     "x": 1624,
-    "y": 344,
+    "y": 576,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -520,21 +608,65 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 24",
+   "filename": "star-fall-sky 28",
+   "frame": {
+    "x": 1856,
+    "y": 576,
+    "w": 232,
+    "h": 288
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 232,
+    "h": 288
+   },
+   "sourceSize": {
+    "w": 232,
+    "h": 288
+   },
+   "duration": 33
+  },
+  {
+   "filename": "star-fall-sky 29",
+   "frame": {
+    "x": 2088,
+    "y": 576,
+    "w": 232,
+    "h": 288
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 232,
+    "h": 288
+   },
+   "sourceSize": {
+    "w": 232,
+    "h": 288
+   },
+   "duration": 33
+  },
+  {
+   "filename": "star-fall-sky 30",
    "frame": {
     "x": 0,
-    "y": 516,
+    "y": 864,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -542,21 +674,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 25",
+   "filename": "star-fall-sky 31",
    "frame": {
     "x": 232,
-    "y": 516,
+    "y": 864,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -564,21 +696,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 26",
+   "filename": "star-fall-sky 32",
    "frame": {
     "x": 464,
-    "y": 516,
+    "y": 864,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -586,21 +718,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 27",
+   "filename": "star-fall-sky 33",
    "frame": {
     "x": 696,
-    "y": 516,
+    "y": 864,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -608,21 +740,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 28",
+   "filename": "star-fall-sky 34",
    "frame": {
     "x": 928,
-    "y": 516,
+    "y": 864,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -630,21 +762,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 29",
+   "filename": "star-fall-sky 35",
    "frame": {
     "x": 1160,
-    "y": 516,
+    "y": 864,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -652,21 +784,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 30",
+   "filename": "star-fall-sky 36",
    "frame": {
     "x": 1392,
-    "y": 516,
+    "y": 864,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -674,21 +806,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 31",
+   "filename": "star-fall-sky 37",
    "frame": {
     "x": 1624,
-    "y": 516,
+    "y": 864,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -696,21 +828,65 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 32",
+   "filename": "star-fall-sky 38",
+   "frame": {
+    "x": 1856,
+    "y": 864,
+    "w": 232,
+    "h": 288
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 232,
+    "h": 288
+   },
+   "sourceSize": {
+    "w": 232,
+    "h": 288
+   },
+   "duration": 33
+  },
+  {
+   "filename": "star-fall-sky 39",
+   "frame": {
+    "x": 2088,
+    "y": 864,
+    "w": 232,
+    "h": 288
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 232,
+    "h": 288
+   },
+   "sourceSize": {
+    "w": 232,
+    "h": 288
+   },
+   "duration": 33
+  },
+  {
+   "filename": "star-fall-sky 40",
    "frame": {
     "x": 0,
-    "y": 688,
+    "y": 1152,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -718,21 +894,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 33",
+   "filename": "star-fall-sky 41",
    "frame": {
     "x": 232,
-    "y": 688,
+    "y": 1152,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -740,21 +916,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 34",
+   "filename": "star-fall-sky 42",
    "frame": {
     "x": 464,
-    "y": 688,
+    "y": 1152,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -762,21 +938,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 35",
+   "filename": "star-fall-sky 43",
    "frame": {
     "x": 696,
-    "y": 688,
+    "y": 1152,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -784,21 +960,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 36",
+   "filename": "star-fall-sky 44",
    "frame": {
     "x": 928,
-    "y": 688,
+    "y": 1152,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -806,21 +982,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 37",
+   "filename": "star-fall-sky 45",
    "frame": {
     "x": 1160,
-    "y": 688,
+    "y": 1152,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -828,21 +1004,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 38",
+   "filename": "star-fall-sky 46",
    "frame": {
     "x": 1392,
-    "y": 688,
+    "y": 1152,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -850,21 +1026,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 39",
+   "filename": "star-fall-sky 47",
    "frame": {
     "x": 1624,
-    "y": 688,
+    "y": 1152,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -872,21 +1048,65 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 40",
+   "filename": "star-fall-sky 48",
+   "frame": {
+    "x": 1856,
+    "y": 1152,
+    "w": 232,
+    "h": 288
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 232,
+    "h": 288
+   },
+   "sourceSize": {
+    "w": 232,
+    "h": 288
+   },
+   "duration": 33
+  },
+  {
+   "filename": "star-fall-sky 49",
+   "frame": {
+    "x": 2088,
+    "y": 1152,
+    "w": 232,
+    "h": 288
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 232,
+    "h": 288
+   },
+   "sourceSize": {
+    "w": 232,
+    "h": 288
+   },
+   "duration": 33
+  },
+  {
+   "filename": "star-fall-sky 50",
    "frame": {
     "x": 0,
-    "y": 860,
+    "y": 1440,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -894,21 +1114,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 41",
+   "filename": "star-fall-sky 51",
    "frame": {
     "x": 232,
-    "y": 860,
+    "y": 1440,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -916,21 +1136,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 42",
+   "filename": "star-fall-sky 52",
    "frame": {
     "x": 464,
-    "y": 860,
+    "y": 1440,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -938,21 +1158,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 43",
+   "filename": "star-fall-sky 53",
    "frame": {
     "x": 696,
-    "y": 860,
+    "y": 1440,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -960,21 +1180,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 44",
+   "filename": "star-fall-sky 54",
    "frame": {
     "x": 928,
-    "y": 860,
+    "y": 1440,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -982,21 +1202,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 45",
+   "filename": "star-fall-sky 55",
    "frame": {
     "x": 1160,
-    "y": 860,
+    "y": 1440,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -1004,21 +1224,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 46",
+   "filename": "star-fall-sky 56",
    "frame": {
     "x": 1392,
-    "y": 860,
+    "y": 1440,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -1026,21 +1246,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 47",
+   "filename": "star-fall-sky 57",
    "frame": {
     "x": 1624,
-    "y": 860,
+    "y": 1440,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -1048,21 +1268,65 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 48",
+   "filename": "star-fall-sky 58",
+   "frame": {
+    "x": 1856,
+    "y": 1440,
+    "w": 232,
+    "h": 288
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 232,
+    "h": 288
+   },
+   "sourceSize": {
+    "w": 232,
+    "h": 288
+   },
+   "duration": 33
+  },
+  {
+   "filename": "star-fall-sky 59",
+   "frame": {
+    "x": 2088,
+    "y": 1440,
+    "w": 232,
+    "h": 288
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 232,
+    "h": 288
+   },
+   "sourceSize": {
+    "w": 232,
+    "h": 288
+   },
+   "duration": 33
+  },
+  {
+   "filename": "star-fall-sky 60",
    "frame": {
     "x": 0,
-    "y": 1032,
+    "y": 1728,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -1070,21 +1334,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 49",
+   "filename": "star-fall-sky 61",
    "frame": {
     "x": 232,
-    "y": 1032,
+    "y": 1728,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -1092,21 +1356,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 50",
+   "filename": "star-fall-sky 62",
    "frame": {
     "x": 464,
-    "y": 1032,
+    "y": 1728,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -1114,21 +1378,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 51",
+   "filename": "star-fall-sky 63",
    "frame": {
     "x": 696,
-    "y": 1032,
+    "y": 1728,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -1136,21 +1400,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 52",
+   "filename": "star-fall-sky 64",
    "frame": {
     "x": 928,
-    "y": 1032,
+    "y": 1728,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -1158,21 +1422,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 53",
+   "filename": "star-fall-sky 65",
    "frame": {
     "x": 1160,
-    "y": 1032,
+    "y": 1728,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -1180,21 +1444,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 54",
+   "filename": "star-fall-sky 66",
    "frame": {
     "x": 1392,
-    "y": 1032,
+    "y": 1728,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -1202,21 +1466,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 55",
+   "filename": "star-fall-sky 67",
    "frame": {
     "x": 1624,
-    "y": 1032,
+    "y": 1728,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -1224,21 +1488,65 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 56",
+   "filename": "star-fall-sky 68",
+   "frame": {
+    "x": 1856,
+    "y": 1728,
+    "w": 232,
+    "h": 288
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 232,
+    "h": 288
+   },
+   "sourceSize": {
+    "w": 232,
+    "h": 288
+   },
+   "duration": 33
+  },
+  {
+   "filename": "star-fall-sky 69",
+   "frame": {
+    "x": 2088,
+    "y": 1728,
+    "w": 232,
+    "h": 288
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 232,
+    "h": 288
+   },
+   "sourceSize": {
+    "w": 232,
+    "h": 288
+   },
+   "duration": 33
+  },
+  {
+   "filename": "star-fall-sky 70",
    "frame": {
     "x": 0,
-    "y": 1204,
+    "y": 2016,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -1246,21 +1554,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 57",
+   "filename": "star-fall-sky 71",
    "frame": {
     "x": 232,
-    "y": 1204,
+    "y": 2016,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -1268,21 +1576,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 58",
+   "filename": "star-fall-sky 72",
    "frame": {
     "x": 464,
-    "y": 1204,
+    "y": 2016,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -1290,21 +1598,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 59",
+   "filename": "star-fall-sky 73",
    "frame": {
     "x": 696,
-    "y": 1204,
+    "y": 2016,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -1312,21 +1620,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 60",
+   "filename": "star-fall-sky 74",
    "frame": {
     "x": 928,
-    "y": 1204,
+    "y": 2016,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -1334,21 +1642,21 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   },
   {
-   "filename": "star-fall 61",
+   "filename": "star-fall-sky 75",
    "frame": {
     "x": 1160,
-    "y": 1204,
+    "y": 2016,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "rotated": false,
    "trimmed": false,
@@ -1356,319 +1664,11 @@
     "x": 0,
     "y": 0,
     "w": 232,
-    "h": 172
+    "h": 288
    },
    "sourceSize": {
     "w": 232,
-    "h": 172
-   },
-   "duration": 33
-  },
-  {
-   "filename": "star-fall 62",
-   "frame": {
-    "x": 1392,
-    "y": 1204,
-    "w": 232,
-    "h": 172
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 232,
-    "h": 172
-   },
-   "sourceSize": {
-    "w": 232,
-    "h": 172
-   },
-   "duration": 33
-  },
-  {
-   "filename": "star-fall 63",
-   "frame": {
-    "x": 1624,
-    "y": 1204,
-    "w": 232,
-    "h": 172
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 232,
-    "h": 172
-   },
-   "sourceSize": {
-    "w": 232,
-    "h": 172
-   },
-   "duration": 33
-  },
-  {
-   "filename": "star-fall 64",
-   "frame": {
-    "x": 0,
-    "y": 1376,
-    "w": 232,
-    "h": 172
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 232,
-    "h": 172
-   },
-   "sourceSize": {
-    "w": 232,
-    "h": 172
-   },
-   "duration": 33
-  },
-  {
-   "filename": "star-fall 65",
-   "frame": {
-    "x": 232,
-    "y": 1376,
-    "w": 232,
-    "h": 172
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 232,
-    "h": 172
-   },
-   "sourceSize": {
-    "w": 232,
-    "h": 172
-   },
-   "duration": 33
-  },
-  {
-   "filename": "star-fall 66",
-   "frame": {
-    "x": 464,
-    "y": 1376,
-    "w": 232,
-    "h": 172
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 232,
-    "h": 172
-   },
-   "sourceSize": {
-    "w": 232,
-    "h": 172
-   },
-   "duration": 33
-  },
-  {
-   "filename": "star-fall 67",
-   "frame": {
-    "x": 696,
-    "y": 1376,
-    "w": 232,
-    "h": 172
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 232,
-    "h": 172
-   },
-   "sourceSize": {
-    "w": 232,
-    "h": 172
-   },
-   "duration": 33
-  },
-  {
-   "filename": "star-fall 68",
-   "frame": {
-    "x": 928,
-    "y": 1376,
-    "w": 232,
-    "h": 172
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 232,
-    "h": 172
-   },
-   "sourceSize": {
-    "w": 232,
-    "h": 172
-   },
-   "duration": 33
-  },
-  {
-   "filename": "star-fall 69",
-   "frame": {
-    "x": 1160,
-    "y": 1376,
-    "w": 232,
-    "h": 172
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 232,
-    "h": 172
-   },
-   "sourceSize": {
-    "w": 232,
-    "h": 172
-   },
-   "duration": 33
-  },
-  {
-   "filename": "star-fall 70",
-   "frame": {
-    "x": 1392,
-    "y": 1376,
-    "w": 232,
-    "h": 172
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 232,
-    "h": 172
-   },
-   "sourceSize": {
-    "w": 232,
-    "h": 172
-   },
-   "duration": 33
-  },
-  {
-   "filename": "star-fall 71",
-   "frame": {
-    "x": 1624,
-    "y": 1376,
-    "w": 232,
-    "h": 172
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 232,
-    "h": 172
-   },
-   "sourceSize": {
-    "w": 232,
-    "h": 172
-   },
-   "duration": 33
-  },
-  {
-   "filename": "star-fall 72",
-   "frame": {
-    "x": 0,
-    "y": 1548,
-    "w": 232,
-    "h": 172
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 232,
-    "h": 172
-   },
-   "sourceSize": {
-    "w": 232,
-    "h": 172
-   },
-   "duration": 33
-  },
-  {
-   "filename": "star-fall 73",
-   "frame": {
-    "x": 232,
-    "y": 1548,
-    "w": 232,
-    "h": 172
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 232,
-    "h": 172
-   },
-   "sourceSize": {
-    "w": 232,
-    "h": 172
-   },
-   "duration": 33
-  },
-  {
-   "filename": "star-fall 74",
-   "frame": {
-    "x": 464,
-    "y": 1548,
-    "w": 232,
-    "h": 172
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 232,
-    "h": 172
-   },
-   "sourceSize": {
-    "w": 232,
-    "h": 172
-   },
-   "duration": 33
-  },
-  {
-   "filename": "star-fall 75",
-   "frame": {
-    "x": 696,
-    "y": 1548,
-    "w": 232,
-    "h": 172
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 232,
-    "h": 172
-   },
-   "sourceSize": {
-    "w": 232,
-    "h": 172
+    "h": 288
    },
    "duration": 33
   }
@@ -1676,16 +1676,16 @@
  "meta": {
   "app": "https://github.com/patch-gg/pixelfx",
   "version": "1",
-  "image": "star-fall.png",
+  "image": "star-fall-sky.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1856,
-   "h": 1720
+   "w": 2320,
+   "h": 2304
   },
   "scale": "1",
   "frameTags": [
    {
-    "name": "star-fall",
+    "name": "star-fall-sky",
     "from": 0,
     "to": 75,
     "direction": "forward"
@@ -1699,13 +1699,13 @@
    "frames": 76,
    "frameSize": [
     232,
-    172
+    288
    ],
    "pivot": [
     124,
-    150
+    266
    ],
-   "columns": 8
+   "columns": 10
   }
  }
 }
