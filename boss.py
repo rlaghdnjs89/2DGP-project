@@ -780,15 +780,19 @@ WITCH_FAN = ('black', 'purple', 'black', 'purple', 'black')
 WITCH_COLLISION_GROUPS = ('player:monster', 'sword:monster', 'reflected:mage', 'shard:monster')
 
 
-EXEC_FRAME_W = 172
-EXEC_CENTER_Y = 164
-EXEC_FPS = {'idle': 5, 'walk': 12, 'windup': 8, 'low': 8, 'high': 8, 'throw': 8, 'recover': 5, 'groggy': 3}
+# 검붉은 갑옷 사무라이 그림(tools/make_exec_art.py). 대검이 앞으로 길어 몸통이 가운데에 오도록 프레임을 넓게 잘랐다.
+EXEC_FRAME_W = 298
+EXEC_SCALE = 1.5
+EXEC_CENTER_Y = 151
+EXEC_FPS = {'idle': 6, 'walk': 12, 'windup': 8, 'low': 8, 'high': 8, 'throw': 8, 'recover': 5, 'groggy': 3}
 EXEC_DEATH_FPS = 8
 EXEC_STATE_SPRITE = {'wait': 'idle', 'intro': 'idle', 'walk': 'walk', 'duel': 'windup', 'combo_windup': 'windup', 'recover': 'recover', 'groggy': 'groggy',
                      'throw_windup': 'windup', 'throw_after': 'throw', 'pillar_windup': 'windup', 'pillar_after': 'recover'}
 EXEC_COMBO = ('low', 'high', 'low')
 EXEC_PATTERN = ('combo', 'throw', 'combo', 'pillar')
-EXEC_SWORD_FRAME_W = 64
+EXEC_SWORD_FRAME_W = 95
+# 던진 대검은 손에 든 것보다 작게 그려 작은 탄 판정과 크게 어긋나지 않게 한다.
+EXEC_SWORD_SCALE = 1
 DARKNESS_W = 2560
 DARKNESS_H = 1440
 
@@ -849,8 +853,8 @@ class Executor(Boss):
         self.combo_index = 0
         self.clone = None
         self.duel_done = False
-        self.sprites = {name: Strip(f'assets/monster/exec_{name}.png', EXEC_FRAME_W) for name in EXEC_FPS}
-        self.flash_sprites = {name: Strip(f'assets/monster/exec_{name}_flash.png', EXEC_FRAME_W) for name in EXEC_FPS}
+        self.sprites = {name: Strip(f'assets/monster/exec_{name}.png', EXEC_FRAME_W, EXEC_SCALE) for name in EXEC_FPS}
+        self.flash_sprites = {name: Strip(f'assets/monster/exec_{name}_flash.png', EXEC_FRAME_W, EXEC_SCALE) for name in EXEC_FPS}
         game_world.add_collision_pair('reflected:mage', None, self)
 
     def muzzle_y(self):
@@ -974,7 +978,8 @@ class Executor(Boss):
 
     def throw_sword(self):
         x, y = self.x + self.facing * self.W / 2, self.muzzle_y()
-        sword = Bullet(x, y, self.player.x, self.player.y + config.PLAYER_H / 2, self, 'assets/monster/exec_sword.png', config.EXEC_SWORD_SPEED, EXEC_SWORD_FRAME_W)
+        sword = Bullet(x, y, self.player.x, self.player.y + config.PLAYER_H / 2, self, 'assets/monster/exec_sword.png', config.EXEC_SWORD_SPEED, EXEC_SWORD_FRAME_W,
+                       EXEC_SWORD_SCALE)
         self.attacks.append(sword)
         game_world.add_object(sword, game_world.LAYER_EFFECT)
         game_world.add_collision_pair('player:bullet', None, sword)
@@ -997,7 +1002,7 @@ class Executor(Boss):
         self.draw_body(camera, self.sprites, name, EXEC_FPS[name], EXEC_CENTER_Y)
 
     def make_death(self):
-        return self.make_death_shot('assets/monster/exec_death.png', EXEC_FRAME_W, EXEC_DEATH_FPS, EXEC_CENTER_Y)
+        return self.make_death_shot('assets/monster/exec_death.png', EXEC_FRAME_W, EXEC_DEATH_FPS, EXEC_CENTER_Y, EXEC_SCALE)
 
 
 class SummonedFamiliar(Familiar):
