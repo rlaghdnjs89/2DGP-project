@@ -718,11 +718,7 @@ def draw_broom_witch(bob, arm_lift, glow, sway):
 
 
 def make_broom_witch():
-    fly = [draw_broom_witch(math.sin(i / 6 * math.pi * 2) * 2, 0, False, (i % 3) - 1) for i in range(6)]
-    cast = [draw_broom_witch(-2, 10 + i * 3, True, i - 1) for i in range(3)]
-    for name, frames in (('fly', fly), ('cast', cast)):
-        save(strip(frames), f'monster/broom_{name}.png')
-        save(strip([tint_all(frame, (255, 255, 255)) for frame in frames]), f'monster/broom_{name}_flash.png')
+    # 비행과 시전 스트립은 PixelLab 그림으로 바꿨다: tools/make_broom_witch_art.py
     save(strip(witch_death_frames(draw_broom_witch(0, 0, False, 0))), 'monster/broom_death.png')
 
     # 기절한 마녀의 머리 위를 도는 별 셋. 뒤로 돌아간 별은 작게 그린다.

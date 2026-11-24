@@ -351,12 +351,14 @@ BROOM_SCREEN_X = SCREEN_W - 150
 BROOM_HOVER_Y = 420
 BROOM_HOVER_AMP = 180
 BROOM_HOVER_SPEED = 0.8
-# 마녀 그림의 중심에서 잰 손의 위치다.
-BROOM_MUZZLE_X = -44
-BROOM_MUZZLE_Y = 22
-# 마녀는 다른 공격이 나오는 동안에도 이 간격(최소, 최대)으로 탄을 쏜다. 쏘기 전 BROOM_CAST_TIME초 동안 손이 빛난다.
+# 마녀 그림의 중심에서 잰 손가락 끝의 위치다. 시전 그림에서 앞으로 찌른 프레임 기준이다.
+BROOM_MUZZLE_X = -116
+BROOM_MUZZLE_Y = 36
+# 마녀는 다른 공격이 나오는 동안에도 이 간격(최소, 최대)으로 탄을 쏜다.
+# 쏘기 전 BROOM_CAST_TIME초 동안 손가락을 들어 모으고, 쏜 뒤 BROOM_CAST_RECOVER초 동안 찌른 손을 거둔다.
 BROOM_SHOT_INTERVAL = ((1.4, 2.2), (0.9, 1.5))
 BROOM_CAST_TIME = 0.35
+BROOM_CAST_RECOVER = 0.3
 BROOM_SHOT_SPEED = 340
 # 부채꼴 탄. 플레이어를 겨눈 탄을 가운데 두고 퍼진다. 500px 거리에서 탄 사이가 100px로, 비행 판정(60px)이 빠져나갈 수 있다.
 BROOM_FAN_COUNT = (5, 7)

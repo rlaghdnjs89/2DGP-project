@@ -7,6 +7,8 @@ from sprite import Effect, OneShot, Strip, get_image
 
 BROOM_FRAME_W = 128
 BROOM_FPS = 8
+# cast 스트립에서 앞으로 찔러 탄이 나가는 프레임. 앞은 손가락을 모으는 동작, 뒤는 찌른 손을 거두는 동작이다.
+CAST_FIRE_FRAME = 4
 BROOM_START_X = config.SCREEN_W + BROOM_FRAME_W
 SHOT_IMAGE = 'assets/monster/bullet_black.png'
 SHOT_FRAME_W = 16
@@ -24,8 +26,8 @@ HIT_FX_SPEED = 2
 STUN_IMAGE = 'assets/monster/stun_stars.png'
 STUN_FRAME_W = 56
 STUN_FPS = 10
-# 마녀 중심에서 기절 별까지의 높이. 왕관 바로 위다.
-STUN_Y = 104
+# 마녀 중심에서 기절 별까지의 높이. 모자 끝 바로 위다.
+STUN_Y = 108
 METEOR_IMAGE = 'assets/monster/meteor.png'
 METEOR_FRAME_W = 56
 # 운석 그림에서 바위 중심은 그림 중심보다 이만큼 앞(오른쪽)에 있다.
@@ -289,6 +291,7 @@ class BroomWitch:
         self.remain = config.MIDBOSS_TIME
         self.hits = 0
         self.flash = 0
+        self.recover = 0
         self.stun_time = 0
         self.meteor_timer = 0
         # 마녀는 화면의 같은 자리에 떠 있으므로 화면 좌표로 둔다.
@@ -320,6 +323,7 @@ class BroomWitch:
 
     def update(self, dt):
         self.flash = max(0, self.flash - dt)
+        self.recover = max(0, self.recover - dt)
         if self.state == 'finish':
             # 기절한 동안은 떠다니지 않고 날던 모습 그대로 굳는다. 머리 위의 별만 돈다.
             self.stun_time += dt
@@ -359,6 +363,7 @@ class BroomWitch:
         self.shot_timer -= dt
         if self.shot_timer <= 0:
             self.fire()
+            self.recover = config.BROOM_CAST_RECOVER
             self.shot_timer = random.uniform(*config.BROOM_SHOT_INTERVAL[self.rage()])
         self.wave_timer -= dt
         if self.wave_timer <= 0:
@@ -391,6 +396,7 @@ class BroomWitch:
         if self.shot_timer <= 0:
             x, y = self.hand()
             self.add_shot(x, y, self.aim_at_player(x, y), config.BROOM_SHOT_SPEED, True)
+            self.recover = config.BROOM_CAST_RECOVER
             self.shot_timer = random.uniform(*config.COUNTER_SHOT_INTERVAL)
         self.meteor_timer -= dt
         if self.meteor_timer <= 0:
@@ -552,11 +558,21 @@ class BroomWitch:
     def draw(self, camera):
         if self.state == 'wait':
             return
-        casting = self.state in ('fight', 'counter') and self.shot_timer <= config.BROOM_CAST_TIME
-        sprite = (self.flash_sprites if self.flash > 0 else self.sprites)['cast' if casting else 'fly']
+        sprites = self.flash_sprites if self.flash > 0 else self.sprites
+        if self.state in ('fight', 'counter') and self.shot_timer <= config.BROOM_CAST_TIME:
+            # 탄이 나가는 순간 찌르는 프레임에 닿도록 남은 시간에 맞춰 모으는 동작을 재생한다.
+            t = 1 - self.shot_timer / config.BROOM_CAST_TIME
+            sprite, frame = sprites['cast'], min(CAST_FIRE_FRAME - 1, int(t * CAST_FIRE_FRAME))
+        elif self.recover > 0:
+            t = 1 - self.recover / config.BROOM_CAST_RECOVER
+            after = sprites['cast'].count - CAST_FIRE_FRAME
+            sprite, frame = sprites['cast'], CAST_FIRE_FRAME + min(after - 1, int(t * after))
+        else:
+            sprite = sprites['fly']
+            frame = int(self.time * BROOM_FPS) % sprite.count
         # 화면 좌표에도 카메라 흔들림은 그대로 싣는다.
         x = self.screen_x + camera.base_x - camera.x
         y = self.y - camera.y
-        sprite.draw(int(self.time * BROOM_FPS) % sprite.count, x, y)
+        sprite.draw(frame, x, y)
         if self.state == 'finish':
             self.stars.draw(int(self.stun_time * STUN_FPS) % self.stars.count, x, y + STUN_Y)
