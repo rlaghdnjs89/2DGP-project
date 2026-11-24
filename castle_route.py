@@ -16,8 +16,8 @@ STRUGGLE_SIZES = (10, 15, 20, 25, 30, 35, 40, 45)
 BURST_SIZES = (100, 105, 110, 115)
 HINT_SIZE = 24
 TORCH_PHASE_STEP = 23
-# 분수 바닥에서 'F 회복' 글자까지의 높이(px). 물줄기 위에 뜬다.
-FOUNTAIN_PROMPT_Y = 210
+# 분수와 뒤편 포털의 바닥에서 F 안내 글자까지의 높이(px). 물줄기와 포털 위에 뜬다.
+PROMPT_Y = 210
 
 
 def portal_size(age):
@@ -34,6 +34,42 @@ def portal_size(age):
         k = min(1, (age - config.CASTLE_PORTAL_BURST_AT) / config.CASTLE_PORTAL_SETTLE)
         scale = 1.15 - 0.15 * k
     return round(scale * 20) * 5
+
+
+class GrowingPortal:
+    """문이 열린 뒤 작게 나타나 커지려다 도로 줄어들기를 되풀이하다가 터지며 커지는 포털. 성문과 보스방 뒤편 돌문에 쓴다.
+    tools/make_castle_route_art.py가 만든 '{name}-{크기}' 시트와 터질 때 쓰는 '{burst}' 시트를 쓴다."""
+
+    def __init__(self, name, burst, x, y, camera, flip=False):
+        self.x = x
+        self.y = y
+        self.burst = burst
+        self.camera = camera
+        self.sizes = {size: Effect(f'{name}-{size}', x, y, flip=flip) for size in STRUGGLE_SIZES + BURST_SIZES}
+        # 열린 뒤 지난 시간(초). 음수면 아직 열리지 않았다.
+        self.age = -math.inf
+        self.burst_started = False
+
+    def advance(self, age):
+        before, self.age = self.age, age
+        # 폭발 이펙트는 에너지가 한 점으로 빨려 든 뒤 터지므로, 하얗게 터지는 순간이 포털이 커지는 순간과 맞게 먼저 시작한다.
+        if not self.burst_started and age >= config.CASTLE_PORTAL_BURST_AT - config.CASTLE_BURST_FLASH:
+            self.burst_started = True
+            burst = Effect(self.burst, self.x, self.y + config.CASTLE_BURST_Y * config.SPRITE_SCALE)
+            game_world.add_object(burst, game_world.LAYER_EFFECT)
+        if before < config.CASTLE_PORTAL_BURST_AT <= age:
+            self.camera.shake(*config.CASTLE_BURST_SHAKE)
+
+    def ready(self):
+        return self.age >= config.CASTLE_PORTAL_BURST_AT + config.CASTLE_PORTAL_SETTLE
+
+    def draw(self, camera):
+        if self.age < 0:
+            return
+        portal = self.sizes[portal_size(self.age)]
+        # 크기가 바뀌어도 소용돌이가 끊기지 않게 모든 크기를 같은 시각의 프레임으로 맞춘다.
+        portal.index = int(self.age * 1000 / portal.frames[0]['duration']) % len(portal.frames)
+        portal.draw(camera)
 
 
 class CastleRoute:
@@ -69,14 +105,14 @@ class CastleRoute:
         self.fountain = Effect('fountain', self.back_x + x * scale, config.GROUND_TOP + y * scale, loop=True)
         self.fountain_used = False
         x, y = config.CASTLE_BACK_PORTAL
-        self.back_portal = Effect('back-portal', self.back_x + x * scale, config.GROUND_TOP + y * scale, loop=True)
-        self.back_props = self.back_torches + [self.fountain, self.back_portal]
+        self.back_portal = GrowingPortal('back-portal', 'back-portal-burst', self.back_x + x * scale, config.GROUND_TOP + y * scale,
+                                         player.camera)
+        self.back_props = self.back_torches + [self.fountain]
         # 불들이 똑같이 흔들리지 않게 시작 프레임을 어긋나게 둔다.
         for i, fire in enumerate(self.torches + self.braziers + self.back_torches):
             fire.index = i * TORCH_PHASE_STEP % len(fire.frames)
         # 붙여 받은 pixelfx 예시의 flip: true 대로 소용돌이 방향을 뒤집는다.
-        self.portals = {size: Effect(f'castle-portal-{size}', self.portal_x, config.GROUND_TOP, flip=True)
-                        for size in STRUGGLE_SIZES + BURST_SIZES}
+        self.gate_portal = GrowingPortal('castle-portal', 'portal-burst', self.portal_x, config.GROUND_TOP, player.camera, flip=True)
         # 'approach' 성문으로 달려오는 중, 'gate' 성문 앞, 'enter' 포털로 들어가며 화면이 어두워지는 중,
         # 'corridor' 복도와 그 끝의 보스방(앞뒤로 걸을 수 있고 카메라는 보스방에서 멈춤), 'done' 보스전이 시작됐거나 보스 없이 보스방으로 달려가는 중,
         # 'back' 보스전이 끝나 보스방과 뒤편을 걷는 중(카메라는 뒤편에서 멈춤), 'exit' 뒤편 포털로 들어가며 화면이 어두워지는 중,
@@ -85,16 +121,12 @@ class CastleRoute:
         # 성문 앞에 도착한 뒤 지난 시간
         self.time = 0
         self.fade = 0
-        self.burst_started = False
         # 복도의 진화의 허수아비. 구간을 깐 ChunkManager가 넣는다. 허수아비에서 도전한 뒤에는 보스방으로 자동으로 달려간다.
         self.altar = None
         player.route = self
 
     def portal_age(self):
         return self.time - self.doors.count / config.CASTLE_DOOR_FPS
-
-    def portal_ready(self):
-        return self.portal_age() >= config.CASTLE_PORTAL_BURST_AT + config.CASTLE_PORTAL_SETTLE
 
     def manual(self):
         return self.state in ('gate', 'back') or (self.state == 'corridor' and self.altar.state != 'done')
@@ -127,9 +159,20 @@ class CastleRoute:
         return (self.state == 'back' and not self.fountain_used and player.hp < player.max_hp
                 and abs(player.x - self.fountain.x) <= config.CASTLE_FOUNTAIN_REACH)
 
-    def drink(self):
-        self.fountain_used = True
-        self.player.hp = min(self.player.max_hp, self.player.hp + config.CASTLE_FOUNTAIN_HEAL)
+    def portal_in_reach(self):
+        return (self.state == 'back' and self.back_portal.ready()
+                and abs(self.player.x - self.back_portal.x) <= config.CASTLE_BACK_PORTAL_REACH)
+
+    def can_interact(self):
+        return self.fountain_in_reach() or self.portal_in_reach()
+
+    def interact(self):
+        """F로 분수를 마셔 HP를 채우거나 뒤편 포털로 들어간다."""
+        if self.fountain_in_reach():
+            self.fountain_used = True
+            self.player.hp = min(self.player.max_hp, self.player.hp + config.CASTLE_FOUNTAIN_HEAL)
+        else:
+            self.state = 'exit'
 
     def right_limit(self):
         return self.camera_limit() + config.SCREEN_W - config.PLAYER_W / 2
@@ -143,11 +186,12 @@ class CastleRoute:
                 self.state = 'gate'
         elif self.state == 'gate':
             self.time += dt
-            self.update_portal(dt)
-            if self.portal_ready() and abs(self.player.x - self.portal_x) <= config.CASTLE_PORTAL_ENTER_W:
+            self.gate_portal.advance(self.portal_age())
+            if self.gate_portal.ready() and abs(self.player.x - self.portal_x) <= config.CASTLE_PORTAL_ENTER_W:
                 self.state = 'enter'
         elif self.state == 'enter':
             self.time += dt
+            self.gate_portal.advance(self.portal_age())
             self.fade = min(1, self.fade + dt / config.CASTLE_FADE_TIME)
             if self.fade >= 1:
                 self.enter_corridor(self.corridor_x)
@@ -166,9 +210,14 @@ class CastleRoute:
             if not self.player.next_wall and not self.player.camera_locked() and camera.base_x >= self.hall_x:
                 self.state = 'back'
         elif self.state == 'back':
-            if abs(self.player.x - self.back_portal.x) <= config.CASTLE_PORTAL_ENTER_W:
-                self.state = 'exit'
+            portal = self.back_portal
+            if portal.age >= 0:
+                portal.advance(portal.age + dt)
+            elif camera.base_x >= self.camera_limit():
+                # 카메라가 뒤편에 멈춰 돌문이 다 보이면 포털이 열리기 시작한다.
+                portal.advance(0)
         elif self.state == 'exit':
+            self.back_portal.advance(self.back_portal.age + dt)
             self.fade = min(1, self.fade + dt / config.CASTLE_FADE_TIME)
             if self.fade >= 1:
                 self.leave()
@@ -177,16 +226,6 @@ class CastleRoute:
             if self.fade <= 0:
                 self.player.route = None
                 game_world.remove_object(self)
-
-    def update_portal(self, dt):
-        age = self.portal_age()
-        # 폭발 이펙트는 에너지가 한 점으로 빨려 든 뒤 터지므로, 하얗게 터지는 순간이 포털이 커지는 순간과 맞게 먼저 시작한다.
-        if not self.burst_started and age >= config.CASTLE_PORTAL_BURST_AT - config.CASTLE_BURST_FLASH:
-            self.burst_started = True
-            burst = Effect('portal-burst', self.portal_x, config.GROUND_TOP + config.CASTLE_BURST_Y * config.SPRITE_SCALE)
-            game_world.add_object(burst, game_world.LAYER_EFFECT)
-        if age - dt < config.CASTLE_PORTAL_BURST_AT <= age:
-            self.player.camera.shake(*config.CASTLE_BURST_SHAKE)
 
     def enter_corridor(self, left):
         """화면 왼쪽 끝이 left인 곳으로 들어간다. 포털로 들어가면 복도 입구다."""
@@ -231,6 +270,7 @@ class CastleRoute:
         if self.back_x < camera.x + config.SCREEN_W:
             for prop in self.back_props:
                 prop.draw(camera)
+            self.back_portal.draw(camera)
 
     def draw_room(self, image, left, camera):
         scale = config.SPRITE_SCALE
@@ -245,17 +285,14 @@ class CastleRoute:
         self.doors.draw(frame, self.gate_x + door_x * scale - camera.x, config.GROUND_TOP + door_y * scale - camera.y)
         for torch in self.torches[:len(config.CASTLE_TORCHES)]:
             torch.draw(camera)
-        age = self.portal_age()
-        if self.state != 'approach' and age >= 0:
-            portal = self.portals[portal_size(age)]
-            # 크기가 바뀌어도 소용돌이가 끊기지 않게 모든 크기를 같은 시각의 프레임으로 맞춘다.
-            portal.index = int(age * 1000 / portal.frames[0]['duration']) % len(portal.frames)
-            portal.draw(camera)
+        self.gate_portal.draw(camera)
 
     def draw(self, camera):
-        if self.state == 'gate' and not self.portal_ready():
+        if self.state == 'gate' and not self.gate_portal.ready():
             draw_text(HINT_SIZE, config.SCREEN_W / 2, config.GROUND_TOP / 2, 'A D 이동', align=0.5)
         if self.fountain_in_reach():
-            draw_text(HINT_SIZE, self.fountain.x - camera.x, self.fountain.y + FOUNTAIN_PROMPT_Y - camera.y, 'F 회복', align=0.5)
+            draw_text(HINT_SIZE, self.fountain.x - camera.x, self.fountain.y + PROMPT_Y - camera.y, 'F 회복', align=0.5)
+        elif self.portal_in_reach():
+            draw_text(HINT_SIZE, self.back_portal.x - camera.x, self.back_portal.y + PROMPT_Y - camera.y, 'F 입장', align=0.5)
         if self.fade > 0:
             draw_overlay('assets/ui/black.png', self.fade)

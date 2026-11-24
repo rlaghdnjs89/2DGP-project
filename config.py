@@ -869,8 +869,10 @@ CASTLE_FADE_TIME = 0.35
 # 좌표는 왼쪽 끝 기둥을 잘라 낸 그림(assets/bg/castle_hall_back.png) 기준이다.
 CASTLE_BACK_FOUNTAIN = (190, 8)
 CASTLE_BACK_TORCHES = ((312, 100), (452, 100))
-# 돌문 문턱 가운데. 포털 바닥이 문턱에 닿는다.
+# 돌문 문턱 가운데. 포털 바닥이 문턱에 닿는다. 카메라가 뒤편에 멈추면 성문 포털처럼 작게 나타나 버티다 터지며 열린다.
 CASTLE_BACK_PORTAL = (382, 48)
+# 포털이 다 열린 뒤 플레이어 중심이 포털 중심에서 이 거리(px) 안에 있으면 F로 들어간다.
+CASTLE_BACK_PORTAL_REACH = 60
 # 플레이어 중심이 분수 중심에서 이 거리(px) 안에 있으면 F로 마셔 HP를 CASTLE_FOUNTAIN_HEAL칸 채운다. 한 번만 마실 수 있다.
 CASTLE_FOUNTAIN_REACH = 90
 CASTLE_FOUNTAIN_HEAL = 2

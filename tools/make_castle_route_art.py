@@ -42,7 +42,7 @@ PORTAL_SIZES = (10, 15, 20, 25, 30, 35, 40, 45, 100, 105, 110, 115)
 SHADOW = ['#050308', '#0f0a18', '#1c1230', '#2c1a4a', '#432468', '#5e3290', '#8048b8', '#a970e0']
 SHEET_W = 2048
 BACK_PILLAR_W = 52
-# 보스방 뒤편 돌문 안을 채우는 포털의 가로, 세로 반지름 (pixelfx arcane/portal 기본 보라 팔레트)
+# 보스방 뒤편 돌문 안을 채우는 포털(100%)의 가로, 세로 반지름. 성문 포털처럼 PORTAL_SIZES 크기마다 만든다. 팔레트는 pixelfx 기본 보라다.
 BACK_PORTAL_SIZE = (30, 44)
 
 
@@ -132,8 +132,11 @@ def back_art():
     load('hall_back').crop((BACK_PILLAR_W, 0, 640, FLOOR)).save(os.path.join(ASSETS, 'bg', 'castle_hall_back.png'))
     with tempfile.TemporaryDirectory() as out:
         save_fx(*render('water/fountain', out), 'fountain')
+        save_fx(*render('arcane/mana-burst', out), 'back-portal-burst')
         width, height = BACK_PORTAL_SIZE
-        save_fx(*render('arcane/portal', out, {'width': width, 'height': height}, fps=15), 'back-portal')
+        for size in PORTAL_SIZES:
+            opts = {'width': round(width * size / 100), 'height': round(height * size / 100)}
+            save_fx(*render('arcane/portal', os.path.join(out, str(size)), opts, fps=15), f'back-portal-{size}')
 
 
 def render(effect, out, opts=None, fps=None):
