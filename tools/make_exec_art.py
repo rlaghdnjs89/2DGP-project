@@ -8,10 +8,10 @@ tools/monster_src/boss3/ 의 만든 과정:
   longer_horns.py로 투구 뿔을 6~7px 늘린 design_a_darkred_horn.png를 사용자가 확정했다. base256.png는 256x256 캔버스에 올린 것.
 - idle/, walk/: animate_image_pixminimax 8프레임, 처음과 끝을 base256으로 고정한 반복 (seed 11, 12). 8번은 0번과 같다.
 - windup/: base256에서 대검을 오른 어깨 뒤로 젖힌다 (seed 13). 2-3은 붉은 잔상이 몸을 덮어 버리고 5-8의 멈춘 자세를 쓴다.
-- low/, high/, throw/: windup 8번에서 시작한 하단 쓸기, 머리 높이 가로 베기, 대검 던지기 (seed 21, 22, 23).
+- low/, high/: windup 8번에서 시작한 하단 쓸기, 머리 높이 가로 베기 (seed 21, 22).
+- throw/: 대검 던지기 (seed 23). 사용자가 대검 던지기 패턴을 지워 지금은 쓰지 않는다.
   휘두르는 중간 프레임은 잔상과 흰 충격파가 몸을 덮어 쓰지 않는다. 휘두르기는 0.12초라 첫 프레임이 거의 전부 보인다.
 - recover/, groggy/: base256에서 숨 고르기, 한쪽 무릎 꿇기 (seed 14, 15). 자세가 잡힌 5-8을 쓴다.
-- 던지는 대검(exec_sword)은 high 6, 7번 프레임에서 손 앞의 칼날만 잘라 낸다.
 """
 import os
 import sys
@@ -33,13 +33,11 @@ PICKS = {
     'windup': (5, 6, 7, 8),
     'low': (5, 6),
     'high': (5, 6, 7),
-    'throw': (6, 7),
     'recover': (5, 6, 7, 8),
     'groggy': (5, 6, 7, 8),
 }
 # 칼을 휘두른 프레임에 남은 흰 충격파 조각
 WHITE_CLEAN = ('low', 'high')
-SWORD_BOX = (1, 75, 96, 155)
 DEATH_TINTS = ((0.15, (230, 120, 120)), (0.3, (200, 60, 70)), (0.5, (150, 30, 45)), (0.7, (100, 20, 30)), (0.88, (60, 10, 20)))
 
 
@@ -90,11 +88,9 @@ def main():
         save(strip(frames), f'monster/exec_{name}.png')
         save(strip([tint_all(f, (255, 255, 255)) for f in frames]), f'monster/exec_{name}_flash.png')
     save(strip(death_frames(cut(load('base256.png')))), 'monster/exec_death.png')
-    save(strip([load('high', f'{i}.png').crop(SWORD_BOX) for i in (6, 7)]), 'monster/exec_sword.png')
     w, h = crop[2] - crop[0], crop[3] - crop[1]
     feet = FEET_Y - crop[1]
-    print('frame', w, h, 'feet row from top', feet, 'center above feet (native)', feet - h / 2,
-          'sword frame', SWORD_BOX[2] - SWORD_BOX[0])
+    print('frame', w, h, 'feet row from top', feet, 'center above feet (native)', feet - h / 2)
 
 
 if __name__ == '__main__':

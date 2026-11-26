@@ -784,64 +784,16 @@ WITCH_COLLISION_GROUPS = ('player:monster', 'sword:monster', 'reflected:mage', '
 EXEC_FRAME_W = 298
 EXEC_SCALE = 1.5
 EXEC_CENTER_Y = 151
-EXEC_FPS = {'idle': 6, 'walk': 12, 'windup': 8, 'low': 8, 'high': 8, 'throw': 8, 'recover': 5, 'groggy': 3}
+EXEC_FPS = {'idle': 6, 'walk': 12, 'windup': 8, 'low': 8, 'high': 8, 'recover': 5, 'groggy': 3}
 EXEC_DEATH_FPS = 8
 EXEC_STATE_SPRITE = {'wait': 'idle', 'intro': 'idle', 'walk': 'walk', 'duel': 'windup', 'combo_windup': 'windup', 'recover': 'recover', 'groggy': 'groggy',
-                     'throw_windup': 'windup', 'throw_after': 'throw', 'pillar_windup': 'windup', 'pillar_after': 'recover'}
+                     'pillar_windup': 'windup', 'pillar_after': 'recover'}
 EXEC_COMBO = ('low', 'high', 'low')
-EXEC_PATTERN = ('combo', 'throw', 'combo', 'pillar')
-EXEC_SWORD_FRAME_W = 95
-# 던진 대검은 손에 든 것보다 작게 그려 작은 탄 판정과 크게 어긋나지 않게 한다.
-EXEC_SWORD_SCALE = 1
-DARKNESS_W = 2560
-DARKNESS_H = 1440
-
-
-class Darkness:
-    """플레이어 주변만 보이게 화면을 어둡게 한다. 경고는 위 레이어라 어두워도 보인다."""
-
-    def __init__(self, player):
-        self.player = player
-        self.image = get_image('assets/ui/darkness.png')
-
-    def update(self, dt):
-        pass
-
-    def draw(self, camera):
-        self.image.draw(self.player.x - camera.x, self.player.y + config.PLAYER_H / 2 - camera.y, DARKNESS_W, DARKNESS_H)
-
-
-class EclipseClone:
-    """플레이어 쪽 화면 끝에서 집행자와 마주 보고 동작을 그대로 따라 하는 분신. 맞지 않는다."""
-
-    def __init__(self, boss):
-        self.boss = boss
-        self.facing = 1
-        self.x = 0
-        self.follow()
-
-    def follow(self):
-        """플레이어가 집행자를 넘어가면 반대쪽 화면 끝으로 옮겨 다시 사이에 둔다."""
-        self.facing = -self.boss.facing
-        base_x = self.boss.player.camera.base_x
-        self.x = base_x + config.EXEC_CLONE_X if self.facing > 0 else base_x + config.SCREEN_W - config.EXEC_CLONE_X
-
-    def front_span(self, reach):
-        return front_span(self.x, self.facing, self.boss.W / 2, reach)
-
-    def update(self, dt):
-        pass
-
-    def draw(self, camera):
-        boss = self.boss
-        name = boss.sprite_name()
-        sprite = boss.sprites[name]
-        frame = int(boss.time * EXEC_FPS[name]) % sprite.count
-        sprite.draw(frame, self.x - camera.x, boss.y + EXEC_CENTER_Y - camera.y, config.EXEC_CLONE_OPACITY, flip=self.facing > 0)
+EXEC_PATTERN = ('combo', 'pillar')
 
 
 class Executor(Boss):
-    TELEGRAPH_STATES = ('combo_windup', 'throw_windup', 'pillar_windup')
+    TELEGRAPH_STATES = ('combo_windup', 'pillar_windup')
     NAME = '심연의 집행자'
     MAX_HP = config.EXEC_HP
     W = config.EXEC_W
@@ -851,25 +803,9 @@ class Executor(Boss):
         super().__init__(x, y, player, wall)
         self.pattern = 0
         self.combo_index = 0
-        self.clone = None
         self.duel_done = False
         self.sprites = {name: Strip(f'assets/monster/exec_{name}.png', EXEC_FRAME_W, EXEC_SCALE) for name in EXEC_FPS}
         self.flash_sprites = {name: Strip(f'assets/monster/exec_{name}_flash.png', EXEC_FRAME_W, EXEC_SCALE) for name in EXEC_FPS}
-        game_world.add_collision_pair('reflected:mage', None, self)
-
-    def muzzle_y(self):
-        return self.y + config.EXEC_MUZZLE_Y
-
-    def on_damaged(self):
-        if not self.clone and self.hp <= self.MAX_HP * config.EXEC_ECLIPSE_HP_RATIO:
-            self.start_eclipse()
-
-    def start_eclipse(self):
-        self.clone = EclipseClone(self)
-        for layer, obj in ((game_world.LAYER_EFFECT, self.clone), (game_world.LAYER_EFFECT, Darkness(self.player)),
-                           (game_world.LAYER_WARNING, Effect('eclipse', self.player.camera.base_x + config.SCREEN_W / 2, config.SCREEN_H * 0.62, loop=True))):
-            self.attacks.append(obj)
-            game_world.add_object(obj, layer)
 
     def damage_rate(self):
         return 1 if self.state in ('recover', 'groggy') else config.EXEC_ARMOR_DAMAGE_RATE
@@ -912,8 +848,6 @@ class Executor(Boss):
         if attack == 'combo':
             self.combo_index = 0
             self.begin_strike()
-        elif attack == 'throw':
-            self.enter('throw_windup', config.EXEC_THROW_WINDUP)
         else:
             self.enter('pillar_windup', config.EXEC_PILLAR_WINDUP)
 
@@ -928,18 +862,13 @@ class Executor(Boss):
         bottom, top = self.strike_range(EXEC_COMBO[self.combo_index])
         left, right = self.front_span(config.EXEC_STRIKE_REACH)
         self.add_hazard(StrikeWarning(left, bottom, right, top, config.EXEC_STRIKE_WINDUP))
-        if self.clone:
-            self.clone.follow()
-            left, right = self.clone.front_span(config.EXEC_STRIKE_REACH)
-            self.add_hazard(StrikeWarning(left, bottom, right, top, config.EXEC_STRIKE_WINDUP))
         self.enter('combo_windup', config.EXEC_STRIKE_WINDUP)
 
     def strike(self):
         kind = EXEC_COMBO[self.combo_index]
         bottom, top = self.strike_range(kind)
-        for body in (self, self.clone) if self.clone else (self,):
-            left, right = body.front_span(config.EXEC_STRIKE_REACH)
-            self.add_attack(AttackBox(left, bottom, right, top))
+        left, right = self.front_span(config.EXEC_STRIKE_REACH)
+        self.add_attack(AttackBox(left, bottom, right, top))
         effect = Effect('sword-slash-fire', self.x + self.facing * self.W / 2, (bottom + top) / 2, speed=config.EXEC_STRIKE_FX_SPEED,
                         scale=config.EXEC_STRIKE_FX_SCALE, flip=self.facing < 0)
         game_world.add_object(effect, game_world.LAYER_EFFECT)
@@ -954,9 +883,6 @@ class Executor(Boss):
                 self.begin_strike()
             else:
                 self.enter('recover', config.EXEC_RECOVER_TIME)
-        elif self.state == 'throw_windup':
-            self.throw_sword()
-            self.enter('throw_after', config.EXEC_THROW_AFTER)
         elif self.state == 'pillar_windup':
             self.raise_pillars()
             self.enter('pillar_after', config.EXEC_PILLAR_AFTER)
@@ -975,22 +901,6 @@ class Executor(Boss):
             x = max(low, min(self.player.x + offset, high))
             self.add_hazard(GroundHazard(self, x, config.EXEC_PILLAR_W, config.EXEC_PILLAR_H, config.EXEC_PILLAR_WARNING, config.EXEC_PILLAR_HIT_TIME))
             game_world.add_object(Effect('flame-pillar', x, self.y), game_world.LAYER_EFFECT)
-
-    def throw_sword(self):
-        x, y = self.x + self.facing * self.W / 2, self.muzzle_y()
-        sword = Bullet(x, y, self.player.x, self.player.y + config.PLAYER_H / 2, self, 'assets/monster/exec_sword.png', config.EXEC_SWORD_SPEED, EXEC_SWORD_FRAME_W,
-                       EXEC_SWORD_SCALE)
-        self.attacks.append(sword)
-        game_world.add_object(sword, game_world.LAYER_EFFECT)
-        game_world.add_collision_pair('player:bullet', None, sword)
-        game_world.add_collision_pair('sword:bullet', None, sword)
-
-    def handle_collision(self, group, other):
-        if group == 'reflected:mage':
-            self.player.camera.shake(config.BOSS_BLOCK_SHAKE_TIME, config.BOSS_BLOCK_SHAKE_AMP)
-            self.enter('groggy', config.EXEC_GROGGY_TIME)
-        else:
-            super().handle_collision(group, other)
 
     def sprite_name(self):
         if self.state == 'combo_swing':

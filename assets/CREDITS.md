@@ -20,7 +20,7 @@
 | `fx/burning`, `fx/slowed`, `fx/zap-hit` | pixelfx, `status/burning`, `status/slowed`, `lightning/zap-hit`을 같은 방법으로 렌더링 | MIT, Patch, Hugo Duprez |
 | `fx/ground-slam` | pixelfx, `impacts/ground-slam`을 같은 방법에 `--fps 15`를 더해 렌더링 | MIT, Patch, Hugo Duprez |
 | `fx/meteor`, `fx/lightning-strike`, `fx/freeze` | pixelfx, `fire/meteor`, `lightning/lightning-strike`, `ice/freeze`를 같은 방법에 `--fps 15`를 더해 렌더링 | MIT, Patch, Hugo Duprez |
-| `fx/flame-pillar`, `fx/eclipse` | pixelfx, `fire/flame-pillar`, `shadow/eclipse`를 같은 방법에 `--fps 15`를 더해 렌더링 | MIT, Patch, Hugo Duprez |
+| `fx/flame-pillar` | pixelfx, `fire/flame-pillar`를 같은 방법에 `--fps 15`를 더해 렌더링 | MIT, Patch, Hugo Duprez |
 | `fx/blink-out`, `fx/blink-in`, `fx/black-hole` | pixelfx, `arcane/blink-out`, `arcane/blink-in`, `shadow/black-hole`을 같은 방법에 `--fps 15`를 더해 렌더링 | MIT, Patch, Hugo Duprez |
 | `fx/hammer-smash`, `fx/charge-up`, `fx/implosion`, `fx/plasma-explosion` | pixelfx, `melee/hammer-smash`, `lightning/charge-up`, `explosions/implosion`, `explosions/plasma-explosion`을 같은 방법으로 렌더링 | MIT, Patch, Hugo Duprez |
 | `monster/boss_*` (봉인의 수문장, `boss_wave` 제외) | [PixelLab](https://pixellab.ai) `create_image_pro_flash`로 사용자의 디자인을 참고해 그리고 `edit_image_pro_flash`로 망치를 내려 든 자세로 고친 뒤 `animate_image_pixminimax`로 움직이고(처형 연출의 방패가 갈라진 자세도 `edit_image_pro_flash`로 그림) `tools/make_boss1_art.py`로 정리함. 원본은 `tools/monster_src/boss1/` | PixelLab 이용 약관에 따라 생성자 소유 |

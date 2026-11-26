@@ -69,7 +69,7 @@
 | UI 아이콘 | 16×16 (하트), 14×14 (동전 프레임), 10×10 (자물쇠) | 2배 |
 
 - 지면, 발판, 장애물, 관문, 제단은 캐릭터와 같은 레이어에 있으므로 2-1과 같은 밀도다.
-- 1×1 채움 텍스처(`ui/black`, `ui/white`, `ui/warning`, `monster/shock`)와 `ui/darkness`, 글꼴(Galmuri11)은 그리드 규칙에서 뺀다.
+- 1×1 채움 텍스처(`ui/black`, `ui/white`, `ui/warning`, `monster/shock`)와 글꼴(Galmuri11)은 그리드 규칙에서 뺀다.
 
 ### 2-3. 이펙트
 
@@ -319,7 +319,7 @@ EXCLUDE: text, signature, motion blur, smoke trails, slash arcs, sparks, fire, g
 | UI-heart | `ui/heart_{full,empty}.png` | 16×16, 4색 | 같은 크기, P1·N 팔레트 | 리맵 |
 | UI-coin | `ui/coin.png` | 14×14 ×4, 3색 | 같은 크기, P3·N 팔레트 | 리맵 |
 | UI-lock | `ui/lock.png` | 10×10 | 같은 크기 | 리맵 |
-| UI-fill | `ui/{black,white,warning}.png`, `monster/shock.png`, `ui/darkness.png` | 채움 텍스처 | — | 유지 |
+| UI-fill | `ui/{black,white,warning}.png`, `monster/shock.png` | 채움 텍스처 | — | 유지 |
 | UI-font | `fonts/Galmuri11.ttf` | OFL | — | 유지 |
 | FX-all | `fx/*.png` 34종 (+ JSON) | pixelfx MIT, 2~5배 | 2배 밀도, P 팔레트 | 리맵 (후순위) |
 
