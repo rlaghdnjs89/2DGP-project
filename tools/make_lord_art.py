@@ -17,6 +17,8 @@ OUT = os.path.join(TOOLS, '..', 'assets', 'monster')
 # (저장 이름, 시트, 쓸 프레임). 휘두르는 프레임의 붉은 칼자국(스미어)은 남긴다.
 STRIPS = (
     ('idle', 'idle', (0, 1, 2, 3, 4, 5, 6, 7)),
+    # 함께 달리는 동안 플레이어를 보며 뒤로 물러나는 걸음. 발밑의 흰 먼지는 떨어진 작은 덩어리라 지운다.
+    ('back', 'back', (0, 1, 2, 3, 4, 5, 6, 7)),
     ('low_windup', 'low', (1, 2, 3, 4)),
     ('low_strike', 'low', (5,)),
     ('low_recover', 'low', (6, 7, 8)),
@@ -92,6 +94,13 @@ def clean(frame, sparks):
                 px[x, y] = (r, g, b, 255)
     if sparks:
         drop_small_blobs(frame, 12)
+    return frame
+
+
+def clean_dust(frame):
+    # 몸은 한 덩어리(2000px 넘게)이고 먼지는 30px이 안 된다.
+    clean(frame, False)
+    drop_small_blobs(frame, 100)
     return frame
 
 
@@ -177,7 +186,10 @@ def main():
     sheets = {}
     for name, sheet, indices in STRIPS:
         frames = sheets.setdefault(sheet, frames_of(sheet))
-        save_strip(f'lord_{name}', [clean(frames[i].copy(), name == 'hit') for i in indices])
+        if name == 'back':
+            save_strip(f'lord_{name}', [clean_dust(frames[i].copy()) for i in indices])
+        else:
+            save_strip(f'lord_{name}', [clean(frames[i].copy(), name == 'hit') for i in indices])
 
     hold = frames_of('charge')
     save_strip('lord_aura', [make_aura(clean(hold[i].copy(), False), i) for i in (4, 5, 6, 7, 8)])

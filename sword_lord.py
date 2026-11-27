@@ -15,9 +15,10 @@ from ui import BOSS_BAR_BG, BOSS_INTRO_COLOR, BOSS_INTRO_SIZE, BOSS_NAME_SIZE, B
 LORD_FRAME_W = 128
 LORD_BODY_X = 2
 LORD_FOOT_PAD = 2
-LORD_SHEETS = ('idle', 'low_windup', 'low_strike', 'low_recover', 'high_windup', 'high_strike', 'high_recover', 'charge', 'charge_hold',
+LORD_SHEETS = ('idle', 'back', 'low_windup', 'low_strike', 'low_recover', 'high_windup', 'high_strike', 'high_recover', 'charge', 'charge_hold',
                'special', 'special_hold', 'special_recover', 'hit', 'death', 'rage', 'aura')
 LORD_IDLE_FPS = 8
+LORD_BACK_FPS = 12
 LORD_HOLD_FPS = 12
 LORD_CHARGE_IN_TIME = 0.4
 # 기를 모으는 동안 몸이 떨리는 폭(px)
@@ -276,6 +277,9 @@ class SwordLord:
             return 'death', min(int(self.time * config.LORD_DEATH_FPS), self.sprites['death'].count - 1)
         if state == 'intro':
             return self.timed('rage', config.LORD_ROAR_TIME)
+        # 화면이 흐르는 동안은 플레이어를 보며 뒤로 물러나는 걸음을, 플레이어가 멈춘 등장 연출에서는 서 있는 그림을 쓴다.
+        if self.player.speed() > 0:
+            return 'back', int(self.idle_time * LORD_BACK_FPS) % self.sprites['back'].count
         return 'idle', int(self.idle_time * LORD_IDLE_FPS) % self.sprites['idle'].count
 
     def draw(self, camera):
