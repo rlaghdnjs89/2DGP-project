@@ -65,6 +65,7 @@ BANNER_SIZES = (60, 48, 36, 24)
 AMBUSH_HELP = '우클릭 막기   W 점프   A D 이동'
 AMBUSH_LINE_TIME = 2.4
 AMBUSH_LINE_SHADOW = (15, 12, 24)
+LORD_HINT = '참격은 점프와 슬라이딩으로 피하고, 필살 참격은 SPACE로 맞받아쳐라'
 
 fonts = {}
 
@@ -354,6 +355,7 @@ class HUD:
         boss = self.player.boss
         midboss = self.player.midboss
         ambush = self.player.ambush
+        lord = self.player.lord
         if boss:
             self.draw_boss(boss, boss.hp / boss.MAX_HP, 'A, D로 움직여 베어라')
         elif midboss:
@@ -362,6 +364,8 @@ class HUD:
                 self.draw_counter(midboss)
         elif ambush:
             self.draw_ambush(ambush)
+        elif lord and lord.state != 'wait':
+            self.draw_boss(lord, 1 - lord.hits / config.LORD_HP, LORD_HINT)
         elif not self.player.window:
             self.draw_progress()
 

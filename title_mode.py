@@ -26,12 +26,13 @@ DEV_COL_TOP = 532
 DEV_BUTTON_W = 230
 DEV_BUTTON_H = 44
 DEV_ROW_TOP = 492
-DEV_ROW_STEP = 54
+DEV_ROW_STEP = 48
 DEV_RESET_W = 300
 DEV_COLUMNS = (
     (0, (
         ('스테이지 1', 'run'),
         ('검사 매복', 'ambush'),
+        ('검귀', 'lord'),
         ('번개 질주', 'after_ambush'),
         ('고성 성문', 'gate'),
         ('수문장 처형', 'boss_end'),

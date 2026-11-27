@@ -463,6 +463,22 @@ class Guard:
             player.change_state(player.run_state if player.on_ground else player.jump_state)
 
 
+class Gather:
+    """검귀의 필살 참격을 맞받아치는 동안 그 자리에 떠서 힘을 모으고, 다 모으면 참격을 날린다(sword_lord.Clash)."""
+
+    def __init__(self, player):
+        self.player = player
+        self.ANIMATION = 'charge'
+
+    def enter(self):
+        self.ANIMATION = 'charge'
+        self.player.vy = 0
+        self.player.hang_timer = 0
+
+    def update(self, dt):
+        pass
+
+
 class Finish:
     """검사를 처치한 마무리 베기. 목을 치거나 허리를 베는 동작을 한 번 재생하고 베어 낸 자세에 머물다 돌아간다."""
 
@@ -562,9 +578,12 @@ class Player:
         record.data['best_stage'] = max(record.data['best_stage'], self.stage + 1)
         self.boss = None
         self.midboss = None
-        # 마녀가 나타나 마법을 거는 동안 True다. 제자리에 서서 입력을 받지 않는다.
+        # 마녀가 나타나 마법을 거는 동안과 검귀가 뛰어들어 분노하는 동안 True다. 제자리에 서서 입력을 받지 않는다.
         self.midboss_intro = False
         self.ambush = None
+        # 매복 뒤 함께 달리며 싸우는 검귀(sword_lord.SwordLord)와, 그 필살 참격을 맞받아치는 동안의 sword_lord.Clash
+        self.lord = None
+        self.clash = None
         self.altar = None
         # 스테이지 1 보스 앞의 성문, 복도, 보스방 구간(castle_route.CastleRoute). 그 구간이 화면에 있을 때만 있다.
         self.route = None
@@ -614,6 +633,7 @@ class Player:
         self.cut_state = Cut(self)
         self.hit_state = Hit(self)
         self.guard_state = Guard(self)
+        self.gather_state = Gather(self)
         self.finish_state = Finish(self)
         self.execute_state = Execute(self)
         self.wakeup_state = WakeUp(self)
@@ -978,6 +998,22 @@ class Player:
         self.ambush = None
         self.facing = 1
 
+    def start_gather(self, clash):
+        self.clash = clash
+        self.jump_buffer = 0
+        self.slide_buffer = 0
+        self.slash_buffer = 0
+        self.dash_buffer = 0
+        self.change_state(self.gather_state)
+
+    def release_gather(self):
+        self.gather_state.ANIMATION = 'cut'
+        self.animation_time = 0
+
+    def end_gather(self):
+        if self.state is self.gather_state:
+            self.change_state(self.run_state if self.on_ground else self.jump_state)
+
     def in_ambush_cutscene(self):
         return self.ambush is not None and self.ambush.state in ('approach', 'intro')
 
@@ -1103,6 +1139,13 @@ class Player:
             if event.type == SDL_KEYUP and event.key == SDLK_s:
                 self.s_held = False
             return
+        if self.clash:
+            # 맞받아치기 중에는 SPACE로 힘을 모으는 것만 받는다.
+            if event.type == SDL_KEYDOWN and event.key == SDLK_SPACE:
+                self.clash.press()
+            elif event.type == SDL_KEYUP and event.key == SDLK_s:
+                self.s_held = False
+            return
         if self.bullet_target:
             # 불릿 타임 중 마우스는 동시 클릭 판정에만 쓰고 다른 입력은 받지 않는다 (CT-2, Q3).
             if event.type == SDL_MOUSEBUTTONDOWN:
@@ -1175,8 +1218,8 @@ class Player:
         # 머리 위에 서 있으면 아래 stay_in_arena가 다시 True로 바꾼다.
         self.on_boss_head = False
 
-        # 돌진 중에는 상태가 위치를 직접 정하고, 절단 중에는 그 자리에 떠서 힘을 모은다.
-        if self.state in (self.dash_state, self.pierce_state, self.cut_state):
+        # 돌진 중에는 상태가 위치를 직접 정하고, 절단과 맞받아치기 중에는 그 자리에 떠서 힘을 모은다.
+        if self.state in (self.dash_state, self.pierce_state, self.cut_state, self.gather_state):
             return
 
         self.x += self.speed() * dt
@@ -1389,8 +1432,8 @@ class Player:
         return config.SCROLL_SPEED * config.STAGES[self.stage]['speed']
 
     def speed(self):
-        # 절단과 마무리 베기, 처형, 기상 연출 중에는 제자리에 선다.
-        if self.state in (self.cut_state, self.finish_state, self.execute_state, self.wakeup_state):
+        # 절단과 맞받아치기, 마무리 베기, 처형, 기상 연출 중에는 제자리에 선다.
+        if self.state in (self.cut_state, self.gather_state, self.finish_state, self.execute_state, self.wakeup_state):
             return 0
         if self.midboss_intro:
             return 0

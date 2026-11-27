@@ -8,6 +8,7 @@ from boss import Executor, Warden, Witch
 from castle_route import CastleRoute
 from midboss import BroomFlee, BroomWitch, PRESS_LINE_GAP, PRESS_LINE_OPACITY, SHOCK_IMAGE, draw_bolt
 from monster import Familiar, Goblin, Grunt, Mage, Swordsman, SwordsmanAmbush
+from sword_lord import SwordLord
 from obstacle import (Boulder, Ceiling, CeilingPlatform, EvolutionAltar, Ground, Pendulum, PlasmaShot, Platform, Portcullis, Rubble,
                       StageGate, Wall, make_barricade, make_beam, make_ceiling_high_obstacle, make_ceiling_low_obstacle,
                       make_high_obstacle, make_low_obstacle, make_spikes)
@@ -224,7 +225,7 @@ class RiftClimb:
 class ChunkManager:
     def __init__(self, player, dev_goal=None):
         """dev_goal이 None이 아니면 개발자 테스트다. 원석에서 시작해 강화를 고르고, 원석 다음에 나올 것을 고른다.
-        'run'이면 달리기 구간의 처음, 'ambush'면 스테이지 1 검사 매복, 'after_ambush'면 매복 뒤 번개 구간,
+        'run'이면 달리기 구간의 처음, 'ambush'면 스테이지 1 검사 매복, 'lord'면 매복 뒤의 검귀, 'after_ambush'면 검귀까지 끝낸 번개 구간,
         'midboss'면 중간 보스, 'midboss_end'면 버틸 시간이 거의 끝난 중간 보스, 'climb'이면 중간 보스 뒤의 발판 등반,
         'boss'면 보스 아레나, 'boss_end'면 원석과 성문, 복도 없이 보스방 입구에서 HP가 거의 없는 스테이지 1 보스를 만나고, 'gate'면 스테이지 1 매복을 끝낸 빗속의 성문(그 뒤 복도와 보스방에 보스가 나온다)이다."""
         self.player = player
@@ -239,6 +240,10 @@ class ChunkManager:
         self.altar_placed = False
         # 중간 매복과 중간 보스가 아직 안 나왔으면 'ahead', 평지를 잇는 중이면 'active', 지나갔으면 'done'이다.
         self.ambush = 'ahead'
+        # 진행 중인 매복(monster.SwordsmanAmbush). 매복이 끝나면 검귀가 나온다.
+        self.ambush_event = None
+        # 매복 뒤의 검귀. 매복과 같이 'ahead', 'active', 'done'이다.
+        self.lord = 'ahead'
         self.midboss = 'ahead'
         self.climb = None
         self.climb_done = False
@@ -272,9 +277,11 @@ class ChunkManager:
             self.altar_placed = False
             if dev_goal == 'ambush':
                 self.run_time = config.STAGE_RUN_TIME * config.AMBUSH_PROGRESS
-            elif dev_goal == 'after_ambush':
+            elif dev_goal in ('lord', 'after_ambush'):
                 self.run_time = config.STAGE_RUN_TIME * config.AMBUSH_PROGRESS
                 self.ambush = 'done'
+                if dev_goal == 'after_ambush':
+                    self.lord = 'done'
             elif dev_goal in ('midboss', 'midboss_end'):
                 self.run_time = config.STAGE_RUN_TIME * config.MIDBOSS_PROGRESS
             elif dev_goal == 'climb':
@@ -572,11 +579,14 @@ class ChunkManager:
 
     def spawn_run_chunk(self):
         if self.ambush == 'active':
-            if not self.player.ambush:
-                self.ambush = 'done'
-            else:
+            self.spawn_flat(config.SCREEN_W)
+            return
+        if self.lord == 'active':
+            # 검귀와 싸우는 동안은 평지만 잇는다.
+            if self.player.lord:
                 self.spawn_flat(config.SCREEN_W)
                 return
+            self.lord = 'done'
         if self.midboss == 'active':
             # 날아다니는 동안에는 평지만 잇고, 비행이 끝나면 바로 발판 등반 구간을 붙인다.
             if not self.player.midboss:
@@ -586,10 +596,15 @@ class ChunkManager:
             self.spawn_flat(config.SCREEN_W)
         elif self.midboss == 'done' and self.stage == config.MIDBOSS_STAGE and not self.climb_done:
             self.spawn_climb()
+        elif self.lord == 'ahead' and self.ambush == 'done' and self.stage == config.AMBUSH_STAGE:
+            # 개발자 테스트에서 매복 없이 검귀부터 시작할 때다. 카메라가 이 평지의 시작에 닿으면 나타난다.
+            self.start_lord(self.end_x)
+            self.spawn_flat(2 * config.SCREEN_W)
         elif self.ambush == 'ahead' and self.stage == config.AMBUSH_STAGE and self.progress() >= config.AMBUSH_PROGRESS:
             self.ambush = 'active'
             # 번개 섬광이 검사와 이펙트까지 덮도록 경고 층에 둔다.
-            game_world.add_object(SwordsmanAmbush(self.end_x, self.player), game_world.LAYER_WARNING)
+            self.ambush_event = SwordsmanAmbush(self.end_x, self.player)
+            game_world.add_object(self.ambush_event, game_world.LAYER_WARNING)
             # 매복은 카메라가 이 평지의 시작에 닿으면 시작한다. 전투 뒤 다시 달릴 평지까지 화면 두 개 길이로 깐다.
             self.spawn_flat(2 * config.SCREEN_W)
         elif self.midboss == 'ahead' and self.stage == config.MIDBOSS_STAGE and self.progress() >= config.MIDBOSS_PROGRESS:
@@ -617,11 +632,19 @@ class ChunkManager:
             pattern = self.pick_pattern()
             self.spawn_chunk(build_pattern(pattern, self.stage), pattern)
 
+    def start_lord(self, start_x):
+        self.lord = 'active'
+        game_world.add_object(SwordLord(start_x, self.player), game_world.LAYER_MONSTER)
+
     def update(self, camera, dt):
+        if self.ambush == 'active' and self.ambush_event.state == 'clear' and not self.player.ambush:
+            # 매복의 검사를 모두 처치하면 조금 더 달린 뒤 우두머리 검귀가 나타난다.
+            self.ambush = 'done'
+            self.start_lord(camera.base_x + config.LORD_RUN_IN)
         self.update_floor()
         # 아레나를 붙인 뒤 다음 스테이지의 관문을 지나기 전까지는 달린 시간을 세지 않는다.
         # 개발자 테스트에서 시작 원석에 멈춰 있는 동안과 중간 보스전, 발판 등반 동안도 세지 않는다.
-        if (not self.player.boss and not self.player.midboss and not self.player.midboss_intro and not self.player.ambush
+        if (not self.player.boss and not self.player.midboss and not self.player.midboss_intro and not self.player.ambush and not self.player.lord
                 and not self.player.altar and not self.climb and self.player.stage == self.stage
                 and self.player.state is not self.player.wakeup_state):
             if config.STAGES[self.stage]['manual_move']:

@@ -433,6 +433,21 @@ class Swordsman(Monster):
         return self.y
 
 
+class Footman(Swordsman):
+    """검귀가 필살기를 모으는 동안 앞에 나타나는 잡몹 검사. 매복 검사와 같이 휘두르지만 타이밍 게이지 없이 한 번 베면 쓰러진다."""
+    GOLD = config.LORD_FOOTMAN_GOLD
+    TIMING_GAUGE = False
+
+    def handle_collision(self, group, other):
+        Monster.handle_collision(self, group, other)
+
+    def on_dash_hit(self):
+        Monster.on_dash_hit(self)
+
+    def on_slash_out_of_reach(self):
+        Monster.on_slash_out_of_reach(self)
+
+
 class SwordsmanAmbush:
     """스테이지 1 중간 매복. 카메라가 멈추고 플레이어가 화면 가운데에 선 뒤, 양옆에서 검사 3명씩 걸어 나와 모두 처치할 때까지 싸운다."""
     NAME = '검사의 매복'

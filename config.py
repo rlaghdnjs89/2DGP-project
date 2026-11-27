@@ -932,6 +932,63 @@ LIGHTNING_THUNDER_SHAKE = (0.5, 3)
 # 같은 쪽에서 다가오는 검사들이 한 자리에 겹치지 않도록 유지하는 최소 간격(px).
 AMBUSH_ENEMY_SPACING = 90
 
+# 매복의 검사를 모두 처치하면 우두머리 검귀가 오른쪽에서 뛰어들어 분노한 뒤, 화면 오른쪽에 서서 함께 달리며 참격을 날린다.
+# 매복이 끝나고 이만큼(px) 더 달린 뒤 나타난다. 그동안 카메라가 플레이어를 화면 1/4 자리로 되돌린다.
+LORD_RUN_IN = 300
+# 검귀가 서는 화면 x(몸 중심)와, 화면 밖에서 뛰어올라 이 자리에 내려앉는 시간(초)과 높이(px)
+LORD_SCREEN_X = 1090
+LORD_ENTER_TIME = 0.6
+LORD_ENTER_HEIGHT = 160
+# 등장 연출. 내려앉아 노려보는 시간과 얼굴 클로즈업 뒤 포효하는 시간(초)
+LORD_GLARE_TIME = 0.5
+LORD_ROAR_TIME = 1.4
+LORD_FIRST_DELAY = 0.8
+# 피할 수 있는 참격. 칼을 드는 시간, 휘두른 자세로 멈추는 시간, 거두는 시간, 다음 참격까지 쉬는 시간 범위(초)
+LORD_WINDUP_TIME = 0.5
+LORD_STRIKE_TIME = 0.12
+LORD_RECOVER_TIME = 0.3
+LORD_SLASH_REST = (0.55, 0.9)
+# 필살기 사이에 휘두르는 참격 수 범위
+LORD_SLASH_COUNT = (3, 4)
+# 참격이 날아가는 속도(px/초). 플레이어가 달리는 속도(500)와 합쳐 약 0.8초 만에 닿는다.
+LORD_WAVE_SPEED = 380
+# 참격의 (폭, 바닥에서 아래 끝, 위 끝). 낮은 참격은 바닥을 스쳐 점프로, 높은 참격은 슬라이딩(높이 50) 위를 지나가 슬라이딩으로 피한다.
+# 높은 참격은 1단 점프(150)로 넘지 못한다.
+LORD_WAVE_LOW = (92, 0, 46)
+LORD_WAVE_HIGH = (48, 64, 196)
+# 검귀 몸 중심에서 참격이 나오는 곳까지의 거리(px)
+LORD_WAVE_START = 90
+# 필살기. 기를 모으는 시간과, 그동안 화면 오른쪽 밖에서 나타나는 잡몹 검사의 등장 시각(초)
+LORD_CHARGE_TIME = 5.0
+LORD_FOOTMAN_TIMES = (0.4, 1.5, 2.6)
+LORD_FOOTMAN_GOLD = 3
+# 필살 참격을 맞받아친 참격에 이만큼 맞으면 쓰러진다.
+LORD_HP = 3
+LORD_GOLD = 60
+LORD_HIT_TIME = 0.7
+LORD_DEATH_FPS = 8
+
+# 필살 참격 맞받아치기. 검귀가 필살 참격을 날리는 순간부터 시간이 CLASH_SCALE배로 느려지고, 아래 시간은 모두 실제 시간(초)이다.
+CLASH_SCALE = 0.1
+CLASH_LEAD_TIME = 0.7
+# 세 번 힘을 모은다. 번마다 커서가 게이지 아래 끝에서 위 끝까지 오르는 시간과 초록 칸 높이(게이지에 대한 비율)
+CLASH_SWEEP_TIMES = (1.0, 0.85, 0.7)
+CLASH_ZONES = (0.22, 0.18, 0.15)
+# 초록 칸이 놓이는 범위(게이지 아래 끝에서 잰 비율)
+CLASH_ZONE_RANGE = (0.35, 0.95)
+# 한 번 모은 뒤 다음 게이지가 오르기 시작할 때까지 쉬는 시간
+CLASH_BEAT_TIME = 0.4
+# 검귀의 필살 참격은 세 번을 끝까지 기다렸을 때 플레이어 몸 중심에서 이 거리(px)에 닿게 다가온다.
+CLASH_STOP_GAP = 150
+# 플레이어 참격이 나가는 속도와, 맞부딪혀 이긴 참격이 상대에게 날아가는 속도(px/실제 초)
+CLASH_PLAYER_WAVE_SPEED = 2400
+CLASH_WIN_SPEED = 1800
+CLASH_DIM_OPACITY = 0.45
+# 맞부딪친 뒤 느린 시간이 제 속도로 돌아오는 시간
+CLASH_RECOVER_TIME = 0.6
+CLASH_SHAKES = ((0.2, 4), (0.25, 7), (0.3, 11))
+CLASH_IMPACT_SHAKE = (0.6, 18)
+
 # 스테이지 1 원석 뒤의 성문, 복도, 보스방. 그림 좌표는 원본 픽셀(화면의 절반)이며 x는 그림 왼쪽 끝, y는 바닥에서 잰다.
 # 원석 구간이 끝난 뒤 성문 그림(한 화면 폭) 왼쪽 끝까지 달리는 거리(px). 카메라가 성문 그림에 맞춰 멈추면 A, D로 걷는다.
 CASTLE_GATE_RUN_UP = SCREEN_W
