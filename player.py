@@ -456,7 +456,7 @@ class Guard:
         # 짧게 눌러도 GUARD_TIME 동안은 막고, 누르고 있으면 뗄 때까지 막는다.
         if self.timer < config.GUARD_TIME or (player.guard_click_held if self.auto else self.kind in player.held_guard):
             return
-        if player.held_guard:
+        if player.held_guard and not player.ambush:
             # 다른 쪽 막기 키를 아직 누르고 있으면 그 막기로 바꿔 든다.
             player.use_guard(next(iter(player.held_guard)))
         else:
@@ -1118,7 +1118,7 @@ class Player:
             self.relic.collect()
         elif event.type == SDL_KEYDOWN and event.key == SDLK_f and self.route and self.route.can_interact():
             self.route.interact()
-        elif event.type == SDL_KEYDOWN and event.key in GUARD_KEYS:
+        elif event.type == SDL_KEYDOWN and event.key in GUARD_KEYS and not self.ambush:
             self.use_guard(GUARD_KEYS[event.key])
         elif event.type == SDL_KEYDOWN and event.key == SDLK_w:
             self.jump_buffer = config.INPUT_BUFFER
