@@ -6,7 +6,6 @@ import config
 import game_world
 from midboss import FACE_PANIC_SHAKE, FACE_PANIC_TEXT_SIZE, FACE_SHOCK_SHAKE, FACE_SHOCK_TEXT_SIZE, FACE_TEXT_COLOR, FaceCloseup
 from monster import Footman
-from player import Layer
 from sprite import Effect, Strip
 from ui import BOSS_BAR_BG, BOSS_INTRO_COLOR, BOSS_INTRO_SIZE, BOSS_NAME_SIZE, BUTTON_BORDER, GAUGE_READY_COLOR, GOLD_COLOR, TEXT_COLOR, \
     draw_overlay, draw_text
@@ -348,15 +347,8 @@ class Clash:
         self.player_wave_h = 0
         self.popup = None
         self.banner = None
-        # 게이지와 글은 참격이 부딪힐 때의 이펙트에 가리지 않게 HUD 층에 따로 그린다.
-        self.ui = Layer(self.draw_ui)
-        game_world.add_object(self.ui, game_world.LAYER_UI)
         player.start_gather(self)
         player.camera.shake(*CLASH_START_SHAKE)
-
-    def add_effect(self, effect):
-        # 어두워진 화면 위에 보이도록 이 객체 뒤(같은 층)에 둔다.
-        game_world.add_object(effect, game_world.LAYER_WARNING)
 
     def update(self, dt):
         # 느려진 시간과 관계없이 tick이 실제 시간으로 움직인다.
@@ -371,7 +363,6 @@ class Clash:
             if t >= 1:
                 self.player.clash = None
                 game_world.remove_object(self)
-                game_world.remove_object(self.ui)
                 return 1
             return config.CLASH_SCALE + (1 - config.CLASH_SCALE) * t * t
         if self.phase == 'lead':
@@ -445,14 +436,8 @@ class Clash:
     def impact(self):
         self.phase = 'follow'
         self.clock = 0
-        camera = self.player.camera
-        x = (self.player_x + self.lord_x) / 2
-        y = config.GROUND_TOP + SPECIAL_WAVE_H
-        camera.shake(*config.CLASH_IMPACT_SHAKE)
-        self.add_effect(Effect('plasma-explosion', x, y, speed=1 / config.CLASH_SCALE, scale=config.CUT_FX_SCALE))
+        self.player.camera.shake(*config.CLASH_IMPACT_SHAKE)
         if self.outcome == 'counter':
-            self.add_effect(Effect('impact-frame', camera.base_x + config.SCREEN_W / 2, config.SCREEN_H / 2,
-                                   speed=config.IMPACT_FRAME_SPEED / config.CLASH_SCALE, scale=config.IMPACT_FRAME_SCALE))
             self.lord_x = None
             self.banner = ('참격 상쇄!', GOLD_COLOR)
         elif self.outcome == 'block':
@@ -504,8 +489,6 @@ class Clash:
             # 플레이어 참격은 발 높이에서 솟는다.
             y = self.player.y + self.player_wave_h / 2
             self.player_strip.draw(frame % self.player_strip.count, self.player_x - camera.x, y - camera.y)
-
-    def draw_ui(self, camera):
         if self.phase in ('lead', 'round', 'beat'):
             self.draw_gauge(camera)
             x = config.SCREEN_W / 2
