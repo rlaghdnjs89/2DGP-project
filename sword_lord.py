@@ -123,7 +123,6 @@ class SwordLord:
         self.jump_y = 0
         self.hits = 0
         self.attack = 'low'
-        self.hops = 0
         self.slashes = 0
         self.footmen = []
         self.sprites = {name: Strip(f'assets/monster/lord_{name}.png', LORD_FRAME_W) for name in LORD_SHEETS}
@@ -174,10 +173,10 @@ class SwordLord:
         elif self.state == 'intro':
             if self.time >= config.LORD_ROAR_TIME:
                 player.midboss_intro = False
-                self.start_slashes(config.LORD_FIRST_HOPS)
+                self.start_slashes()
         elif self.state == 'ready':
-            # 뒤로 뛰기는 땅을 디딘 선 자세에서 끝나므로 정한 횟수를 다 뛴 뒤에 공격한다.
-            if self.time >= self.hops * HOP_TIME:
+            # 공격 사이에 한 번 뒤로 뛰고, 땅을 디딘 선 자세에서 다음 공격을 시작한다.
+            if self.time >= HOP_TIME:
                 if self.slashes > 0:
                     self.attack = random.choice(('low', 'high'))
                     self.enter('windup')
@@ -193,7 +192,6 @@ class SwordLord:
         elif self.state == 'recover':
             if self.time >= config.LORD_RECOVER_TIME:
                 self.slashes -= 1
-                self.hops = random.randint(*config.LORD_SLASH_HOPS)
                 self.enter('ready')
         elif self.state == 'charge':
             for spawn_time in config.LORD_FOOTMAN_TIMES:
@@ -205,17 +203,16 @@ class SwordLord:
                 self.unleash()
         elif self.state == 'rise':
             if self.time >= LORD_RISE_TIME:
-                self.start_slashes(config.LORD_AFTER_CLASH_HOPS)
+                self.start_slashes()
         elif self.state == 'hit':
             if self.time >= config.LORD_HIT_TIME:
-                self.start_slashes(config.LORD_AFTER_CLASH_HOPS)
+                self.start_slashes()
         elif self.state == 'death':
             if self.x < camera.x - LORD_FRAME_W * config.SPRITE_SCALE:
                 game_world.remove_object(self)
 
-    def start_slashes(self, hops):
+    def start_slashes(self):
         self.slashes = random.randint(*config.LORD_SLASH_COUNT)
-        self.hops = hops
         self.enter('ready')
 
     def hop(self):
