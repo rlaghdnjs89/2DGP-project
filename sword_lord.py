@@ -348,12 +348,11 @@ class Clash:
         self.player_wave_h = 0
         self.popup = None
         self.banner = None
-        # 게이지와 글은 힘을 모으는 이펙트에 가리지 않게 HUD 층에 따로 그린다.
+        # 게이지와 글은 참격이 부딪힐 때의 이펙트에 가리지 않게 HUD 층에 따로 그린다.
         self.ui = Layer(self.draw_ui)
         game_world.add_object(self.ui, game_world.LAYER_UI)
         player.start_gather(self)
         player.camera.shake(*CLASH_START_SHAKE)
-        self.add_effect(Effect('charge-up', 0, 0, player, speed=1 / config.CLASH_SCALE, scale=config.CUT_FX_SCALE))
 
     def add_effect(self, effect):
         # 어두워진 화면 위에 보이도록 이 객체 뒤(같은 층)에 둔다.
@@ -421,8 +420,6 @@ class Clash:
         self.clock = 0
         if ok:
             self.player.camera.shake(*config.CLASH_SHAKES[self.round])
-            self.add_effect(Effect('charge-up', 0, 0, self.player, speed=1 / config.CLASH_SCALE,
-                                   scale=config.CUT_FX_SCALE + self.round))
             self.popup = (f'{self.round + 1}단!', GOLD_COLOR)
         else:
             self.popup = ('MISS', MISS_COLOR)
