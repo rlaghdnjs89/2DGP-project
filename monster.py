@@ -324,7 +324,9 @@ class Swordsman(Monster):
         # 뒤로 지나간 플레이어나 머리 위로 뛰어넘은 플레이어에게는 닿지 않는다.
         if not -config.SWORDSMAN_W / 2 <= gap <= config.SWORDSMAN_REACH or player.y >= self.y + config.SWORDSMAN_H:
             return
-        if player.state is player.guard_state and player.guard_state.kind == self.attack:
+        guard = player.guard_state
+        if player.state is guard and (guard.auto or guard.kind == self.attack):
+            guard.kind = self.attack
             self.blocked()
         else:
             player.take_damage()

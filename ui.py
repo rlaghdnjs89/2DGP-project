@@ -62,7 +62,7 @@ BANNER_HOLD_TIME = 1.0
 BANNER_SHRINK_TIME = 0.5
 # 픽셀 폰트가 깨지지 않는 크기만 거쳐 줄어든다.
 BANNER_SIZES = (60, 48, 36, 24)
-AMBUSH_HELP = 'W/R 위 막기   S/F 가운데 막기   A D 이동'
+AMBUSH_HELP = '우클릭 막기   W 점프   A D 이동'
 AMBUSH_LINE_TIME = 2.4
 AMBUSH_LINE_SHADOW = (15, 12, 24)
 
