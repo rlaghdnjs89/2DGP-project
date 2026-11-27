@@ -49,6 +49,8 @@ WAVES = (
     ('lord_wave_high', 30, 68, 10, ('3a0610', '7a1028', 'e8263d', 'e8263d', 'ff8a8a', 'ffe8e8'), False),
     ('lord_wave_special', 64, 128, 18, ('12030a', '4a0614', '9a0c2a', 'e8263d', 'ff4a5a', 'ff9a9a', 'ffe8e8'), False),
     ('player_wave', 72, 144, 20, ('4a2a08', '9a6410', 'e0a020', 'ffc93c', 'ffe27a', 'fff6c8', 'ffffff'), True),
+    # 두 번 맞춰 필살 참격과 맞부딪혀 함께 사라지는 참격
+    ('player_wave_mid', 56, 112, 15, ('4a2a08', '9a6410', 'e0a020', 'ffc93c', 'ffe27a', 'ffffff'), True),
     # 맞부딪혀 지면 쓰러질 만큼 작은 플레이어 참격
     ('player_wave_weak', 40, 80, 10, ('4a2a08', '9a6410', 'e0a020', 'ffe27a', 'ffffff'), True),
 )

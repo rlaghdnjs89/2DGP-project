@@ -49,10 +49,8 @@ WAVE_FPS = 14
 WAVE_FRAME_W = {'low': 52, 'high': 30}
 SPECIAL_WAVE_W = 64
 SPECIAL_WAVE_H = 128
-PLAYER_WAVE_W = 72
-PLAYER_WAVE_H = 144
-PLAYER_WAVE_WEAK_W = 40
-PLAYER_WAVE_WEAK_H = 80
+# 맞받아치기 결과마다 플레이어가 날리는 참격의 (그림, 폭, 높이). 그림 px다.
+PLAYER_WAVES = {'counter': ('player_wave', 72, 144), 'block': ('player_wave_mid', 56, 112), 'lost': ('player_wave_weak', 40, 80)}
 
 # 맞받아치기 게이지. 플레이어 몸 오른쪽에 세로로 선다.
 GAUGE_X = 70
@@ -299,8 +297,9 @@ class SwordLord:
 
 class Clash:
     """검귀의 필살 참격 맞받아치기. 날아오는 순간부터 시간이 느려지고 플레이어는 그 자리에서 힘을 모은다.
-    옆의 게이지 커서가 초록 칸에 있을 때 SPACE를 세 번 맞추면 더 큰 참격이 나가 필살 참격을 상쇄하고 검귀를 벤다.
-    하나라도 놓치면 작은 참격이 밀려 플레이어가 맞는다. 시간은 모두 실제 시간으로 잰다."""
+    옆의 게이지 커서가 초록 칸에 있을 때 SPACE를 세 번 누를 기회가 있다. 세 번 다 맞추면 더 큰 참격이 나가 필살 참격을 상쇄하고
+    검귀를 베고('counter'), CLASH_BLOCK_HITS번 맞추면 두 참격이 맞부딪혀 함께 사라지며('block'), 그보다 적으면 작은 참격이 밀려
+    플레이어가 맞는다('lost'). 시간은 모두 실제 시간으로 잰다."""
 
     def __init__(self, lord, player):
         self.lord = lord
@@ -312,7 +311,7 @@ class Clash:
         self.results = []
         self.zone = 0
         self.cursor = 0
-        self.won = False
+        self.outcome = None
         # 두 참격의 가운데 x. 사라졌거나 아직 나가지 않았으면 None이다.
         self.lord_x = lord.x - config.LORD_WAVE_START
         self.player_x = None
@@ -321,6 +320,7 @@ class Clash:
         self.lord_strip = Strip('assets/monster/lord_wave_special.png', SPECIAL_WAVE_W)
         self.player_strip = None
         self.player_wave_w = 0
+        self.player_wave_h = 0
         self.popup = None
         self.banner = None
         # 게이지와 글은 힘을 모으는 이펙트에 가리지 않게 HUD 층에 따로 그린다.
@@ -405,14 +405,18 @@ class Clash:
     def release(self):
         self.phase = 'release'
         self.clock = 0
-        self.won = all(self.results)
-        self.player_x = self.player.x + config.PLAYER_W / 2
-        if self.won:
-            self.player_strip = Strip('assets/monster/player_wave.png', PLAYER_WAVE_W)
-            self.player_wave_w = PLAYER_WAVE_W * config.SPRITE_SCALE
+        hits = sum(self.results)
+        if hits == len(self.results):
+            self.outcome = 'counter'
+        elif hits >= config.CLASH_BLOCK_HITS:
+            self.outcome = 'block'
         else:
-            self.player_strip = Strip('assets/monster/player_wave_weak.png', PLAYER_WAVE_WEAK_W)
-            self.player_wave_w = PLAYER_WAVE_WEAK_W * config.SPRITE_SCALE
+            self.outcome = 'lost'
+        self.player_x = self.player.x + config.PLAYER_W / 2
+        name, w, h = PLAYER_WAVES[self.outcome]
+        self.player_strip = Strip(f'assets/monster/{name}.png', w)
+        self.player_wave_w = w * config.SPRITE_SCALE
+        self.player_wave_h = h * config.SPRITE_SCALE
         self.player.release_gather()
         self.player.camera.shake(*CLASH_RELEASE_SHAKE)
 
@@ -424,17 +428,24 @@ class Clash:
         y = config.GROUND_TOP + SPECIAL_WAVE_H
         camera.shake(*config.CLASH_IMPACT_SHAKE)
         self.add_effect(Effect('plasma-explosion', x, y, speed=1 / config.CLASH_SCALE, scale=config.CUT_FX_SCALE))
-        if self.won:
+        if self.outcome == 'counter':
             self.add_effect(Effect('impact-frame', camera.base_x + config.SCREEN_W / 2, config.SCREEN_H / 2,
                                    speed=config.IMPACT_FRAME_SPEED / config.CLASH_SCALE, scale=config.IMPACT_FRAME_SCALE))
             self.lord_x = None
             self.banner = ('참격 상쇄!', GOLD_COLOR)
+        elif self.outcome == 'block':
+            # 두 참격이 맞부딪혀 함께 사라진다. 검귀는 칼을 거두고 다시 참격부터 시작한다.
+            self.lord_x = None
+            self.player_x = None
+            self.banner = ('막아 냈다!', TEXT_COLOR)
+            self.lord.on_clash_lost()
+            self.start_recover()
         else:
             self.player_x = None
             self.banner = ('밀렸다!', FAIL_COLOR)
 
     def follow(self, real_dt):
-        if self.won:
+        if self.outcome == 'counter':
             self.player_x += config.CLASH_WIN_SPEED * real_dt
             if self.player_x >= self.lord.x:
                 self.player_x = None
@@ -469,15 +480,15 @@ class Clash:
             self.lord_strip.draw(frame % self.lord_strip.count, self.lord_x - camera.x, y - camera.y)
         if self.player_x is not None:
             # 플레이어 참격은 발 높이에서 솟는다.
-            h = (PLAYER_WAVE_H if self.won else PLAYER_WAVE_WEAK_H) * config.SPRITE_SCALE
-            self.player_strip.draw(frame % self.player_strip.count, self.player_x - camera.x, self.player.y + h / 2 - camera.y)
+            y = self.player.y + self.player_wave_h / 2
+            self.player_strip.draw(frame % self.player_strip.count, self.player_x - camera.x, y - camera.y)
 
     def draw_ui(self, camera):
         if self.phase in ('lead', 'round', 'beat'):
             self.draw_gauge(camera)
             x = config.SCREEN_W / 2
             draw_text(BOSS_INTRO_SIZE, x, config.SCREEN_H * 0.8, '필살 참격!', BOSS_INTRO_COLOR, align=0.5)
-            draw_text(BOSS_NAME_SIZE, x, config.SCREEN_H * 0.73, '커서가 초록 칸에 올 때 SPACE를 세 번 맞춰 맞받아쳐라', align=0.5)
+            draw_text(BOSS_NAME_SIZE, x, config.SCREEN_H * 0.73, '초록 칸에서 SPACE! 두 번 맞추면 막고, 세 번 다 맞추면 되받아친다', align=0.5)
         if self.banner:
             text, color = self.banner
             draw_text(BOSS_INTRO_SIZE, config.SCREEN_W / 2, config.SCREEN_H * 0.78, text, color, align=0.5)
