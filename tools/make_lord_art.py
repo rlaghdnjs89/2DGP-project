@@ -3,7 +3,7 @@
 실행: python tools/make_lord_art.py  (Pillow 필요, 게임 실행에는 필요 없다)
 
 tools/monster_src/villain/<시트>.png 는 animate_image_pixminimax 결과(128px, 0번은 입력 프레임)를 이어 붙인 것이다.
-face.png 는 등장 연출의 얼굴 클로즈업(96px)이다. 참격 그림은 여기서 초승달 모양으로 직접 그린다.
+face.png 는 등장 연출의 얼굴 클로즈업(96px)이다. 참격 그림은 slash_ref/ 에 있다.
 """
 import json
 import os
@@ -53,19 +53,10 @@ PLAYER_AURA_LEVELS = ((3, 12, 0.18), (4, 15, 0.24), (6, 19, 0.3), (8, 24, 0.36))
 PLAYER_AURA_PAD = 72
 PLAYER_AURA_FLICKER = 4
 
-# 참격은 왼쪽(플레이어 쪽)으로 볼록한 초승달이다. 바깥 타원 안에서 오른쪽으로 민 안쪽 타원을 빼서 만들고,
-# 바깥 가장자리에서 안으로 들어갈수록 밝아진다. (이름, 폭, 높이, 안쪽 타원을 미는 거리, 바깥에서부터의 색, 오른쪽을 보는지)
-WAVES = (
-    ('lord_wave_low', 52, 26, 11, ('3a0610', '7a1028', 'e8263d', 'e8263d', 'ff8a8a', 'ffe8e8'), False),
-    ('lord_wave_high', 30, 68, 10, ('3a0610', '7a1028', 'e8263d', 'e8263d', 'ff8a8a', 'ffe8e8'), False),
-    ('lord_wave_special', 64, 128, 18, ('12030a', '4a0614', '9a0c2a', 'e8263d', 'ff4a5a', 'ff9a9a', 'ffe8e8'), False),
-    ('player_wave', 72, 144, 20, ('4a2a08', '9a6410', 'e0a020', 'ffc93c', 'ffe27a', 'fff6c8', 'ffffff'), True),
-    # 두 번 맞춰 필살 참격과 맞부딪혀 함께 사라지는 참격
-    ('player_wave_mid', 56, 112, 15, ('4a2a08', '9a6410', 'e0a020', 'ffc93c', 'ffe27a', 'ffffff'), True),
-    # 맞부딪혀 지면 쓰러질 만큼 작은 플레이어 참격
-    ('player_wave_weak', 40, 80, 10, ('4a2a08', '9a6410', 'e0a020', 'ffe27a', 'ffffff'), True),
-)
-WAVE_FRAMES = 4
+# 참격은 사용자가 준 검풍 띠 그림(slash_ref/ref_crop.png)을 스타일 기준으로 PixelLab에서 만든 8프레임 반복 애니메이션이다.
+# slash_ref/<시트>.png는 입력 프레임(0번)과 생성된 8장을 이어 붙였고 마지막 장은 0번과 같다. (저장 이름, 시트)
+SLASHES = (('lord_slash', 'lord_slash_anim'), ('lord_special_slash', 'lord_special_anim'), ('player_slash', 'player_slash_anim'))
+SLASH_FRAMES = 8
 # 먼지를 찾는 높이(이 줄부터 아래)와 밝기. 갑옷의 가장 밝은 회색보다 밝다.
 DUST_TOP = 100
 DUST_LIGHT = 200
@@ -200,40 +191,6 @@ def make_player_aura():
         print(f'player/stage1/charge_aura_{level}.png  {out.width // frame_w} frames')
 
 
-def hex_color(text):
-    return tuple(int(text[i:i + 2], 16) for i in (0, 2, 4))
-
-
-def make_wave(w, h, shift, colors, seed):
-    rng = random.Random(seed)
-    img = Image.new('RGBA', (w, h))
-    px = img.load()
-    rx, ry = w / 2 - 1, h / 2 - 1
-    cx, cy = w / 2 - 0.5, h / 2 - 0.5
-    layers = len(colors)
-    for y in range(h):
-        for x in range(w):
-            dx, dy = x - cx, y - cy
-            # 바깥 가장자리와 안쪽 가장자리 중 가까운 쪽에서 들어온 깊이로 색을 정해 가운데가 가장 밝다.
-            # 안쪽 타원은 오른쪽으로 밀고 조금 작게 잡아 양 끝이 뾰족해진다.
-            outer = max((k for k in range(layers) if (dx / (rx - k)) ** 2 + (dy / (ry - k)) ** 2 <= 1), default=None)
-            if outer is None:
-                continue
-            inner = 0
-            while inner < layers and ((dx - shift) / (rx - 1 + inner)) ** 2 + (dy / (ry - 1 + inner)) ** 2 > 1:
-                inner += 1
-            if inner == 0:
-                continue
-            px[x, y] = hex_color(colors[min(outer, inner - 1)]) + (255,)
-    # 뒤쪽(오른쪽)으로 흩날리는 불티
-    for _ in range(max(4, w * h // 160)):
-        x = rng.randint(int(cx), w - 1)
-        y = rng.randint(0, h - 1)
-        if px[x, y][3] == 0:
-            px[x, y] = hex_color(colors[rng.randint(1, 3)]) + (255,)
-    return img
-
-
 def main():
     sheets = {}
     for name, sheet, indices in STRIPS:
@@ -262,13 +219,10 @@ def main():
         flashes.append(flash)
     save_strip('lord_face_flash', flashes)
 
-    for name, w, h, shift, colors, facing_right in WAVES:
-        frames = []
-        for i in range(WAVE_FRAMES):
-            # 프레임마다 두께가 조금씩 바뀌어 일렁인다.
-            frame = make_wave(w, h, shift + (i % 2) - 0.5, colors, i)
-            frames.append(frame.transpose(Image.FLIP_LEFT_RIGHT) if facing_right else frame)
-        save_strip(name, frames)
+    for name, sheet in SLASHES:
+        src = Image.open(os.path.join(SRC, 'slash_ref', f'{sheet}.png')).convert('RGBA')
+        frame_w = src.width // (SLASH_FRAMES + 1)
+        save_strip(name, [clean(src.crop((i * frame_w, 0, (i + 1) * frame_w, src.height)), False) for i in range(SLASH_FRAMES)])
 
 
 if __name__ == '__main__':

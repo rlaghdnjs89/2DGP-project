@@ -52,12 +52,22 @@ ROAR_FLASH = 0.45
 ROAR_FLASH_TIME = 0.5
 
 WAVE_FPS = 14
-# 참격 그림의 프레임 폭(그림 px)
-WAVE_FRAME_W = {'low': 52, 'high': 30}
-SPECIAL_WAVE_W = 64
-SPECIAL_WAVE_H = 128
-# 맞받아치기 결과마다 플레이어가 날리는 참격의 (그림, 폭, 높이). 그림 px다.
-PLAYER_WAVES = {'counter': ('player_wave', 72, 144), 'block': ('player_wave_mid', 56, 112), 'lost': ('player_wave_weak', 40, 80)}
+# 참격 그림(tools/make_lord_art.py의 SLASHES)의 프레임 폭(그림 px)
+LORD_SLASH_W = 160
+SPECIAL_SLASH_W = 192
+PLAYER_SLASH_W = 192
+# 검귀의 일반 참격은 이 배율로 그린다. 낮은 참격과 높은 참격은 같은 그림을 높이만 달리해 그린다.
+LORD_SLASH_SCALE = 1.5
+# 참격은 나온 뒤 LAUNCH_TIME초 동안 LAUNCH_SCALE배에서 제 크기로 커지며 칼끝에서 뿜어져 나간다.
+LAUNCH_TIME = 0.08
+LAUNCH_SCALE = 0.4
+# 필살 참격(2배로 그림)이 검귀 몸 중심에서 나오는 거리, 그림 가운데에서 앞(왼쪽) 끝까지의 거리, 바닥에서 그림 가운데까지의 높이(화면 px)
+SPECIAL_START = 170
+SPECIAL_FRONT = 140
+SPECIAL_Y = 64
+# 플레이어 참격 그림 가운데에서 앞(오른쪽) 끝까지의 거리(그림 px)와, 맞받아치기 결과마다 그리는 배율
+PLAYER_SLASH_FRONT = 86
+PLAYER_SLASH_SCALES = {'counter': 2, 'block': 1.5, 'lost': 1}
 
 # 맞받아치기 게이지. 플레이어 몸 오른쪽에 세로로 선다.
 GAUGE_X = 70
@@ -75,15 +85,20 @@ CLASH_START_SHAKE = (0.4, 10)
 CLASH_RELEASE_SHAKE = (0.2, 8)
 
 
+def launch_scale(time):
+    """참격이 나오고 time초 뒤의 크기 비율. LAUNCH_TIME 동안 커진 뒤 1이다."""
+    return LAUNCH_SCALE + (1 - LAUNCH_SCALE) * min(1, time / LAUNCH_TIME)
+
+
 class LordWave:
-    """검귀가 휘둘러 날리는 참격. 'low'는 바닥을 스치고, 'high'는 슬라이딩한 머리 위를 지나간다."""
+    """검귀가 휘둘러 날리는 가로로 긴 검풍 띠. 'low'는 바닥을 스치고, 'high'는 슬라이딩한 머리 위를 지나간다."""
 
     def __init__(self, x, kind, player):
         self.x = x
         self.player = player
         self.time = 0
         self.w, self.bottom, self.top = config.LORD_WAVE_LOW if kind == 'low' else config.LORD_WAVE_HIGH
-        self.strip = Strip(f'assets/monster/lord_wave_{kind}.png', WAVE_FRAME_W[kind])
+        self.strip = Strip('assets/monster/lord_slash.png', LORD_SLASH_W)
 
     def update(self, dt):
         self.time += dt
@@ -93,6 +108,7 @@ class LordWave:
 
     def draw(self, camera):
         y = config.GROUND_TOP + (self.bottom + self.top) / 2
+        self.strip.scale = LORD_SLASH_SCALE * launch_scale(self.time)
         self.strip.draw(int(self.time * WAVE_FPS) % self.strip.count, self.x - camera.x, y - camera.y)
 
     def get_bb(self):
@@ -337,14 +353,15 @@ class Clash:
         self.cursor = 0
         self.outcome = None
         # 두 참격의 가운데 x. 사라졌거나 아직 나가지 않았으면 None이다.
-        self.lord_x = lord.x - config.LORD_WAVE_START
+        self.lord_x = lord.x - SPECIAL_START
         self.player_x = None
         nominal = config.CLASH_LEAD_TIME + sum(config.CLASH_SWEEP_TIMES) + len(config.CLASH_SWEEP_TIMES) * config.CLASH_BEAT_TIME
-        self.lord_speed = (self.lord_x - (player.x + config.CLASH_STOP_GAP)) / nominal
-        self.lord_strip = Strip('assets/monster/lord_wave_special.png', SPECIAL_WAVE_W)
+        self.lord_speed = (self.lord_x - (player.x + config.CLASH_STOP_GAP + SPECIAL_FRONT)) / nominal
+        self.lord_strip = Strip('assets/monster/lord_special_slash.png', SPECIAL_SLASH_W)
         self.player_strip = None
-        self.player_wave_w = 0
-        self.player_wave_h = 0
+        # 플레이어 참격 그림 가운데에서 앞 끝까지의 거리(화면 px)와 참격이 나간 시각
+        self.player_front = 0
+        self.release_time = 0
         self.popup = None
         self.banner = None
         player.start_gather(self)
@@ -382,7 +399,7 @@ class Clash:
                     self.release()
         elif self.phase == 'release':
             self.player_x += config.CLASH_PLAYER_WAVE_SPEED * real_dt
-            if self.player_x + self.player_wave_w / 2 >= self.lord_x - SPECIAL_WAVE_W:
+            if self.player_x + self.player_front >= self.lord_x - SPECIAL_FRONT:
                 self.impact()
         elif self.phase == 'follow':
             self.follow(real_dt)
@@ -425,11 +442,12 @@ class Clash:
             self.outcome = 'block'
         else:
             self.outcome = 'lost'
-        self.player_x = self.player.x + config.PLAYER_W / 2
-        name, w, h = PLAYER_WAVES[self.outcome]
-        self.player_strip = Strip(f'assets/monster/{name}.png', w)
-        self.player_wave_w = w * config.SPRITE_SCALE
-        self.player_wave_h = h * config.SPRITE_SCALE
+        scale = PLAYER_SLASH_SCALES[self.outcome]
+        self.player_strip = Strip('assets/monster/player_slash.png', PLAYER_SLASH_W, scale)
+        self.player_front = PLAYER_SLASH_FRONT * scale
+        # 꼬리가 플레이어 몸에 걸친 채 칼끝에서 뿜어져 나간다.
+        self.player_x = self.player.x + self.player_front / 2
+        self.release_time = self.time
         self.player.release_gather()
         self.player.camera.shake(*CLASH_RELEASE_SHAKE)
 
@@ -454,7 +472,7 @@ class Clash:
     def follow(self, real_dt):
         if self.outcome == 'counter':
             self.player_x += config.CLASH_WIN_SPEED * real_dt
-            if self.player_x >= self.lord.x:
+            if self.player_x + self.player_front >= self.lord.x:
                 self.player_x = None
                 self.lord.on_clash_hit()
                 if self.lord.state == 'death':
@@ -462,7 +480,7 @@ class Clash:
                 self.start_recover()
             return
         self.lord_x -= config.CLASH_WIN_SPEED * real_dt
-        if self.lord_x <= self.player.x:
+        if self.lord_x - SPECIAL_FRONT <= self.player.x:
             self.lord_x = None
             self.lord.on_clash_lost()
             self.start_recover()
@@ -483,11 +501,12 @@ class Clash:
         self.player.draw(camera)
         frame = int(self.time * WAVE_FPS)
         if self.lord_x is not None:
-            y = config.GROUND_TOP + SPECIAL_WAVE_H
-            self.lord_strip.draw(frame % self.lord_strip.count, self.lord_x - camera.x, y - camera.y)
+            self.lord_strip.scale = config.SPRITE_SCALE * launch_scale(self.time)
+            self.lord_strip.draw(frame % self.lord_strip.count, self.lord_x - camera.x, config.GROUND_TOP + SPECIAL_Y - camera.y)
         if self.player_x is not None:
-            # 플레이어 참격은 발 높이에서 솟는다.
-            y = self.player.y + self.player_wave_h / 2
+            # 플레이어 참격은 가슴 높이로 나간다.
+            self.player_strip.scale = PLAYER_SLASH_SCALES[self.outcome] * launch_scale(self.time - self.release_time)
+            y = self.player.y + config.PLAYER_H / 2
             self.player_strip.draw(frame % self.player_strip.count, self.player_x - camera.x, y - camera.y)
         if self.phase in ('lead', 'round', 'beat'):
             self.draw_gauge(camera)
