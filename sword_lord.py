@@ -1,3 +1,4 @@
+import math
 import random
 
 from pico2d import draw_rectangle
@@ -68,6 +69,23 @@ SPECIAL_Y = 64
 # 플레이어 참격 그림 가운데에서 앞(오른쪽) 끝까지의 거리(그림 px)와, 맞받아치기 결과마다 그리는 배율
 PLAYER_SLASH_FRONT = 86
 PLAYER_SLASH_SCALES = {'counter': 2, 'block': 1.5, 'lost': 1}
+# 2단으로 막을 때 두 참격이 맞닿아 밀어붙이는 동안 겹치는 폭과 함께 떠는 폭(화면 px), 초당 떠는 횟수, 사라지며 커지는 비율
+GRIND_OVERLAP = 24
+GRIND_JITTER = 6
+GRIND_JITTER_HZ = 30
+GRIND_RUMBLE = 5
+VANISH_GROW = 0.3
+# 맞닿은 곳에서 튀는 불티. 왼쪽(플레이어 쪽)으로 튀는 것은 검귀의 붉은 빛, 오른쪽으로 튀는 것은 플레이어의 푸른 빛이다.
+# 크기는 그림 2px(화면 4px)이고, 맞부딪는 동안 실제 1초에 SPARK_RATE개씩, 사라질 때 SPARK_BURST개가 한꺼번에 튄다.
+SPARK_SIZE = 4
+SPARK_RATE = 90
+SPARK_BURST = 40
+SPARK_SPEED = (150, 520)
+SPARK_SPREAD = 1.1
+SPARK_GRAVITY = 900
+SPARK_LIFE = (0.25, 0.55)
+SPARK_HEIGHT = (16, 112)
+SPARK_COLORS = {-1: ((232, 38, 61), (255, 110, 110), (255, 232, 232)), 1: ((58, 156, 255), (160, 220, 255), (232, 248, 255))}
 
 # 맞받아치기 게이지. 플레이어 몸 오른쪽에 세로로 선다.
 GAUGE_X = 70
@@ -364,6 +382,10 @@ class Clash:
         self.release_time = 0
         self.popup = None
         self.banner = None
+        # 2단으로 막을 때 두 참격의 앞 끝이 맞닿은 x와 튀는 불티([x, y, vx, vy, 남은 시간, 색])
+        self.meet_x = 0
+        self.sparks = []
+        self.spark_debt = 0
         player.start_gather(self)
         player.camera.shake(*CLASH_START_SHAKE)
 
@@ -375,6 +397,7 @@ class Clash:
         """실제 시간으로 맞받아치기를 진행하고 이번 프레임의 시간 배율을 돌려준다."""
         self.clock += real_dt
         self.time += real_dt
+        self.update_sparks(real_dt)
         if self.phase == 'recover':
             t = self.clock / config.CLASH_RECOVER_TIME
             if t >= 1:
@@ -403,6 +426,14 @@ class Clash:
                 self.impact()
         elif self.phase == 'follow':
             self.follow(real_dt)
+        elif self.phase == 'grind':
+            self.grind(real_dt)
+        elif self.phase == 'vanish':
+            if self.clock >= config.CLASH_VANISH_TIME:
+                self.lord_x = None
+                self.player_x = None
+                self.lord.on_clash_lost()
+                self.start_recover()
         if self.phase in ('lead', 'round', 'beat', 'release'):
             self.lord_x -= self.lord_speed * real_dt
         # 플레이어와 검귀의 동작은 느려지지 않게 남은 만큼 더 흘려 준다.
@@ -445,8 +476,8 @@ class Clash:
         scale = PLAYER_SLASH_SCALES[self.outcome]
         self.player_strip = Strip('assets/monster/player_slash.png', PLAYER_SLASH_W, scale)
         self.player_front = PLAYER_SLASH_FRONT * scale
-        # 꼬리가 플레이어 몸에 걸친 채 칼끝에서 뿜어져 나간다.
-        self.player_x = self.player.x + self.player_front / 2
+        # 꼬리를 플레이어 뒤로 끌며 칼끝에서 뿜어져 나간다.
+        self.player_x = self.player.x
         self.release_time = self.time
         self.player.release_gather()
         self.player.camera.shake(*CLASH_RELEASE_SHAKE)
@@ -459,12 +490,10 @@ class Clash:
             self.lord_x = None
             self.banner = ('참격 상쇄!', GOLD_COLOR)
         elif self.outcome == 'block':
-            # 두 참격이 맞부딪혀 함께 사라진다. 검귀는 칼을 거두고 다시 참격부터 시작한다.
-            self.lord_x = None
-            self.player_x = None
-            self.banner = ('막아 냈다!', TEXT_COLOR)
-            self.lord.on_clash_lost()
-            self.start_recover()
+            # 두 참격이 맞닿은 자리에서 밀어붙이며 불티를 튀기다(grind) 함께 사라진다(vanish).
+            # 검귀는 칼을 거두고 다시 참격부터 시작한다.
+            self.phase = 'grind'
+            self.meet_x = (self.player_x + self.player_front + self.lord_x - SPECIAL_FRONT) / 2
         else:
             self.player_x = None
             self.banner = ('밀렸다!', FAIL_COLOR)
@@ -486,6 +515,41 @@ class Clash:
             self.start_recover()
             self.player.take_damage()
 
+    def grind(self, real_dt):
+        """맞닿은 자리에서 두 참격이 서로 밀어붙이며 함께 떨리고 불티가 튄다."""
+        shake = GRIND_JITTER * math.sin(self.time * GRIND_JITTER_HZ * 2 * math.pi)
+        self.player_x = self.meet_x + GRIND_OVERLAP / 2 - self.player_front + shake
+        self.lord_x = self.meet_x - GRIND_OVERLAP / 2 + SPECIAL_FRONT + shake
+        self.player.camera.shake(real_dt * 2, GRIND_RUMBLE)
+        self.spark_debt += SPARK_RATE * real_dt
+        while self.spark_debt >= 1:
+            self.spark_debt -= 1
+            self.add_spark(1)
+        if self.clock >= config.CLASH_GRIND_TIME:
+            self.phase = 'vanish'
+            self.clock = 0
+            self.banner = ('막아 냈다!', TEXT_COLOR)
+            self.player.camera.shake(*config.CLASH_VANISH_SHAKE)
+            for _ in range(SPARK_BURST):
+                self.add_spark(1.5)
+
+    def add_spark(self, power):
+        side = random.choice((-1, 1))
+        speed = random.uniform(*SPARK_SPEED) * power
+        angle = random.uniform(-SPARK_SPREAD, SPARK_SPREAD)
+        life = random.uniform(*SPARK_LIFE)
+        y = config.GROUND_TOP + random.uniform(*SPARK_HEIGHT)
+        self.sparks.append([self.meet_x, y, side * speed * math.cos(angle), speed * math.sin(angle), life,
+                            random.choice(SPARK_COLORS[side])])
+
+    def update_sparks(self, real_dt):
+        for spark in self.sparks:
+            spark[0] += spark[2] * real_dt
+            spark[1] += spark[3] * real_dt
+            spark[3] -= SPARK_GRAVITY * real_dt
+            spark[4] -= real_dt
+        self.sparks = [spark for spark in self.sparks if spark[4] > 0]
+
     def start_recover(self):
         self.phase = 'recover'
         self.clock = 0
@@ -500,14 +564,24 @@ class Clash:
         self.lord.draw(camera)
         self.player.draw(camera)
         frame = int(self.time * WAVE_FPS)
+        # 2단으로 막아 사라지는 동안 두 참격이 커지며 흐려진다.
+        fade, grow = 1, 1
+        if self.phase == 'vanish':
+            t = min(1, self.clock / config.CLASH_VANISH_TIME)
+            fade, grow = 1 - t, 1 + VANISH_GROW * t
         if self.lord_x is not None:
-            self.lord_strip.scale = config.SPRITE_SCALE * launch_scale(self.time)
-            self.lord_strip.draw(frame % self.lord_strip.count, self.lord_x - camera.x, config.GROUND_TOP + SPECIAL_Y - camera.y)
+            self.lord_strip.scale = config.SPRITE_SCALE * launch_scale(self.time) * grow
+            self.lord_strip.draw(frame % self.lord_strip.count, self.lord_x - camera.x, config.GROUND_TOP + SPECIAL_Y - camera.y, fade)
         if self.player_x is not None:
             # 플레이어 참격은 가슴 높이로 나간다.
-            self.player_strip.scale = PLAYER_SLASH_SCALES[self.outcome] * launch_scale(self.time - self.release_time)
+            self.player_strip.scale = PLAYER_SLASH_SCALES[self.outcome] * launch_scale(self.time - self.release_time) * grow
             y = self.player.y + config.PLAYER_H / 2
-            self.player_strip.draw(frame % self.player_strip.count, self.player_x - camera.x, y - camera.y)
+            self.player_strip.draw(frame % self.player_strip.count, self.player_x - camera.x, y - camera.y, fade)
+        for x, y, _, _, _, color in self.sparks:
+            # 불티도 그림 2px 칸에 맞춰 찍는다.
+            left = int((x - camera.x) / 2) * 2 - SPARK_SIZE / 2
+            bottom = int((y - camera.y) / 2) * 2 - SPARK_SIZE / 2
+            draw_rectangle(left, bottom, left + SPARK_SIZE, bottom + SPARK_SIZE, *color, 255, True)
         if self.phase in ('lead', 'round', 'beat'):
             self.draw_gauge(camera)
             x = config.SCREEN_W / 2

@@ -984,15 +984,19 @@ CLASH_BLOCK_HITS = 2
 # 한 번 모은 뒤 다음 게이지가 오르기 시작할 때까지 쉬는 시간
 CLASH_BEAT_TIME = 0.4
 # 검귀의 필살 참격은 세 번을 끝까지 기다렸을 때 앞 끝이 플레이어 몸 중심에서 이 거리(px)에 닿게 다가온다.
-CLASH_STOP_GAP = 150
+CLASH_STOP_GAP = 240
 # 플레이어 참격이 나가는 속도와, 맞부딪혀 이긴 참격이 상대에게 날아가는 속도(px/실제 초)
-CLASH_PLAYER_WAVE_SPEED = 2400
+CLASH_PLAYER_WAVE_SPEED = 1000
 CLASH_WIN_SPEED = 1800
 CLASH_DIM_OPACITY = 0.45
 # 맞부딪친 뒤 느린 시간이 제 속도로 돌아오는 시간
 CLASH_RECOVER_TIME = 0.6
 CLASH_SHAKES = ((0.2, 4), (0.25, 7), (0.3, 11))
 CLASH_IMPACT_SHAKE = (0.6, 18)
+# 2단으로 막을 때 두 참격이 맞닿아 밀어붙이는 시간과, 그 뒤 함께 사라지는 시간
+CLASH_GRIND_TIME = 0.45
+CLASH_VANISH_TIME = 0.35
+CLASH_VANISH_SHAKE = (0.35, 14)
 
 # 스테이지 1 원석 뒤의 성문, 복도, 보스방. 그림 좌표는 원본 픽셀(화면의 절반)이며 x는 그림 왼쪽 끝, y는 바닥에서 잰다.
 # 원석 구간이 끝난 뒤 성문 그림(한 화면 폭) 왼쪽 끝까지 달리는 거리(px). 카메라가 성문 그림에 맞춰 멈추면 A, D로 걷는다.
