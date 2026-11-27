@@ -51,24 +51,29 @@ WARNING_COLOR = (255, 90, 90)
 READY_COLOR = (255, 214, 90)
 
 
-def draw_strip(image, left, right, bottom, camera):
+def draw_strip(image, left, right, bottom, camera, flip_v=False):
     """가로로 이어지는 이미지를 [left, right] 구간에 깔되 화면에 보이는 부분만 그린다."""
     x = int(max(left, camera.x))
     end = int(min(right, camera.x + config.SCREEN_W))
     while x < end:
         src = x % image.w
         w = min(image.w - src, end - x)
-        image.clip_draw_to_origin(src, 0, w, image.h, x - camera.x, bottom - camera.y, w, image.h)
+        if flip_v:
+            image.clip_composite_draw(src, 0, w, image.h, 0, 'v',
+                                      x - camera.x + w / 2, bottom - camera.y + image.h / 2, w, image.h)
+        else:
+            image.clip_draw_to_origin(src, 0, w, image.h, x - camera.x, bottom - camera.y, w, image.h)
         x += w
 
 
 class Obstacle:
-    def __init__(self, left, bottom, w, h, image_path):
+    def __init__(self, left, bottom, w, h, image_path, flip_v=False):
         self.left = left
         self.bottom = bottom
         self.right = left + w
         self.top = bottom + h
         self.image = get_image(image_path)
+        self.flip_v = flip_v
 
     def update(self, dt):
         pass
@@ -76,7 +81,11 @@ class Obstacle:
     def draw(self, camera):
         # 판정보다 큰 그림(통나무를 매단 사슬)도 있어 판정 크기가 아니라 그림 크기로 그린다.
         scale = config.SPRITE_SCALE
-        self.image.draw_to_origin(self.left - camera.x, self.bottom - camera.y, self.image.w * scale, self.image.h * scale)
+        w, h = self.image.w * scale, self.image.h * scale
+        if self.flip_v:
+            self.image.composite_draw(0, 'v', self.left + w / 2 - camera.x, self.top - h / 2 - camera.y, w, h)
+        else:
+            self.image.draw_to_origin(self.left - camera.x, self.bottom - camera.y, w, h)
 
     def get_bb(self):
         return self.left, self.bottom, self.right, self.top
@@ -96,6 +105,87 @@ def make_high_obstacle(left, stage, player):
     bottom = config.GROUND_TOP + config.HIGH_OBSTACLE_CLEARANCE
     # 천장까지 막아 점프로는 넘을 수 없게 한다.
     return Obstacle(left, bottom, config.HIGH_OBSTACLE_W, config.SCREEN_H - bottom, config.STAGES[stage]['high'])
+
+
+def make_ceiling_low_obstacle(left, top_y, stage):
+    """천장에 거꾸로 붙어 아래로 점프(W)해야 넘는 장애물."""
+    if random.random() < 0.5:
+        w, h = config.STAGES[stage]['low_size']
+        return Obstacle(left, top_y - h, w, h, random.choice(config.STAGES[stage]['low']), flip_v=True)
+    return Obstacle(left, top_y - config.SPIKES_H, config.SPIKES_W, config.SPIKES_H, SPIKES_IMAGE, flip_v=True)
+
+
+def make_ceiling_high_obstacle(left, top_y, stage):
+    """천장 아래에 슬라이딩 틈(HIGH_OBSTACLE_CLEARANCE)만 남기고 아래쪽을 막는 거꾸로 기둥."""
+    top = top_y - config.HIGH_OBSTACLE_CLEARANCE
+    return Obstacle(left, 0, config.HIGH_OBSTACLE_W, top, config.STAGES[stage]['high'], flip_v=True)
+
+
+class PlasmaShot:
+    """중력 반전 구간에서 오른쪽에서 날아와 플레이어를 공격하는 플라즈마 불꽃(pixelfx projectiles/plasma-shot).
+    발사 전 예고선으로 높이를 알린 뒤 빠르게 날아오며, 점프·슬라이딩·중력 반전으로 피하거나 기본 베기로 튕겨 낼 수 있다."""
+
+    def __init__(self, player, y):
+        self.player = player
+        self.y = y
+        self.x = player.camera.base_x + config.SCREEN_W + config.PLASMA_SHOT_W
+        self.warning = config.PLASMA_WARNING_TIME
+        self.reflected = False
+        self.fx = Effect('plasma-shot', self.x, self.y, scale=config.PLASMA_FX_SCALE, flip=True, loop=True)
+
+    def update(self, dt):
+        self.fx.update(dt)
+        if self.warning > 0:
+            self.warning -= dt
+            self.x = self.player.camera.base_x + config.SCREEN_W + config.PLASMA_SHOT_W / 2
+            self.fx.x, self.fx.y = self.x, self.y
+            return
+        if self.reflected:
+            self.x += (self.player.run_speed() + config.REFLECTED_SPEED) * dt
+            self.fx.x, self.fx.y = self.x, self.y
+            if self.x > self.player.camera.base_x + config.SCREEN_W + config.PLASMA_SHOT_W * 4:
+                game_world.remove_object(self)
+            return
+        self.x -= config.PLASMA_SHOT_SPEED * dt
+        self.fx.x, self.fx.y = self.x, self.y
+        if self.x < self.player.camera.base_x - config.PLASMA_SHOT_W * 4:
+            game_world.remove_object(self)
+
+    def reflect(self):
+        self.reflected = True
+        self.fx.flip = False
+        game_world.remove_collision('player:bullet', self)
+        game_world.remove_collision('sword:bullet', self)
+        game_world.add_collision_pair('shard:monster', self, None)
+        self.player.on_parry(self.x, self.y)
+        self.player.freeze(config.BOSS_BLOCK_HIT_STOP)
+        self.player.camera.shake(config.BOSS_BLOCK_SHAKE_TIME, config.BOSS_BLOCK_SHAKE_AMP)
+        game_world.add_object(Effect('parry', self.x, self.y), game_world.LAYER_EFFECT)
+
+    def draw(self, camera):
+        if self.warning > 0:
+            blink = 0.25 + 0.45 * (0.5 + 0.5 * math.sin(self.warning * config.PLASMA_WARNING_BLINK))
+            half_h = config.PLASMA_SHOT_H / 2
+            img = get_image('assets/ui/warning.png')
+            img.opacify(blink)
+            img.draw_to_origin(0, self.y - half_h - camera.y, config.SCREEN_W, config.PLASMA_SHOT_H)
+            img.opacify(1)
+            self.fx.x = camera.base_x + config.SCREEN_W - 24
+            self.fx.draw(camera)
+            return
+        self.fx.draw(camera)
+
+    def get_bb(self):
+        if self.warning > 0:
+            return -1e9, -1e9, -1e9, -1e9
+        hw, hh = config.PLASMA_SHOT_W / 2, config.PLASMA_SHOT_H / 2
+        return self.x - hw, self.y - hh, self.x + hw, self.y + hh
+
+    def handle_collision(self, group, other):
+        if group == 'sword:bullet':
+            self.reflect()
+        elif group == 'player:bullet':
+            game_world.add_object(Effect('hit-spark', self.x, self.y, scale=2), game_world.LAYER_EFFECT)
 
 
 def make_spikes(left, stage, player):
@@ -440,6 +530,8 @@ class EvolutionAltar:
 
 
 class Platform:
+    CEILING = False
+
     def __init__(self, left, right, top, stage):
         self.left = left
         self.right = right
@@ -466,21 +558,59 @@ class Platform:
         pass
 
 
+class CeilingPlatform(Platform):
+    """중력 반전 구간에서 공중 중간에 떠 있는 작은 천장 조각. 아랫면(bottom)에 거꾸로 착지해 달린다."""
+    CEILING = True
+
+    def __init__(self, left, right, bottom, stage):
+        super().__init__(left, right, bottom + config.PLATFORM_H, stage)
+        self.bottom = bottom
+
+    def draw(self, camera):
+        h = self.image.h
+        draw_strip(self.image, self.left + PLATFORM_CAP_W, self.right - PLATFORM_CAP_W, self.bottom, camera, flip_v=True)
+        center_y = self.bottom + h / 2 - camera.y
+        half_cap = PLATFORM_CAP_W / 2
+        self.cap.composite_draw(0, 'v', self.left + half_cap - camera.x, center_y, PLATFORM_CAP_W, h)
+        self.cap.composite_draw(0, 'hv', self.right - half_cap - camera.x, center_y, PLATFORM_CAP_W, h)
+
+    def get_bb(self):
+        return self.left, self.bottom, self.right, self.bottom + config.PLATFORM_H
+
+
 class Ground:
-    def __init__(self, left, right, stage):
+    CEILING = False
+
+    def __init__(self, left, right, stage, top=config.GROUND_TOP):
         self.left = left
         self.right = right
-        self.top = config.GROUND_TOP
+        self.top = top
+        self.bottom = top - config.GROUND_TOP
         self.image = get_image(config.STAGES[stage]['ground'])
 
     def update(self, dt):
         pass
 
     def draw(self, camera):
-        draw_strip(self.image, self.left, self.right, 0, camera)
+        draw_strip(self.image, self.left, self.right, self.top - config.GROUND_TOP, camera)
 
     def get_bb(self):
-        return self.left, 0, self.right, self.top
+        return self.left, self.top - config.GROUND_TOP, self.right, self.top
 
     def handle_collision(self, group, other):
         pass
+
+
+class Ceiling(Ground):
+    """중력 반전 구간에서 위쪽에 놓이는 천장 바닥. 아래쪽 표면(bottom) 위로 거꾸로 착지해 달린다."""
+    CEILING = True
+
+    def __init__(self, left, right, stage):
+        super().__init__(left, right, stage, config.SCREEN_H)
+        self.bottom = config.CEILING_BOTTOM
+
+    def draw(self, camera):
+        draw_strip(self.image, self.left, self.right, self.bottom, camera, flip_v=True)
+
+    def get_bb(self):
+        return self.left, self.bottom, self.right, self.top

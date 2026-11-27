@@ -19,6 +19,9 @@ tools/monster_src/broom_witch/ 의 만든 과정:
   4-5는 노란 반짝이가 붙어 빼고, 남은 프레임의 작은 반짝이는 떨어진 작은 조각으로 지운다.
 - portrait/calm_s3.png, panic_s7.png: 표정 클로즈업용 96x96 얼굴. panic은 원본 머리 부분을 style_image로, calm은 panic을 고쳐 만들었다.
 - portrait/shock_s29_*.png: calm에서 panic으로 바뀌는 8프레임 (seed 29). 0: 여유, 2-3: 눈이 커짐, 4-5: 굳음, 6: 손을 듦, 7-8: 비명.
+- portrait/laugh_s7.png: 등장 연출용 웃는 얼굴. calm_s3을 edit_image_pro_flash로 고개를 젖히고 손등을 입가에 댄 웃음으로 바꾼 것 (seed 7, 21번은 안 씀).
+- portrait/grin_s31_*.png: calm에서 laugh로 바뀌는 8프레임 (seed 31). 0: 여유, 1-3: 입꼬리가 올라감, 4: 윙크, 5-6: 손으로 가리고 킥킥, 7-8: 폭소.
+- portrait/laughloop_s47_*.png: laugh를 처음과 끝으로 고정해 어깨를 들썩이며 웃는 반복 (seed 47). 0과 8은 입력 프레임이라 1-7만 쓴다.
 """
 import os
 import sys
@@ -103,6 +106,10 @@ def main():
     save_with_flash([load_panic_cast(i) for i in PANIC_CAST_FRAMES], 'monster/broom_panic_cast')
     faces = [Image.open(os.path.join(FLEE, 'portrait', f'shock_s29_{i}.png')).convert('RGBA') for i in range(9)]
     save_with_flash(faces, 'monster/broom_face')
+    # 등장 연출의 웃는 얼굴. 0-8은 바뀌는 과정, 9-15는 되풀이하는 웃음이다(midboss.LAUGH_FRAMES).
+    laugh = [os.path.join(FLEE, 'portrait', f'grin_s31_{i}.png') for i in range(9)]
+    laugh += [os.path.join(FLEE, 'portrait', f'laughloop_s47_{i}.png') for i in range(1, 8)]
+    save(strip([Image.open(path).convert('RGBA') for path in laugh]), 'monster/broom_laugh.png')
     make_face_band()
 
 

@@ -1,22 +1,31 @@
 import random
 
 import config
-from sprite import Strip, get_image
+from sprite import Strip, get_image, load_fx_sheet
+
+# 스테이지 2 중간 보스전 원경. tools/render_midboss_fx.mjs로 pixelfx weather/shooting-stars를 별똥별 없이 밤하늘까지 구워 320x180에 렌더링했다.
+MIDBOSS_SKY_FX = 'starry-sky'
 
 
-def draw_layer(path, parallax, camera, opacity=1):
+def draw_layer(path, parallax, camera, opacity=1, tile_y=False):
     image = get_image(path)
     # 이미지 두 장을 이어 그려 화면을 항상 덮는다. 정수로 맞춰 이음매에 틈이 생기지 않게 한다.
     x = -(int(camera.x * parallax) % image.w)
     image.opacify(opacity)
-    image.draw_to_origin(x, 0)
-    image.draw_to_origin(x + image.w, 0)
+    if tile_y:
+        y = -(int((camera.base_y + camera.bg_y) * parallax) % image.h)
+        for dy in (0, image.h):
+            image.draw_to_origin(x, y + dy)
+            image.draw_to_origin(x + image.w, y + dy)
+    else:
+        image.draw_to_origin(x, 0)
+        image.draw_to_origin(x + image.w, 0)
     image.opacify(1)
 
 
 def draw_background(stage, camera, rain=0, after_far=None):
     for i, (path, parallax) in enumerate(config.STAGES[stage]['background']):
-        draw_layer(path, parallax, camera)
+        draw_layer(path, parallax, camera, tile_y=stage == config.MIDBOSS_STAGE and i == 1)
         if rain > 0 and stage == config.AMBUSH_STAGE:
             draw_layer(config.RAIN_BACKGROUND[i], parallax, camera, rain)
         if i == 0 and after_far:
@@ -187,15 +196,33 @@ class Background:
     def __init__(self, player, rain):
         self.player = player
         self.rain = rain
+        # 스테이지 2 중간 보스전의 밤하늘이 덮은 정도. 마녀의 마법으로 한순간에 바뀌고, 싸움이 끝나면 서서히 걷힌다.
+        self.sky = 0
+        self.sky_time = 0
 
     def update(self, dt):
-        pass
+        self.sky_time += dt
+        if self.player.midboss:
+            self.sky = 1
+        else:
+            self.sky = max(0, self.sky - dt / config.MIDBOSS_SKY_FADE)
+
+    def draw_after_far(self, camera):
+        # 번개 줄기는 원경 하늘 앞, 근경 나무와 폐허 뒤에 친다.
+        self.rain.lightning.draw_bolt(camera)
+        # 밤하늘은 원경만 덮는다. 근경 바위는 그 앞에서 계속 흘러가 앞으로 날아가는 것이 보인다.
+        if self.sky > 0:
+            image, data = load_fx_sheet(MIDBOSS_SKY_FX)
+            frames = data['frames']
+            r = frames[int(self.sky_time * data['meta']['pixelfx']['fps']) % len(frames)]['frame']
+            image.opacify(self.sky)
+            image.clip_draw_to_origin(r['x'], image.h - r['y'] - r['h'], r['w'], r['h'], 0, 0, config.SCREEN_W, config.SCREEN_H)
+            image.opacify(1)
 
     def draw(self, camera):
-        lightning = self.rain.lightning
-        # 번개 줄기는 원경 하늘 앞, 근경 나무와 폐허 뒤에 친다. 하늘빛은 캐릭터보다 먼저 겹쳐 배경만 밝힌다.
-        draw_background(self.player.stage, camera, self.rain.amount, lightning.draw_bolt)
-        lightning.draw_glow()
+        # 하늘빛은 캐릭터보다 먼저 겹쳐 배경만 밝힌다.
+        draw_background(self.player.stage, camera, self.rain.amount, self.draw_after_far)
+        self.rain.lightning.draw_glow()
         self.rain.draw_far(camera)
         if self.player.route:
             self.player.route.draw_scenery(camera)

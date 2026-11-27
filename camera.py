@@ -6,12 +6,15 @@ import config
 class Camera:
     def __init__(self):
         self.base_x = 0
+        self.base_y = 0
+        self.bg_y = 0
         self.x = 0
         self.y = 0
         self.shake_time = 0
         self.shake_total = 1
         self.shake_amp = 0
         self.offset_x = 0
+        self.offset_y = 0
 
     def follow(self, target, dt):
         if target.camera_locked():
@@ -30,14 +33,30 @@ class Camera:
         if floor is not None:
             self.base_x = max(self.base_x, floor)
         self.x = self.base_x + self.offset_x
+        climb = target.climb
+        if climb:
+            climb.update_target()
+            self.base_y += (climb.target_y - self.base_y) * min(1, config.CLIMB_CAMERA_CATCH_UP * dt)
+            top_floor = min(climb.shift, target.y - (config.SCREEN_H - config.PLAYER_H - config.CLIMB_TOP_MARGIN))
+            self.base_y = max(self.base_y, top_floor)
+            if climb.state == 'summit' and abs(climb.shift - self.base_y) < 1:
+                self.base_y = climb.shift
+        self.y = self.base_y + self.offset_y
+
+    def rebase_y(self, shift):
+        """정상 바닥에 오른 뒤 월드 높이를 GROUND_TOP으로 내린다. 배경 세로 위치는 이어지게 남긴다."""
+        self.base_y -= shift
+        self.y = self.base_y + self.offset_y
+        self.bg_y += shift
 
     def update_shake(self, dt):
         self.shake_time = max(0, self.shake_time - dt)
         # 흔들림이 줄어들며 끝나야 다음 장면으로 자연스럽게 돌아온다.
         amp = self.shake_amp * self.shake_time / self.shake_total
         self.offset_x = random.uniform(-amp, amp)
+        self.offset_y = random.uniform(-amp, amp)
         self.x = self.base_x + self.offset_x
-        self.y = random.uniform(-amp, amp)
+        self.y = self.base_y + self.offset_y
 
     def shake(self, time, amp):
         # 약한 흔들림이 진행 중인 큰 흔들림을 덮어쓰지 않게 한다.

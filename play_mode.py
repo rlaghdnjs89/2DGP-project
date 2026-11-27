@@ -21,7 +21,7 @@ camera = None
 chunks = None
 game_over_timer = None
 paused = False
-# 개발자 테스트로 시작할 (스테이지 번호, 원석 다음에 나올 것: 'run', 'ambush', 'after_ambush', 'midboss', 'midboss_end', 'boss', 'boss_end', 'gate'). 보통 시작이면 None이고, 결과 화면에서 재도전해도 그대로 쓴다.
+# 개발자 테스트로 시작할 (스테이지 번호, 원석 다음에 나올 것: 'run', 'ambush', 'after_ambush', 'midboss', 'midboss_end', 'climb', 'boss', 'boss_end', 'gate'). 보통 시작이면 None이고, 결과 화면에서 재도전해도 그대로 쓴다.
 dev_start = None
 
 
@@ -31,7 +31,7 @@ def init():
     game_world.clear()
     camera = Camera()
     stage, dev_goal = dev_start or (0, None)
-    player = Player(camera, stage)
+    player = Player(camera, stage, intro=stage == 0 and dev_goal is None)
     chunks = ChunkManager(player, dev_goal)
     game_over_timer = None
     rain = Rain(player, chunks)
@@ -83,7 +83,8 @@ def update(dt):
     if player.window:
         game_world.update_layer(game_world.LAYER_EFFECT, dt)
         return
-    player.run_time += dt
+    if player.state is not player.wakeup_state:
+        player.run_time += dt
     camera.update_shake(dt)
     # 멈춤 동안 로직만 쉬고 입력은 handle_event로 계속 받아 버퍼에 남는다.
     if player.hit_stop > 0:
@@ -111,12 +112,14 @@ def update(dt):
     if game_over_timer is None:
         if player.cleared:
             game_over_timer = config.CLEAR_TIME
-        elif player.hp <= 0 or player.get_bb()[3] < 0:
+        elif player.hp <= 0 or player.get_bb()[3] < camera.base_y or (player.gravity_flip and player.get_bb()[1] > config.SCREEN_H):
             game_over_timer = config.GAME_OVER_TIME
 
 
 def draw():
     game_world.render(camera)
+    if player.state is player.wakeup_state and player.wakeup_state.timer < config.WAKEUP_FADE_TIME:
+        draw_overlay('assets/ui/black.png', 1 - player.wakeup_state.timer / config.WAKEUP_FADE_TIME)
     if paused:
         draw_overlay('assets/ui/black.png', PAUSE_OPACITY)
         x = config.SCREEN_W / 2

@@ -1,82 +1,140 @@
 import math
 
-from pico2d import SDL_BUTTON_LEFT, SDL_KEYDOWN, SDL_MOUSEBUTTONDOWN, SDL_MOUSEMOTION, SDLK_ESCAPE, SDLK_F1, SDLK_SPACE, SDLK_r
+from pico2d import (SDL_BUTTON_LEFT, SDL_KEYDOWN, SDL_MOUSEBUTTONDOWN, SDL_MOUSEMOTION, SDLK_ESCAPE, SDLK_F1, SDLK_RETURN,
+                    SDLK_SPACE, SDLK_r, draw_rectangle)
 
 import config
 import game_framework
 import play_mode
 import record
-from background import draw_background
 from camera import Camera
-from obstacle import draw_strip
-from player import PlayerArt
-from sprite import get_image
+from sprite import Effect, get_image
 from ui import Button, draw_overlay, draw_text, mouse_pos
 
-LOGO_SIZE = 96
-SUBTITLE_SIZE = 36
-INFO_SIZE = 24
-HELP_SIZE = 12
-SCROLL_SPEED = 240
-BLINK_SPEED = 5
-LOGO_COLOR = (250, 250, 255)
-SHADOW_COLOR = (40, 20, 70)
+TITLE_BG_IMAGE = 'assets/ui/title_screen_bg.png'
+SUNBURST_Y = 468
+SUNBURST_SCALE = 1.75
+
+INFO_SIZE = 20
+HELP_SIZE = 18
+DEV_OPACITY = 0.82
+DEV_TITLE_SIZE = 44
+DEV_COL_GAP = 310
+DEV_COL_W = 270
+DEV_COL_BOTTOM = 178
+DEV_COL_TOP = 532
+DEV_BUTTON_W = 230
+DEV_BUTTON_H = 44
+DEV_ROW_TOP = 492
+DEV_ROW_STEP = 54
+DEV_RESET_W = 300
+DEV_COLUMNS = (
+    (0, (
+        ('스테이지 1', 'run'),
+        ('검사 매복', 'ambush'),
+        ('번개 질주', 'after_ambush'),
+        ('고성 성문', 'gate'),
+        ('수문장 처형', 'boss_end'),
+        ('보스 1', 'boss'),
+    )),
+    (1, (
+        ('스테이지 2', 'run'),
+        ('중간 보스 2', 'midboss'),
+        ('마녀 격파', 'midboss_end'),
+        ('발판 등반', 'climb'),
+        ('보스 2', 'boss'),
+    )),
+    (2, (
+        ('스테이지 3', 'run'),
+        ('보스 3', 'boss'),
+    )),
+)
+
+PANEL_OPACITY = 0.68
+BAR_H = 104
+BAR_BORDER_COLOR = (95, 84, 120)
+PANEL_BORDER_COLOR = (95, 84, 120)
+START_FILL = (128, 28, 46)
+START_HOVER = (180, 40, 62)
+START_BORDER = (255, 214, 90)
+MENU_FILL = (28, 22, 40)
+MENU_HOVER = (58, 46, 82)
+MENU_BORDER = (160, 150, 185)
+ARMED_FILL = (115, 26, 40)
+ARMED_HOVER = (155, 36, 54)
+
+TEXT_COLOR = (245, 241, 232)
 ACCENT_COLOR = (255, 90, 110)
 GOLD_COLOR = (255, 214, 90)
-SUB_COLOR = (200, 195, 220)
-DEV_OPACITY = 0.75
-DEV_TITLE_SIZE = 48
-DEV_BUTTON_W = 220
-DEV_BUTTON_H = 56
-DEV_BUTTON_GAP = 250
-DEV_RESET_W = 300
-HELP = 'W 점프 (공중에서 2단)   S 슬라이딩   SPACE 일섬   좌클릭 베기   A D 이동   F 강화   ESC 일시 정지'
+SUB_COLOR = (195, 190, 212)
+HELP = 'W 점프 (2단)   S 슬라이딩   SPACE 일섬   좌클릭 베기   A D 이동   F 강화   ESC 일시 정지'
 
 camera = None
 time = 0
-player_art = None
+sunburst = None
 reset_armed = False
 dev_open = False
+start_button = None
+reset_button = None
+quit_button = None
+dev_button = None
 # (버튼, 시작 스테이지 번호, 원석 다음에 나올 것)
 dev_starts = []
 dev_reset_button = None
 
 
+def draw_panel(left, bottom, right, top, opacity=PANEL_OPACITY, border=PANEL_BORDER_COLOR):
+    image = get_image('assets/ui/black.png')
+    image.opacify(opacity)
+    image.draw_to_origin(left, bottom, right - left, top - bottom)
+    image.opacify(1)
+    draw_rectangle(left, bottom, right, top, *border, 255, False)
+
+
+def draw_menu_button(button, fill, hover, border, text=None, size=INFO_SIZE, text_color=TEXT_COLOR):
+    color = hover if button.hover else fill
+    draw_rectangle(button.left, button.bottom, button.right, button.top, *color, 255, True)
+    draw_rectangle(button.left, button.bottom, button.right, button.top, *border, 255, False)
+    draw_text(size, (button.left + button.right) / 2, (button.bottom + button.top) / 2, text or button.text, text_color, align=0.5)
+
+
 def init():
-    global camera, time, player_art, reset_armed, dev_open, dev_starts, dev_reset_button
+    global camera, time, sunburst, reset_armed, dev_open
+    global start_button, reset_button, quit_button, dev_button, dev_starts, dev_reset_button
     # 개발자 테스트에서 돌아오면 진짜 기록을 다시 보여 준다.
     record.end_dev()
     reset_armed = False
     dev_open = False
+    center_x = config.SCREEN_W / 2
+    menu_y = 66
+    start_button = Button(center_x, menu_y, 240, 44, '게임 시작 (SPACE)')
+    reset_button = Button(center_x - 245, menu_y, 200, 44, '기록 초기화 (R)')
+    quit_button = Button(center_x + 235, menu_y, 180, 44, '게임 종료 (ESC)')
+    dev_button = Button(config.SCREEN_W - 112, config.SCREEN_H - 38, 184, 36, 'F1 개발자 테스트')
+
     dev_starts = []
-    for row, (goal, label) in enumerate((('run', '스테이지'), ('midboss', '중간 보스'), ('boss', '보스'))):
-        # 보스 줄은 스테이지 1의 번개 질주 줄 아래에 둔다.
-        y = config.SCREEN_H * (0.62 - (3 if goal == 'boss' else row) * 0.1)
-        for stage in range(len(config.STAGES)):
-            # 중간 보스는 스테이지 2에만 있다.
-            if goal == 'midboss' and stage != config.MIDBOSS_STAGE:
-                continue
-            x = config.SCREEN_W / 2 + (stage - (len(config.STAGES) - 1) / 2) * DEV_BUTTON_GAP
-            dev_starts.append((Button(x, y, DEV_BUTTON_W, DEV_BUTTON_H, f'{label} {stage + 1}'), stage, goal))
-    # 중간 보스 옆 칸. 버틸 시간이 거의 끝난 채로 시작해 격파 연출을 바로 시험한다.
-    dev_starts.append((Button(config.SCREEN_W / 2 + DEV_BUTTON_GAP, config.SCREEN_H * 0.52, DEV_BUTTON_W, DEV_BUTTON_H, '마녀 격파'),
-                       config.MIDBOSS_STAGE, 'midboss_end'))
-    # 중간 보스 줄의 빈 스테이지 1 칸. 스테이지 1의 검사 매복을 바로 시험한다.
-    dev_starts.append((Button(config.SCREEN_W / 2 - DEV_BUTTON_GAP, config.SCREEN_H * 0.52, DEV_BUTTON_W, DEV_BUTTON_H, '검사 매복'),
-                       config.AMBUSH_STAGE, 'ambush'))
-    # 검사 매복 아래 칸. 매복을 끝낸 뒤 번개가 치는 후반 달리기 구간을 바로 시험한다.
-    dev_starts.append((Button(config.SCREEN_W / 2 - DEV_BUTTON_GAP, config.SCREEN_H * 0.42, DEV_BUTTON_W, DEV_BUTTON_H, '번개 질주'),
-                       config.AMBUSH_STAGE, 'after_ambush'))
-    # 번개 질주 옆 칸. 원석 다음에 스테이지 1 성문이 나오고 복도 끝 보스방에 보스가 나온다.
-    dev_starts.append((Button(config.SCREEN_W / 2, config.SCREEN_H * 0.42, DEV_BUTTON_W, DEV_BUTTON_H, '고성 성문'),
-                       config.AMBUSH_STAGE, 'gate'))
-    # 보스 1 왼쪽 칸. HP가 1 남은 스테이지 1 보스가 나와 한 번 베면 처형 연출을 바로 시험한다.
-    dev_starts.append((Button(config.SCREEN_W / 2 - 2 * DEV_BUTTON_GAP, config.SCREEN_H * 0.32, DEV_BUTTON_W, DEV_BUTTON_H, '수문장 처형'),
-                       0, 'boss_end'))
-    dev_reset_button = Button(config.SCREEN_W / 2, config.SCREEN_H * 0.21, DEV_RESET_W, DEV_BUTTON_H, '테스트 강화 초기화')
+    for col, (stage, items) in enumerate(DEV_COLUMNS):
+        x = center_x + (col - 1) * DEV_COL_GAP
+        for row, (label, goal) in enumerate(items):
+            y = DEV_ROW_TOP - row * DEV_ROW_STEP
+            dev_starts.append((Button(x, y, DEV_BUTTON_W, DEV_BUTTON_H, label), stage, goal))
+    dev_reset_button = Button(center_x, 126, DEV_RESET_W, 46, '테스트 강화 초기화')
     camera = Camera()
     time = 0
-    player_art = PlayerArt(0)
+    sunburst = Effect('sunburst', center_x, SUNBURST_Y, scale=SUNBURST_SCALE, loop=True)
+
+
+def start_game():
+    play_mode.dev_start = None
+    game_framework.change_mode(play_mode)
+
+
+def toggle_reset():
+    global reset_armed
+    # 실수로 지우지 않도록 한 번 더 눌러야 초기화한다.
+    if reset_armed:
+        record.reset()
+    reset_armed = not reset_armed
 
 
 def handle_dev_event(event):
@@ -105,61 +163,84 @@ def handle_event(event):
     global reset_armed, dev_open
     if dev_open:
         handle_dev_event(event)
+    elif event.type == SDL_MOUSEMOTION:
+        x, y = mouse_pos(event)
+        for button in (start_button, reset_button, quit_button, dev_button):
+            button.hover = button.contains(x, y)
     elif event.type == SDL_KEYDOWN and event.key == SDLK_F1:
         dev_open = True
     elif event.type == SDL_KEYDOWN and event.key == SDLK_ESCAPE:
         game_framework.quit()
     elif event.type == SDL_KEYDOWN and event.key == SDLK_r:
-        # 실수로 지우지 않도록 한 번 더 눌러야 초기화한다.
-        if reset_armed:
-            record.reset()
-        reset_armed = not reset_armed
-    elif event.type == SDL_MOUSEBUTTONDOWN or (event.type == SDL_KEYDOWN and event.key == SDLK_SPACE):
-        play_mode.dev_start = None
-        game_framework.change_mode(play_mode)
+        toggle_reset()
+    elif event.type == SDL_KEYDOWN and event.key in (SDLK_SPACE, SDLK_RETURN):
+        start_game()
+    elif event.type == SDL_MOUSEBUTTONDOWN and event.button == SDL_BUTTON_LEFT:
+        x, y = mouse_pos(event)
+        if start_button.contains(x, y):
+            start_game()
+        elif reset_button.contains(x, y):
+            toggle_reset()
+        elif quit_button.contains(x, y):
+            game_framework.quit()
+        elif dev_button.contains(x, y):
+            dev_open = True
+        else:
+            reset_armed = False
 
 
 def update(dt):
     global time
     time += dt
-    camera.x += SCROLL_SPEED * dt
+    sunburst.update(dt)
 
 
 def draw():
-    draw_background(0, camera)
-    draw_strip(get_image(config.STAGES[0]['ground']), camera.x, camera.x + config.SCREEN_W, 0, camera)
-    player_art.draw('run', time, config.PLAYER_SCREEN_X, config.GROUND_TOP)
+    get_image(TITLE_BG_IMAGE).draw_to_origin(0, 0, config.SCREEN_W, config.SCREEN_H)
+    sunburst.draw(camera)
 
     center_x = config.SCREEN_W / 2
     if dev_open:
         draw_dev_panel(center_x)
         return
-    logo_y = config.SCREEN_H * 0.68
-    draw_text(LOGO_SIZE, center_x + 5, logo_y - 5, 'BLADE SHIFT', SHADOW_COLOR, align=0.5)
-    draw_text(LOGO_SIZE, center_x, logo_y, 'BLADE SHIFT', LOGO_COLOR, align=0.5)
-    # 로고를 가로지르는 칼자국
-    get_image('assets/ui/white.png').rotate_draw(0.05, center_x, logo_y, 860, 3)
-    draw_text(SUBTITLE_SIZE, center_x, logo_y - 80, '차원 베기 러너', ACCENT_COLOR, align=0.5)
 
     data = record.data
-    draw_text(INFO_SIZE, center_x, config.SCREEN_H * 0.46, f'보유 골드 {data["gold"]:,}', GOLD_COLOR, align=0.5)
-    draw_text(INFO_SIZE, center_x, config.SCREEN_H * 0.4,
-              f'처치한 보스 {len(data["bosses"])}/{len(config.STAGES)}     최고 도달 스테이지 {data["best_stage"]}', align=0.5)
-    if math.sin(time * BLINK_SPEED) > -0.4:
-        draw_text(INFO_SIZE, center_x, config.SCREEN_H * 0.32, '클릭 또는 SPACE로 시작', align=0.5)
-    reset_text = '한 번 더 누르면 골드, 강화, 기록이 모두 지워집니다' if reset_armed else 'R 기록 초기화'
-    draw_text(INFO_SIZE, center_x, config.SCREEN_H * 0.24, reset_text, ACCENT_COLOR if reset_armed else SUB_COLOR, align=0.5)
-    draw_text(HELP_SIZE * 2, center_x, 40, HELP, align=0.5)
-    draw_text(INFO_SIZE, config.SCREEN_W - 20, config.SCREEN_H - 30, 'F1 개발자 테스트', SUB_COLOR, align=1)
+    draw_panel(20, config.SCREEN_H - 84, 386, config.SCREEN_H - 18)
+    draw_text(INFO_SIZE, 36, config.SCREEN_H - 38, f'보유 골드  {data["gold"]:,} G', GOLD_COLOR)
+    draw_text(18, 36, config.SCREEN_H - 66,
+              f'처치 보스 {len(data["bosses"])}/{len(config.STAGES)}   ·   최고 스테이지 {data["best_stage"]}', SUB_COLOR)
+
+    draw_menu_button(dev_button, MENU_FILL, MENU_HOVER, PANEL_BORDER_COLOR, size=18, text_color=SUB_COLOR)
+
+    if reset_armed:
+        draw_panel(center_x - 290, BAR_H + 10, center_x + 290, BAR_H + 46, opacity=0.82, border=ACCENT_COLOR)
+        draw_text(18, center_x, BAR_H + 28, '한 번 더 누르면 골드, 강화, 기록이 모두 초기화됩니다', ACCENT_COLOR, align=0.5)
+
+    draw_panel(-2, -2, config.SCREEN_W + 2, BAR_H, opacity=PANEL_OPACITY, border=BAR_BORDER_COLOR)
+    pulse = 0.5 + 0.5 * math.sin(time * 4)
+    start_border = (255, int(180 + 45 * pulse), int(75 + 40 * pulse))
+    draw_menu_button(start_button, START_FILL, START_HOVER, start_border)
+    if reset_armed:
+        draw_menu_button(reset_button, ARMED_FILL, ARMED_HOVER, ACCENT_COLOR, text='초기화 확인 (R)')
+    else:
+        draw_menu_button(reset_button, MENU_FILL, MENU_HOVER, MENU_BORDER)
+    draw_menu_button(quit_button, MENU_FILL, MENU_HOVER, MENU_BORDER)
+    draw_text(HELP_SIZE, center_x, 22, HELP, SUB_COLOR, align=0.5)
 
 
 def draw_dev_panel(center_x):
     draw_overlay('assets/ui/black.png', DEV_OPACITY)
-    draw_text(DEV_TITLE_SIZE, center_x, config.SCREEN_H * 0.86, '개발자 테스트', ACCENT_COLOR, align=0.5)
-    draw_text(INFO_SIZE, center_x, config.SCREEN_H * 0.77, '골드 무제한 · 스킬트리 3단계까지 모두 열림 · 기록은 저장되지 않음', GOLD_COLOR, align=0.5)
-    draw_text(INFO_SIZE, center_x, config.SCREEN_H * 0.71, '진화의 허수아비 앞에서 시작합니다. F로 강화 창을 열고, 배운 스킬을 다시 누르면 취소됩니다.', SUB_COLOR, align=0.5)
-    for button, _, _ in dev_starts:
-        button.draw()
-    dev_reset_button.draw()
-    draw_text(INFO_SIZE, center_x, config.SCREEN_H * 0.13, '고른 강화는 게임을 끄기 전까지 다음 테스트에도 남습니다', SUB_COLOR, align=0.5)
-    draw_text(INFO_SIZE, center_x, 40, 'F1 또는 ESC 닫기', align=0.5)
+    draw_text(DEV_TITLE_SIZE, center_x, 646, '개발자 테스트', ACCENT_COLOR, align=0.5)
+    draw_text(18, center_x, 596, '골드 무제한 · 스킬트리 3단계까지 모두 열림 · 기록은 저장되지 않음', GOLD_COLOR, align=0.5)
+    draw_text(18, center_x, 566, '진화의 허수아비 앞에서 시작합니다. F로 강화 창을 열고, 배운 스킬을 다시 누르면 취소됩니다.', SUB_COLOR, align=0.5)
+    for col in range(len(DEV_COLUMNS)):
+        x = center_x + (col - 1) * DEV_COL_GAP
+        draw_panel(x - DEV_COL_W / 2, DEV_COL_BOTTOM, x + DEV_COL_W / 2, DEV_COL_TOP, opacity=0.55)
+    for button, _, goal in dev_starts:
+        if goal == 'run':
+            draw_menu_button(button, START_FILL, START_HOVER, GOLD_COLOR, text_color=GOLD_COLOR)
+        else:
+            draw_menu_button(button, MENU_FILL, MENU_HOVER, MENU_BORDER)
+    draw_menu_button(dev_reset_button, MENU_FILL, MENU_HOVER, ACCENT_COLOR, text_color=ACCENT_COLOR)
+    draw_text(18, center_x, 74, '고른 강화는 게임을 끄기 전까지 다음 테스트에도 남습니다', SUB_COLOR, align=0.5)
+    draw_text(18, center_x, 36, 'F1 또는 ESC 닫기', TEXT_COLOR, align=0.5)

@@ -13,7 +13,7 @@ from coin import Coin
 from sprite import Effect, Strip, load_fx_sheet
 from ui import draw_overlay, mouse_pos
 
-ANIMATION_FPS = {'run': 16, 'idle': 6, 'rise': 8, 'fall': 8, 'slide': 10, 'slash': 16, 'dash': 16, 'hit': 16, 'charge': 10, 'cut': 16,
+ANIMATION_FPS = {'run': 16, 'idle': 6, 'wakeup': 5, 'rise': 8, 'fall': 8, 'slide': 10, 'slash': 16, 'dash': 16, 'hit': 16, 'charge': 10, 'cut': 16,
                  'guard_high': 20, 'guard_mid': 20, 'finish_neck': 14, 'finish_torso': 12}
 OTHER_BUTTON = {SDL_BUTTON_LEFT: SDL_BUTTON_RIGHT, SDL_BUTTON_RIGHT: SDL_BUTTON_LEFT}
 MOVE_KEYS = {SDLK_a: -1, SDLK_d: 1}
@@ -61,11 +61,12 @@ class PlayerArt:
             if name in meta['hold']:
                 self.hold.add(name)
 
-    def draw(self, name, time, x, y, opacity=1, flip=False, duration=None):
-        """발이 (x, y)에 닿게 그린다. duration이 있으면 그 시간 동안 모든 프레임을 한 번 재생한다."""
+    def draw(self, name, time, x, y, opacity=1, flip=False, duration=None, flip_v=False, body_h=config.PLAYER_H):
+        """발이 (x, y)에 닿게 그린다. flip_v면 발이 위(y + body_h)에 닿게 거꾸로 그린다."""
         sprite = self.sprites[name]
         frame = self.frame(name, time, duration)
-        sprite.draw(frame, x, y + self.center_y[name], opacity, flip)
+        draw_y = y + body_h - self.center_y[name] if flip_v else y + self.center_y[name]
+        sprite.draw(frame, x, draw_y, opacity, flip, flip_v)
 
     def frame(self, name, time, duration):
         count = self.sprites[name].count
@@ -91,6 +92,8 @@ class Run:
 
     def update(self, dt):
         player = self.player
+        if player.try_flip():
+            return
         if player.jump_buffer > 0:
             player.jump()
         elif player.try_attack():
@@ -118,6 +121,8 @@ class Slide:
         # 슬라이딩 중에 누른 공격이 끝난 뒤에 뒤늦게 나가지 않게 버린다.
         player.slash_buffer = 0
         player.dash_buffer = 0
+        if player.try_flip():
+            return
         if not player.on_ground:
             player.change_state(player.jump_state)
         elif not player.s_held or self.timer >= config.SLIDE_MAX_TIME:
@@ -137,8 +142,11 @@ class Jump:
             player.change_state(player.run_state)
             # 착지 직전에 누른 입력이 같은 프레임에 이어지도록 Run에 바로 넘긴다.
             player.run_state.update(dt)
-        elif player.jump_buffer > 0 and player.air_jumps > 0:
-            player.air_jumps -= 1
+        elif player.try_flip():
+            return
+        elif player.jump_buffer > 0 and (player.coyote_timer > 0 or player.air_jumps > 0):
+            if player.coyote_timer <= 0:
+                player.air_jumps -= 1
             player.jump()
         elif player.slide_buffer > 0 and record.has_skill('dive'):
             player.change_state(player.dive_state)
@@ -158,7 +166,7 @@ class Dive:
 
     def update(self, dt):
         player = self.player
-        player.vy = -config.DIVE_SPEED
+        player.vy = -config.DIVE_SPEED * player.gravity_dir
         if player.on_ground:
             player.land_dive()
 
@@ -473,6 +481,25 @@ class Finish:
             player.change_state(player.run_state if player.on_ground else player.jump_state)
 
 
+class WakeUp:
+    """스테이지 1 시작 시 바닥에 누워 있다가 일어나는 연출."""
+    ANIMATION = 'wakeup'
+
+    def __init__(self, player):
+        self.player = player
+        self.timer = 0
+
+    def enter(self):
+        self.timer = 0
+
+    def update(self, dt):
+        self.timer += dt
+        # 처음 잠시 누워 있는 동안에는 0번 프레임에 머물고, 그 뒤 일어나는 동작을 재생한다.
+        self.player.animation_time = max(0, self.timer - config.WAKEUP_LIE_TIME)
+        if self.timer >= config.WAKEUP_LIE_TIME + config.WAKEUP_RISE_TIME + config.WAKEUP_READY_TIME:
+            self.player.change_state(self.player.run_state)
+
+
 class Execute:
     """스테이지 1 보스 처형. Warden.execute와 boss.Ascension이 정한 동작을 재생하고, Ascension이 end_execution으로 끝낸다."""
 
@@ -495,17 +522,25 @@ class Execute:
 
 
 class Player:
-    def __init__(self, camera, stage=0):
+    def __init__(self, camera, stage=0, intro=False):
         self.camera = camera
         self.x = config.PLAYER_SCREEN_X
         self.y = config.GROUND_TOP
         self.prev_y = self.y
+        self.prev_top = self.y + config.PLAYER_H
         self.vy = 0
+        # 1이면 아래로 떨어지는 보통 중력, -1이면 천장으로 붙는 반전 중력이다.
+        self.gravity_dir = 1
+        # 스테이지 2 중간 보스 전 중력 반전 구간이면 True다. SPACE가 일섬 대신 중력 반전이 된다.
+        self.gravity_flip = False
+        self.flip_trail = 0
+        self.flip_buffer = 0
         # 1이면 오른쪽, -1이면 왼쪽을 본다. 달리기 구간에서는 늘 오른쪽이고 보스전에서는 가는 쪽, 멈추면 보스 쪽을 본다.
         self.facing = 1
         self.on_ground = True
         self.on_boss_head = False
         self.air_jumps = config.AIR_JUMPS
+        self.coyote_timer = 0
         self.jump_buffer = 0
         self.slide_buffer = 0
         self.slash_buffer = 0
@@ -527,10 +562,14 @@ class Player:
         record.data['best_stage'] = max(record.data['best_stage'], self.stage + 1)
         self.boss = None
         self.midboss = None
+        # 마녀가 나타나 마법을 거는 동안 True다. 제자리에 서서 입력을 받지 않는다.
+        self.midboss_intro = False
         self.ambush = None
         self.altar = None
         # 스테이지 1 보스 앞의 성문, 복도, 보스방 구간(castle_route.CastleRoute). 그 구간이 화면에 있을 때만 있다.
         self.route = None
+        # 스테이지 2 중간 보스 뒤의 작은 발판 등반 구간(chunk_manager.RiftClimb). 등반하는 동안만 있다.
+        self.climb = None
         self.window = None
         self.next_wall = None
         # 스테이지 1 보스를 처형한 뒤 몸에서 떠오른 빛(boss.Ascension). 획득할 때까지만 있고, 그동안은 A, D로 걷는다.
@@ -576,18 +615,61 @@ class Player:
         self.guard_state = Guard(self)
         self.finish_state = Finish(self)
         self.execute_state = Execute(self)
-        self.state = self.run_state
+        self.wakeup_state = WakeUp(self)
+        self.state = self.wakeup_state if intro else self.run_state
+
+    def body_h(self):
+        return config.SLIDE_H if self.state is self.slide_state else config.PLAYER_H
 
     def change_state(self, state):
+        # 천장에 거꾸로 붙은 상태에서는 슬라이딩으로 키가 바뀔 때 발이 천장에 붙어 있게 y를 맞춘다.
+        if self.gravity_dir < 0:
+            if state is self.slide_state and self.state is not self.slide_state:
+                self.y += config.PLAYER_H - config.SLIDE_H
+            elif self.state is self.slide_state and state is not self.slide_state:
+                self.y -= config.PLAYER_H - config.SLIDE_H
         self.state = state
         self.animation_time = 0
         state.enter()
 
     def jump(self):
-        self.vy = config.JUMP_SPEED
+        self.vy = config.JUMP_SPEED * self.gravity_dir
         self.jump_buffer = 0
+        self.coyote_timer = 0
         self.hang_timer = 0
         self.change_state(self.jump_state)
+
+    def try_flip(self):
+        if self.gravity_flip and self.flip_buffer > 0:
+            self.flip_gravity()
+            return True
+        return False
+
+    def flip_gravity(self):
+        if self.state is self.slide_state:
+            self.change_state(self.run_state)
+        self.gravity_dir *= -1
+        self.vy = -self.gravity_dir * config.GRAVITY_FLIP_SPEED
+        self.flip_trail = 0.3
+        self.flip_buffer = 0
+        self.coyote_timer = 0
+        self.hang_timer = 0
+        self.on_ground = False
+        self.change_state(self.jump_state)
+        self.camera.shake(0.08, 3)
+        game_world.add_object(Effect('blink-out', self.x, self.y + config.PLAYER_H / 2, speed=config.BLINK_FX_SPEED), game_world.LAYER_EFFECT)
+
+    def end_gravity_flip(self):
+        self.gravity_flip = False
+        self.flip_buffer = 0
+        self.flip_trail = 0
+        if self.gravity_dir < 0:
+            if self.state is self.slide_state:
+                self.change_state(self.run_state)
+            self.gravity_dir = 1
+            self.vy = min(self.vy, 0)
+            self.on_ground = False
+            self.change_state(self.jump_state)
 
     def try_attack(self):
         # 운석을 시전하는 동안에는 공격할 수 없다.
@@ -595,7 +677,7 @@ class Player:
             self.slash_buffer = 0
             self.dash_buffer = 0
             return False
-        if self.dash_buffer > 0 and self.dash_charges > 0:
+        if not self.gravity_flip and self.dash_buffer > 0 and self.dash_charges > 0:
             target = self.find_dash_target()
             if target:
                 self.start_dash(target)
@@ -648,7 +730,7 @@ class Player:
         """베기 게이지를 띄울 (몬스터, 몬스터까지 남은 거리, 베기 사거리)를 돌려준다.
         앞에 있고 베기 높이에 걸치는 몬스터 중 가장 가까운 것이다. 남은 거리가 사거리 이하면 지금 베어 맞힐 수 있다."""
         # 막는 중에도 클릭하면 막기를 끊고 바로 베므로 게이지를 보여 준다.
-        if self.bullet_target or self.in_ambush_cutscene() or not (self.can_use_skill_key() or self.state is self.guard_state):
+        if self.bullet_target or self.in_ambush_cutscene() or self.midboss_intro or not (self.can_use_skill_key() or self.state is self.guard_state):
             return None
         sword_left, sword_bottom, sword_right, sword_top = self.slash_bb(self.spin_ready())
         front = self.x + self.facing * config.PLAYER_W / 2
@@ -806,6 +888,8 @@ class Player:
             return self.camera.base_x + config.PLAYER_W / 2
         if self.route and self.route.manual():
             return self.route.right_limit()
+        if self.climb and self.climb.manual():
+            return self.climb.right_limit()
         if self.altar:
             return self.altar.stop_x()
         if self.next_wall:
@@ -852,13 +936,29 @@ class Player:
         self.boss = None
         self.facing = 1
 
+    def enter_midboss_intro(self):
+        self.midboss_intro = True
+        self.jump_buffer = 0
+        self.slide_buffer = 0
+        self.slash_buffer = 0
+        self.dash_buffer = 0
+        self.s_held = False
+        if self.state in (self.slide_state, self.guard_state):
+            self.change_state(self.run_state)
+
     def enter_midboss(self, midboss):
+        self.end_gravity_flip()
+        self.midboss_intro = False
         self.midboss = midboss
         self.vy = 0
         self.hang_timer = 0
 
     def end_midboss(self):
         self.midboss = None
+        # 바닥 아래 트인 곳에서 끝나면 다시 깔리는 바닥 위로 올려 세운다. 그대로 두면 바닥 속에서 떨어져 죽는다.
+        if self.y < config.GROUND_TOP:
+            self.y = self.prev_y = config.GROUND_TOP
+            self.vy = 0
         # 비행이 끝나면 떨어지는 동안 공중 점프를 쓸 수 있다.
         self.air_jumps = config.AIR_JUMPS
 
@@ -998,7 +1098,7 @@ class Player:
             if event.type == SDL_KEYUP and event.key == SDLK_s:
                 self.s_held = False
             return
-        if self.in_ambush_cutscene():
+        if self.in_ambush_cutscene() or self.midboss_intro or self.state is self.wakeup_state:
             if event.type == SDL_KEYUP and event.key == SDLK_s:
                 self.s_held = False
             return
@@ -1033,7 +1133,10 @@ class Player:
             if self.is_simultaneous_click(event.button):
                 self.use_ultimate()
         elif event.type == SDL_KEYDOWN and event.key == SDLK_SPACE:
-            self.dash_buffer = config.INPUT_BUFFER
+            if self.gravity_flip:
+                self.flip_buffer = config.INPUT_BUFFER
+            else:
+                self.dash_buffer = config.INPUT_BUFFER
         elif event.type == SDL_KEYDOWN and event.key == SDLK_q:
             self.use_flurry()
         elif event.type == SDL_KEYDOWN and event.key == SDLK_e:
@@ -1045,13 +1148,16 @@ class Player:
     def update(self, dt):
         self.animation_time += dt
         self.trail = [(x, y, age + dt) for x, y, age in self.trail if age + dt < config.TRAIL_TIME]
-        if self.state is self.dash_state or self.state is self.pierce_state:
+        if self.state is self.dash_state or self.state is self.pierce_state or self.flip_trail > 0:
             self.trail.append((self.x, self.y, 0))
         self.update_facing()
         if self.midboss and self.state in (self.run_state, self.jump_state, self.slide_state, self.dive_state, self.hit_state):
             self.change_state(self.fly_state)
         self.state.update(dt)
+        self.coyote_timer = max(0, self.coyote_timer - dt)
         self.jump_buffer = max(0, self.jump_buffer - dt)
+        self.flip_buffer = max(0, self.flip_buffer - dt)
+        self.flip_trail = max(0, self.flip_trail - dt)
         self.slide_buffer = max(0, self.slide_buffer - dt)
         self.slash_buffer = max(0, self.slash_buffer - dt)
         self.dash_buffer = max(0, self.dash_buffer - dt)
@@ -1072,6 +1178,7 @@ class Player:
 
         self.x += self.speed() * dt
         self.prev_y = self.y
+        self.prev_top = self.y + self.body_h()
         if self.midboss:
             self.fly(dt)
         elif self.hang_timer > 0:
@@ -1079,12 +1186,13 @@ class Player:
         else:
             # 등가속도 공식을 그대로 써서 프레임 수와 무관하게 점프 높이가 같게 한다.
             gravity = config.GRAVITY * config.STAGES[self.stage]['gravity']
-            if self.vy <= 0:
+            if self.vy * self.gravity_dir <= 0:
                 gravity *= config.FALL_GRAVITY_RATIO
-            self.y += self.vy * dt - gravity * dt * dt / 2
-            self.vy -= gravity * dt
-            # 중력이 약한 스테이지에서는 2단 점프로 화면 위까지 올라갈 수 있어 천장에서 멈춘다.
-            if self.y + config.PLAYER_H > config.SCREEN_H:
+            accel = -gravity * self.gravity_dir
+            self.y += self.vy * dt + accel * dt * dt / 2
+            self.vy += accel * dt
+            # 중력이 약한 스테이지에서는 2단 점프로 화면 위까지 올라갈 수 있어 천장에서 멈춘다. 위로 등반하거나 중력을 뒤집는 구간은 제외한다.
+            if not self.climb and not self.gravity_flip and self.y + config.PLAYER_H > config.SCREEN_H:
                 self.y = config.SCREEN_H - config.PLAYER_H
                 self.vy = min(self.vy, 0)
         if self.boss:
@@ -1099,12 +1207,14 @@ class Player:
             # 카메라는 대개 뒤로 되감지 않으므로 화면 왼쪽 끝 밖으로는 나가지 못하게 막는다.
             # 성 안에서는 카메라가 뒤로도 따라오므로 이 끝은 복도 입구에서만 걸린다.
             self.x = max(self.camera.base_x + config.PLAYER_W / 2, self.x)
-            # 성문과 보스방에서는 카메라가 멈춰 있으므로 화면 오른쪽 끝 밖으로도 나가지 못한다.
+            # 성문과 보스방, 발판 등반에서는 카메라가 멈춰 있으므로 화면 오른쪽 끝 밖으로도 나가지 못한다.
             if self.route and self.route.manual():
                 self.x = min(self.x, self.route.right_limit())
             if self.relic:
                 # 빛을 획득하기 전에는 장벽을 지나가지 못한다.
                 self.x = min(self.x, self.next_wall.x - config.PLAYER_W / 2 - config.BOSS_CONTACT_GAP)
+            elif self.climb and self.climb.manual():
+                self.x = min(self.x, self.climb.right_limit())
         # 다음 충돌 처리에서 지면에 닿으면 다시 True가 된다.
         self.on_ground = False
 
@@ -1123,7 +1233,7 @@ class Player:
 
     def fly_clamp(self, x, y, left):
         x = max(left + config.PLAYER_W / 2, min(x, left + config.FLY_MAX_SCREEN_X))
-        y = max(config.GROUND_TOP, min(y, config.SCREEN_H - config.PLAYER_H))
+        y = max(config.MIDBOSS_FLOOR_Y, min(y, config.SCREEN_H - config.PLAYER_H))
         return x, y
 
     def fly_to(self, x, y, left):
@@ -1201,25 +1311,30 @@ class Player:
             # 머리 위에서는 걷거나 미끄러져 내려오므로 늘 움직인다.
             if self.on_boss_head:
                 return 'run'
-            return 'rise' if self.vy > 0 else 'fall'
+            return 'rise' if self.vy * self.gravity_dir > 0 else 'fall'
         if self.state is self.run_state and self.speed() == 0:
             return 'idle'
         return self.state.ANIMATION
 
     def draw(self, camera):
         flip = self.facing < 0
+        flip_v = self.gravity_dir < 0
+        body_h = self.body_h()
         for x, y, age in self.trail:
             opacity = config.TRAIL_OPACITY * (1 - age / config.TRAIL_TIME)
-            self.art.draw('dash', 0, x - camera.x, y - camera.y, opacity, flip)
+            self.art.draw('dash', 0, x - camera.x, y - camera.y, opacity, flip, flip_v=flip_v, body_h=body_h)
 
         blink = self.invincible_timer > 0 and int(self.invincible_timer * config.BLINK_HZ) % 2 == 0
         opacity = config.BLINK_OPACITY if blink else 1
         # 베기는 공격 속도 강화로 짧아져도 휘두르는 끝 동작까지 보이게 상태 길이에 맞춰 재생한다.
         if self.state is self.slash_state:
             duration = record.stat('attack_speed')
+        elif self.state is self.wakeup_state:
+            duration = config.WAKEUP_RISE_TIME
         else:
             duration = self.execute_state.duration if self.state is self.execute_state else None
-        self.art.draw(self.animation_name(), self.animation_time, self.x - camera.x, self.y - camera.y, opacity, flip, duration)
+        self.art.draw(self.animation_name(), self.animation_time, self.x - camera.x, self.y - camera.y,
+                      opacity, flip, duration, flip_v, body_h)
 
     def get_bb(self):
         if self.midboss:
@@ -1233,7 +1348,7 @@ class Player:
     def is_invincible(self):
         # 불릿 타임에는 장벽 외의 피해를 받지 않는다. 장벽에 닿으면 불릿 타임을 먼저 끝낸다.
         return (self.invincible_timer > 0 or self.bullet_target is not None or self.at_altar() or self.in_ambush_cutscene()
-                or self.state in (self.dash_state, self.pierce_state, self.flurry_state, self.cut_state, self.finish_state, self.execute_state))
+                or self.midboss_intro or self.state in (self.dash_state, self.pierce_state, self.flurry_state, self.cut_state, self.finish_state, self.execute_state, self.wakeup_state))
 
     def take_damage(self):
         if self.is_invincible():
@@ -1252,20 +1367,29 @@ class Player:
         return self.boss is not None or self.ambush is not None or self.in_execution() or self.state is self.cut_state
 
     def camera_limit(self):
-        return self.route.camera_limit() if self.route else math.inf
+        return min(self.route.camera_limit() if self.route else math.inf,
+                   self.climb.camera_limit() if self.climb else math.inf)
 
     def camera_floor(self):
-        return self.route.camera_floor() if self.route else None
+        if self.route:
+            return self.route.camera_floor()
+        if self.climb:
+            return self.climb.camera_floor()
+        return None
 
     def is_manual_move(self):
-        return self.relic is not None or config.STAGES[self.stage]['manual_move'] or (self.route is not None and self.route.manual())
+        return self.relic is not None or (config.STAGES[self.stage]['manual_move']
+                or (self.route is not None and self.route.manual())
+                or (self.climb is not None and self.climb.manual()))
 
     def run_speed(self):
         return config.SCROLL_SPEED * config.STAGES[self.stage]['speed']
 
     def speed(self):
-        # 절단과 마무리 베기, 처형 중에는 제자리에 선다.
-        if self.state in (self.cut_state, self.finish_state, self.execute_state):
+        # 절단과 마무리 베기, 처형, 기상 연출 중에는 제자리에 선다.
+        if self.state in (self.cut_state, self.finish_state, self.execute_state, self.wakeup_state):
+            return 0
+        if self.midboss_intro:
             return 0
         if self.route and self.route.holds_player():
             return 0
@@ -1344,10 +1468,24 @@ class Player:
 
     def handle_collision(self, group, other):
         if group == 'player:ground':
-            if self.vy <= 0 and self.prev_y >= other.top:
-                self.y = other.top
-                self.vy = 0
-                self.on_ground = True
+            if other.CEILING:
+                if self.gravity_dir < 0 and self.vy >= 0 and self.prev_top <= other.bottom:
+                    self.y = other.bottom - self.body_h()
+                    self.vy = 0
+                    self.on_ground = True
+                    self.coyote_timer = config.COYOTE_TIME
+                elif self.gravity_dir > 0 and self.vy > 0 and self.prev_top <= other.bottom:
+                    self.y = other.bottom - self.body_h()
+                    self.vy = 0
+            else:
+                if self.gravity_dir > 0 and self.vy <= 0 and self.prev_y >= other.top:
+                    self.y = other.top
+                    self.vy = 0
+                    self.on_ground = True
+                    self.coyote_timer = config.COYOTE_TIME
+                elif self.gravity_dir < 0 and self.vy < 0 and self.prev_y >= other.top:
+                    self.y = other.top
+                    self.vy = 0
         elif group == 'player:gate':
             if other.stage > self.stage:
                 self.enter_stage(other.stage)

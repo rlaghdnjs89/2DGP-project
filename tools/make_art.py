@@ -665,36 +665,6 @@ def make_broom_witch():
         frames.append(img)
     save(strip(frames), 'monster/stun_stars.png')
 
-    # 운석: 오른쪽으로 날아가는 바위와 뒤로 끌리는 불꼬리. 게임에서는 날아가는 방향으로 돌려 그린다.
-    frames = []
-    for i in range(4):
-        img = new_frame(56, 28)
-        flick = (0, 3, -2, 1)[i]
-        sway = (0, 1, 0, -1)[i]
-        capsule(img, (40, 14), (3 + flick, 14 + sway), 10, 2, hex_color('ff5a1f'))
-        capsule(img, (40, 14), (13 + flick, 14 - sway), 7, 1.5, hex_color('ffb02e'))
-        capsule(img, (40, 14), (24 + flick, 14), 4.5, 1, hex_color('fff0b0'))
-        disc(img, 40, 14, 9, hex_color('3a2230'))
-        disc(img, 42, 12, 5, hex_color('6b3a4a'))
-        capsule(img, (35, 16), (40, 18), 1, 1, hex_color('ff7a2f'))
-        capsule(img, (38, 9), (41, 12), 0.8, 0.8, hex_color('ff7a2f'))
-        frames.append(img)
-    save(strip(frames), 'monster/meteor.png')
-
-    # 반짝이는 탄: 금빛 탄에서 가로세로 빛살과 대각선 빛살이 번갈아 길어지며 반짝인다. 베어 튕겨 낼 수 있다.
-    frames = []
-    for i in range(4):
-        img = new_frame(24, 24)
-        for length, turn in (((11.5, 9.5, 7.5, 9.5)[i], 0), ((7, 9, 11, 9)[i], math.pi / 4)):
-            for k in range(4):
-                a = turn + k * math.pi / 2
-                capsule(img, (12, 12), (12 + math.cos(a) * length, 12 + math.sin(a) * length), 2.2, 0.7, hex_color('fff6c8'))
-        disc(img, 12, 12, 5.6, hex_color('ff9d2e'))
-        disc(img, 12, 12, 4.2, hex_color('ffe27a'))
-        disc(img, 12, 12, 2.4, hex_color('ffffff'))
-        frames.append(img)
-    save(strip(frames), 'monster/bullet_spark.png')
-
     # 균열 파편: 검은 탄을 키워 가시를 두른 모습. 가시가 돌며 날아온다.
     frames = []
     for i in range(4):

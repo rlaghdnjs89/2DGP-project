@@ -5,6 +5,7 @@ from pico2d import TTF_SizeUTF8, draw_rectangle, get_canvas_height, load_font
 
 import config
 import record
+from dialogues import AMBUSH_CLEAR_LINES, AMBUSH_STANDOFF_LINES
 from sprite import get_image
 
 HP_SIZE = 32
@@ -62,6 +63,8 @@ BANNER_SHRINK_TIME = 0.5
 # 픽셀 폰트가 깨지지 않는 크기만 거쳐 줄어든다.
 BANNER_SIZES = (60, 48, 36, 24)
 AMBUSH_HELP = 'W/R 위 막기   S/F 가운데 막기   A D 이동'
+AMBUSH_LINE_TIME = 2.4
+AMBUSH_LINE_SHADOW = (15, 12, 24)
 
 fonts = {}
 
@@ -127,6 +130,12 @@ class HUD:
         self.flash = 0
         self.heart_shake = 0
         self.heal_notice = 0
+        self.flip_hint = 0
+        self.was_gravity_flip = False
+        self.ambush_line = ''
+        self.ambush_line_timer = 0
+        self.was_ambush_standoff = False
+        self.was_ambush_clear = False
         # 배너는 스테이지가 바뀔 때만 나오므로 처음에는 이미 끝난 상태로 둔다.
         self.banner_time = BANNER_HOLD_TIME + BANNER_SHRINK_TIME
 
@@ -135,7 +144,23 @@ class HUD:
         self.flash = max(0, self.flash - dt)
         self.heart_shake = max(0, self.heart_shake - dt)
         self.heal_notice = max(0, self.heal_notice - dt)
+        self.flip_hint = max(0, self.flip_hint - dt)
+        self.ambush_line_timer = max(0, self.ambush_line_timer - dt)
         self.banner_time += dt
+        if self.player.gravity_flip and not self.was_gravity_flip:
+            self.flip_hint = config.GRAVITY_FLIP_HINT_TIME
+        self.was_gravity_flip = self.player.gravity_flip
+        ambush = self.player.ambush
+        standoff = ambush is not None and ambush.in_standoff()
+        cleared = ambush is not None and ambush.state == 'clear'
+        if standoff and not self.was_ambush_standoff:
+            self.ambush_line = random.choice(AMBUSH_STANDOFF_LINES)
+            self.ambush_line_timer = AMBUSH_LINE_TIME
+        elif cleared and not self.was_ambush_clear:
+            self.ambush_line = random.choice(AMBUSH_CLEAR_LINES)
+            self.ambush_line_timer = AMBUSH_LINE_TIME
+        self.was_ambush_standoff = standoff
+        self.was_ambush_clear = cleared
         if self.player.hp < self.shown_hp:
             self.heart_shake = HEART_SHAKE_TIME
         elif self.player.hp > self.shown_hp:
@@ -170,6 +195,10 @@ class HUD:
         draw_rectangle(left, bottom, right, bottom + PROGRESS_BAR_H, *BUTTON_BORDER, 255, False)
 
     def draw_dash(self):
+        if self.player.gravity_flip:
+            draw_text(DASH_SIZE, MARGIN, MARGIN + DASH_SIZE / 2, 'SPACE 중력 반전', GOLD_COLOR)
+            self.draw_skill_slots()
+            return
         charges = self.player.dash_charges
         text = f'일섬 {charges}/{self.player.max_dash_charges()}'
         if charges < self.player.max_dash_charges():
@@ -335,6 +364,17 @@ class HUD:
             self.draw_ambush(ambush)
         elif not self.player.window:
             self.draw_progress()
+
+        if self.player.gravity_flip and self.flip_hint > 0 and not self.player.window:
+            draw_text(BOSS_NAME_SIZE, config.SCREEN_W / 2, config.SCREEN_H * 0.72,
+                      '중력 반전! SPACE 반전 · W 점프 · S 슬라이딩 · 클릭 베기', GOLD_COLOR, align=0.5)
+
+        if self.ambush_line_timer > 0 and not self.player.window:
+            in_fight = ambush is not None and ambush.state in ('intro', 'fight')
+            y = config.SCREEN_H * (0.44 if in_fight else 0.66)
+            x = config.SCREEN_W / 2
+            draw_text(BOSS_NAME_SIZE, x + 2, y - 2, self.ambush_line, AMBUSH_LINE_SHADOW, align=0.5)
+            draw_text(BOSS_NAME_SIZE, x, y, self.ambush_line, TEXT_COLOR, align=0.5)
 
         if self.flash > 0:
             draw_overlay('assets/ui/white.png', self.flash / FLASH_TIME)

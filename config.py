@@ -6,6 +6,7 @@ SPRITE_SCALE = 2
 
 SCROLL_SPEED = 400
 GROUND_TOP = 120
+CEILING_BOTTOM = SCREEN_H - GROUND_TOP
 
 PLAYER_W = 60
 PLAYER_H = 100
@@ -20,10 +21,17 @@ JUMP_SPEED = 2 * JUMP_HEIGHT / TIME_TO_APEX
 FALL_GRAVITY_RATIO = 1.5
 AIR_JUMPS = 1
 INPUT_BUFFER = 0.12
+# 발판 끝을 지나친 직후에도 땅 점프로 인정하는 유예 시간
+COYOTE_TIME = 0.08
 # R(상단 막기)이나 F(중단 막기)를 짧게 눌러도 막는 최소 시간. 누르고 있으면 뗄 때까지 막는다.
 GUARD_TIME = 0.3
 # 검사를 처치한 마무리 베기(목 베기, 허리 베기)를 하는 시간. 그동안은 무적이다.
 FINISH_TIME = 0.6
+# 스테이지 1 시작 시 바닥에 누워 있다가 일어나는 연출 시간(누워 있는 시간, 일어나는 시간, 일어선 뒤 머무는 시간, 화면 페이드인)
+WAKEUP_LIE_TIME = 0.45
+WAKEUP_RISE_TIME = 0.9
+WAKEUP_READY_TIME = 0.25
+WAKEUP_FADE_TIME = 0.5
 
 SLIDE_MAX_TIME = 1.0
 SLIDE_H = PLAYER_H * 0.5
@@ -317,6 +325,32 @@ WITCH_HOLE_H = 120
 BLINK_FX_SPEED = 3
 BLINK_FX_SCALE = 3
 
+# 스테이지 2 중간 보스 전 중력 반전 구간. 바닥과 천장(공중 조각 또는 최상단)이 짧은 길이로 번갈아 생성되며 SPACE로 중력을 뒤집어 건넌다.
+GRAVITY_FLIP_SPEED = 240
+GRAVITY_FLIP_HINT_TIME = 3.0
+# 공중 중간에 떠 있는 작은 천장 조각의 아랫면 높이 범위(px)와 등장 비율
+GRAVITY_FLIP_FLOAT_Y = (430, 520)
+GRAVITY_FLIP_FLOAT_CHANCE = 0.55
+# 짧은 발판, 보통 발판, 약간 긴 발판의 길이 범위(px). 자주 반전하도록 전반적으로 짧고 불규칙하게 섞는다.
+GRAVITY_FLIP_TIERS = ((200, 290), (330, 460))
+GRAVITY_FLIP_RAPID_LEN = (200, 300)
+# 점프(W), 슬라이딩(S), 까마귀 처치 구간 길이 범위(px)와 착지 뒤 첫 배치까지의 여유 거리
+GRAVITY_FLIP_JUMP_LEN = (820, 960)
+GRAVITY_FLIP_SLIDE_LEN = (600, 740)
+GRAVITY_FLIP_CROW_LEN = (640, 860)
+GRAVITY_FLIP_OBSTACLE_OFFSET = 270
+GRAVITY_FLIP_CROW_GAP = 210
+GRAVITY_FLIP_CROW_Y = 62
+# 중력 반전 구간에서 오른쪽에서 날아와 플레이어를 공격하는 플라즈마 불꽃(pixelfx projectiles/plasma-shot)
+PLASMA_FIRST_DELAY = 2.0
+PLASMA_INTERVAL = (2.6, 4.0)
+PLASMA_WARNING_TIME = 0.7
+PLASMA_WARNING_BLINK = 22
+PLASMA_SHOT_SPEED = 420
+PLASMA_SHOT_W = 44
+PLASMA_SHOT_H = 34
+PLASMA_FX_SCALE = 1.5
+
 # 스테이지 2의 중간 보스 '빗자루 마녀'. 달리기 구간을 이 비율만큼 달리면 나타난다.
 # 버티는 동안에는 벨 수 없다. MIDBOSS_TIME초를 버티면 반격 단계가 열리고, 튕겨 낸 탄에 맞아 기절한 마녀를 불릿 타임에 좌+우 동시 클릭으로 베어 쓰러뜨린다.
 # 놓치면 마녀는 달아난다. 버티는 시간은 달린 시간에 넣지 않는다.
@@ -327,7 +361,22 @@ MIDBOSS_TIME = 35
 MIDBOSS_DEV_END_TIME = 3
 # 마녀를 벤 플레이어가 마녀 중심에서 이만큼 지나간 자리에 선다.
 BROOM_CUT_PASS = 90
+# 마녀를 벤 뒤 도망가는 연출. 비틀거리다 등반 구간 위에서 전기 마법을 걸고 위쪽 하늘로 달아난다.
+BROOM_FLEE_STAGGER = 0.45
+BROOM_FLEE_RECOIL = 60
+BROOM_FLEE_LEAD_SPEED = 1100
+BROOM_FLEE_ESCAPE = 0.9
+BROOM_FLEE_ESCAPE_SPEED_Y = 950
 MIDBOSS_INTRO_TIME = 1.5
+# 마녀 등장 연출. 중력 반전 구간을 빠져나와 땅에 서면 화면이 멈추고 마녀가 날아 들어온다. 마녀가 손가락을 모아 마법을 걸면
+# 화면이 픽셀 조각(pixelfx transitions/pixel-dissolve)으로 덮였다 걷히고, 덮인 동안 배경이 밤하늘로 바뀌며 바닥이 걷힌다.
+MIDBOSS_SPELL_WINDUP = 0.8
+# pixel-dissolve가 화면을 빈틈없이 덮고 있는 0.87~1.17초의 가운데.
+MIDBOSS_DISSOLVE_COVER = 1.03
+# 마녀전이 끝나면 밤하늘이 이 시간 동안 걷히며 스테이지 배경으로 돌아온다.
+MIDBOSS_SKY_FADE = 1.0
+# 마녀전에는 바닥을 걷어 내므로 플레이어는 화면 아래 끝(이 높이)까지 날 수 있고, 마녀의 공격도 여기까지 닿는다.
+MIDBOSS_FLOOR_Y = 0
 MIDBOSS_LEAVE_TIME = 1.2
 # 중간 보스전 동안은 중력이 사라져 마우스 커서로 곧장 옮겨 다닌다. 가는 길에 장벽이나 탄이 있으면 거기서 멈춰 맞는다.
 # 마녀 앞까지만 날 수 있다. 오른쪽에서 들어오는 장벽과 파편이 닿기 전에 볼 시간이 남는다.
@@ -375,12 +424,19 @@ COUNTER_SHOT_INTERVAL = (1.2, 1.8)
 # 튕겨 낸 탄이 마녀에게 닿는 범위. 빗자루를 뺀 몸통이다.
 BROOM_HIT_W = 110
 BROOM_HIT_H = 170
-# 운석은 화면 위의 무작위 자리에서 그때 플레이어가 있던 자리를 겨눠 떨어진다. 떨어지기 전 METEOR_WARNING초 동안 지나갈 길이 깜빡인다.
+# 운석은 위 왼쪽에서 비스듬히 날아와 바닥에 부딪힌다. 그때 플레이어가 있던 자리를 지나도록 겨누고, 떨어지기 전 METEOR_WARNING초 동안 지나갈 길이 깜빡인다.
 METEOR_INTERVAL = (0.8, 1.3)
 METEOR_WARNING = 0.6
 METEOR_WARNING_BLINK = 24
-METEOR_SPEED = 750
-METEOR_SIZE = 36
+METEOR_SIZE = 44
+# 반격 단계의 별똥별 마법. 화면 가로 1/3쯤 되는 구역(플레이어 근처)을 STAR_FALL_WARNING초 동안 깜빡여 알린 뒤, 그 구역에 별똥별이 쏟아진다.
+# 별 하나하나에 판정이 있어 구역을 빠져나가거나 별 사이로 피할 수 있다.
+STAR_FALL_FIRST_DELAY = 2.5
+STAR_FALL_INTERVAL = (3.2, 4.2)
+STAR_FALL_WARNING = 1.0
+STAR_FALL_WARNING_BLINK = 18
+STAR_FALL_AIM_JITTER = 100
+STAR_HIT_SIZE = 28
 # 균열 파편 무리. 화면 오른쪽에서 무작위 높이로 쏟아진다.
 # 잇달아 나오는 파편은 높이를 ORB_MIN_GAP 이상 벌려 세로로 늘어선 벽이 되지 않게 한다.
 ORB_SIZE = 40
@@ -411,6 +467,54 @@ PRESS_OUT_TIME = 0.6
 PRESS_ORB_INTERVAL = 0.55
 # 이보다 얕게 덮일 쪽은 내지 않는다.
 PRESS_MIN_DEPTH = 30
+
+# 스테이지 2 중간 보스 뒤의 수직 발판 등반 구간. 가로가 고정된 채 A, D와 W로 작은 발판을 밟고 올라가 아래에서 치솟는 전기를 피한다.
+# 카메라가 전기를 따라 올라갈 때 화면 아래쪽에 보이는 전기 높이(px)
+CLIMB_ELECTRIC_SCREEN_H = 65
+CLIMB_TOP_MARGIN = 40
+CLIMB_CAMERA_CATCH_UP = 9
+# 마녀가 등반 구간 위에서 전기 마법을 거는 시간(초)과 화면 기준 위치(x, y)
+CLIMB_CAST_TIME = 1.1
+CLIMB_WITCH_POS = (980, 450)
+# 아래에서 올라오는 전기의 일정한 상승 속도(px/초)와 정상 도달 뒤 물러나는 속도
+CLIMB_ELECTRIC_SPEED = 250
+CLIMB_ELECTRIC_RETREAT = 900
+# 마지막 발판 중심에서 정상 바닥 왼쪽 끝까지의 가로 거리, 높이 차, 정상 바닥 길이(px)
+CLIMB_SUMMIT_DX = 240
+CLIMB_SUMMIT_DY = 340
+CLIMB_SUMMIT_LENGTH = 1800
+# 앞 발판 중심에서 잰 (가로 이동 dx, 높이 차 dy, 발판 폭).
+# 전체적으로 오른쪽 위로 길게 올라가며 1단 점프 질주, 2단 점프 연속 도약, 짧은 왼쪽 지그재그 구간을 섞는다.
+# 스테이지 2 저중력(0.6)에서 1단 점프 최대 높이는 250px, 2단 점프는 약 495px다.
+CLIMB_STEPS = (
+    # 구간 1: 오른쪽 위 1단 점프 연속 질주
+    (300, 190, 145),
+    (320, 200, 140),
+    (320, 205, 136),
+    (330, 210, 132),
+    # 구간 2: 2단 점프 도입 + 짧은 지그재그
+    (430, 355, 138),
+    (320, 210, 128),
+    (-210, 210, 126),
+    (450, 365, 132),
+    # 구간 3: 오른쪽 위 2단 점프 연속 돌파
+    (440, 360, 132),
+    (450, 375, 128),
+    (310, 215, 122),
+    (460, 380, 126),
+    # 구간 4: 1단·2단 교차 + 지그재그
+    (-220, 215, 120),
+    (420, 365, 126),
+    (310, 215, 118),
+    (320, 220, 116),
+    (-210, 220, 114),
+    # 구간 5: 최후의 오른쪽 위 질주 (2단·1단 교차) -> 정상
+    (440, 375, 122),
+    (310, 215, 114),
+    (450, 385, 120),
+    (310, 220, 112),
+    (440, 385, 116),
+)
 
 # 개발자 테스트에서는 이만큼의 골드로 시작해 강화와 스킬을 모두 살 수 있다.
 DEV_GOLD = 99_999_999
