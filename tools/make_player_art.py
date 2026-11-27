@@ -73,6 +73,23 @@ SHEETS = {
         'finish_neck': {'frames': 5, 'hold': True, 'fps': 14},
         'finish_torso': {'frames': 5, 'hold': True, 'fps': 12},
     },
+    # 어둠에서 완전히 풀려난 검객. 겉옷 없이 와인색 기모노와 회색 하카마, 눈가에 사선 흉터가 있다.
+    'stage3': {
+        'idle': {'frames': 4},
+        'run': {'frames': 6},
+        'rise': {'frames': 4, 'hold': True},
+        'fall': {'frames': 3, 'hold': True},
+        'slide': {'frames': 3, 'hold': True, 'fps': 16},
+        'slash': {'frames': 4},
+        'dash': {'frames': 3},
+        'hit': {'frames': 4},
+        'charge': {'frames': 5, 'hold': True, 'fps': 3},
+        'cut': {'frames': 6, 'hold': True},
+        'guard_high': {'frames': 3, 'hold': True, 'fps': 20},
+        'guard_mid': {'frames': 3, 'hold': True, 'fps': 20},
+        'finish_neck': {'frames': 5, 'hold': True, 'fps': 14},
+        'finish_torso': {'frames': 5, 'hold': True, 'fps': 12},
+    },
 }
 
 

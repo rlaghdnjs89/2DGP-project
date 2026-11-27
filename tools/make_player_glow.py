@@ -8,7 +8,7 @@ import os
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-STAGES = ('stage1', 'stage2')
+STAGES = ('stage1', 'stage2', 'stage3')
 ANIMATIONS = ('charge',)
 GLOW_COLOR = (255, 208, 80)
 
