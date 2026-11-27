@@ -42,12 +42,15 @@ STRIPS = (
 FACE_FRAMES = (0, 3, 5, 6, 7, 8)
 FACE_FLASH = 0.75
 # 기를 모으는 동안 몸 둘레에서 피어오르는 기운. 실루엣을 넓혀 그린다. 검귀는 붉게, 맞받아치는 플레이어는 대조되게 푸르게 그린다.
-AURA_RADIUS = 3
+# (띠 두께, 불꽃 혀의 최대 길이, 위쪽 가장자리에서 불꽃 혀가 솟는 비율). 그림 px다.
+AURA_SHAPE = (3, 12, 0.18)
 AURA_COLORS = ((90, 8, 24), (176, 16, 48), (232, 38, 61), (255, 110, 110))
 PLAYER_AURA_COLORS = ((12, 32, 96), (24, 86, 210), (58, 156, 255), (160, 220, 255))
-# 플레이어의 charge는 높이 든 칼이 그림 맨 위에 닿으므로 위로 솟는 기운이 들어갈 여백(화면 px)을 더 두고,
+# 플레이어는 맞받아치기에서 초록 칸을 맞춘 횟수(0~3단)마다 기운이 커진다. 단계마다 AURA_SHAPE와 같은 모양값이다.
+PLAYER_AURA_LEVELS = ((3, 12, 0.18), (4, 15, 0.24), (6, 19, 0.3), (8, 24, 0.36))
+# 플레이어의 charge는 높이 든 칼이 그림 맨 위에 닿으므로 가장 큰 기운이 위로 솟을 여백(화면 px)을 더 두고,
 # charge 프레임마다 불꽃 혀의 자리가 다른 그림을 이만큼씩 만들어 번갈아 그린다. player.py의 AURA_PAD, AURA_FLICKER와 같다.
-PLAYER_AURA_PAD = 32
+PLAYER_AURA_PAD = 72
 PLAYER_AURA_FLICKER = 4
 
 # 참격은 왼쪽(플레이어 쪽)으로 볼록한 초승달이다. 바깥 타원 안에서 오른쪽으로 민 안쪽 타원을 빼서 만들고,
@@ -138,8 +141,9 @@ def save_strip(name, frames):
     print(f'{name}.png  {len(frames)} frames')
 
 
-def make_aura(frame, seed, colors=AURA_COLORS):
-    """실루엣 둘레에 AURA_RADIUS만큼 넓힌 띠를 그리고, 위로 피어오르듯 위쪽 가장자리를 들쭉날쭉하게 늘인다."""
+def make_aura(frame, seed, colors=AURA_COLORS, shape=AURA_SHAPE):
+    """실루엣 둘레에 띠를 넓혀 그리고, 위로 피어오르듯 위쪽 가장자리를 들쭉날쭉하게 늘인다. shape는 AURA_SHAPE 꼴이다."""
+    radius, tongue, chance = shape
     rng = random.Random(seed)
     w, h = frame.size
     src = frame.load()
@@ -147,47 +151,53 @@ def make_aura(frame, seed, colors=AURA_COLORS):
     aura = Image.new('RGBA', (w, h))
     px = aura.load()
     for x, y in body:
-        for dx in range(-AURA_RADIUS, AURA_RADIUS + 1):
-            for dy in range(-AURA_RADIUS - 2, AURA_RADIUS + 1):
+        for dx in range(-radius, radius + 1):
+            for dy in range(-radius - 2, radius + 1):
                 nx, ny = x + dx, y + dy
-                if 0 <= nx < w and 0 <= ny < h and (nx, ny) not in body and dx * dx + dy * dy <= (AURA_RADIUS + 1) ** 2:
+                if 0 <= nx < w and 0 <= ny < h and (nx, ny) not in body and dx * dx + dy * dy <= (radius + 1) ** 2:
+                    # 몸에 붙은 쪽이 밝고 바깥으로 갈수록 어둡다. 가장 밝은 색은 불꽃 혀에만 쓴다.
                     dist = max(abs(dx), abs(dy))
-                    px[nx, ny] = colors[max(0, AURA_RADIUS - dist)] + (255,)
+                    px[nx, ny] = colors[max(0, round(2 * (radius - dist) / (radius - 1)))] + (255,)
     # 위로 솟는 불꽃 혀
     tops = {}
     for x, y in body:
         tops[x] = min(tops.get(x, h), y)
     for x, top in tops.items():
-        if rng.random() < 0.18:
-            length = rng.randint(4, 12)
+        if rng.random() < chance:
+            length = rng.randint(4, tongue)
             for i in range(length):
-                ny = top - AURA_RADIUS - i
+                ny = top - radius - i
                 if 0 <= ny:
                     px[x, ny] = colors[min(len(colors) - 1, 1 + i * 3 // length)] + (255,)
     return aura
 
 
 def make_player_aura():
-    """플레이어 charge 프레임마다 PLAYER_AURA_FLICKER장의 푸른 기운을 만든다.
+    """PLAYER_AURA_LEVELS 단계마다 플레이어 charge 프레임별로 PLAYER_AURA_FLICKER장의 푸른 기운을 만든다.
     플레이어 그림은 화면 크기 그대로라, 검귀(2배로 그림)와 픽셀 크기를 맞추려고 절반 크기 실루엣에 기운을 그린 뒤 2배로 키운다."""
     with open(os.path.join(PLAYER_ART, 'meta.json'), encoding='utf-8') as f:
         frame_w = json.load(f)['frame_w']
     src = Image.open(os.path.join(PLAYER_ART, 'charge.png')).convert('RGBA')
     h = src.height + PLAYER_AURA_PAD
     half_w, half_h = (frame_w + 1) // 2, (h + 1) // 2
-    out = Image.new('RGBA', (frame_w * (src.width // frame_w) * PLAYER_AURA_FLICKER, h))
-    for i in range(src.width // frame_w):
+    count = src.width // frame_w
+    halves = []
+    for i in range(count):
         body = Image.new('RGBA', (half_w * 2, half_h * 2))
         body.paste(src.crop((i * frame_w, 0, (i + 1) * frame_w, src.height)), (0, PLAYER_AURA_PAD))
         # 2x2 칸 안에 몸이 한 픽셀이라도 있으면 절반 크기 실루엣에서 몸으로 본다.
         mask = body.getchannel('A').point(lambda a: 255 if a else 0).reduce(2).point(lambda a: 255 if a else 0)
         half = Image.new('RGBA', mask.size, (255, 255, 255, 0))
         half.putalpha(mask)
-        for v in range(PLAYER_AURA_FLICKER):
-            aura = make_aura(half, i * 10 + v, PLAYER_AURA_COLORS).resize(body.size, Image.NEAREST)
-            out.paste(aura.crop((0, 0, frame_w, h)), ((i * PLAYER_AURA_FLICKER + v) * frame_w, 0))
-    out.save(os.path.join(PLAYER_ART, 'charge_aura.png'))
-    print(f'player/stage1/charge_aura.png  {out.width // frame_w} frames')
+        halves.append(half)
+    for level, shape in enumerate(PLAYER_AURA_LEVELS):
+        out = Image.new('RGBA', (frame_w * count * PLAYER_AURA_FLICKER, h))
+        for i, half in enumerate(halves):
+            for v in range(PLAYER_AURA_FLICKER):
+                aura = make_aura(half, i * 10 + v, PLAYER_AURA_COLORS, shape).resize((half_w * 2, half_h * 2), Image.NEAREST)
+                out.paste(aura.crop((0, 0, frame_w, h)), ((i * PLAYER_AURA_FLICKER + v) * frame_w, 0))
+        out.save(os.path.join(PLAYER_ART, f'charge_aura_{level}.png'))
+        print(f'player/stage1/charge_aura_{level}.png  {out.width // frame_w} frames')
 
 
 def hex_color(text):
