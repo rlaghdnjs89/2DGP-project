@@ -43,3 +43,5 @@
 | `fx/spirit-flame` | pixelfx, `fire/spirit-flame`을 `--sheet --no-actor --bg none --fps 15`로 렌더링. `tools/make_scarecrow_art.py`가 여백을 자름 | MIT, Patch, Hugo Duprez |
 | `fx/brazier-shadow` | pixelfx, `fire/brazier`를 `--sheet --no-actor --bg none --fps 15`에 `--opts`의 `palette`를 `PAL.shadow`로 바꿔 렌더링. `tools/make_castle_route_art.py`가 여백을 자름 | MIT, Patch, Hugo Duprez |
 | `bg/castle_hall`의 화로 자리 | [PixelLab](https://pixellab.ai) `inpaint_image_pro_flash`로 원래 화로를 지운 빈 바닥과 벽 조각. 원본은 `tools/map_src/stage1/route/hall_*_empty.png` | PixelLab 이용 약관에 따라 생성자 소유 |
+| `prologue/bg`, `prologue/boss_*`, `prologue/hero_kneel*`, `prologue/hero_collapse*` | [PixelLab](https://pixellab.ai) `create_image_pro`로 스테이지 3 원경을 스타일 기준 삼아 최후의 결전 배경을 그리고, `create_image_pro_flash`로 스테이지 3 주인공을 체형 기준 삼아 그림자 최종보스를 그린 뒤, 보스 동작과 주인공이 무릎 꿇고 쓰러지는 동작을 `animate_image_pixminimax`로 움직임. `tools/make_prologue_art.py`가 프레임을 고르고 그림자로 물든 주인공 그림을 만듦. 원본은 `tools/prologue_src/` | PixelLab 이용 약관에 따라 생성자 소유 |
+| `prologue/ember`, `mote`, `smoke`, `seal`, `violet` | 이 프로젝트의 `tools/make_prologue_art.py`가 코드로 그림 (Claude와 함께 작성) | 프로젝트 소유 |

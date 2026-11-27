@@ -6,6 +6,7 @@ from pico2d import (SDL_BUTTON_LEFT, SDL_KEYDOWN, SDL_MOUSEBUTTONDOWN, SDL_MOUSE
 import config
 import game_framework
 import play_mode
+import prologue_mode
 import record
 from camera import Camera
 from sprite import Effect, get_image
@@ -127,7 +128,8 @@ def init():
 
 def start_game():
     play_mode.dev_start = None
-    game_framework.change_mode(play_mode)
+    # 프롤로그가 끝나거나 건너뛰면 play_mode로 넘어가 동굴에서 깨어난다.
+    game_framework.change_mode(prologue_mode)
 
 
 def toggle_reset():
