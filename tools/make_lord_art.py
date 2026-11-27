@@ -17,8 +17,8 @@ OUT = os.path.join(TOOLS, '..', 'assets', 'monster')
 # (저장 이름, 시트, 쓸 프레임). 휘두르는 프레임의 붉은 칼자국(스미어)은 남긴다.
 STRIPS = (
     ('idle', 'idle', (0, 1, 2, 3, 4, 5, 6, 7)),
-    # 함께 달리는 동안 플레이어를 보며 뒤로 물러나는 걸음. 발밑의 흰 먼지는 떨어진 작은 덩어리라 지운다.
-    ('back', 'back', (0, 1, 2, 3, 4, 5, 6, 7)),
+    # 함께 달리는 동안 플레이어를 보며 뒤로 뛰어 물러난다. 웅크림, 공중 4장, 착지, 일어섬, 선 자세 순서다.
+    ('hop', 'hop', (1, 2, 3, 4, 5, 6, 7, 0)),
     ('low_windup', 'low', (1, 2, 3, 4)),
     ('low_strike', 'low', (5,)),
     ('low_recover', 'low', (6, 7, 8)),
@@ -55,6 +55,9 @@ WAVES = (
     ('player_wave_weak', 40, 80, 10, ('4a2a08', '9a6410', 'e0a020', 'ffe27a', 'ffffff'), True),
 )
 WAVE_FRAMES = 4
+# 먼지를 찾는 높이(이 줄부터 아래)와 밝기. 갑옷의 가장 밝은 회색보다 밝다.
+DUST_TOP = 100
+DUST_LIGHT = 200
 
 
 def is_spark(r, g, b):
@@ -100,8 +103,14 @@ def clean(frame, sparks):
 
 
 def clean_dust(frame):
-    # 몸은 한 덩어리(2000px 넘게)이고 먼지는 30px이 안 된다.
+    """발밑에서 피어오른 흰 먼지를 지운다. 흰 머리카락은 위쪽에 있어 남는다.
+    발에 붙은 먼지는 색으로 지우고, 떨어져 나간 먼지 덩어리(몸은 2000px 넘는 한 덩어리)는 크기로 지운다."""
     clean(frame, False)
+    px = frame.load()
+    for y in range(DUST_TOP, frame.height):
+        for x in range(frame.width):
+            if px[x, y][3] and min(px[x, y][:3]) > DUST_LIGHT:
+                px[x, y] = (0, 0, 0, 0)
     drop_small_blobs(frame, 100)
     return frame
 
@@ -188,7 +197,7 @@ def main():
     sheets = {}
     for name, sheet, indices in STRIPS:
         frames = sheets.setdefault(sheet, frames_of(sheet))
-        if name == 'back':
+        if name == 'hop':
             save_strip(f'lord_{name}', [clean_dust(frames[i].copy()) for i in indices])
         else:
             save_strip(f'lord_{name}', [clean(frames[i].copy(), name == 'hit') for i in indices])

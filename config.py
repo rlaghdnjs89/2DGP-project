@@ -936,18 +936,21 @@ AMBUSH_ENEMY_SPACING = 90
 # 매복이 끝나고 이만큼(px) 더 달린 뒤 나타난다. 그동안 카메라가 플레이어를 화면 1/4 자리로 되돌린다.
 LORD_RUN_IN = 300
 # 검귀가 서는 화면 x(몸 중심)와, 화면 밖에서 뛰어올라 이 자리에 내려앉는 시간(초)과 높이(px)
-LORD_SCREEN_X = 1090
+LORD_SCREEN_X = 1060
 LORD_ENTER_TIME = 0.6
 LORD_ENTER_HEIGHT = 160
 # 등장 연출. 내려앉아 노려보는 시간과 얼굴 클로즈업 뒤 포효하는 시간(초)
 LORD_GLARE_TIME = 0.5
 LORD_ROAR_TIME = 1.4
-LORD_FIRST_DELAY = 0.8
-# 피할 수 있는 참격. 칼을 드는 시간, 휘두른 자세로 멈추는 시간, 거두는 시간, 다음 참격까지 쉬는 시간 범위(초)
+# 포효한 뒤 첫 참격까지 뒤로 뛰는 횟수
+LORD_FIRST_HOPS = 2
+# 피할 수 있는 참격. 칼을 드는 시간, 휘두른 자세로 멈추는 시간, 거두는 시간(초)과 다음 참격까지 뒤로 뛰는 횟수 범위
 LORD_WINDUP_TIME = 0.5
 LORD_STRIKE_TIME = 0.12
 LORD_RECOVER_TIME = 0.3
-LORD_SLASH_REST = (0.55, 0.9)
+LORD_SLASH_HOPS = (1, 2)
+# 맞받아치기가 끝나고 다시 참격을 시작하기 전에 뒤로 뛰는 횟수
+LORD_AFTER_CLASH_HOPS = 1
 # 필살기 사이에 휘두르는 참격 수 범위
 LORD_SLASH_COUNT = (3, 4)
 # 참격이 날아가는 속도(px/초). 플레이어가 달리는 속도(500)와 합쳐 약 0.8초 만에 닿는다.

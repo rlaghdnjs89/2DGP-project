@@ -15,10 +15,18 @@ from ui import BOSS_BAR_BG, BOSS_INTRO_COLOR, BOSS_INTRO_SIZE, BOSS_NAME_SIZE, B
 LORD_FRAME_W = 128
 LORD_BODY_X = 2
 LORD_FOOT_PAD = 2
-LORD_SHEETS = ('idle', 'back', 'low_windup', 'low_strike', 'low_recover', 'high_windup', 'high_strike', 'high_recover', 'charge', 'charge_hold',
+LORD_SHEETS = ('idle', 'hop', 'low_windup', 'low_strike', 'low_recover', 'high_windup', 'high_strike', 'high_recover', 'charge', 'charge_hold',
                'special', 'special_hold', 'special_recover', 'hit', 'death', 'rage', 'aura')
 LORD_IDLE_FPS = 8
-LORD_BACK_FPS = 12
+# 뒤로 뛰기 한 번의 (lord_hop 프레임, 시간(초), 공중인지). 웅크림, 공중 4장, 착지, 일어섬, 선 자세 순서다.
+# 땅을 디딘 동안은 발이 바닥에 붙어 흐르는 화면과 함께 왼쪽으로 밀리고, 공중에서 그만큼 뒤로 날아가 한 번 뛸 때마다 제자리로 돌아온다.
+HOP_STEPS = ((0, 0.07, False), (1, 0.08, True), (2, 0.08, True), (3, 0.08, True), (4, 0.08, True),
+             (5, 0.07, False), (6, 0.05, False), (7, 0.05, False))
+HOP_TIME = sum(duration for _, duration, _ in HOP_STEPS)
+HOP_GROUND_TIME = sum(duration for _, duration, air in HOP_STEPS if not air)
+HOP_AIR_START = HOP_STEPS[0][1]
+# 그림에서 몸이 뜨는 높이에 더해 화면에서 더 띄우는 높이(px)
+HOP_HEIGHT = 24
 LORD_HOLD_FPS = 12
 LORD_CHARGE_IN_TIME = 0.4
 # 기를 모으는 동안 몸이 떨리는 폭(px)
@@ -96,7 +104,7 @@ class LordWave:
 
 
 class SwordLord:
-    """스테이지 1 매복의 우두머리. 부하들이 모두 쓰러지면 오른쪽에서 뛰어들어 분노한 뒤, 화면 오른쪽에 서서 함께 달리며
+    """스테이지 1 매복의 우두머리. 부하들이 모두 쓰러지면 오른쪽에서 뛰어들어 분노한 뒤, 화면 오른쪽에서 뒤로 뛰어 물러나며
     점프나 슬라이딩으로 피할 참격을 날린다. 몇 번 휘두르면 기를 모으고(그동안 잡몹 검사가 나온다) 필살 참격을 날리는데,
     맞받아치기(Clash)에서 이겨 되받은 참격에 LORD_HP번 맞으면 쓰러진다."""
     NAME = '검귀'
@@ -115,7 +123,7 @@ class SwordLord:
         self.jump_y = 0
         self.hits = 0
         self.attack = 'low'
-        self.rest = 0
+        self.hops = 0
         self.slashes = 0
         self.footmen = []
         self.sprites = {name: Strip(f'assets/monster/lord_{name}.png', LORD_FRAME_W) for name in LORD_SHEETS}
@@ -166,9 +174,10 @@ class SwordLord:
         elif self.state == 'intro':
             if self.time >= config.LORD_ROAR_TIME:
                 player.midboss_intro = False
-                self.start_slashes(config.LORD_FIRST_DELAY)
+                self.start_slashes(config.LORD_FIRST_HOPS)
         elif self.state == 'ready':
-            if self.time >= self.rest:
+            # 뒤로 뛰기는 땅을 디딘 선 자세에서 끝나므로 정한 횟수를 다 뛴 뒤에 공격한다.
+            if self.time >= self.hops * HOP_TIME:
                 if self.slashes > 0:
                     self.attack = random.choice(('low', 'high'))
                     self.enter('windup')
@@ -184,7 +193,7 @@ class SwordLord:
         elif self.state == 'recover':
             if self.time >= config.LORD_RECOVER_TIME:
                 self.slashes -= 1
-                self.rest = random.uniform(*config.LORD_SLASH_REST)
+                self.hops = random.randint(*config.LORD_SLASH_HOPS)
                 self.enter('ready')
         elif self.state == 'charge':
             for spawn_time in config.LORD_FOOTMAN_TIMES:
@@ -196,18 +205,36 @@ class SwordLord:
                 self.unleash()
         elif self.state == 'rise':
             if self.time >= LORD_RISE_TIME:
-                self.start_slashes(0)
+                self.start_slashes(config.LORD_AFTER_CLASH_HOPS)
         elif self.state == 'hit':
             if self.time >= config.LORD_HIT_TIME:
-                self.start_slashes(0)
+                self.start_slashes(config.LORD_AFTER_CLASH_HOPS)
         elif self.state == 'death':
             if self.x < camera.x - LORD_FRAME_W * config.SPRITE_SCALE:
                 game_world.remove_object(self)
 
-    def start_slashes(self, rest):
+    def start_slashes(self, hops):
         self.slashes = random.randint(*config.LORD_SLASH_COUNT)
-        self.rest = rest
+        self.hops = hops
         self.enter('ready')
+
+    def hop(self):
+        """뒤로 뛰기를 시작하고 self.time초 뒤의 (프레임, 쉬는 자리에서 오른쪽으로 벗어난 거리, 띄운 높이)."""
+        run_speed = self.player.run_speed()
+        air_speed = run_speed * HOP_GROUND_TIME / (HOP_TIME - HOP_GROUND_TIME)
+        t = self.time % HOP_TIME
+        lift = 0
+        if HOP_AIR_START <= t < HOP_TIME - HOP_GROUND_TIME + HOP_AIR_START:
+            u = (t - HOP_AIR_START) / (HOP_TIME - HOP_GROUND_TIME)
+            lift = 4 * HOP_HEIGHT * u * (1 - u)
+        dx = 0
+        for frame, duration, air in HOP_STEPS:
+            step = min(t, duration)
+            dx += (air_speed if air else -run_speed) * step
+            if t < duration:
+                return frame, dx, lift
+            t -= duration
+        return HOP_STEPS[-1][0], dx, lift
 
     def slash(self):
         wave = LordWave(self.x - config.LORD_WAVE_START, self.attack, self.player)
@@ -275,15 +302,16 @@ class SwordLord:
             return 'death', min(int(self.time * config.LORD_DEATH_FPS), self.sprites['death'].count - 1)
         if state == 'intro':
             return self.timed('rage', config.LORD_ROAR_TIME)
-        # 화면이 흐르는 동안은 플레이어를 보며 뒤로 물러나는 걸음을, 플레이어가 멈춘 등장 연출에서는 서 있는 그림을 쓴다.
-        if self.player.speed() > 0:
-            return 'back', int(self.idle_time * LORD_BACK_FPS) % self.sprites['back'].count
         return 'idle', int(self.idle_time * LORD_IDLE_FPS) % self.sprites['idle'].count
 
     def draw(self, camera):
         scale = config.SPRITE_SCALE
         x = self.x - LORD_BODY_X * scale - camera.x
         y = self.y + (LORD_FRAME_W / 2 - LORD_FOOT_PAD) * scale + self.jump_y - camera.y
+        if self.state == 'ready':
+            frame, dx, lift = self.hop()
+            self.sprites['hop'].draw(frame, x + dx, y + lift)
+            return
         name, frame = self.pose()
         if name == 'charge_hold':
             x += random.randint(-LORD_TREMBLE, LORD_TREMBLE)
