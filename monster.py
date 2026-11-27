@@ -249,6 +249,8 @@ class Swordsman(Monster):
     TIMING_GAUGE = True
     CONTACT_DAMAGE = False
     BLEEDS = True
+    # 칼끝이 닿는 거리. 다가오는 플레이어가 이 거리에 닿는 순간 칼이 떨어지게 휘두른다.
+    REACH = config.SWORDSMAN_REACH
 
     def __init__(self, x, y, player, facing=-1, ambush=None):
         super().__init__(x, y, player)
@@ -290,12 +292,12 @@ class Swordsman(Monster):
             # 다가오는 플레이어가 타격 순간 칼끝에 닿도록 예비 동작 동안 좁혀질 거리만큼 일찍 시작한다.
             # 불릿 타임에는 다가오기만 하고 공격은 시작하지 않는다 (CT-3).
             closing = max(0, -self.player.speed() * self.facing) * config.SWORDSMAN_WINDUP_TIME
-            if (not self.player.bullet_target and 0 <= gap <= config.SWORDSMAN_REACH + closing
+            if (not self.player.bullet_target and 0 <= gap <= self.REACH + closing
                     and (not self.ambush or self.ambush.can_attack(self))):
                 self.attack = random.choice(SWORDSMAN_ATTACKS)
                 self.enter('windup')
             elif (0 <= gap <= config.SWORDSMAN_SIGHT or self.ambush) and (
-                    not self.ambush or (gap > config.SWORDSMAN_REACH and not self.ambush.is_blocked_ahead(self))):
+                    not self.ambush or (gap > self.REACH and not self.ambush.is_blocked_ahead(self))):
                 self.time += dt
                 self.x += self.facing * config.SWORDSMAN_SPEED * dt
             elif self.ambush:
@@ -322,7 +324,7 @@ class Swordsman(Monster):
         player = self.player
         gap = (player.x - self.x) * self.facing
         # 뒤로 지나간 플레이어나 머리 위로 뛰어넘은 플레이어에게는 닿지 않는다.
-        if not -config.SWORDSMAN_W / 2 <= gap <= config.SWORDSMAN_REACH or player.y >= self.y + config.SWORDSMAN_H:
+        if not -config.SWORDSMAN_W / 2 <= gap <= self.REACH or player.y >= self.y + config.SWORDSMAN_H:
             return
         guard = player.guard_state
         if player.state is guard and (guard.auto or guard.kind == self.attack):
@@ -434,9 +436,11 @@ class Swordsman(Monster):
 
 
 class Footman(Swordsman):
-    """검귀가 필살기를 모으는 동안 앞에 나타나는 잡몹 검사. 매복 검사와 같이 휘두르지만 타이밍 게이지 없이 한 번 베면 쓰러진다."""
+    """검귀가 필살기를 모으는 동안 앞에 나타나는 잡몹 검사. 매복 검사와 같이 휘두르지만 타이밍 게이지 없이 한 번 베면 쓰러진다.
+    달려오며 쉽게 베도록 바짝 다가와서야 칼이 떨어지고, 베기가 맞는 몸은 플레이어 쪽으로 넓다."""
     GOLD = config.LORD_FOOTMAN_GOLD
     TIMING_GAUGE = False
+    REACH = config.LORD_FOOTMAN_REACH
 
     def handle_collision(self, group, other):
         Monster.handle_collision(self, group, other)
@@ -446,6 +450,10 @@ class Footman(Swordsman):
 
     def on_slash_out_of_reach(self):
         Monster.on_slash_out_of_reach(self)
+
+    def get_bb(self):
+        left, bottom, right, top = super().get_bb()
+        return left - config.LORD_FOOTMAN_HIT_BONUS, bottom, right, top
 
 
 class SwordsmanAmbush:

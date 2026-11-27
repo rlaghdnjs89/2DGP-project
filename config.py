@@ -961,6 +961,10 @@ LORD_WAVE_START = 140
 LORD_CHARGE_TIME = 5.0
 LORD_FOOTMAN_TIMES = (0.4, 1.5, 2.6)
 LORD_FOOTMAN_GOLD = 3
+# 잡몹 검사는 달려오는 플레이어가 쉽게 베도록 매복 검사(SWORDSMAN_REACH 130)보다 바짝 다가와서야 칼이 떨어지고,
+# 베기가 맞는 몸은 플레이어 쪽으로 HIT_BONUS만큼 넓다. 몸 중심 간격 220px부터 60px까지(약 0.32초) 벨 수 있다.
+LORD_FOOTMAN_REACH = 60
+LORD_FOOTMAN_HIT_BONUS = 60
 # 필살 참격을 맞받아친 참격에 이만큼 맞으면 쓰러진다.
 LORD_HP = 3
 LORD_GOLD = 60
