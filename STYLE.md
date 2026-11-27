@@ -260,7 +260,7 @@ EXCLUDE: text, signature, motion blur, smoke trails, slash arcs, sparks, fire, g
 | PL1-hit | `player/stage1/hit.png` | ×3 | 64×64 ×3 | 교체 |
 | PL2-idle / run | `player/stage2/idle.png`, `run.png` | 141×105 ×4, ×6 | 64×64 ×4, ×6 | 교체 |
 | PL2-나머지 8개 | `player/stage2/{rise,fall,slide,slash,dash,charge,cut,hit}.png` | 없음 (stage1로 대체 중) | 1장과 같음 | 신규 |
-| PL3-전체 10개 | `player/stage3/*.png` | 없음 | 1장과 같음 | 신규 (디자인 미정) |
+| PL3-전체 10개 | `player/stage3/*.png` | 없음 | 1장과 같음 | 신규 (디자인 `tools/player_src/stage3/design.png`) |
 | PL-legacy | `player/{idle,run,...}.png` 최상위 10개 | 코드에서 쓰지 않음 | — | 삭제 |
 
 - 원본 디자인은 `tools/player_src/stage<N>/design.png`를 `style_image`로 쓰되, 결과는 64×64로 새로 그린다(축소 금지).
@@ -342,4 +342,3 @@ EXCLUDE: text, signature, motion blur, smoke trails, slash arcs, sparks, fire, g
 | 1배 → 2배 코드 변경 | `PlayerArt`, `monster_strip`, `background.py`, `make_player_art.py`가 1배 전제 | 묶음을 교체할 때 같은 커밋에서 바꾼다 |
 | 팔레트 파일 | `reduce_colors`의 `palette_image`로 쓸 24색 PNG가 없다 | `assets/palette.png`(24×1)를 만들어 둔다 |
 | 이펙트 배율 | 3~5배로 그리는 효과가 있다 | 단계 F에서 2배 시트로 다시 렌더링하고 `*_FX_SCALE` 상수를 정리한다 |
-| 스테이지 3 플레이어 | 디자인이 정해지지 않았다 | 스테이지 2 디자인을 `style_image`로 두고 "어둠에서 더 풀려난" 방향으로 설계 |
