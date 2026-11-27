@@ -5,6 +5,7 @@
 tools/monster_src/villain/<시트>.png 는 animate_image_pixminimax 결과(128px, 0번은 입력 프레임)를 이어 붙인 것이다.
 face.png 는 등장 연출의 얼굴 클로즈업(96px)이다. 참격 그림은 여기서 초승달 모양으로 직접 그린다.
 """
+import json
 import os
 import random
 
@@ -13,6 +14,8 @@ from PIL import Image
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(TOOLS, 'monster_src', 'villain')
 OUT = os.path.join(TOOLS, '..', 'assets', 'monster')
+# 검귀와 싸우는 스테이지 1의 플레이어 그림. 기를 모으는 charge에 푸른 기운을 만든다.
+PLAYER_ART = os.path.join(TOOLS, '..', 'assets', 'player', 'stage1')
 
 # (저장 이름, 시트, 쓸 프레임). 휘두르는 프레임의 붉은 칼자국(스미어)은 남긴다.
 STRIPS = (
@@ -38,9 +41,14 @@ STRIPS = (
 # 얼굴 클로즈업에 쓸 프레임. 0: 차가운 눈빛, 3-6: 눈이 가늘어짐, 7: 눈이 붉게 번쩍, 8: 포효.
 FACE_FRAMES = (0, 3, 5, 6, 7, 8)
 FACE_FLASH = 0.75
-# 기를 모으는 동안 몸 둘레에서 피어오르는 붉은 기운. charge_hold 프레임마다 실루엣을 넓혀 그린다.
+# 기를 모으는 동안 몸 둘레에서 피어오르는 기운. 실루엣을 넓혀 그린다. 검귀는 붉게, 맞받아치는 플레이어는 대조되게 푸르게 그린다.
 AURA_RADIUS = 3
 AURA_COLORS = ((90, 8, 24), (176, 16, 48), (232, 38, 61), (255, 110, 110))
+PLAYER_AURA_COLORS = ((12, 32, 96), (24, 86, 210), (58, 156, 255), (160, 220, 255))
+# 플레이어의 charge는 높이 든 칼이 그림 맨 위에 닿으므로 위로 솟는 기운이 들어갈 여백(화면 px)을 더 두고,
+# charge 프레임마다 불꽃 혀의 자리가 다른 그림을 이만큼씩 만들어 번갈아 그린다. player.py의 AURA_PAD, AURA_FLICKER와 같다.
+PLAYER_AURA_PAD = 32
+PLAYER_AURA_FLICKER = 4
 
 # 참격은 왼쪽(플레이어 쪽)으로 볼록한 초승달이다. 바깥 타원 안에서 오른쪽으로 민 안쪽 타원을 빼서 만들고,
 # 바깥 가장자리에서 안으로 들어갈수록 밝아진다. (이름, 폭, 높이, 안쪽 타원을 미는 거리, 바깥에서부터의 색, 오른쪽을 보는지)
@@ -130,7 +138,7 @@ def save_strip(name, frames):
     print(f'{name}.png  {len(frames)} frames')
 
 
-def make_aura(frame, seed):
+def make_aura(frame, seed, colors=AURA_COLORS):
     """실루엣 둘레에 AURA_RADIUS만큼 넓힌 띠를 그리고, 위로 피어오르듯 위쪽 가장자리를 들쭉날쭉하게 늘인다."""
     rng = random.Random(seed)
     w, h = frame.size
@@ -144,7 +152,7 @@ def make_aura(frame, seed):
                 nx, ny = x + dx, y + dy
                 if 0 <= nx < w and 0 <= ny < h and (nx, ny) not in body and dx * dx + dy * dy <= (AURA_RADIUS + 1) ** 2:
                     dist = max(abs(dx), abs(dy))
-                    px[nx, ny] = AURA_COLORS[max(0, AURA_RADIUS - dist)] + (255,)
+                    px[nx, ny] = colors[max(0, AURA_RADIUS - dist)] + (255,)
     # 위로 솟는 불꽃 혀
     tops = {}
     for x, y in body:
@@ -155,8 +163,31 @@ def make_aura(frame, seed):
             for i in range(length):
                 ny = top - AURA_RADIUS - i
                 if 0 <= ny:
-                    px[x, ny] = AURA_COLORS[min(len(AURA_COLORS) - 1, 1 + i * 3 // length)] + (255,)
+                    px[x, ny] = colors[min(len(colors) - 1, 1 + i * 3 // length)] + (255,)
     return aura
+
+
+def make_player_aura():
+    """플레이어 charge 프레임마다 PLAYER_AURA_FLICKER장의 푸른 기운을 만든다.
+    플레이어 그림은 화면 크기 그대로라, 검귀(2배로 그림)와 픽셀 크기를 맞추려고 절반 크기 실루엣에 기운을 그린 뒤 2배로 키운다."""
+    with open(os.path.join(PLAYER_ART, 'meta.json'), encoding='utf-8') as f:
+        frame_w = json.load(f)['frame_w']
+    src = Image.open(os.path.join(PLAYER_ART, 'charge.png')).convert('RGBA')
+    h = src.height + PLAYER_AURA_PAD
+    half_w, half_h = (frame_w + 1) // 2, (h + 1) // 2
+    out = Image.new('RGBA', (frame_w * (src.width // frame_w) * PLAYER_AURA_FLICKER, h))
+    for i in range(src.width // frame_w):
+        body = Image.new('RGBA', (half_w * 2, half_h * 2))
+        body.paste(src.crop((i * frame_w, 0, (i + 1) * frame_w, src.height)), (0, PLAYER_AURA_PAD))
+        # 2x2 칸 안에 몸이 한 픽셀이라도 있으면 절반 크기 실루엣에서 몸으로 본다.
+        mask = body.getchannel('A').point(lambda a: 255 if a else 0).reduce(2).point(lambda a: 255 if a else 0)
+        half = Image.new('RGBA', mask.size, (255, 255, 255, 0))
+        half.putalpha(mask)
+        for v in range(PLAYER_AURA_FLICKER):
+            aura = make_aura(half, i * 10 + v, PLAYER_AURA_COLORS).resize(body.size, Image.NEAREST)
+            out.paste(aura.crop((0, 0, frame_w, h)), ((i * PLAYER_AURA_FLICKER + v) * frame_w, 0))
+    out.save(os.path.join(PLAYER_ART, 'charge_aura.png'))
+    print(f'player/stage1/charge_aura.png  {out.width // frame_w} frames')
 
 
 def hex_color(text):
@@ -204,6 +235,7 @@ def main():
 
     hold = frames_of('charge')
     save_strip('lord_aura', [make_aura(clean(hold[i].copy(), False), i) for i in (4, 5, 6, 7, 8)])
+    make_player_aura()
 
     faces = [clean(frame, False) for frame in frames_of('face')]
     chosen = [faces[i] for i in FACE_FRAMES]

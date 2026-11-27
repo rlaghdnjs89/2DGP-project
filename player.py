@@ -28,6 +28,11 @@ KILL_FX_SPEED = 1.5
 KILL_FX_SCALE = 2
 DASH_KILL_FX_SPEED = 2
 STREAK_TRAILS = 8
+# 검귀의 필살 참격을 맞받아치며 기를 모을 때 charge 뒤에 그리는 푸른 기운(tools/make_lord_art.py의 make_player_aura).
+# 위로 솟는 기운이 들어가게 charge보다 위로 AURA_PAD만큼 크고, charge 프레임마다 AURA_FLICKER장이 번갈아 일렁인다.
+AURA_PAD = 32
+AURA_FLICKER = 4
+AURA_FPS = 14
 
 
 class PlayerArt:
@@ -58,6 +63,8 @@ class PlayerArt:
             self.fps[name] = meta['fps'].get(name, fps)
             if name in meta['hold']:
                 self.hold.add(name)
+        # 검귀는 스테이지 1에만 나오므로 스테이지 1 그림의 기운만 있다.
+        self.aura = Strip(f'{base}/charge_aura.png', metas[base]['frame_w'], 1)
 
     def draw(self, name, time, x, y, opacity=1, flip=False, duration=None, flip_v=False, body_h=config.PLAYER_H):
         """발이 (x, y)에 닿게 그린다. flip_v면 발이 위(y + body_h)에 닿게 거꾸로 그린다."""
@@ -72,6 +79,11 @@ class PlayerArt:
             return min(int(time / duration * count), count - 1)
         frame = int(time * self.fps[name])
         return min(frame, count - 1) if name in self.hold else frame % count
+
+    def draw_aura(self, time, x, y, flip):
+        """발이 (x, y)에 닿은 charge 뒤에 푸른 기운을 그린다."""
+        frame = self.frame('charge', time, None) * AURA_FLICKER + int(time * AURA_FPS) % AURA_FLICKER
+        self.aura.draw(frame, x, y + self.center_y['charge'] + AURA_PAD / 2, flip=flip)
 
     def draw_glow(self, name, time, x, y, opacity, flip, duration):
         """draw와 같은 자리에 금빛 실루엣을 그린다. 실루엣이 없는 애니메이션이면 그리지 않는다."""
@@ -1379,6 +1391,8 @@ class Player:
             duration = config.WAKEUP_RISE_TIME
         else:
             duration = self.execute_state.duration if self.state is self.execute_state else None
+        if self.state is self.gather_state and self.gather_state.ANIMATION == 'charge':
+            self.art.draw_aura(self.animation_time, self.x - camera.x, self.y - camera.y, flip)
         self.art.draw(self.animation_name(), self.animation_time, self.x - camera.x, self.y - camera.y,
                       opacity, flip, duration, flip_v, body_h)
 
