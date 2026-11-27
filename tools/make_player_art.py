@@ -76,9 +76,12 @@ SHEETS = {
     # 어둠에서 완전히 풀려난 검객. 겉옷 없이 와인색 기모노와 회색 하카마, 눈가에 사선 흉터가 있다.
     'stage3': {
         'idle': {'frames': 4},
-        'run': {'frames': 6},
+        # 바로 발도할 수 있게 두 손으로 칼자루와 칼집을 쥔 채 달린다.
+        # 4프레임이라 기본 16fps면 다리가 떨리듯 보여서, 한 걸음이 스테이지 2(6프레임 16fps)와 비슷한 길이가 되게 늦춘다.
+        'run': {'frames': 4, 'fps': 11},
         'rise': {'frames': 4, 'hold': True},
         'fall': {'frames': 3, 'hold': True},
+        # 앉지 않고 상체를 앞으로 깊이 숙인 채 발로 미끄러진다.
         'slide': {'frames': 3, 'hold': True, 'fps': 16},
         'slash': {'frames': 4},
         'dash': {'frames': 3},

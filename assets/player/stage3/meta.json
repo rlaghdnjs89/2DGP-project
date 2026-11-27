@@ -1,1 +1,1 @@
-{"frame_w": 199, "center_y": 87.0, "fps": {"slide": 16, "charge": 3, "guard_high": 20, "guard_mid": 20, "finish_neck": 14, "finish_torso": 12}, "hold": ["rise", "fall", "slide", "charge", "cut", "guard_high", "guard_mid", "finish_neck", "finish_torso"]}
+{"frame_w": 199, "center_y": 87.0, "fps": {"run": 11, "slide": 16, "charge": 3, "guard_high": 20, "guard_mid": 20, "finish_neck": 14, "finish_torso": 12}, "hold": ["rise", "fall", "slide", "charge", "cut", "guard_high", "guard_mid", "finish_neck", "finish_torso"]}
