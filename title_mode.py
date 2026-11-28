@@ -29,6 +29,7 @@ DEV_BUTTON_H = 44
 DEV_ROW_TOP = 492
 DEV_ROW_STEP = 48
 DEV_RESET_W = 300
+DEV_BOTTOM_Y = 126
 DEV_COLUMNS = (
     (0, (
         ('스테이지 1', 'run'),
@@ -83,6 +84,7 @@ dev_button = None
 # (버튼, 시작 스테이지 번호, 원석 다음에 나올 것)
 dev_starts = []
 dev_reset_button = None
+dev_prologue_button = None
 
 
 def draw_panel(left, bottom, right, top, opacity=PANEL_OPACITY, border=PANEL_BORDER_COLOR):
@@ -102,7 +104,7 @@ def draw_menu_button(button, fill, hover, border, text=None, size=INFO_SIZE, tex
 
 def init():
     global camera, time, sunburst, reset_armed, dev_open
-    global start_button, reset_button, quit_button, dev_button, dev_starts, dev_reset_button
+    global start_button, reset_button, quit_button, dev_button, dev_starts, dev_reset_button, dev_prologue_button
     # 개발자 테스트에서 돌아오면 진짜 기록을 다시 보여 준다.
     record.end_dev()
     reset_armed = False
@@ -120,7 +122,9 @@ def init():
         for row, (label, goal) in enumerate(items):
             y = DEV_ROW_TOP - row * DEV_ROW_STEP
             dev_starts.append((Button(x, y, DEV_BUTTON_W, DEV_BUTTON_H, label), stage, goal))
-    dev_reset_button = Button(center_x, 126, DEV_RESET_W, 46, '테스트 강화 초기화')
+    dev_reset_button = Button(center_x, DEV_BOTTOM_Y, DEV_RESET_W, 46, '테스트 강화 초기화')
+    # 스테이지 칸이 다 차서 왼쪽 스테이지 1 칸 아래에 둔다.
+    dev_prologue_button = Button(center_x - DEV_COL_GAP, DEV_BOTTOM_Y, DEV_BUTTON_W, 46, '프롤로그')
     camera = Camera()
     time = 0
     sunburst = Effect('sunburst', center_x, SUNBURST_Y, scale=SUNBURST_SCALE, loop=True)
@@ -149,10 +153,17 @@ def handle_dev_event(event):
         for button, _, _ in dev_starts:
             button.hover = button.contains(x, y)
         dev_reset_button.hover = dev_reset_button.contains(x, y)
+        dev_prologue_button.hover = dev_prologue_button.contains(x, y)
     elif event.type == SDL_MOUSEBUTTONDOWN and event.button == SDL_BUTTON_LEFT:
         x, y = mouse_pos(event)
         if dev_reset_button.contains(x, y):
             record.reset_dev()
+            return
+        if dev_prologue_button.contains(x, y):
+            # 이미 본 기록이어도 바로 프롤로그를 보고, 끝나면 테스트 기록으로 동굴에서 깨어난다.
+            record.start_dev()
+            play_mode.dev_start = None
+            game_framework.change_mode(prologue_mode)
             return
         for button, stage, goal in dev_starts:
             if button.contains(x, y):
@@ -245,5 +256,6 @@ def draw_dev_panel(center_x):
         else:
             draw_menu_button(button, MENU_FILL, MENU_HOVER, MENU_BORDER)
     draw_menu_button(dev_reset_button, MENU_FILL, MENU_HOVER, ACCENT_COLOR, text_color=ACCENT_COLOR)
+    draw_menu_button(dev_prologue_button, MENU_FILL, MENU_HOVER, MENU_BORDER)
     draw_text(18, center_x, 74, '고른 강화는 게임을 끄기 전까지 다음 테스트에도 남습니다', SUB_COLOR, align=0.5)
     draw_text(18, center_x, 36, 'F1 또는 ESC 닫기', TEXT_COLOR, align=0.5)
