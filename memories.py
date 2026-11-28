@@ -15,7 +15,7 @@ import game_world
 from bullet import Bullet
 from monster import Monster, Swordsman, SwordsmanPack
 from sprite import Effect, Strip, load_fx_sheet
-from ui import draw_overlay, draw_text
+from ui import draw_overlay, draw_text, get_font, text_width
 
 VILLAIN_GROUPS = ('player:monster', 'sword:monster', 'shard:monster')
 FIREFLY_FRAME_W = 24
@@ -141,17 +141,90 @@ class Memory:
 # ---------------------------------------------------------------- 봄
 
 
-class PhantomSwordsman(Swordsman):
-    """봄 차원의 사형제 환영. 비치는 몸으로 매복 검사처럼 싸우고 골드를 주지 않는다."""
-    OPACITY = config.SPRING_PHANTOM_OPACITY
+# 봄 차원의 꿈속 동료들. 전설의 검사가 힘을 빼앗기기 전에 동고동락했던 이들이다.
+# (그림 이름, 이름, 나타날 때 하는 말, 베여 쓰러질 때 하는 말). 그림은 tools/make_comrade_art.py가 만든다.
+COMRADES = {
+    'eldest': ('무진', '여기 남아라. 이 봄은 끝나지 않는다.', '...그래, 그래야지. 깨어나라.'),
+    'youngest': ('한결', '형님, 또 우리를 두고 가시게요?', '역시... 형님은 못 이기겠네요.'),
+    'woman': ('서린', '깨어나면 다시는 우리를 못 봐.', '...잊지 마. 우리의 봄을.'),
+}
+# 물결마다 나오는 동료. 맏형 무진과 먼저 겨루고, 한결과 서린이 양옆에서 함께 나온다.
+COMRADE_WAVES = (('eldest',), ('youngest', 'woman'))
+LINE_SIZE = 20
+LINE_Y = config.SWORDSMAN_H + 96
+# 작별의 말은 다음 동료가 같은 자리에서 하는 말과 겹치지 않게 한 줄 위에 띄운다.
+FAREWELL_Y = LINE_Y + 32
+LINE_MARGIN = 16
+LINE_COLOR = (255, 246, 236)
+LINE_SHADOW = (40, 16, 30)
+PETALS_FX = 'memory-comrade-petals'
+
+
+def draw_line(x, y, name, line):
+    """머리 위에 이름과 말을 띄운다. 밝은 벚꽃 배경에서도 읽히게 어두운 그림자를 깐다."""
+    text = f'{name}  "{line}"'
+    # 화면 끝에서 나타난 동료의 말도 잘리지 않게 화면 안으로 민다.
+    half = text_width(get_font(LINE_SIZE), text) / 2
+    x = max(LINE_MARGIN + half, min(x, config.SCREEN_W - LINE_MARGIN - half))
+    draw_text(LINE_SIZE, x + 2, y - 2, text, LINE_SHADOW, align=0.5)
+    draw_text(LINE_SIZE, x, y, text, LINE_COLOR, align=0.5)
+
+
+class FarewellLine:
+    """쓰러진 동료가 남긴 말. 쓰러진 자리 위에 잠깐 떠 있다."""
+
+    def __init__(self, x, y, name, line):
+        self.x = x
+        self.y = y
+        self.name = name
+        self.line = line
+        self.time = 0
+
+    def update(self, dt):
+        self.time += dt
+        if self.time >= config.SPRING_LINE_TIME:
+            game_world.remove_object(self)
+
+    def draw(self, camera):
+        draw_line(self.x - camera.x, self.y - camera.y, self.name, self.line)
+
+
+class Comrade(Swordsman):
+    """봄 차원의 꿈속 동료. 매복 검사처럼 막고 타이밍에 맞춰 베어야 하고, 꿈이라 조금 비친다.
+    베여 쓰러지면 벚꽃잎으로 흩어지며 작별의 말을 남긴다. 골드는 주지 않는다."""
+    OPACITY = config.SPRING_COMRADE_OPACITY
+    # 꿈속 동료라 목이나 허리를 베는 마무리 없이 무릎 꿇고 쓰러진다.
+    FINISHES = ()
+
+    def __init__(self, who, x, y, player, facing, pack):
+        self.ART = f'comrade_{who}'
+        super().__init__(x, y, player, facing, pack)
+        self.name, self.greeting, self.farewell = COMRADES[who]
+        self.hp = config.SPRING_COMRADE_HP
+        self.age = 0
+
+    def update(self, dt):
+        self.age += dt
+        super().update(dt)
+
+    def draw(self, camera):
+        super().draw(camera)
+        if self.age < config.SPRING_LINE_TIME:
+            draw_line(self.x - camera.x, self.y + LINE_Y - camera.y, self.name, self.greeting)
 
     def gold(self, by_dash, bonus):
         return 0
 
+    def die(self):
+        super().die()
+        y = self.y + config.SWORDSMAN_H * 0.6
+        game_world.add_object(Effect(PETALS_FX, self.x, y), game_world.LAYER_EFFECT)
+        game_world.add_object(FarewellLine(self.x, self.y + FAREWELL_Y, self.name, self.farewell), game_world.LAYER_EFFECT)
+
 
 class SpringDuel(Memory, SwordsmanPack):
-    TITLE = '봄 · 벚꽃 아래의 대련'
-    HINT = '사형제의 환영을 모두 베어라   R 상단 막기 · F 중단 막기 · 게이지가 초록 칸일 때 베기'
+    TITLE = '봄 · 벚꽃 아래의 동료들'
+    HINT = '꿈에서 깨어나려면 함께했던 동료들을 베어야 한다   R 상단 막기 · F 중단 막기 · 게이지 초록 칸에서 베기'
 
     def __init__(self, nightmare):
         super().__init__(nightmare)
@@ -164,7 +237,7 @@ class SpringDuel(Memory, SwordsmanPack):
     def play(self, dt):
         if any(not enemy.dead for enemy in self.enemies):
             return
-        if self.wave == len(config.SPRING_WAVES):
+        if self.wave == len(COMRADE_WAVES):
             self.finish()
             return
         self.wave_timer -= dt
@@ -173,18 +246,18 @@ class SpringDuel(Memory, SwordsmanPack):
 
     def spawn_wave(self):
         # 양옆에서 번갈아 나타나 플레이어를 사이에 둔다.
-        for i in range(config.SPRING_WAVES[self.wave]):
+        for i, who in enumerate(COMRADE_WAVES[self.wave]):
             side = -1 if (self.wave + i) % 2 == 0 else 1
             x = self.left + config.SPRING_SPAWN_MARGIN if side < 0 else self.right - config.SPRING_SPAWN_MARGIN
-            phantom = PhantomSwordsman(x, config.GROUND_TOP, self.player, -side, self)
-            self.enemies.append(self.spawn(phantom, game_world.LAYER_MONSTER, VILLAIN_GROUPS))
+            comrade = Comrade(who, x, config.GROUND_TOP, self.player, -side, self)
+            self.enemies.append(self.spawn(comrade, game_world.LAYER_MONSTER, VILLAIN_GROUPS))
             game_world.add_object(Effect('blink-in', x, config.GROUND_TOP, speed=config.BLINK_FX_SPEED), game_world.LAYER_EFFECT)
         self.wave += 1
         self.wave_timer = config.SPRING_WAVE_DELAY
 
     def objective(self):
         defeated = sum(enemy.dead for enemy in self.enemies)
-        return f'사형제의 환영  {defeated} / {sum(config.SPRING_WAVES)}'
+        return f'꿈속의 동료  {defeated} / {sum(len(wave) for wave in COMRADE_WAVES)}'
 
     def focus_x(self):
         return self.nearest_x(self.enemies)

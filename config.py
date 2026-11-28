@@ -341,11 +341,13 @@ DIMENSION_SEAM_H = 190
 # 추억의 차원 기믹(memories.py). 들어온 뒤 제목을 읽는 동안 기믹이 쉬고, 제목은 조금 더 남는다.
 MEMORY_START_DELAY = 1.5
 MEMORY_TITLE_TIME = 3.5
-# 봄: 사형제의 환영 검사가 물결마다 이만큼씩 양옆에서 나온다.
-SPRING_WAVES = (1, 2, 2)
+# 봄: 꿈속 동료(memories.COMRADE_WAVES)가 물결마다 양옆에서 나온다. 매복 검사(2번)보다 한 번 더 맞아야 쓰러지고,
+# 나타날 때와 쓰러질 때 하는 말이 LINE_TIME 동안 머리 위에 뜬다.
 SPRING_WAVE_DELAY = 1.2
 SPRING_SPAWN_MARGIN = 90
-SPRING_PHANTOM_OPACITY = 0.72
+SPRING_COMRADE_OPACITY = 0.88
+SPRING_COMRADE_HP = 3
+SPRING_LINE_TIME = 2.8
 # 여름: 반딧불을 SUMMER_GOAL마리 잡으면 풀린다. 한 번에 SUMMER_FIREFLY_MAX마리까지 떠 있다.
 SUMMER_GOAL = 10
 SUMMER_FIREFLY_MAX = 4

@@ -14,8 +14,12 @@ const ORB_RED = ["#1a0606", "#3d0c0c", "#6e1414", "#a8221c", "#e0442a", "#ff7a4a
 const ORB_GOLD = ["#1a1204", "#3d2a08", "#6e4a0e", "#a87a14", "#e0b02a", "#ffd84a", "#fff0a0", "#ffffff"];
 const ORB_BLUE = ["#06101a", "#0c223d", "#14406e", "#1c66a8", "#2a96e0", "#4ac8ff", "#a0e8ff", "#ffffff"];
 const LEAF_GHOST = ["#1e0d08", "#3d1a0c", "#6e2e12", "#a8481a", "#d9702a", "#f2a24a", "#ffe0a0"];
+// 여름 차원의 그림자 손은 pixelfx의 PAL.leaf 팔레트로 칠한다.
+const LEAF = ["#0c1a0e", "#163418", "#225224", "#357530", "#4f9a3a", "#7cc048", "#b4e070", "#e4ffb0"];
 // 눈 덮인 밝은 배경에서 기본 흰 눈보라는 묻히므로 짙은 남보라에서 하늘색까지만 쓴다.
 const BLIZZARD = ["#0a0820", "#1c1450", "#2e2a8a", "#3f52c4", "#4f86e8", "#6cc0ff", "#a8e6ff"];
+// 꿈속 동료가 베여 쓰러지면 흩날리는 벚꽃잎(holy/feather-burst를 분홍으로).
+const PETALS = ["#6e2a46", "#a8466e", "#d8789a", "#f2a8c2", "#ffc4da", "#ffe0ec"];
 const VARIANTS = [
   { id: "weather/cherry-blossoms", name: "dimension-spring" },
   { id: "weather/fireflies", name: "dimension-summer" },
@@ -23,11 +27,12 @@ const VARIANTS = [
   { id: "weather/blizzard", name: "dimension-winter" },
   { id: "transitions/slash-wipe", name: "dimension-tear" },
   { id: "arcane/portal", name: "dimension-seam", options: { width: 10, height: 62 } },
-  { id: "shadow/grasping-hands", name: "memory-shadow-hands" },
+  { id: "shadow/grasping-hands", name: "memory-shadow-hands", options: { palette: LEAF } },
   { id: "arcane/arcane-orb", name: "memory-orb-red", options: { palette: ORB_RED } },
   { id: "arcane/arcane-orb", name: "memory-orb-gold", options: { palette: ORB_GOLD } },
   { id: "arcane/arcane-orb", name: "memory-orb-blue", options: { palette: ORB_BLUE } },
   { id: "critters/ghost", name: "memory-leaf-ghost", options: { palette: LEAF_GHOST } },
+  { id: "holy/feather-burst", name: "memory-comrade-petals", options: { palette: PETALS, glow: "#ffb8d2" } },
   { id: "ice/blizzard-vortex", name: "memory-blizzard-spirit", options: { palette: BLIZZARD } },
 ];
 

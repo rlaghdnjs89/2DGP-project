@@ -252,6 +252,9 @@ class Swordsman(Monster):
     # 칼끝이 닿는 거리. 다가오는 플레이어가 이 거리에 닿는 순간 칼이 떨어지게 휘두른다.
     REACH = config.SWORDSMAN_REACH
     OPACITY = 1
+    # 그림 파일 이름 앞부분(assets/monster/<ART>_<시트>.png)과, 땅에서 베어 처치할 때 고르는 마무리 죽음
+    ART = 'swordsman'
+    FINISHES = SWORDSMAN_FINISHES
 
     def __init__(self, x, y, player, facing=-1, ambush=None):
         super().__init__(x, y, player)
@@ -269,7 +272,7 @@ class Swordsman(Monster):
         self.zone = random_zone()
         # 칼은 SWORD_TIME 동안 매 프레임 닿으므로 한 번 휘두른 칼은 한 번만 판정한다.
         self.last_sword = None
-        self.sprites = {name: Strip(f'assets/monster/swordsman_{name}.png', SWORDSMAN_FRAME_W) for name in SWORDSMAN_SHEETS}
+        self.sprites = {name: Strip(f'assets/monster/{self.ART}_{name}.png', SWORDSMAN_FRAME_W) for name in SWORDSMAN_SHEETS}
         self.stars = Strip('assets/monster/stun_stars.png', SWORDSMAN_STARS_W)
 
     def enter(self, state):
@@ -397,8 +400,8 @@ class Swordsman(Monster):
             return
         bonus = config.SWORDSMAN_STUN_BONUS if self.state == 'stun' else 0
         # 마무리 동작은 두 발로 서서 베는 그림이라 공중에서 벤 경우는 그냥 쓰러진다.
-        if self.player.on_ground:
-            self.finish = random.choice(SWORDSMAN_FINISHES)
+        if self.player.on_ground and self.FINISHES:
+            self.finish = random.choice(self.FINISHES)
         self.kill(bonus=bonus, perfect=other.perfect_target is self)
         if self.finish:
             self.player.start_finish(self.finish)
@@ -425,7 +428,7 @@ class Swordsman(Monster):
         if self.finish:
             strip = Strip(f'assets/monster/swordsman_death_{self.finish}.png', SWORDSMAN_FINISH_FRAME_W)
             return OneShot(strip, SWORDSMAN_FINISH_FPS, *swordsman_anchor(self.x, self.y, SWORDSMAN_FINISH_FRAME_W, self.facing), flip=flip)
-        strip = Strip('assets/monster/swordsman_death.png', SWORDSMAN_FRAME_W)
+        strip = Strip(f'assets/monster/{self.ART}_death.png', SWORDSMAN_FRAME_W)
         return OneShot(strip, DEATH_FPS, *swordsman_anchor(self.x, self.y, facing=self.facing), flip=flip)
 
     def get_bb(self):
