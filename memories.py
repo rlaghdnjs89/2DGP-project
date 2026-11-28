@@ -13,7 +13,7 @@ from pico2d import draw_rectangle
 import config
 import game_world
 from bullet import Bullet
-from monster import Monster, Swordsman, SwordsmanPack
+from monster import Monster, Swordsman, SwordsmanPack, random_zone
 from sprite import Effect, Strip, load_fx_sheet
 from ui import draw_overlay, draw_text, get_font, text_width
 
@@ -202,7 +202,12 @@ class Comrade(Swordsman):
         super().__init__(x, y, player, facing, pack)
         self.name, self.greeting, self.farewell = COMRADES[who]
         self.hp = config.SPRING_COMRADE_HP
+        self.zone = random_zone(self.zone_width())
         self.age = 0
+
+    def zone_width(self):
+        # 마지막 한 번을 빼고는 게이지 절반 폭의 넓은 칸에서 베어도 맞고, 마지막은 매복 검사처럼 좁은 칸에서 베야 쓰러진다.
+        return config.SWORDSMAN_GAUGE_ZONE if self.hp <= 1 else config.SPRING_COMRADE_WIDE_ZONE
 
     def update(self, dt):
         self.age += dt

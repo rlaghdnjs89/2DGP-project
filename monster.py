@@ -72,9 +72,9 @@ MISS_Y = config.SWORDSMAN_H + 80
 MISS_RISE = 24
 
 
-def random_zone():
-    """검사 타이밍 게이지의 초록 칸 왼쪽 끝(0~1)을 무작위로 고른다."""
-    return random.uniform(0, 1 - config.SWORDSMAN_GAUGE_ZONE)
+def random_zone(width=config.SWORDSMAN_GAUGE_ZONE):
+    """검사 타이밍 게이지에서 폭이 width인 초록 칸의 왼쪽 끝(0~1)을 무작위로 고른다."""
+    return random.uniform(0, 1 - width)
 
 
 def swordsman_anchor(x, y, frame_w=SWORDSMAN_FRAME_W, facing=-1):
@@ -369,10 +369,14 @@ class Swordsman(Monster):
     def miss(self):
         """빗나간 베기. MISS를 띄우고 초록 칸을 새 자리로 옮긴다."""
         game_world.add_object(MissText(self.x, self.y + MISS_Y), game_world.LAYER_EFFECT)
-        self.zone = random_zone()
+        self.zone = random_zone(self.zone_width())
 
     def on_slash_out_of_reach(self):
         self.miss()
+
+    def zone_width(self):
+        """타이밍 게이지 초록 칸의 폭(게이지 전체가 1)."""
+        return config.SWORDSMAN_GAUGE_ZONE
 
     def gauge_cursor(self, time):
         """타이밍 게이지 커서의 위치(0~1). 끝에 닿으면 되돌아온다."""
@@ -390,11 +394,12 @@ class Swordsman(Monster):
         cursor = self.gauge_cursor(self.gauge_time - (config.SWORD_TIME - other.timer) - other.click_age)
         # 화면 표시와 손의 지연을 감안해 초록 칸 앞뒤로 GAUGE_GRACE초 동안 커서가 움직이는 만큼 더 봐준다.
         grace = config.SWORDSMAN_GAUGE_GRACE / config.SWORDSMAN_GAUGE_SWEEP_TIME
-        if not self.zone - grace <= cursor <= self.zone + config.SWORDSMAN_GAUGE_ZONE + grace:
+        if not self.zone - grace <= cursor <= self.zone + self.zone_width() + grace:
             self.miss()
             return
-        self.zone = random_zone()
         self.hp -= 1
+        # 남은 HP에 따라 칸 폭이 바뀌는 검사도 있어 HP를 깎은 뒤에 새 칸을 고른다.
+        self.zone = random_zone(self.zone_width())
         if self.hp > 0:
             self.player.play_hit_feedback(self, False)
             return

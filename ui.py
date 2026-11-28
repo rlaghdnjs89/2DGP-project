@@ -293,7 +293,7 @@ class HUD:
         if monster.TIMING_GAUGE:
             # 거리 대신 왕복하는 커서와 무작위 위치의 초록 칸을 보여 준다. 커서가 초록 칸 안일 때 벤 칼만 맞는다.
             zone_left = left + GAUGE_W * monster.zone
-            zone_right = zone_left + GAUGE_W * config.SWORDSMAN_GAUGE_ZONE
+            zone_right = zone_left + GAUGE_W * monster.zone_width()
             cursor = left + GAUGE_W * monster.gauge_cursor(monster.gauge_time)
         else:
             span = reach + config.SLASH_GAUGE_LEAD
