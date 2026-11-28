@@ -14,6 +14,8 @@ SEASONS = (('assets/bg/bg_spring_blossom.png', 'dimension-spring', SpringDuel),
            ('assets/bg/bg_summer_firefly.png', 'dimension-summer', SummerFireflies),
            ('assets/bg/bg_autumn_leaves.png', 'dimension-autumn', AutumnLanterns),
            ('assets/bg/bg_winter_snow.png', 'dimension-winter', WinterSpirits))
+# 계절 그림의 걷는 자리가 지면 높이보다 낮게 그려진 그림은 이만큼 올려 그린다. 봄은 꽃잎 융단과 풀이 만나는 줄에 발이 닿게 한다.
+BACKGROUND_RAISE = {'assets/bg/bg_spring_blossom.png': 18}
 TEAR_FX = 'dimension-tear'
 SEAM_FX = 'dimension-seam'
 PROMPT_SIZE = 26
@@ -94,7 +96,12 @@ class DimensionScenery:
         self.time += dt
 
     def draw(self, camera):
-        get_image(self.background).draw_to_origin(0, 0, config.SCREEN_W, config.SCREEN_H)
+        background = get_image(self.background)
+        background.draw_to_origin(0, 0, config.SCREEN_W, config.SCREEN_H)
+        raise_y = BACKGROUND_RAISE.get(self.background, 0)
+        if raise_y:
+            # 올려 그리면 드러나는 맨 아래 띠는 먼저 그린 같은 그림의 흙이 채운다.
+            background.draw_to_origin(0, raise_y, config.SCREEN_W, config.SCREEN_H)
         image, data = load_fx_sheet(self.weather)
         frames = data['frames']
         r = frames[int(self.time * data['meta']['pixelfx']['fps']) % len(frames)]['frame']

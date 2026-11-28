@@ -41,6 +41,8 @@ HINT_Y = 460
 TEXT_COLOR = (255, 238, 200)
 HINT_COLOR = (230, 222, 240)
 ALERT_COLOR = (255, 150, 120)
+# 봄처럼 밝은 계절 그림 위에서도 글자가 읽히게 아래에 깔 그림자
+TEXT_SHADOW = (24, 14, 24)
 
 
 def draw_sheet(name, time, x, y, scale=config.SPRITE_SCALE, opacity=1, cut_bottom=0, loop=True):
@@ -62,6 +64,11 @@ def draw_sheet(name, time, x, y, scale=config.SPRITE_SCALE, opacity=1, cut_botto
 def sheet_time(name):
     _, data = load_fx_sheet(name)
     return len(data['frames']) * data['frames'][0]['duration'] / 1000
+
+
+def draw_shadowed(size, x, y, text, color):
+    draw_text(size, x + 2, y - 2, text, TEXT_SHADOW, align=0.5)
+    draw_text(size, x, y, text, color, align=0.5)
 
 
 class Memory:
@@ -128,14 +135,15 @@ class Memory:
         pass
 
     def draw_ui(self):
+        center = config.SCREEN_W / 2
         if self.time < config.MEMORY_TITLE_TIME:
-            draw_text(TITLE_SIZE, config.SCREEN_W / 2, TITLE_Y, self.TITLE, TEXT_COLOR, align=0.5)
-            draw_text(HINT_SIZE, config.SCREEN_W / 2, HINT_Y, self.HINT, HINT_COLOR, align=0.5)
+            draw_shadowed(TITLE_SIZE, center, TITLE_Y, self.TITLE, TEXT_COLOR)
+            draw_shadowed(HINT_SIZE, center, HINT_Y, self.HINT, HINT_COLOR)
         if not self.done:
-            draw_text(OBJECTIVE_SIZE, config.SCREEN_W / 2, OBJECTIVE_Y, self.objective(), TEXT_COLOR, align=0.5)
+            draw_shadowed(OBJECTIVE_SIZE, center, OBJECTIVE_Y, self.objective(), TEXT_COLOR)
             alert = self.alert()
             if alert:
-                draw_text(OBJECTIVE_SIZE, config.SCREEN_W / 2, OBJECTIVE_Y - ALERT_GAP, alert, ALERT_COLOR, align=0.5)
+                draw_shadowed(OBJECTIVE_SIZE, center, OBJECTIVE_Y - ALERT_GAP, alert, ALERT_COLOR)
 
 
 # ---------------------------------------------------------------- 봄

@@ -2,9 +2,14 @@
 
 monster/firefly.png: 여름 차원의 반딧불. 가운데 흰 점, 연두 빛, 바깥 은은한 빛이 숨 쉬듯 커졌다 작아지는 8프레임.
 monster/bullet_snow.png: 겨울 차원의 눈보라 정령이 던지는 눈덩이. 반짝이는 점이 둘레를 도는 4프레임(16px, 탄과 같은 크기).
+fx/dimension-<계절>.png 손질: tools/render_dimension_fx.mjs로 날씨 효과를 렌더링한 뒤 이 스크립트를 돌린다.
+  날씨 효과에는 아래로 갈수록 짙어지는 어두운 밤 장막이 깔려 있는데, 바닥에 맞춰 올려 그리면 화면 아래 띠만 장막이 없어
+  계절 그림의 바닥 색이 위아래로 갈라져 보인다. 그래서 장막을 지우고 꽃잎, 반딧불, 낙엽, 눈만 남긴다.
+  봄은 바닥에 쌓이는 진분홍 꽃잎 더미가 계절 그림의 연분홍 꽃잎 융단과 어울리지 않아 그 줄들도 지운다.
 
-    python tools/make_dimension_art.py
+    node tools/render_dimension_fx.mjs && python tools/make_dimension_art.py
 """
+import json
 import math
 import os
 
@@ -24,6 +29,13 @@ SNOW_OUTLINE = (88, 118, 160)
 SNOW_SHADE = (184, 212, 238)
 SNOW_BODY = (240, 248, 255)
 SNOW_SPARKLE = (255, 255, 255)
+
+WEATHER = ('dimension-spring', 'dimension-summer', 'dimension-autumn', 'dimension-winter')
+# 장막은 반투명하고 거의 검다. 반딧불의 은은한 빛무리도 이보다 밝다.
+VEIL_ALPHA = 200
+VEIL_BRIGHTNESS = 48
+# 봄 날씨 효과(320x180)에서 꽃잎이 쌓이는 줄. 이 줄부터 아래를 지운다.
+SPRING_LITTER_ROW = 168
 
 
 def firefly():
@@ -73,6 +85,24 @@ def snowball():
     strip.save(os.path.join(ASSETS, 'monster', 'bullet_snow.png'))
 
 
+def clean_weather():
+    for name in WEATHER:
+        path = os.path.join(ASSETS, 'fx', f'{name}.png')
+        sheet = Image.open(path).convert('RGBA')
+        with open(os.path.join(ASSETS, 'fx', f'{name}.json'), encoding='utf-8') as f:
+            frames = [frame['frame'] for frame in json.load(f)['frames']]
+        px = sheet.load()
+        for r in frames:
+            for y in range(r['h']):
+                for x in range(r['w']):
+                    cr, cg, cb, ca = px[r['x'] + x, r['y'] + y]
+                    litter = name == 'dimension-spring' and y >= SPRING_LITTER_ROW
+                    if litter or (ca < VEIL_ALPHA and max(cr, cg, cb) < VEIL_BRIGHTNESS):
+                        px[r['x'] + x, r['y'] + y] = (0, 0, 0, 0)
+        sheet.save(path)
+
+
 if __name__ == '__main__':
     firefly()
     snowball()
+    clean_weather()

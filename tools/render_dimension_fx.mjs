@@ -4,7 +4,8 @@
 // dimension-seam: 기믹을 풀면 나타나는, 베어서 차원을 찢는 균열(arcane/portal을 가늘고 길게).
 // memory-*: 차원마다 나오는 추억의 존재와 장치(memories.py). 여름의 그림자 손, 가을의 기억 등불 셋과 낙엽 귀신, 겨울의 눈보라 정령.
 //
-//   node tools/render_dimension_fx.mjs   (pixelfx 저장소가 C:/BladeShift/pixelfx에 있어야 한다)
+//   node tools/render_dimension_fx.mjs && python tools/make_dimension_art.py   (pixelfx 저장소가 C:/BladeShift/pixelfx에 있어야 한다)
+// 날씨 효과의 어두운 밤 장막과 봄의 쌓인 꽃잎 더미는 tools/make_dimension_art.py가 지운다.
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadEffect, renderFrames, spriteSheet, save } from "file:///C:/BladeShift/pixelfx/tools/lib/fxlib.mjs";
