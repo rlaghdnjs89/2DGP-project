@@ -129,8 +129,7 @@ class Memory:
 
     def draw_ui(self):
         if self.time < config.MEMORY_TITLE_TIME:
-            if self.TITLE:
-                draw_text(TITLE_SIZE, config.SCREEN_W / 2, TITLE_Y, self.TITLE, TEXT_COLOR, align=0.5)
+            draw_text(TITLE_SIZE, config.SCREEN_W / 2, TITLE_Y, self.TITLE, TEXT_COLOR, align=0.5)
             draw_text(HINT_SIZE, config.SCREEN_W / 2, HINT_Y, self.HINT, HINT_COLOR, align=0.5)
         if not self.done:
             draw_text(OBJECTIVE_SIZE, config.SCREEN_W / 2, OBJECTIVE_Y, self.objective(), TEXT_COLOR, align=0.5)
@@ -143,11 +142,12 @@ class Memory:
 
 
 # 봄 차원의 꿈속 동료들. 전설의 검사가 힘을 빼앗기기 전에 동고동락했던 이들이다.
-# (그림 이름, 이름, 나타날 때 하는 말, 베여 쓰러질 때 하는 말). 그림은 tools/make_comrade_art.py가 만든다.
+# 그림 이름마다 (나타날 때 하는 말, 베여 쓰러질 때 하는 말). 맏형 무진(eldest), 막내 한결(youngest), 여검객 서린(woman)이다.
+# 말에는 이름을 붙이지 않는다. 그림은 tools/make_comrade_art.py가 만든다.
 COMRADES = {
-    'eldest': ('무진', '여기 남아라. 이 봄은 끝나지 않는다.', '...그래, 그래야지. 깨어나라.'),
-    'youngest': ('한결', '형님, 또 우리를 두고 가시게요?', '역시... 형님은 못 이기겠네요.'),
-    'woman': ('서린', '깨어나면 다시는 우리를 못 봐.', '...잊지 마. 우리의 봄을.'),
+    'eldest': ('여기 남아라. 이 봄은 끝나지 않는다.', '...그래, 그래야지. 깨어나라.'),
+    'youngest': ('형님, 또 우리를 두고 가시게요?', '역시... 형님은 못 이기겠네요.'),
+    'woman': ('깨어나면 다시는 우리를 못 봐.', '...잊지 마. 우리의 봄을.'),
 }
 # 물결마다 나오는 동료. 맏형 무진과 먼저 겨루고, 한결과 서린이 양옆에서 함께 나온다.
 COMRADE_WAVES = (('eldest',), ('youngest', 'woman'))
@@ -161,9 +161,9 @@ LINE_SHADOW = (40, 16, 30)
 PETALS_FX = 'memory-comrade-petals'
 
 
-def draw_line(x, y, name, line):
-    """머리 위에 이름과 말을 띄운다. 밝은 벚꽃 배경에서도 읽히게 어두운 그림자를 깐다."""
-    text = f'{name}  "{line}"'
+def draw_line(x, y, line):
+    """머리 위에 말을 띄운다. 밝은 벚꽃 배경에서도 읽히게 어두운 그림자를 깐다."""
+    text = f'"{line}"'
     # 화면 끝에서 나타난 동료의 말도 잘리지 않게 화면 안으로 민다.
     half = text_width(get_font(LINE_SIZE), text) / 2
     x = max(LINE_MARGIN + half, min(x, config.SCREEN_W - LINE_MARGIN - half))
@@ -174,10 +174,9 @@ def draw_line(x, y, name, line):
 class FarewellLine:
     """쓰러진 동료가 남긴 말. 쓰러진 자리 위에 잠깐 떠 있다."""
 
-    def __init__(self, x, y, name, line):
+    def __init__(self, x, y, line):
         self.x = x
         self.y = y
-        self.name = name
         self.line = line
         self.time = 0
 
@@ -187,7 +186,7 @@ class FarewellLine:
             game_world.remove_object(self)
 
     def draw(self, camera):
-        draw_line(self.x - camera.x, self.y - camera.y, self.name, self.line)
+        draw_line(self.x - camera.x, self.y - camera.y, self.line)
 
 
 class Comrade(Swordsman):
@@ -200,7 +199,7 @@ class Comrade(Swordsman):
     def __init__(self, who, x, y, player, facing, pack):
         self.ART = f'comrade_{who}'
         super().__init__(x, y, player, facing, pack)
-        self.name, self.greeting, self.farewell = COMRADES[who]
+        self.greeting, self.farewell = COMRADES[who]
         self.hp = config.SPRING_COMRADE_HP
         self.zone = random_zone(self.zone_width())
         self.age = 0
@@ -216,7 +215,7 @@ class Comrade(Swordsman):
     def draw(self, camera):
         super().draw(camera)
         if self.age < config.SPRING_LINE_TIME:
-            draw_line(self.x - camera.x, self.y + LINE_Y - camera.y, self.name, self.greeting)
+            draw_line(self.x - camera.x, self.y + LINE_Y - camera.y, self.greeting)
 
     def gold(self, by_dash, bonus):
         return 0
@@ -225,7 +224,7 @@ class Comrade(Swordsman):
         super().die()
         y = self.y + config.SWORDSMAN_H * 0.6
         game_world.add_object(Effect(PETALS_FX, self.x, y), game_world.LAYER_EFFECT)
-        game_world.add_object(FarewellLine(self.x, self.y + FAREWELL_Y, self.name, self.farewell), game_world.LAYER_EFFECT)
+        game_world.add_object(FarewellLine(self.x, self.y + FAREWELL_Y, self.farewell), game_world.LAYER_EFFECT)
 
 
 class SpringDuel(Memory, SwordsmanPack):
@@ -374,8 +373,7 @@ class ShadowHands:
 
 
 class SummerFireflies(Memory):
-    # 여름 차원은 이름을 띄우지 않고 할 일만 알린다.
-    TITLE = ''
+    TITLE = '여름 · 반딧불 연못'
     HINT = f'반딧불 {config.SUMMER_GOAL}마리를 잡아라   일섬(Space)으로 잡으면 일섬이 돌아온다 · 바닥에서 솟는 그림자 손을 피하라'
     SPAWN_X = 200
 
