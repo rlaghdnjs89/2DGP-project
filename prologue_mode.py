@@ -69,6 +69,20 @@ HINT_COLOR = (150, 140, 170)
 HINT_SIZE = 18
 NEXT_MARK_BLINK = 3
 
+# 대시 한 번의 시간과 잔상이 남아 있는 시간, 잔상의 처음 불투명도
+DASH_TIME = 0.13
+GHOST_TIME = 0.2
+GHOST_OPACITY = 0.45
+# 대시로 부딪힌 뒤 칼을 맞댄 채 버티는 시간
+CLASH_HOLD = 0.22
+# 공중에서 부딪히는 발 높이, 뛰어오르는 시간, 떨어지는 시간, 떨어지기 시작해 서로 지나칠 때까지의 시간
+AIR_Y = 230
+AIR_RISE_TIME = 0.3
+AIR_FALL_TIME = 0.45
+AIR_CROSS_TIME = 0.1
+# clash의 단계마다 (흰 번쩍임, 멈춤 시간, 흔들림 시간, 흔들림 폭)
+CLASH_LEVELS = ((0.3, 0.06, 0.25, 7), (0.55, 0.1, 0.4, 12), (0.85, 0.2, 0.7, 18))
+
 EMBER_RATE = 10
 SMOKE_RATE = 16
 FLASH_DECAY = 2.5
@@ -96,44 +110,70 @@ smoke_timer = 0
 mote_timer = 0
 
 
+EASES = {'out': lambda t: 1 - (1 - t) ** 2, 'in': lambda t: t * t, 'linear': lambda t: t}
+
+
 class Actor:
-    """발이 바닥에 닿게 서 있는 등장인물. play로 동작을 바꾸고, move로 정한 시간 동안 x를 옮긴다."""
+    """바닥 위 y 높이에 발이 닿는 등장인물. play로 동작을 바꾸고, move로 정한 시간 동안 옮긴다.
+    dash로 옮기는 동안에는 지나온 자리에 잔상을 남긴다."""
+    # 대시 빛줄기의 (그림, 발에서 잰 높이, 두께)
+    STREAK = None
 
     def __init__(self, x):
         self.x = x
+        self.y = 0
         self.anim = 'idle'
         self.time = 0
         self.flip = False
         self.opacity = 1
         self.from_x = self.to_x = x
+        self.from_y = self.to_y = 0
         self.move_time = self.move_total = 0
-        self.ease = True
+        self.ease = self.y_ease = 'out'
         self.then = None
+        self.dashing = False
+        # 잔상마다 [x, y, 동작, 동작 시간, 좌우 반전, 남은 시간]
+        self.ghosts = []
 
     def play(self, anim):
         self.anim = anim
         self.time = 0
 
-    def move(self, x, duration, then=None, ease=True):
-        """ease면 빠르게 미끄러지다 멈추고, 아니면 걷듯이 같은 빠르기로 옮긴다. then이 있으면 다 옮긴 뒤 그 동작으로 바꾼다."""
+    def move(self, x, duration, y=None, then=None, ease='out', y_ease=None):
+        """ease가 'out'이면 빠르게 미끄러지다 멈추고, 'linear'면 걷듯이 같은 빠르기로, 'in'이면 점점 빨라진다.
+        y_ease를 따로 주면 높이에만 쓴다. then이 있으면 다 옮긴 뒤 그 동작으로 바꾼다."""
         self.from_x, self.to_x = self.x, x
+        self.from_y, self.to_y = self.y, self.y if y is None else y
         self.move_time, self.move_total = 0, duration
-        self.ease = ease
+        self.ease, self.y_ease = ease, y_ease or ease
         self.then = then
 
     def update(self, dt):
         self.time += dt
+        for ghost in self.ghosts:
+            ghost[5] -= dt
+        self.ghosts = [ghost for ghost in self.ghosts if ghost[5] > 0]
         if self.move_time < self.move_total:
             self.move_time = min(self.move_total, self.move_time + dt)
             t = self.move_time / self.move_total
-            if self.ease:
-                t = 1 - (1 - t) ** 2
-            self.x = self.from_x + (self.to_x - self.from_x) * t
-            if self.move_time == self.move_total and self.then:
-                self.play(self.then)
+            self.x = self.from_x + (self.to_x - self.from_x) * EASES[self.ease](t)
+            self.y = self.from_y + (self.to_y - self.from_y) * EASES[self.y_ease](t)
+            if self.dashing:
+                self.ghosts.append([self.x, self.y, self.anim, self.time, self.flip, GHOST_TIME])
+            if self.move_time == self.move_total:
+                self.dashing = False
+                if self.then:
+                    self.play(self.then)
+
+    def draw(self, camera):
+        for x, y, anim, time, flip, left in self.ghosts:
+            self.draw_pose(anim, time, x - camera.x, FLOOR_Y + y - camera.y, flip, GHOST_OPACITY * left / GHOST_TIME)
+        self.draw_body(self.x - camera.x, FLOOR_Y + self.y - camera.y)
 
 
 class Hero(Actor):
+    STREAK = ('streak_gold', 52, 8)
+
     def __init__(self):
         super().__init__(HERO_X)
         self.art = PlayerArt(HERO_STAGE)
@@ -144,9 +184,10 @@ class Hero(Actor):
         # 그림자로 물든 정도(0~1). 빛을 빼앗기는 동안 늘어난다.
         self.shadow = 0
 
-    def draw(self, camera):
-        x = self.x - camera.x
-        y = FLOOR_Y - camera.y
+    def draw_pose(self, anim, time, x, y, flip, opacity):
+        self.art.draw(anim, time, x, y, opacity, flip)
+
+    def draw_body(self, x, y):
         if self.tremble:
             x += random.uniform(-HERO_TREMBLE, HERO_TREMBLE)
         if self.anim in self.own:
@@ -158,12 +199,14 @@ class Hero(Actor):
             if self.shadow > 0:
                 dark.draw(frame, x, center_y, self.shadow)
             return
-        self.art.draw(self.anim, self.time, x, y)
+        self.draw_pose(self.anim, self.time, x, y, self.flip, 1)
         if self.glow:
-            self.art.draw_glow(self.anim, self.time, x, y, 0.2 + 0.15 * math.sin(self.time * GLOW_PULSE), False, None)
+            self.art.draw_glow(self.anim, self.time, x, y, 0.2 + 0.15 * math.sin(self.time * GLOW_PULSE), self.flip, None)
 
 
 class Boss(Actor):
+    STREAK = ('streak_violet', 84, 12)
+
     def __init__(self):
         super().__init__(BOSS_X)
         self.strips = {name: Strip(f'{FOLDER}/boss_{name}.png', BOSS_FRAME, 1) for name in BOSS_ANIMS}
@@ -171,16 +214,56 @@ class Boss(Actor):
     def hand(self):
         return self.x + BOSS_HAND[0], FLOOR_Y + BOSS_HAND[1]
 
-    def draw(self, camera):
-        strip = self.strips[self.anim]
-        fps, loop_from = BOSS_ANIMS[self.anim]
-        frame = int(self.time * fps)
+    def draw_pose(self, anim, time, x, y, flip, opacity):
+        strip = self.strips[anim]
+        fps, loop_from = BOSS_ANIMS[anim]
+        frame = int(time * fps)
         if loop_from is None:
             frame = min(frame, strip.count - 1)
         elif frame >= strip.count:
             frame = loop_from + (frame - loop_from) % (strip.count - loop_from)
-        body_x = BOSS_BODY_X if self.flip else -BOSS_BODY_X
-        strip.draw(frame, self.x + body_x - camera.x, FLOOR_Y + BOSS_FRAME / 2 - BOSS_FOOT - camera.y, self.opacity, self.flip)
+        body_x = BOSS_BODY_X if flip else -BOSS_BODY_X
+        strip.draw(frame, x + body_x, y + BOSS_FRAME / 2 - BOSS_FOOT, opacity, flip)
+
+    def draw_body(self, x, y):
+        self.draw_pose(self.anim, self.time, x, y, self.flip, self.opacity)
+
+
+class Streak:
+    """대시가 지나간 자리에 남는 빛줄기. 대시하는 동안 actor를 따라 늘어나고, 멈추면 가늘어지며 사라진다."""
+    FADE_TIME = 0.3
+
+    def __init__(self, actor):
+        name, self.height, self.thickness = actor.STREAK
+        self.image = get_image(f'{FOLDER}/{name}.png')
+        self.actor = actor
+        self.start = self.end = self.center()
+        self.growing = True
+        self.age = 0
+
+    def center(self):
+        return self.actor.x, FLOOR_Y + self.actor.y + self.height
+
+    def update(self, dt):
+        # 옅어지는 동안 같은 인물이 다시 대시해도 이 빛줄기는 따라가지 않는다.
+        if self.growing and self.actor.dashing:
+            self.end = self.center()
+            return
+        self.growing = False
+        self.age += dt
+        if self.age >= self.FADE_TIME:
+            game_world.remove_object(self)
+
+    def draw(self, camera):
+        (x0, y0), (x1, y1) = self.start, self.end
+        length = math.hypot(x1 - x0, y1 - y0)
+        if length < 1:
+            return
+        t = self.age / self.FADE_TIME
+        self.image.opacify(1 - t)
+        self.image.composite_draw(math.atan2(y1 - y0, x1 - x0), '', (x0 + x1) / 2 - camera.x, (y0 + y1) / 2 - camera.y,
+                                  length, self.thickness * (1 - t / 2))
+        self.image.opacify(1)
 
 
 class Backdrop:
@@ -341,19 +424,25 @@ def hit_stop(duration):
     freeze = duration
 
 
-def clash(x, y, big=False):
-    """두 칼이 맞부딪힌다. big이면 화면 전체가 하얗게 번쩍이며 집중선이 터진다."""
+def clash(x, y, level=0):
+    """두 칼이 맞부딪힌다. level 0은 짧은 주고받기, 1은 대시끼리의 충돌, 2는 화면 전체에 집중선이 터지는 결정타다."""
+    brightness, stop, shake_time, shake_amp = CLASH_LEVELS[level]
     add_effect('parry', x, y, center=True)
-    if big:
+    if level >= 1:
         add_effect('crit-hit', x, y, center=True)
+    if level == 2:
         add_effect('impact-frame', config.SCREEN_W / 2, config.SCREEN_H / 2, speed=config.IMPACT_FRAME_SPEED, scale=config.IMPACT_FRAME_SCALE)
-        set_flash('ui/white', 0.85)
-        hit_stop(0.2)
-        camera.shake(0.7, 18)
-    else:
-        set_flash('ui/white', 0.3)
-        hit_stop(0.06)
-        camera.shake(0.25, 7)
+    set_flash('ui/white', brightness)
+    hit_stop(stop)
+    camera.shake(shake_time, shake_amp)
+
+
+def dash(actor, x, anim, y=None, duration=None, ease='out', y_ease=None):
+    """잔상과 빛줄기를 남기며 순식간에 옮긴다."""
+    actor.play(anim)
+    actor.move(x, duration or DASH_TIME, y=y, ease=ease, y_ease=y_ease)
+    actor.dashing = True
+    game_world.add_object(Streak(actor), game_world.LAYER_BACKGROUND)
 
 
 def burst_smoke(x, count, height):
@@ -377,7 +466,7 @@ def fight():
     yield 0.22
     hero.play('slash')
     yield 0.08
-    clash(655, FLOOR_Y + 86)
+    clash(655, FLOOR_Y + 86, 1)
     hero.move(560, 0.25)
     boss.move(770, 0.25)
     yield 0.35
@@ -399,11 +488,7 @@ def fight():
     yield 0.12
     clash(hero.x + 48, FLOOR_Y + 104)
     yield 0.22
-    # 뒤로 물러나 다시 마주 본다.
-    hero.move(HERO_X + 40, 0.4, then='idle')
-    boss.play('idle')
-    boss.move(BOSS_X - 40, 0.4)
-    yield 0.9
+    yield from dash_clashes()
     # 주인공이 낮게 웅크려 빛을 모았다가 단숨에 발도해 벤다. 보스가 칼을 가로로 세워 받아 낸다.
     hero.play('charge')
     hero.glow = True
@@ -413,11 +498,65 @@ def fight():
     hero.move(boss.x - 150, 0.1)
     boss.play('block')
     yield 0.1
-    clash(boss.x - 90, FLOOR_Y + 124, big=True)
+    clash(boss.x - 90, FLOOR_Y + 124, 2)
     burst_smoke(boss.x, 14, 150)
     hero.move(520, 0.5)
     boss.move(boss.x + 40, 0.5)
     yield 1.0
+
+
+def dash_clashes():
+    """둘이 대시로 엇갈리며 왼쪽, 오른쪽, 가운데, 공중에서 차례로 칼을 맞받아친다."""
+    # 왼쪽: 주인공이 뒤로 빠지고, 보스가 대시로 쫓아와 왼쪽 끝에서 부딪힌다.
+    dash(hero, 230, 'guard_mid')
+    yield 0.08
+    dash(boss, 400, 'lunge')
+    yield DASH_TIME
+    clash(hero.x + 62, FLOOR_Y + 98, 1)
+    yield CLASH_HOLD
+    # 오른쪽: 주인공이 보스를 스쳐 지나 오른쪽 끝으로 빠지고, 서로 돌아서서 보스가 다시 쫓아온다.
+    dash(hero, 1060, 'dash')
+    yield DASH_TIME
+    hero.flip = True
+    hero.play('guard_mid')
+    boss.flip = True
+    dash(boss, 900, 'lunge')
+    yield DASH_TIME
+    clash(hero.x - 62, FLOOR_Y + 98, 1)
+    yield CLASH_HOLD
+    # 가운데: 양 끝으로 밀려났다가 동시에 달려들어 화면 가운데서 부딪힌다.
+    hero.move(1160, 0.25)
+    boss.move(420, 0.25)
+    yield 0.35
+    dash(hero, 700, 'dash')
+    dash(boss, 565, 'lunge')
+    yield DASH_TIME - 0.06
+    hero.play('slash')
+    yield 0.06
+    clash(636, FLOOR_Y + 92, 1)
+    yield CLASH_HOLD
+    # 공중: 함께 뛰어올라 정점에서 부딪힌 뒤 엇갈려 떨어지며, 처음 자리로 돌아와 다시 마주 본다.
+    dash(hero, 690, 'rise', y=AIR_Y, duration=AIR_RISE_TIME, ease='linear', y_ease='out')
+    dash(boss, 590, 'block', y=AIR_Y, duration=AIR_RISE_TIME, ease='linear', y_ease='out')
+    # 보스의 베기는 3번째 프레임, 주인공의 베기는 2번째 프레임에서 칼이 앞으로 나온다.
+    yield AIR_RISE_TIME - 0.11
+    boss.play('slash')
+    yield 0.05
+    hero.play('slash')
+    yield 0.06
+    clash(640, FLOOR_Y + AIR_Y + 80, 1)
+    hero.play('fall')
+    hero.move(HERO_X + 40, AIR_FALL_TIME, y=0, ease='linear', y_ease='in')
+    boss.play('idle')
+    boss.move(BOSS_X - 40, AIR_FALL_TIME, y=0, ease='linear', y_ease='in')
+    # 서로 지나친 뒤에 돌아서서 마주 본다.
+    yield AIR_CROSS_TIME
+    hero.flip = False
+    boss.flip = False
+    yield AIR_FALL_TIME - AIR_CROSS_TIME
+    camera.shake(0.25, 6)
+    hero.play('guard_mid')
+    yield 0.7
 
 
 def trap():
@@ -473,7 +612,7 @@ def script():
     yield from trap()
     yield Line(3)
     boss.play('walk')
-    boss.move(hero.x + 190, 2.6, then='idle', ease=False)
+    boss.move(hero.x + 190, 2.6, then='idle', ease='linear')
     yield Line(4)
     # 힘을 빼앗겨 그림자로 추락한다.
     yield from drain()
@@ -487,7 +626,7 @@ def script():
     # 보스가 등을 돌려 떠나고 화면이 어두워진다.
     boss.flip = True
     boss.play('walk')
-    boss.move(config.SCREEN_W + 200, 5, ease=False)
+    boss.move(config.SCREEN_W + 200, 5, ease='linear')
     start_fade_out()
     yield END_FADE_TIME + 0.6
 
@@ -562,7 +701,7 @@ def spawn_ambient(dt):
     while smoke_timer >= 1:
         smoke_timer -= 1
         if boss.opacity > 0:
-            add_smoke(boss.x + random.uniform(-35, 45), FLOOR_Y + random.uniform(20, 150))
+            add_smoke(boss.x + random.uniform(-35, 45), FLOOR_Y + boss.y + random.uniform(20, 150))
         if hero.shadow >= 1 and random.random() < 0.3:
             add_smoke(hero.x + random.uniform(-30, 30), FLOOR_Y + random.uniform(0, 40))
 
@@ -591,7 +730,8 @@ def update(dt):
     spawn_ambient(dt)
     if drain_time is not None:
         spawn_motes(dt)
-    if boss.flip:
+    # 화면이 어두워지기 시작하면 떠나는 보스도 연기처럼 옅어진다.
+    if fade_speed > 0:
         boss.opacity = max(0, boss.opacity - dt / END_FADE_TIME)
     game_world.update(dt)
     if line:

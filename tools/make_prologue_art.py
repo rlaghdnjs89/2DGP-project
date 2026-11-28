@@ -45,6 +45,8 @@ SHADOW_RIM = (112, 72, 160)
 
 # 화면 크기에 맞춰 배경을 이만큼 늘린다.
 BG_SCALE = 2
+# 대시 빛줄기의 두께 방향 불투명도. 255인 가운데 줄은 하얗게 칠한다.
+STREAK_ALPHAS = (40, 110, 200, 255, 200, 110, 40)
 
 
 def frames(sheet, size, picks):
@@ -119,6 +121,16 @@ def dot_image(name, size, rings):
     image.save(os.path.join(OUT, f'{name}.png'))
 
 
+def streak_image(name, color):
+    """대시 빛줄기. 길이 방향으로 늘려 그리므로 두께 방향으로만 가운데가 하얗게 밝고 가장자리가 옅어진다."""
+    image = Image.new('RGBA', (4, len(STREAK_ALPHAS)), (0, 0, 0, 0))
+    for y, alpha in enumerate(STREAK_ALPHAS):
+        rgb = (255, 255, 255) if alpha == 255 else color
+        for x in range(image.width):
+            image.putpixel((x, y), rgb + (alpha,))
+    image.save(os.path.join(OUT, f'{name}.png'))
+
+
 def seal_image():
     """주인공 발밑에 열리는 함정 진. 옆에서 본 납작한 타원 두 겹과 룬 눈금이다."""
     w, h = 72, 14
@@ -156,6 +168,9 @@ def main():
     dot_image('ember', 3, ((0.6, (255, 214, 140, 255)), (1.6, (232, 72, 48, 200))))
     dot_image('mote', 5, ((0.8, (255, 252, 226, 255)), (1.6, (255, 214, 90, 230)), (2.6, (255, 160, 50, 110))))
     dot_image('smoke', 8, ((1.8, (34, 18, 52, 210)), (3.0, (58, 30, 90, 160)), (4.2, (92, 48, 140, 80))))
+    # 대시가 지나간 자리. 주인공은 금빛, 보스는 보랏빛이다.
+    streak_image('streak_gold', (255, 200, 80))
+    streak_image('streak_violet', (150, 80, 240))
     seal_image()
     # 알파 채널이 없으면 SDL이 opacify를 무시해 화면이 보라색으로 꽉 찬다.
     Image.new('RGBA', (4, 4), (120, 56, 210, 255)).save(os.path.join(OUT, 'violet.png'))
