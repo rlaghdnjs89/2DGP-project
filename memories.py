@@ -248,7 +248,13 @@ class Firefly(Monster):
 
 
 class ShadowHands:
-    """여름 차원 연못의 그림자. 바닥에 경고가 뜨고, 웅덩이가 열린 뒤 그림자 손이 솟아 그 위를 움켜쥔다."""
+    """여름 차원 연못의 그림자. 바닥에 경고가 뜨고, 웅덩이가 열린 뒤 그림자 손이 솟아 그 위를 움켜쥔다.
+    경고 시간(WARNING), 효과 시트(FX)에서 움켜쥐는 구간(HIT), 판정 크기(W, H)를 바꿔 다른 바닥 공격에도 쓴다."""
+    FX = SHADOW_HANDS_FX
+    WARNING = config.SUMMER_HAND_WARNING
+    HIT = config.SUMMER_HAND_HIT
+    W = config.SUMMER_HAND_W
+    H = config.SUMMER_HAND_H
 
     def __init__(self, x):
         self.x = x
@@ -258,8 +264,8 @@ class ShadowHands:
 
     def update(self, dt):
         self.time += dt
-        rise = self.time - config.SUMMER_HAND_WARNING
-        start, end = config.SUMMER_HAND_HIT
+        rise = self.time - self.WARNING
+        start, end = self.HIT
         grabbing = start <= rise < end
         if grabbing != self.grabbing:
             self.grabbing = grabbing
@@ -267,22 +273,22 @@ class ShadowHands:
                 game_world.add_collision_pair('player:strike', None, self)
             else:
                 game_world.remove_collision('player:strike', self)
-        if rise >= sheet_time(SHADOW_HANDS_FX):
+        if rise >= sheet_time(self.FX):
             game_world.remove_object(self)
 
     def draw(self, camera):
-        rise = self.time - config.SUMMER_HAND_WARNING
+        rise = self.time - self.WARNING
         if rise < 0:
-            half = config.SUMMER_HAND_W / 2
+            half = self.W / 2
             bottom = config.GROUND_TOP - 8 - camera.y
             # 보스의 바닥 경고와 같은 띠로 자리를 먼저 알린다.
             draw_rectangle(self.x - half - camera.x, bottom, self.x + half - camera.x, bottom + 8, *config.BOSS_STRIKE_WARNING_COLOR, 255, True)
             return
-        draw_sheet(SHADOW_HANDS_FX, rise, self.x - camera.x, config.GROUND_TOP - camera.y, loop=False)
+        draw_sheet(self.FX, rise, self.x - camera.x, config.GROUND_TOP - camera.y, loop=False)
 
     def get_bb(self):
-        half = config.SUMMER_HAND_W / 2
-        return self.x - half, config.GROUND_TOP, self.x + half, config.GROUND_TOP + config.SUMMER_HAND_H
+        half = self.W / 2
+        return self.x - half, config.GROUND_TOP, self.x + half, config.GROUND_TOP + self.H
 
     def handle_collision(self, group, other):
         pass

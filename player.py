@@ -9,6 +9,7 @@ import config
 import game_world
 import record
 import skills
+from abyss import SMASH_GROUPS, Rampage
 from coin import Coin
 from sprite import Effect, Strip, load_fx_sheet
 from ui import draw_overlay, mouse_pos
@@ -597,6 +598,10 @@ class Player:
         self.ambush = None
         # 매복 뒤 함께 달리며 싸우는 검귀(sword_lord.SwordLord)와, 그 필살 참격을 맞받아치는 동안의 sword_lord.Clash
         self.lord = None
+        # 스테이지 3 중반에 쫓아오는 심연의 어둠(abyss.AbyssChase)
+        self.abyss = None
+        # 스테이지 3 달리기 구간의 심연 폭주(abyss.Rampage)
+        self.rampage = Rampage(self)
         self.clash = None
         self.altar = None
         # 스테이지 1 보스 앞의 성문, 복도, 보스방 구간(castle_route.CastleRoute). 그 구간이 화면에 있을 때만 있다.
@@ -1208,7 +1213,7 @@ class Player:
     def update(self, dt):
         self.animation_time += dt
         self.trail = [(x, y, age + dt) for x, y, age in self.trail if age + dt < config.TRAIL_TIME]
-        if self.state is self.dash_state or self.state is self.pierce_state or self.flip_trail > 0:
+        if self.state is self.dash_state or self.state is self.pierce_state or self.flip_trail > 0 or self.rampage.active():
             self.trail.append((self.x, self.y, 0))
         self.update_facing()
         if self.midboss and self.state in (self.run_state, self.jump_state, self.slide_state, self.dive_state, self.hit_state):
@@ -1410,7 +1415,7 @@ class Player:
 
     def is_invincible(self):
         # 불릿 타임에는 장벽 외의 피해를 받지 않는다. 장벽에 닿으면 불릿 타임을 먼저 끝낸다.
-        return (self.invincible_timer > 0 or self.bullet_target is not None or self.at_altar() or self.in_ambush_cutscene()
+        return (self.invincible_timer > 0 or self.rampage.active() or self.bullet_target is not None or self.at_altar() or self.in_ambush_cutscene()
                 or self.midboss_intro or self.state in (self.dash_state, self.pierce_state, self.flurry_state, self.cut_state, self.finish_state, self.execute_state, self.wakeup_state))
 
     def take_damage(self):
@@ -1446,7 +1451,8 @@ class Player:
                 or (self.climb is not None and self.climb.manual()))
 
     def run_speed(self):
-        return config.SCROLL_SPEED * config.STAGES[self.stage]['speed']
+        rampage = config.RAMPAGE_SPEED if self.rampage.active() else 1
+        return config.SCROLL_SPEED * config.STAGES[self.stage]['speed'] * rampage
 
     def speed(self):
         # 절단과 맞받아치기, 마무리 베기, 처형, 기상 연출 중에는 제자리에 선다.
@@ -1518,6 +1524,7 @@ class Player:
     def on_kill(self, monster, by_dash=False, bonus=0, perfect=False):
         self.gain_gold(monster.gold(by_dash, bonus), monster.dash_x(), monster.dash_y() + config.PLAYER_H / 2)
         self.play_hit_feedback(monster, by_dash, perfect)
+        self.rampage.on_kill(by_dash or perfect)
         self.kills += 1
         self.combo += 1
         if self.combo % config.COMBO_HEAL == 0 and self.hp < self.max_hp:
@@ -1553,6 +1560,8 @@ class Player:
         elif group == 'player:gate':
             if other.stage > self.stage:
                 self.enter_stage(other.stage)
+        elif self.rampage.active() and group in SMASH_GROUPS:
+            self.rampage.smash(group, other)
         elif group == 'player:bullet':
             # 피해를 주면 곧바로 무적이 되므로 탄 쪽에서 무적을 확인하면 맞은 탄이 사라지지 않는다.
             if not self.is_invincible():

@@ -4,6 +4,7 @@ from collections import namedtuple
 
 import config
 import game_world
+from abyss import AbyssChase
 from boss import Executor, Warden, Witch
 from castle_route import CastleRoute
 from midboss import BroomFlee, BroomWitch, PRESS_LINE_GAP, PRESS_LINE_OPACITY, SHOCK_IMAGE, draw_bolt
@@ -229,7 +230,7 @@ class ChunkManager:
         """dev_goal이 None이 아니면 개발자 테스트다. 원석에서 시작해 강화를 고르고, 원석 다음에 나올 것을 고른다.
         'run'이면 달리기 구간의 처음, 'ambush'면 스테이지 1 검사 매복, 'lord'면 매복 뒤의 검귀, 'after_ambush'면 검귀까지 끝낸 번개 구간,
         'midboss'면 중간 보스, 'midboss_end'면 버틸 시간이 거의 끝난 중간 보스, 'climb'이면 중간 보스 뒤의 발판 등반,
-        'boss'면 보스 아레나, DIMENSION_GOALS면 등장하자마자 그 추억의 차원으로 도망치는 스테이지 2 보스의 아레나, 'boss_end'면 원석과 성문, 복도 없이 보스방 입구에서 HP가 거의 없는 스테이지 1 보스를 만나고, 'gate'면 스테이지 1 매복을 끝낸 빗속의 성문(그 뒤 복도와 보스방에 보스가 나온다)이다."""
+        'rampage'면 폭주 게이지가 한 칸 남은 스테이지 3 달리기, 'abyss'면 스테이지 3 심연의 눈 추격전, 'boss'면 보스 아레나, DIMENSION_GOALS면 등장하자마자 그 추억의 차원으로 도망치는 스테이지 2 보스의 아레나, 'boss_end'면 원석과 성문, 복도 없이 보스방 입구에서 HP가 거의 없는 스테이지 1 보스를 만나고, 'gate'면 스테이지 1 매복을 끝낸 빗속의 성문(그 뒤 복도와 보스방에 보스가 나온다)이다."""
         self.player = player
         self.dev_goal = dev_goal
         self.objects = []
@@ -246,6 +247,8 @@ class ChunkManager:
         self.ambush_event = None
         # 매복 뒤의 검귀. 매복과 같이 'ahead', 'active', 'done'이다.
         self.lord = 'ahead'
+        # 스테이지 3 심연의 눈 추격전. 매복과 같이 'ahead', 'active', 'done'이다.
+        self.abyss = 'ahead'
         self.midboss = 'ahead'
         self.climb = None
         self.climb_done = False
@@ -286,6 +289,10 @@ class ChunkManager:
                     self.lord = 'done'
             elif dev_goal in ('midboss', 'midboss_end'):
                 self.run_time = config.STAGE_RUN_TIME * config.MIDBOSS_PROGRESS
+            elif dev_goal == 'abyss':
+                self.run_time = config.STAGE_RUN_TIME * config.ABYSS_PROGRESS
+            elif dev_goal == 'rampage':
+                self.player.rampage.gauge = config.RAMPAGE_GOAL - 1
             elif dev_goal == 'climb':
                 self.run_time = config.STAGE_RUN_TIME * config.MIDBOSS_PROGRESS
                 self.midboss = 'done'
@@ -592,6 +599,18 @@ class ChunkManager:
                 self.spawn_flat(config.SCREEN_W)
                 return
             self.lord = 'done'
+        if self.abyss == 'active':
+            # 심연의 어둠에 쫓기는 동안은 평지만 잇는다.
+            if self.player.abyss:
+                self.spawn_flat(config.SCREEN_W)
+                return
+            self.abyss = 'done'
+        elif self.abyss == 'ahead' and self.stage == config.ABYSS_STAGE and self.progress() >= config.ABYSS_PROGRESS:
+            self.abyss = 'active'
+            game_world.add_object(AbyssChase(self.end_x, self.player), game_world.LAYER_WARNING)
+            # 어둠은 카메라가 이 평지의 시작에 닿으면 깨어난다. 그때까지 다음 청크가 붙지 않도록 화면 두 개 길이로 깐다.
+            self.spawn_flat(2 * config.SCREEN_W)
+            return
         if self.midboss == 'active':
             # 날아다니는 동안에는 평지만 잇고, 비행이 끝나면 바로 발판 등반 구간을 붙인다.
             if not self.player.midboss:
@@ -649,7 +668,7 @@ class ChunkManager:
         self.update_floor()
         # 아레나를 붙인 뒤 다음 스테이지의 관문을 지나기 전까지는 달린 시간을 세지 않는다.
         # 개발자 테스트에서 시작 원석에 멈춰 있는 동안과 중간 보스전, 발판 등반 동안도 세지 않는다.
-        if (not self.player.boss and not self.player.midboss and not self.player.midboss_intro and not self.player.ambush and not self.player.lord
+        if (not self.player.boss and not self.player.midboss and not self.player.midboss_intro and not self.player.ambush and not self.player.lord and not self.player.abyss
                 and not self.player.altar and not self.climb and self.player.stage == self.stage
                 and self.player.state is not self.player.wakeup_state):
             if config.STAGES[self.stage]['manual_move']:

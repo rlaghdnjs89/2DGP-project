@@ -1,0 +1,2173 @@
+{
+ "frames": [
+  {
+   "filename": "abyss-tendrils 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 1",
+   "frame": {
+    "x": 208,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 2",
+   "frame": {
+    "x": 416,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 3",
+   "frame": {
+    "x": 624,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 4",
+   "frame": {
+    "x": 832,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 5",
+   "frame": {
+    "x": 1040,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 6",
+   "frame": {
+    "x": 1248,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 7",
+   "frame": {
+    "x": 1456,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 8",
+   "frame": {
+    "x": 0,
+    "y": 130,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 9",
+   "frame": {
+    "x": 208,
+    "y": 130,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 10",
+   "frame": {
+    "x": 416,
+    "y": 130,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 11",
+   "frame": {
+    "x": 624,
+    "y": 130,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 12",
+   "frame": {
+    "x": 832,
+    "y": 130,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 13",
+   "frame": {
+    "x": 1040,
+    "y": 130,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 14",
+   "frame": {
+    "x": 1248,
+    "y": 130,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 15",
+   "frame": {
+    "x": 1456,
+    "y": 130,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 16",
+   "frame": {
+    "x": 0,
+    "y": 260,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 17",
+   "frame": {
+    "x": 208,
+    "y": 260,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 18",
+   "frame": {
+    "x": 416,
+    "y": 260,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 19",
+   "frame": {
+    "x": 624,
+    "y": 260,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 20",
+   "frame": {
+    "x": 832,
+    "y": 260,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 21",
+   "frame": {
+    "x": 1040,
+    "y": 260,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 22",
+   "frame": {
+    "x": 1248,
+    "y": 260,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 23",
+   "frame": {
+    "x": 1456,
+    "y": 260,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 24",
+   "frame": {
+    "x": 0,
+    "y": 390,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 25",
+   "frame": {
+    "x": 208,
+    "y": 390,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 26",
+   "frame": {
+    "x": 416,
+    "y": 390,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 27",
+   "frame": {
+    "x": 624,
+    "y": 390,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 28",
+   "frame": {
+    "x": 832,
+    "y": 390,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 29",
+   "frame": {
+    "x": 1040,
+    "y": 390,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 30",
+   "frame": {
+    "x": 1248,
+    "y": 390,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 31",
+   "frame": {
+    "x": 1456,
+    "y": 390,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 32",
+   "frame": {
+    "x": 0,
+    "y": 520,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 33",
+   "frame": {
+    "x": 208,
+    "y": 520,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 34",
+   "frame": {
+    "x": 416,
+    "y": 520,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 35",
+   "frame": {
+    "x": 624,
+    "y": 520,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 36",
+   "frame": {
+    "x": 832,
+    "y": 520,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 37",
+   "frame": {
+    "x": 1040,
+    "y": 520,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 38",
+   "frame": {
+    "x": 1248,
+    "y": 520,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 39",
+   "frame": {
+    "x": 1456,
+    "y": 520,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 40",
+   "frame": {
+    "x": 0,
+    "y": 650,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 41",
+   "frame": {
+    "x": 208,
+    "y": 650,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 42",
+   "frame": {
+    "x": 416,
+    "y": 650,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 43",
+   "frame": {
+    "x": 624,
+    "y": 650,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 44",
+   "frame": {
+    "x": 832,
+    "y": 650,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 45",
+   "frame": {
+    "x": 1040,
+    "y": 650,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 46",
+   "frame": {
+    "x": 1248,
+    "y": 650,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 47",
+   "frame": {
+    "x": 1456,
+    "y": 650,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 48",
+   "frame": {
+    "x": 0,
+    "y": 780,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 49",
+   "frame": {
+    "x": 208,
+    "y": 780,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 50",
+   "frame": {
+    "x": 416,
+    "y": 780,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 51",
+   "frame": {
+    "x": 624,
+    "y": 780,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 52",
+   "frame": {
+    "x": 832,
+    "y": 780,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 53",
+   "frame": {
+    "x": 1040,
+    "y": 780,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 54",
+   "frame": {
+    "x": 1248,
+    "y": 780,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 55",
+   "frame": {
+    "x": 1456,
+    "y": 780,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 56",
+   "frame": {
+    "x": 0,
+    "y": 910,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 57",
+   "frame": {
+    "x": 208,
+    "y": 910,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 58",
+   "frame": {
+    "x": 416,
+    "y": 910,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 59",
+   "frame": {
+    "x": 624,
+    "y": 910,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 60",
+   "frame": {
+    "x": 832,
+    "y": 910,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 61",
+   "frame": {
+    "x": 1040,
+    "y": 910,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 62",
+   "frame": {
+    "x": 1248,
+    "y": 910,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 63",
+   "frame": {
+    "x": 1456,
+    "y": 910,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 64",
+   "frame": {
+    "x": 0,
+    "y": 1040,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 65",
+   "frame": {
+    "x": 208,
+    "y": 1040,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 66",
+   "frame": {
+    "x": 416,
+    "y": 1040,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 67",
+   "frame": {
+    "x": 624,
+    "y": 1040,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 68",
+   "frame": {
+    "x": 832,
+    "y": 1040,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 69",
+   "frame": {
+    "x": 1040,
+    "y": 1040,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 70",
+   "frame": {
+    "x": 1248,
+    "y": 1040,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 71",
+   "frame": {
+    "x": 1456,
+    "y": 1040,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 72",
+   "frame": {
+    "x": 0,
+    "y": 1170,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 73",
+   "frame": {
+    "x": 208,
+    "y": 1170,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 74",
+   "frame": {
+    "x": 416,
+    "y": 1170,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 75",
+   "frame": {
+    "x": 624,
+    "y": 1170,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 76",
+   "frame": {
+    "x": 832,
+    "y": 1170,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 77",
+   "frame": {
+    "x": 1040,
+    "y": 1170,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 78",
+   "frame": {
+    "x": 1248,
+    "y": 1170,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 79",
+   "frame": {
+    "x": 1456,
+    "y": 1170,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 80",
+   "frame": {
+    "x": 0,
+    "y": 1300,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 81",
+   "frame": {
+    "x": 208,
+    "y": 1300,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 82",
+   "frame": {
+    "x": 416,
+    "y": 1300,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 83",
+   "frame": {
+    "x": 624,
+    "y": 1300,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 84",
+   "frame": {
+    "x": 832,
+    "y": 1300,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 85",
+   "frame": {
+    "x": 1040,
+    "y": 1300,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 86",
+   "frame": {
+    "x": 1248,
+    "y": 1300,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 87",
+   "frame": {
+    "x": 1456,
+    "y": 1300,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 88",
+   "frame": {
+    "x": 0,
+    "y": 1430,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 89",
+   "frame": {
+    "x": 208,
+    "y": 1430,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 90",
+   "frame": {
+    "x": 416,
+    "y": 1430,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 91",
+   "frame": {
+    "x": 624,
+    "y": 1430,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 92",
+   "frame": {
+    "x": 832,
+    "y": 1430,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 93",
+   "frame": {
+    "x": 1040,
+    "y": 1430,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 94",
+   "frame": {
+    "x": 1248,
+    "y": 1430,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 95",
+   "frame": {
+    "x": 1456,
+    "y": 1430,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  },
+  {
+   "filename": "abyss-tendrils 96",
+   "frame": {
+    "x": 0,
+    "y": 1560,
+    "w": 208,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 130
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "abyss-tendrils.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1664,
+   "h": 1690
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "abyss-tendrils",
+    "from": 0,
+    "to": 96,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "shadow/shadow-tendrils",
+   "name": "Shadow tendrils",
+   "fps": 30,
+   "loop": false,
+   "frames": 97,
+   "frameSize": [
+    208,
+    130
+   ],
+   "pivot": [
+    104,
+    106
+   ],
+   "columns": 8
+  }
+ }
+}

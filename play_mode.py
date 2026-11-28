@@ -21,7 +21,7 @@ camera = None
 chunks = None
 game_over_timer = None
 paused = False
-# 개발자 테스트로 시작할 (스테이지 번호, 원석 다음에 나올 것: 'run', 'ambush', 'lord', 'after_ambush', 'midboss', 'midboss_end', 'climb', 'boss', 'dim_spring', 'dim_summer', 'dim_autumn', 'dim_winter', 'boss_end', 'gate'). 보통 시작이면 None이고, 결과 화면에서 재도전해도 그대로 쓴다.
+# 개발자 테스트로 시작할 (스테이지 번호, 원석 다음에 나올 것: 'run', 'ambush', 'lord', 'after_ambush', 'midboss', 'midboss_end', 'climb', 'rampage', 'abyss', 'boss', 'dim_spring', 'dim_summer', 'dim_autumn', 'dim_winter', 'boss_end', 'gate'). 보통 시작이면 None이고, 결과 화면에서 재도전해도 그대로 쓴다.
 dev_start = None
 
 
@@ -40,6 +40,8 @@ def init():
     # 근경 빗줄기는 캐릭터 앞에 내린다.
     game_world.add_object(rain, game_world.LAYER_EFFECT)
     game_world.add_object(HUD(player, chunks), game_world.LAYER_UI)
+    # 스테이지 3 폭주 게이지와 폭주 중 화면 가장자리 빛
+    game_world.add_object(player.rampage, game_world.LAYER_UI)
     game_world.add_collision_pair('player:ground', player, None)
     game_world.add_collision_pair('player:gate', player, None)
     # 같은 프레임에 닿으면 베기가 이기도록 피격 그룹보다 먼저 처리한다.
