@@ -328,7 +328,7 @@ RIFT_PORTAL_EDGE_GAP = 160
 DIMENSION_X = -30000
 DIMENSION_SPAWN_X = 200
 DIMENSION_FADE_TIME = 0.5
-# 계절 배경(320x180을 4배로 그림)의 바닥이 지면 높이에 오도록 올려 그리는 높이.
+# 날씨 효과(320x180을 4배로 그림)의 바닥이 지면 높이에 오도록 올려 그리는 높이.
 DIMENSION_FLOOR_SHIFT = 88
 # dimension-tear(transitions/slash-wipe)는 14~32번 프레임에서 화면을 다 덮고, 33번 프레임부터 두 번째 칼날이 덮개를 가른다.
 DIMENSION_TEAR_SWAP_FRAME = 20

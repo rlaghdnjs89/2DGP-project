@@ -1,8 +1,6 @@
-from pico2d import draw_rectangle
-
 import config
 import game_world
-from sprite import Effect, load_fx_sheet
+from sprite import Effect, get_image, load_fx_sheet
 from ui import draw_overlay, draw_text
 
 # tools/make_castle_route_art.py가 만든 보라색 포털(back-portal-{크기%}) 중 커지는 동안 쓰는 크기와 터진 뒤 가라앉는 크기.
@@ -10,11 +8,9 @@ GROW_SIZES = (10, 15, 20, 25, 30, 35, 40, 45)
 BURST_SIZES = (115, 110, 105, 100)
 # 100% 포털 소용돌이의 가운데가 바닥에서 떠 있는 높이(px). 마녀가 이곳으로 날아 들어간다.
 PORTAL_CENTER_Y = 96
-# tools/render_dimension_fx.mjs가 만든 계절 배경. 마녀가 도망칠 때마다 이 순서로 나온다.
-SEASONS = ('dimension-spring', 'dimension-summer', 'dimension-autumn', 'dimension-winter')
-# 배경 그림 아래 지면 밑을 채우는 색. 각 배경의 맨 아래 줄 색이다. 그 줄을 늘려 그리면 꽃잎과 낙엽이 세로 줄무늬로 늘어난다.
-FLOOR_COLORS = {'dimension-spring': (38, 24, 44), 'dimension-summer': (20, 27, 30),
-                'dimension-autumn': (34, 24, 37), 'dimension-winter': (100, 119, 156)}
+# 계절 배경 그림과 그 위에 겹치는 날씨 효과(tools/render_dimension_fx.mjs). 마녀가 도망칠 때마다 이 순서로 나온다.
+SEASONS = (('assets/bg/bg_spring_blossom.png', 'dimension-spring'), ('assets/bg/bg_summer_firefly.png', 'dimension-summer'),
+           ('assets/bg/bg_autumn_leaves.png', 'dimension-autumn'), ('assets/bg/bg_winter_snow.png', 'dimension-winter'))
 TEAR_FX = 'dimension-tear'
 PROMPT_SIZE = 26
 PROMPT_COLOR = (255, 225, 140)
@@ -82,23 +78,23 @@ class DimensionFloor:
 
 
 class DimensionScenery:
-    """차원 공간 한 화면을 덮는 계절 배경. 배경 그림의 바닥이 지면 높이에 오도록 올려 그리고, 그 아래는 바닥 색으로 채운다."""
+    """차원 공간 한 화면을 덮는 계절 배경과 그 위에 겹치는 날씨 효과. 날씨 효과의 바닥(쌓인 꽃잎, 풀, 낙엽, 눈)이 지면 높이에 오도록 올려 그린다."""
 
     def __init__(self, season):
-        self.season = season
+        self.background, self.weather = season
         self.time = 0
 
     def update(self, dt):
         self.time += dt
 
     def draw(self, camera):
-        image, data = load_fx_sheet(self.season)
+        get_image(self.background).draw_to_origin(0, 0, config.SCREEN_W, config.SCREEN_H)
+        image, data = load_fx_sheet(self.weather)
         frames = data['frames']
         r = frames[int(self.time * data['meta']['pixelfx']['fps']) % len(frames)]['frame']
         bottom = image.h - r['y'] - r['h']
         shift = config.DIMENSION_FLOOR_SHIFT
         image.clip_draw_to_origin(r['x'], bottom, r['w'], r['h'], 0, shift, config.SCREEN_W, config.SCREEN_H)
-        draw_rectangle(0, 0, config.SCREEN_W, shift, *FLOOR_COLORS[self.season], 255, True)
 
 
 class Nightmare:
