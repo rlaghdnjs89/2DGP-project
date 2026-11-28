@@ -46,6 +46,7 @@ DEV_COLUMNS = (
         ('마녀 격파', 'midboss_end'),
         ('발판 등반', 'climb'),
         ('보스 2', 'boss'),
+        ('차원 도주', 'boss_rift'),
     )),
     (2, (
         ('스테이지 3', 'run'),

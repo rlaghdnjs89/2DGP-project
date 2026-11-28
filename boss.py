@@ -6,6 +6,7 @@ from pico2d import draw_rectangle
 import config
 import game_world
 import record
+from dimension import SEASONS, Nightmare
 from monster import Monster
 from sprite import Effect, OneShot, Strip, get_image, load_fx_sheet
 from ui import draw_text
@@ -227,6 +228,12 @@ class Boss(Monster):
 
     def damage_rate(self):
         return 1
+
+    def holds_player(self):
+        return False
+
+    def can_interact(self):
+        return False
 
     def on_damaged(self):
         pass
@@ -769,6 +776,8 @@ WITCH_CENTER_Y = 96
 # 시전은 6프레임을 한 번만 재생하고 마지막 프레임(손을 앞으로 내민 모습)에 멈춰 겨누는 동안 유지한다.
 WITCH_FPS = {'float': 8, 'cast': 10}
 WITCH_DEATH_FPS = 8
+# 도망쳐 숨는 동안 빼 두는 충돌 그룹. 보스는 ChunkManager.add_monster가 이 그룹들에 넣는다.
+WITCH_COLLISION_GROUPS = ('player:monster', 'sword:monster', 'shard:monster')
 
 
 # 검붉은 갑옷 사무라이 그림(tools/make_exec_art.py). 대검이 앞으로 길어 몸통이 가운데에 오도록 프레임을 넓게 잘랐다.
@@ -917,6 +926,8 @@ class Witch(Boss):
         super().__init__(x, y + config.WITCH_FLOAT_Y, player, wall)
         self.sprites = {name: Strip(f'assets/monster/witch_{name}.png', WITCH_FRAME_W, WITCH_SCALE) for name in WITCH_FPS}
         self.flash_sprites = {name: Strip(f'assets/monster/witch_{name}_flash.png', WITCH_FRAME_W, WITCH_SCALE) for name in WITCH_FPS}
+        self.flee_count = 0
+        self.nightmare = None
 
     @property
     def AIRBORNE(self):
@@ -939,6 +950,15 @@ class Witch(Boss):
             self.y = min(self.y + config.WITCH_RETURN_SPEED * dt, config.GROUND_TOP + config.WITCH_FLOAT_Y)
             if self.y == config.GROUND_TOP + config.WITCH_FLOAT_Y:
                 self.enter('idle', config.WITCH_IDLE_TIME)
+            return
+        elif self.state == 'flee_open':
+            if self.nightmare.portal.ready():
+                self.enter('flee_fly')
+            return
+        elif self.state == 'flee_fly':
+            self.fly_to_portal(dt)
+            return
+        elif self.state == 'gone':
             return
         if self.timer <= 0:
             self.next_state()
@@ -967,17 +987,98 @@ class Witch(Boss):
         game_world.add_object(Effect('ground-slam', self.x, self.y), game_world.LAYER_EFFECT)
         self.enter('descent_land', config.WITCH_DESCENT_LAND_TIME)
 
+    def arena_right(self):
+        if self.nightmare and self.nightmare.inside():
+            return self.nightmare.arena_right()
+        return super().arena_right()
+
+    def on_damaged(self):
+        if self.flee_count < len(config.WITCH_FLEE_HP) and self.hp <= self.MAX_HP * config.WITCH_FLEE_HP[self.flee_count]:
+            self.flee()
+
+    def defeat(self, by_dash):
+        # 아직 숨을 차원이 남았으면 쓰러지지 않고 도망친다.
+        if self.flee_count < len(config.WITCH_FLEE_HP):
+            self.flee()
+            return
+        super().defeat(by_dash)
+
+    def take_hit(self, damage, by_dash=False):
+        # 도망쳐 숨은 동안에는 화상이나 궁극기도 닿지 않는다.
+        if self.nightmare is None:
+            super().take_hit(damage, by_dash)
+
+    def lose_hp(self, amount):
+        if self.nightmare is None:
+            super().lose_hp(amount)
+
+    def flee(self):
+        """HP가 다음 경계까지 깎이면 그 자리 바닥에 포털을 열고 그 안으로 도망친다. 한 번에 경계를 넘겨 깎여도 경계에서 멈춰 차원을 건너뛰지 않는다."""
+        self.hp = self.MAX_HP * config.WITCH_FLEE_HP[self.flee_count]
+        season = SEASONS[self.flee_count]
+        self.flee_count += 1
+        self.burn_timer = self.slow_timer = self.freeze_timer = 0
+        for name in list(self.status_fx):
+            self.hide_status(name)
+        for group in WITCH_COLLISION_GROUPS:
+            game_world.remove_collision(group, self)
+        gap = config.RIFT_PORTAL_EDGE_GAP
+        x = max(self.player.camera.base_x + gap, min(self.x, self.arena_right() - gap))
+        self.nightmare = Nightmare(self, x, season)
+        game_world.add_object(self.nightmare, game_world.LAYER_UI)
+        self.enter('flee_open')
+
+    def fly_to_portal(self, dt):
+        portal = self.nightmare.portal
+        dx, dy = portal.x - self.x, portal.center_y() - self.H / 2 - self.y
+        distance = math.hypot(dx, dy)
+        step = config.WITCH_FLEE_SPEED * dt
+        if distance > step:
+            self.x += dx / distance * step
+            self.y += dy / distance * step
+            return
+        self.x += dx
+        self.y += dy
+        game_world.add_object(Effect('blink-out', self.x, self.y, speed=config.BLINK_FX_SPEED, scale=config.WITCH_BLINK_FX_SCALE),
+                              game_world.LAYER_EFFECT)
+        self.hidden = True
+        self.enter('gone')
+
+    def reappear(self):
+        self.hidden = False
+        self.x, self.y = self.start_x, config.GROUND_TOP + config.WITCH_FLOAT_Y
+        game_world.add_object(Effect('blink-in', self.x, self.y, speed=config.BLINK_FX_SPEED, scale=config.WITCH_BLINK_FX_SCALE),
+                              game_world.LAYER_EFFECT)
+        for group in WITCH_COLLISION_GROUPS:
+            game_world.add_collision_pair(group, None, self)
+        # 찢긴 차원이 걷히는 동안 플레이어가 묶여 있으므로 그보다 길게 쉰다.
+        self.enter('idle', config.WITCH_REAPPEAR_IDLE_TIME)
+
+    def end_nightmare(self):
+        self.nightmare = None
+
+    def holds_player(self):
+        return self.nightmare is not None and self.nightmare.holds_player()
+
+    def can_interact(self):
+        return self.nightmare is not None and self.nightmare.can_tear()
+
+    def interact(self):
+        self.nightmare.tear()
+
     def knock_back(self):
         pass
 
     def draw(self, camera):
+        if self.hidden:
+            return
         if self.state in ('descent_aim', 'descent_fall'):
             # 쫓는 동안은 테두리만, 자리를 굳힌 뒤에는 채워 그려 이제 피하라고 알린다.
             locked = self.state == 'descent_fall' or self.timer <= config.WITCH_DESCENT_LOCK_TIME
             left, right = self.descent_span()
             bottom = config.GROUND_TOP - 8 - camera.y
             draw_rectangle(left - camera.x, bottom, right - camera.x, bottom + 8, *config.BOSS_STRIKE_WARNING_COLOR, 255, locked)
-        name = 'cast' if self.state == 'descent_aim' else 'float'
+        name = 'cast' if self.state in ('descent_aim', 'flee_open') else 'float'
         self.draw_body(camera, self.sprites, name, WITCH_FPS[name], WITCH_CENTER_Y, hold=name == 'cast')
 
     def make_death(self):

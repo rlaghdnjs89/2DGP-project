@@ -1175,6 +1175,8 @@ class Player:
             self.relic.collect()
         elif event.type == SDL_KEYDOWN and event.key == SDLK_f and self.route and self.route.can_interact():
             self.route.interact()
+        elif event.type == SDL_KEYDOWN and event.key == SDLK_f and self.boss and self.boss.can_interact():
+            self.boss.interact()
         elif event.type == SDL_KEYDOWN and event.key in GUARD_KEYS and not self.ambush:
             self.use_guard(GUARD_KEYS[event.key])
         elif event.type == SDL_KEYDOWN and event.key == SDLK_w:
@@ -1463,7 +1465,8 @@ class Player:
                 return 0
             return self.held_axis(MOVE_KEYS) * config.BOSS_FIGHT_MOVE_SPEED
         if self.boss:
-            if self.state is self.hit_state or self.state is self.dive_state:
+            # 마녀를 따라 차원으로 들어가거나 차원을 찢고 나오는 동안에는 제자리에 선다.
+            if self.state is self.hit_state or self.state is self.dive_state or self.boss.holds_player():
                 return 0
             return self.held_axis(MOVE_KEYS) * config.BOSS_FIGHT_MOVE_SPEED
         run_speed = self.run_speed()

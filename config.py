@@ -313,6 +313,27 @@ WITCH_DESCENT_SHAKE_TIME = 0.25
 WITCH_DESCENT_SHAKE_AMP = 8
 WITCH_DESCENT_LAND_TIME = 1.4
 WITCH_RETURN_SPEED = 250
+# 남은 HP가 이 비율까지 깎일 때마다 포털을 열고 추억의 차원(봄, 여름, 가을, 겨울 순)으로 도망친다.
+WITCH_FLEE_HP = (0.75, 0.5, 0.3, 0.15)
+WITCH_FLEE_SPEED = 420
+WITCH_BLINK_FX_SCALE = 3
+WITCH_REAPPEAR_IDLE_TIME = 2
+RIFT_PORTAL_GROW_TIME = 0.5
+RIFT_PORTAL_SETTLE_TIME = 0.3
+RIFT_PORTAL_BURST_SHAKE = (0.3, 8)
+RIFT_PORTAL_ENTER_W = 30
+# 포털을 아레나 양 끝에서 이만큼 안쪽에 연다. 장벽이나 화면 밖에 열려 들어가지 못하는 일이 없게 한다.
+RIFT_PORTAL_EDGE_GAP = 160
+# 추억의 차원 공간. 청크 관리자는 카메라 왼쪽 밖의 물체를 지우고 오른쪽 끝에 다음 구간을 이으므로, 아레나와 멀리 떨어진 왼쪽에 둔다.
+DIMENSION_X = -30000
+DIMENSION_SPAWN_X = 200
+DIMENSION_FADE_TIME = 0.5
+# 계절 배경(320x180을 4배로 그림)의 바닥이 지면 높이에 오도록 올려 그리는 높이.
+DIMENSION_FLOOR_SHIFT = 88
+# dimension-tear(transitions/slash-wipe)는 14~32번 프레임에서 화면을 다 덮고, 33번 프레임부터 두 번째 칼날이 덮개를 가른다.
+DIMENSION_TEAR_SWAP_FRAME = 20
+DIMENSION_TEAR_SPLIT_FRAME = 33
+DIMENSION_TEAR_SHAKE = (0.3, 8)
 BLINK_FX_SPEED = 3
 
 # 스테이지 2 중간 보스 전 중력 반전 구간. 바닥과 천장(공중 조각 또는 최상단)이 짧은 길이로 번갈아 생성되며 SPACE로 중력을 뒤집어 건넌다.

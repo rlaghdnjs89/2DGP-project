@@ -227,7 +227,7 @@ class ChunkManager:
         """dev_goal이 None이 아니면 개발자 테스트다. 원석에서 시작해 강화를 고르고, 원석 다음에 나올 것을 고른다.
         'run'이면 달리기 구간의 처음, 'ambush'면 스테이지 1 검사 매복, 'lord'면 매복 뒤의 검귀, 'after_ambush'면 검귀까지 끝낸 번개 구간,
         'midboss'면 중간 보스, 'midboss_end'면 버틸 시간이 거의 끝난 중간 보스, 'climb'이면 중간 보스 뒤의 발판 등반,
-        'boss'면 보스 아레나, 'boss_end'면 원석과 성문, 복도 없이 보스방 입구에서 HP가 거의 없는 스테이지 1 보스를 만나고, 'gate'면 스테이지 1 매복을 끝낸 빗속의 성문(그 뒤 복도와 보스방에 보스가 나온다)이다."""
+        'boss'면 보스 아레나, 'boss_rift'면 한 번 베면 첫 차원으로 도망치는 스테이지 2 보스의 아레나, 'boss_end'면 원석과 성문, 복도 없이 보스방 입구에서 HP가 거의 없는 스테이지 1 보스를 만나고, 'gate'면 스테이지 1 매복을 끝낸 빗속의 성문(그 뒤 복도와 보스방에 보스가 나온다)이다."""
         self.player = player
         self.dev_goal = dev_goal
         self.objects = []
@@ -268,7 +268,7 @@ class ChunkManager:
             self.player.route.skip_to_hall()
             return
         self.spawn_altar()
-        if dev_goal in ('boss', 'gate'):
+        if dev_goal in ('boss', 'boss_rift', 'gate'):
             self.run_time = config.STAGE_RUN_TIME
             if dev_goal == 'gate':
                 self.ambush = 'done'
@@ -389,13 +389,15 @@ class ChunkManager:
             self.add_platform(self.end_x + left, self.end_x + right, height)
         wall_x = self.end_x + config.ARENA_WALL_OFFSET
         has_next = self.stage + 1 < len(config.STAGES)
-        spawn_boss = config.STAGES[self.stage]['spawn_boss'] or self.dev_goal in ('boss', 'boss_end', 'gate')
+        spawn_boss = config.STAGES[self.stage]['spawn_boss'] or self.dev_goal in ('boss', 'boss_rift', 'boss_end', 'gate')
         # 마지막 보스를 쓰러뜨리면 바로 클리어이므로 뒤를 막는 장벽이 없다. 보스가 없으면 장벽 없이 그대로 달려 지나간다.
         wall = self.add_wall(wall_x) if has_next and spawn_boss else None
         if spawn_boss:
             boss = BOSSES[self.stage](wall_x - config.BOSS_WALL_GAP, config.GROUND_TOP, self.player, wall)
             if self.dev_goal == 'boss_end':
                 boss.hp = config.BOSS_DEV_END_HP
+            elif self.dev_goal == 'boss_rift':
+                boss.hp = boss.MAX_HP * config.WITCH_FLEE_HP[0] + config.BOSS_DEV_END_HP
             self.add_monster(boss)
         self.end_x += config.ARENA_LENGTH
         if route:
