@@ -10,6 +10,7 @@ import config
 import game_framework
 import game_world
 import play_mode
+import record
 from camera import Camera
 from dialogues import PROLOGUE_DIALOGUES
 from player import PlayerArt
@@ -663,6 +664,8 @@ def init():
 
 
 def finish():
+    record.data['prologue_seen'] = True
+    record.save()
     game_framework.change_mode(play_mode)
 
 

@@ -8,7 +8,9 @@ VERSION = 2
 
 
 def default_data():
-    return {'version': VERSION, 'gold': 0, 'stats': {name: 0 for name in config.STATS}, 'skills': [], 'element': None, 'bosses': [], 'best_stage': 0, 'best_clear_time': None}
+    # prologue_seen: 게임 시작 프롤로그를 끝까지 보거나 건너뛰었는지. 처음 시작할 때 한 번만 보여 준다.
+    return {'version': VERSION, 'gold': 0, 'stats': {name: 0 for name in config.STATS}, 'skills': [], 'element': None, 'bosses': [], 'best_stage': 0, 'best_clear_time': None,
+            'prologue_seen': False}
 
 
 data = default_data()

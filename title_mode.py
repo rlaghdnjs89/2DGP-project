@@ -128,8 +128,8 @@ def init():
 
 def start_game():
     play_mode.dev_start = None
-    # 프롤로그가 끝나거나 건너뛰면 play_mode로 넘어가 동굴에서 깨어난다.
-    game_framework.change_mode(prologue_mode)
+    # 프롤로그는 처음 한 번만 보여 준다. 끝나거나 건너뛰면 play_mode로 넘어가 동굴에서 깨어난다.
+    game_framework.change_mode(play_mode if record.data['prologue_seen'] else prologue_mode)
 
 
 def toggle_reset():
