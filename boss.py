@@ -6,8 +6,7 @@ from pico2d import draw_rectangle
 import config
 import game_world
 import record
-from bullet import Bullet
-from monster import Familiar, Monster
+from monster import Monster
 from sprite import Effect, OneShot, Strip, get_image, load_fx_sheet
 from ui import draw_text
 
@@ -767,17 +766,8 @@ class Ascension:
 WITCH_FRAME_W = 382
 WITCH_SCALE = 1.5
 WITCH_CENTER_Y = 96
-# 시전은 6프레임을 한 번만 재생해 0.6초 예비 동작이 끝나 탄이 나갈 때 방울을 앞으로 겨누게 한다.
-WITCH_FPS = {'float': 8, 'cast': 10}
+WITCH_FPS = {'float': 8}
 WITCH_DEATH_FPS = 8
-WITCH_CIRCLE_FRAME_W = 48
-WITCH_CIRCLE_FPS = 12
-WITCH_CAST_STATES = ('fan_windup', 'summon_windup', 'hole_windup')
-WITCH_PATTERN = ('fan', 'teleport', 'summon', 'fan', 'teleport')
-WITCH_RAGE_PATTERN = ('fan', 'teleport', 'hole', 'summon', 'fan', 'teleport')
-# 가운데가 조준 방향이다. 검은 탄은 패링할 수 없다.
-WITCH_FAN = ('black', 'purple', 'black', 'purple', 'black')
-WITCH_COLLISION_GROUPS = ('player:monster', 'sword:monster', 'reflected:mage', 'shard:monster')
 
 
 # 검붉은 갑옷 사무라이 그림(tools/make_exec_art.py). 대검이 앞으로 길어 몸통이 가운데에 오도록 프레임을 넓게 잘랐다.
@@ -915,46 +905,8 @@ class Executor(Boss):
         return self.make_death_shot('assets/monster/exec_death.png', EXEC_FRAME_W, EXEC_DEATH_FPS, EXEC_CENTER_Y, EXEC_SCALE)
 
 
-class SummonedFamiliar(Familiar):
-    """보스전이 늘어져도 골드를 벌 수 없도록 골드를 주지 않는다."""
-    GOLD = 0
-    DASH_BONUS = 0
-
-
-class BlackHole:
-    """아레나 가운데로 플레이어를 끌어당긴다. 중심에 닿으면 HP가 준다."""
-
-    def __init__(self, player, x, y):
-        self.player = player
-        self.x = x
-        self.y = y
-        self.timer = config.WITCH_HOLE_TIME
-        self.effect = Effect('black-hole', x, y, loop=True)
-        game_world.add_object(self.effect, game_world.LAYER_EFFECT)
-
-    def update(self, dt):
-        self.timer -= dt
-        gap = self.x - self.player.x
-        self.player.x += math.copysign(min(abs(gap), config.WITCH_HOLE_PULL * dt), gap)
-        if self.timer <= 0:
-            self.close()
-
-    def close(self):
-        game_world.remove_object(self.effect)
-        game_world.remove_object(self)
-
-    def draw(self, camera):
-        pass
-
-    def get_bb(self):
-        return self.x - config.WITCH_HOLE_RADIUS, self.y, self.x + config.WITCH_HOLE_RADIUS, self.y + config.WITCH_HOLE_H
-
-    def handle_collision(self, group, other):
-        pass
-
-
 class Witch(Boss):
-    TELEGRAPH_STATES = WITCH_CAST_STATES
+    TELEGRAPH_STATES = ()
     NAME = '균열의 마녀'
     MAX_HP = config.WITCH_HP
     W = config.WITCH_W
@@ -962,155 +914,21 @@ class Witch(Boss):
     AIRBORNE = True
 
     def __init__(self, x, y, player, wall):
-        super().__init__(x, y + config.WITCH_ANCHOR_Y[0], player, wall)
-        self.pattern = 0
-        self.hidden = False
-        self.familiars = []
-        self.hole = None
-        self.slash_hits = 0
+        super().__init__(x, y + config.WITCH_FLOAT_Y, player, wall)
         self.sprites = {name: Strip(f'assets/monster/witch_{name}.png', WITCH_FRAME_W, WITCH_SCALE) for name in WITCH_FPS}
         self.flash_sprites = {name: Strip(f'assets/monster/witch_{name}_flash.png', WITCH_FRAME_W, WITCH_SCALE) for name in WITCH_FPS}
-        game_world.add_collision_pair('reflected:mage', None, self)
-
-    def muzzle_y(self):
-        return self.y + config.WITCH_MUZZLE_Y
 
     def think(self, dt):
         self.face_player()
         self.timer -= dt
-        if self.timer <= 0:
-            self.next_state()
-
-    def next_state(self):
-        if self.state == 'idle':
-            self.start_pattern()
-        elif self.state == 'fan_windup':
-            self.fire_fan()
-            self.enter('idle', config.WITCH_IDLE_TIME)
-        elif self.state == 'vanish':
-            self.reappear()
-            self.enter('idle', config.WITCH_IDLE_TIME)
-        elif self.state == 'summon_windup':
-            self.summon()
-            self.enter('idle', config.WITCH_IDLE_TIME)
-        elif self.state == 'hole_windup':
-            self.open_hole()
-            self.enter('idle', config.WITCH_IDLE_TIME)
-        else:
-            self.start_pattern()
-
-    def start_pattern(self):
-        if self.slash_hits >= config.WITCH_ESCAPE_HITS:
-            self.slash_hits = 0
-            self.vanish()
-            return
-        low_hp = self.hp <= self.MAX_HP * config.WITCH_HOLE_HP_RATIO
-        pattern = WITCH_RAGE_PATTERN if low_hp else WITCH_PATTERN
-        # 패턴이 바뀌는 순간 자리가 어긋나지 않게 길이에 맞춰 돌린다.
-        attack = pattern[self.pattern % len(pattern)]
-        self.pattern = (self.pattern + 1) % len(pattern)
-        if attack == 'fan':
-            self.enter('fan_windup', config.WITCH_FAN_WINDUP)
-        elif attack == 'teleport':
-            self.vanish()
-        elif attack == 'summon':
-            self.enter('summon_windup', config.WITCH_SUMMON_WINDUP)
-        else:
-            self.enter('hole_windup', config.WITCH_HOLE_WINDUP)
-
-    def fire_fan(self):
-        muzzle_y = self.muzzle_y()
-        aim = math.atan2(self.player.y + config.PLAYER_H / 2 - muzzle_y, self.player.x - self.x)
-        for i, kind in enumerate(WITCH_FAN):
-            angle = aim + (i - len(WITCH_FAN) // 2) * config.WITCH_FAN_SPREAD
-            bullet = Bullet(self.x, muzzle_y, self.x + math.cos(angle), muzzle_y + math.sin(angle), self, f'assets/monster/bullet_{kind}.png', config.WITCH_BULLET_SPEED)
-            self.attacks.append(bullet)
-            game_world.add_object(bullet, game_world.LAYER_EFFECT)
-            game_world.add_collision_pair('player:bullet', None, bullet)
-            if kind == 'purple':
-                game_world.add_collision_pair('sword:bullet', None, bullet)
-
-    def summon(self):
-        group = game_world.collision_pairs['player:monster'][1]
-        self.familiars = [familiar for familiar in self.familiars if familiar in group]
-        # 이미 떠 있는 사역마가 있으면 그만큼 덜 불러 3마리를 넘지 않게 한다.
-        # 계단은 플레이어가 있는 쪽으로 놓고, 장벽이나 화면 밖으로 나가지 않게 한다.
-        half = config.FAMILIAR_SIZE / 2
-        for dx, height in config.WITCH_SUMMON_SPOTS[len(self.familiars):]:
-            x = max(self.player.camera.base_x + half, min(self.x - self.facing * dx, self.arena_right() - half))
-            familiar = SummonedFamiliar(x, config.GROUND_TOP + height, self.player)
-            self.familiars.append(familiar)
-            self.attacks.append(familiar)
-            game_world.add_object(familiar, game_world.LAYER_MONSTER)
-            game_world.add_collision_pair('player:monster', None, familiar)
-            game_world.add_collision_pair('sword:monster', None, familiar)
-            game_world.add_collision_pair('shard:monster', None, familiar)
-
-    def open_hole(self):
-        self.hole = BlackHole(self.player, self.player.camera.base_x + config.SCREEN_W / 2, config.GROUND_TOP)
-        self.attacks.append(self.hole)
-        game_world.add_object(self.hole, game_world.LAYER_EFFECT)
-        game_world.add_collision_pair('player:strike', None, self.hole)
-
-    def defeat(self, by_dash):
-        if self.hole:
-            game_world.remove_object(self.hole.effect)
-        super().defeat(by_dash)
-
-    def pick_destination(self):
-        spots = [(self.start_x + dx, config.GROUND_TOP + height) for dx in config.WITCH_ANCHOR_X for height in config.WITCH_ANCHOR_Y
-                 if not (self.start_x + dx == self.x and config.GROUND_TOP + height == self.y)]
-        far = [spot for spot in spots if abs(spot[0] - self.player.x) >= config.WITCH_TELEPORT_GAP]
-        if not far:
-            # 플레이어가 순간이동 자리 한가운데 있으면 가로로 가장 먼 자리 중 하나로 간다.
-            farthest = max(abs(x - self.player.x) for x, _ in spots)
-            far = [spot for spot in spots if abs(spot[0] - self.player.x) == farthest]
-        return random.choice(far)
-
-    def vanish(self):
-        game_world.add_object(Effect('blink-out', self.x, self.y, speed=config.BLINK_FX_SPEED, scale=config.BLINK_FX_SCALE), game_world.LAYER_EFFECT)
-        self.hidden = True
-        for group in WITCH_COLLISION_GROUPS:
-            game_world.remove_collision(group, self)
-        # 나타날 자리를 미리 보여 준다. 반사 탄이 따라가도록 위치도 먼저 옮겨 둔다.
-        self.x, self.y = self.pick_destination()
-        circle = OneShot(Strip('assets/monster/witch_circle.png', WITCH_CIRCLE_FRAME_W), WITCH_CIRCLE_FPS, self.x, self.y + self.H / 2)
-        self.attacks.append(circle)
-        game_world.add_object(circle, game_world.LAYER_EFFECT)
-        self.enter('vanish', config.WITCH_TELEPORT_TIME)
-
-    def reappear(self):
-        self.hidden = False
-        game_world.add_object(Effect('blink-in', self.x, self.y, speed=config.BLINK_FX_SPEED, scale=config.BLINK_FX_SCALE), game_world.LAYER_EFFECT)
-        for group in WITCH_COLLISION_GROUPS:
-            game_world.add_collision_pair(group, None, self)
-
-    def handle_collision(self, group, other):
-        if group == 'reflected:mage':
-            self.take_hit(record.stat('attack') * config.WITCH_REFLECT_DAMAGE_RATIO)
-        else:
-            super().handle_collision(group, other)
+        if self.state == 'intro' and self.timer <= 0:
+            self.enter('idle')
 
     def knock_back(self):
         pass
 
-    def on_slash(self, sword):
-        self.slash_hits += 1
-        ratio = config.TRIPLE_DAMAGE_RATIO if sword.finisher else 1
-        self.take_hit(record.stat('attack') * ratio * config.WITCH_SLASH_DAMAGE_RATE)
-        if self.hp > 0:
-            self.apply_element()
-
-    def on_dash_hit(self):
-        # 돌진하는 사이 사라졌으면 빗나간다.
-        if not self.hidden:
-            super().on_dash_hit()
-
     def draw(self, camera):
-        if self.hidden:
-            return
-        name = 'cast' if self.state in WITCH_CAST_STATES else 'float'
-        self.draw_body(camera, self.sprites, name, WITCH_FPS[name], WITCH_CENTER_Y, hold=name == 'cast')
+        self.draw_body(camera, self.sprites, 'float', WITCH_FPS['float'], WITCH_CENTER_Y)
 
     def make_death(self):
         return self.make_death_shot('assets/monster/witch_death.png', WITCH_FRAME_W, WITCH_DEATH_FPS, WITCH_CENTER_Y, WITCH_SCALE)
