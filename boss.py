@@ -766,7 +766,8 @@ class Ascension:
 WITCH_FRAME_W = 382
 WITCH_SCALE = 1.5
 WITCH_CENTER_Y = 96
-WITCH_FPS = {'float': 8}
+# 시전은 6프레임을 한 번만 재생하고 마지막 프레임(손을 앞으로 내민 모습)에 멈춰 겨누는 동안 유지한다.
+WITCH_FPS = {'float': 8, 'cast': 10}
 WITCH_DEATH_FPS = 8
 
 
@@ -906,29 +907,78 @@ class Executor(Boss):
 
 
 class Witch(Boss):
-    TELEGRAPH_STATES = ()
+    TELEGRAPH_STATES = ('descent_aim',)
     NAME = '균열의 마녀'
     MAX_HP = config.WITCH_HP
     W = config.WITCH_W
     H = config.WITCH_H
-    AIRBORNE = True
 
     def __init__(self, x, y, player, wall):
         super().__init__(x, y + config.WITCH_FLOAT_Y, player, wall)
         self.sprites = {name: Strip(f'assets/monster/witch_{name}.png', WITCH_FRAME_W, WITCH_SCALE) for name in WITCH_FPS}
         self.flash_sprites = {name: Strip(f'assets/monster/witch_{name}_flash.png', WITCH_FRAME_W, WITCH_SCALE) for name in WITCH_FPS}
 
+    @property
+    def AIRBORNE(self):
+        # 강림으로 내려앉은 동안은 지상 보스처럼 급강하 충격파에 맞고, 일섬 뒤 공중에 머물지 않는다.
+        return self.y > config.GROUND_TOP
+
     def think(self, dt):
         self.face_player()
         self.timer -= dt
-        if self.state == 'intro' and self.timer <= 0:
-            self.enter('idle')
+        if self.state == 'descent_aim':
+            self.y = min(self.y + config.WITCH_DESCENT_RISE_SPEED * dt, config.GROUND_TOP + config.WITCH_DESCENT_Y)
+            if self.timer > config.WITCH_DESCENT_LOCK_TIME:
+                self.track_player(dt)
+        elif self.state == 'descent_fall':
+            self.y = max(self.y - config.WITCH_DESCENT_FALL_SPEED * dt, config.GROUND_TOP)
+            if self.y == config.GROUND_TOP:
+                self.land()
+            return
+        elif self.state == 'descent_return':
+            self.y = min(self.y + config.WITCH_RETURN_SPEED * dt, config.GROUND_TOP + config.WITCH_FLOAT_Y)
+            if self.y == config.GROUND_TOP + config.WITCH_FLOAT_Y:
+                self.enter('idle', config.WITCH_IDLE_TIME)
+            return
+        if self.timer <= 0:
+            self.next_state()
+
+    def next_state(self):
+        if self.state == 'descent_aim':
+            self.enter('descent_fall')
+        elif self.state == 'descent_land':
+            self.enter('descent_return')
+        else:
+            self.enter('descent_aim', config.WITCH_DESCENT_AIM_TIME + config.WITCH_DESCENT_LOCK_TIME)
+
+    def track_player(self, dt):
+        half_w = self.W / 2
+        target = max(self.player.camera.base_x + half_w, min(self.player.x, self.arena_right() - half_w))
+        gap = target - self.x
+        self.x += math.copysign(min(abs(gap), config.WITCH_DESCENT_TRACK_SPEED * dt), gap)
+
+    def descent_span(self):
+        return self.x - config.WITCH_DESCENT_W / 2, self.x + config.WITCH_DESCENT_W / 2
+
+    def land(self):
+        left, right = self.descent_span()
+        self.add_attack(AttackBox(left, config.GROUND_TOP, right, config.GROUND_TOP + config.WITCH_DESCENT_H))
+        self.player.camera.shake(config.WITCH_DESCENT_SHAKE_TIME, config.WITCH_DESCENT_SHAKE_AMP)
+        game_world.add_object(Effect('ground-slam', self.x, self.y), game_world.LAYER_EFFECT)
+        self.enter('descent_land', config.WITCH_DESCENT_LAND_TIME)
 
     def knock_back(self):
         pass
 
     def draw(self, camera):
-        self.draw_body(camera, self.sprites, 'float', WITCH_FPS['float'], WITCH_CENTER_Y)
+        if self.state in ('descent_aim', 'descent_fall'):
+            # 쫓는 동안은 테두리만, 자리를 굳힌 뒤에는 채워 그려 이제 피하라고 알린다.
+            locked = self.state == 'descent_fall' or self.timer <= config.WITCH_DESCENT_LOCK_TIME
+            left, right = self.descent_span()
+            bottom = config.GROUND_TOP - 8 - camera.y
+            draw_rectangle(left - camera.x, bottom, right - camera.x, bottom + 8, *config.BOSS_STRIKE_WARNING_COLOR, 255, locked)
+        name = 'cast' if self.state == 'descent_aim' else 'float'
+        self.draw_body(camera, self.sprites, name, WITCH_FPS[name], WITCH_CENTER_Y, hold=name == 'cast')
 
     def make_death(self):
         return self.make_death_shot('assets/monster/witch_death.png', WITCH_FRAME_W, WITCH_DEATH_FPS, WITCH_CENTER_Y, WITCH_SCALE)

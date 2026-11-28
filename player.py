@@ -1359,8 +1359,8 @@ class Player:
             self.on_boss_head = True
             if self.speed() == 0:
                 self.x += side * config.BOSS_SLIDE_SPEED * dt
-        elif self.prev_y + config.PLAYER_H <= bottom - gap:
-            # 공중의 마녀 아래에서 뛰어오르면 머리를 부딪힌다.
+        elif self.prev_y + config.PLAYER_H <= bottom - gap and bottom - gap - config.PLAYER_H >= config.GROUND_TOP:
+            # 공중의 마녀 아래에서 뛰어오르면 머리를 부딪힌다. 강림하는 마녀 밑은 자리가 없어 땅속으로 밀리므로 옆으로 밀어낸다.
             self.y = bottom - gap - config.PLAYER_H
             self.vy = min(self.vy, 0)
         else:

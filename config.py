@@ -297,6 +297,22 @@ WITCH_W = 90
 WITCH_H = 170
 # 지면 위 높이. 땅에서 베면 닿지 않고, 저중력 점프(250px)나 발판에서는 닿는다.
 WITCH_FLOAT_Y = 170
+WITCH_IDLE_TIME = 1.2
+# 강림: 이 높이까지 떠올라 플레이어 위를 쫓다가(AIM), 자리를 굳히고(LOCK) 내리꽂힌 뒤 땅에 머문다(LAND).
+WITCH_DESCENT_Y = 330
+WITCH_DESCENT_RISE_SPEED = 600
+# 보스전 플레이어 이동 속도(360)보다 빨라 달려서 떨쳐 내지 못하고, 자리를 굳힌 뒤에 비켜야 한다.
+WITCH_DESCENT_TRACK_SPEED = 700
+WITCH_DESCENT_AIM_TIME = 0.9
+# 굳힌 뒤 떨어지는 0.21초까지 더해 약 0.5초 안에 착지 범위(220px) 밖으로 걸어 나갈 수 있다.
+WITCH_DESCENT_LOCK_TIME = 0.3
+WITCH_DESCENT_FALL_SPEED = 1600
+WITCH_DESCENT_W = 220
+WITCH_DESCENT_H = 70
+WITCH_DESCENT_SHAKE_TIME = 0.25
+WITCH_DESCENT_SHAKE_AMP = 8
+WITCH_DESCENT_LAND_TIME = 1.4
+WITCH_RETURN_SPEED = 250
 BLINK_FX_SPEED = 3
 
 # 스테이지 2 중간 보스 전 중력 반전 구간. 바닥과 천장(공중 조각 또는 최상단)이 짧은 길이로 번갈아 생성되며 SPACE로 중력을 뒤집어 건넌다.
