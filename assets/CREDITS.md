@@ -28,6 +28,8 @@
 | `map/low_rock_big`, `low_crate_big`, `spikes`, `barricade`, `beam`, `boulder`, `rubble`, `high_pillar_phase1`, `portcullis`, `pendulum` | [PixelLab](https://pixellab.ai) `create_image_pro_flash`로 스테이지 1 지면을 스타일 기준 삼아 그린 뒤 `tools/make_castle_obstacle_art.py`로 여백을 맞추고 사슬과 기둥 몸통을 이어 붙임. 원본은 `tools/map_src/stage1/` | PixelLab 이용 약관에 따라 생성자 소유 |
 | `fx/thorns` | pixelfx, `nature/thorns`를 같은 방법에 `--opts`의 `glow`를 주황·빨강으로, `soil`을 회보라 돌 색으로 바꾸고 `last`를 0.75, `span`을 80으로 주어 렌더링. 마지막 가시 크기 배율 `last`와 가시 간격 `span` 옵션은 이 프로젝트를 위해 pixelfx 저장소의 `thorns.js`에 더함(Claude와 함께 작성) | MIT, Patch, Hugo Duprez |
 | `fx/sunburst` | pixelfx, `holy/sunburst`를 `--sheet --no-actor --bg none`으로 렌더링 | MIT, Patch, Hugo Duprez |
+| `fx/dimension-*`, `fx/memory-*` | pixelfx, `weather/cherry-blossoms`, `weather/fireflies`, `weather/falling-leaves`, `weather/blizzard`, `transitions/slash-wipe`, `arcane/portal`(가늘고 길게), `shadow/grasping-hands`, `arcane/arcane-orb`(빨강·금빛·파랑), `critters/ghost`(주황), `ice/blizzard-vortex`(남보라)를 `tools/render_dimension_fx.mjs`로 투명 배경에 렌더링 | MIT, Patch, Hugo Duprez |
+| `monster/firefly`, `monster/bullet_snow` | 이 프로젝트의 `tools/make_dimension_art.py`가 코드로 그림 (Claude와 함께 작성) | 프로젝트 소유 |
 | `fx/holy-pillar` | pixelfx, `holy/holy-pillar`를 같은 방법으로 렌더링 | MIT, Patch, Hugo Duprez |
 | `player/stage1/charge_glow`, `player/stage2/charge_glow` | 이 프로젝트의 `tools/make_player_glow.py`가 같은 폴더의 `charge`를 금빛 실루엣으로 바꿔 만듦 (Claude와 함께 작성) | 원본 그림과 같음 |
 | `fx/earth-spike` | pixelfx, `nature/earth-spike`를 `fx/dirt-explosion`과 같은 방법으로 회보라 돌 색으로 바꿔 렌더링. 보스 동작 시간은 `moves/earth-stomp`의 act를 따름 | MIT, Patch, Hugo Duprez |

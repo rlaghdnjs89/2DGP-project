@@ -1,5 +1,6 @@
 import config
 import game_world
+from memories import AutumnLanterns, SpringDuel, SummerFireflies, WinterSpirits, draw_sheet
 from sprite import Effect, get_image, load_fx_sheet
 from ui import draw_overlay, draw_text
 
@@ -8,11 +9,15 @@ GROW_SIZES = (10, 15, 20, 25, 30, 35, 40, 45)
 BURST_SIZES = (115, 110, 105, 100)
 # 100% 포털 소용돌이의 가운데가 바닥에서 떠 있는 높이(px). 마녀가 이곳으로 날아 들어간다.
 PORTAL_CENTER_Y = 96
-# 계절 배경 그림과 그 위에 겹치는 날씨 효과(tools/render_dimension_fx.mjs). 마녀가 도망칠 때마다 이 순서로 나온다.
-SEASONS = (('assets/bg/bg_spring_blossom.png', 'dimension-spring'), ('assets/bg/bg_summer_firefly.png', 'dimension-summer'),
-           ('assets/bg/bg_autumn_leaves.png', 'dimension-autumn'), ('assets/bg/bg_winter_snow.png', 'dimension-winter'))
+# 계절 배경 그림, 그 위에 겹치는 날씨 효과(tools/render_dimension_fx.mjs), 그 차원의 기믹(memories.py). 마녀가 도망칠 때마다 이 순서로 나온다.
+SEASONS = (('assets/bg/bg_spring_blossom.png', 'dimension-spring', SpringDuel),
+           ('assets/bg/bg_summer_firefly.png', 'dimension-summer', SummerFireflies),
+           ('assets/bg/bg_autumn_leaves.png', 'dimension-autumn', AutumnLanterns),
+           ('assets/bg/bg_winter_snow.png', 'dimension-winter', WinterSpirits))
 TEAR_FX = 'dimension-tear'
+SEAM_FX = 'dimension-seam'
 PROMPT_SIZE = 26
+PROMPT_Y = 596
 PROMPT_COLOR = (255, 225, 140)
 
 
@@ -80,8 +85,9 @@ class DimensionFloor:
 class DimensionScenery:
     """차원 공간 한 화면을 덮는 계절 배경과 그 위에 겹치는 날씨 효과. 날씨 효과의 바닥(쌓인 꽃잎, 풀, 낙엽, 눈)이 지면 높이에 오도록 올려 그린다."""
 
-    def __init__(self, season):
-        self.background, self.weather = season
+    def __init__(self, background, weather):
+        self.background = background
+        self.weather = weather
         self.time = 0
 
     def update(self, dt):
@@ -97,9 +103,37 @@ class DimensionScenery:
         image.clip_draw_to_origin(r['x'], bottom, r['w'], r['h'], 0, shift, config.SCREEN_W, config.SCREEN_H)
 
 
+class Seam:
+    """차원의 기믹을 풀면 가운데에 열리는 균열. 베면 차원이 찢어진다."""
+
+    def __init__(self, nightmare, x):
+        self.nightmare = nightmare
+        self.x = x
+        self.y = config.GROUND_TOP + config.DIMENSION_SEAM_Y
+        self.time = 0
+
+    def update(self, dt):
+        self.time += dt
+
+    def draw(self, camera):
+        draw_sheet(SEAM_FX, self.time, self.x - camera.x, self.y - camera.y)
+
+    def get_bb(self):
+        half = config.DIMENSION_SEAM_W / 2
+        return self.x - half, self.y, self.x + half, self.y + config.DIMENSION_SEAM_H
+
+    def handle_collision(self, group, other):
+        if group == 'sword:monster' and self.nightmare.state == 'inside':
+            player = self.nightmare.player
+            player.freeze(config.PERFECT_HIT_STOP)
+            game_world.add_object(Effect('crit-hit', self.x, self.y + config.DIMENSION_SEAM_H / 2 - config.PLAYER_H / 2,
+                                         flip=player.facing < 0), game_world.LAYER_EFFECT)
+            self.nightmare.tear()
+
+
 class Nightmare:
     """마녀가 포털로 도망친 뒤의 흐름. 플레이어가 포털에 닿으면 화면이 어두워지며 추억의 차원으로 옮겨 가고,
-    차원을 찢으면 아레나의 포털 자리로 돌아오고 마녀가 다시 나타난다."""
+    그 차원의 기믹을 풀어 열린 균열을 베면 차원이 찢어져 아레나의 포털 자리로 돌아오고 마녀가 다시 나타난다."""
 
     def __init__(self, witch, portal_x, season):
         self.witch = witch
@@ -110,6 +144,9 @@ class Nightmare:
         self.x = config.DIMENSION_X
         self.scenery = None
         self.floor = None
+        self.memory = None
+        self.seam = None
+        self.seam_timer = config.DIMENSION_SEAM_DELAY
         self.arena_camera_x = None
         # 'open' 포털이 열리고 마녀가 들어가는 중, 'wait' 플레이어를 기다림, 'enter' 화면이 어두워짐, 'inside' 차원 안, 'tear' 차원을 찢는 중
         self.state = 'open'
@@ -128,6 +165,12 @@ class Nightmare:
                 self.go_inside()
         elif self.state == 'inside':
             self.fade = max(0, self.fade - dt / config.DIMENSION_FADE_TIME)
+            # 숨은 마녀의 자리를 가장 가까운 악당에 맞춰, 플레이어가 멈추면 그쪽을 보고 베게 한다.
+            self.witch.x = self.memory.focus_x()
+            if self.memory.done and self.seam is None:
+                self.seam_timer -= dt
+                if self.seam_timer <= 0:
+                    self.open_seam()
         elif self.state == 'tear':
             self.update_tear(dt)
 
@@ -135,28 +178,35 @@ class Nightmare:
         player = self.player
         camera = player.camera
         self.arena_camera_x = camera.base_x
-        self.scenery = DimensionScenery(self.season)
+        background, weather, memory = self.season
+        self.scenery = DimensionScenery(background, weather)
         game_world.add_object(self.scenery, game_world.LAYER_BACKGROUND)
+        # 여름 연못의 어둠처럼 배경 위, 플레이어 아래에 그리는 것이 있어 배경 다음에 넣는다.
+        self.memory = memory(self)
+        game_world.add_object(self.memory, game_world.LAYER_BACKGROUND)
         self.floor = DimensionFloor(self.x, self.x + config.SCREEN_W)
         game_world.add_object(self.floor, game_world.LAYER_MAP)
         game_world.add_collision_pair('player:ground', None, self.floor)
         camera.base_x = self.x
         camera.x = self.x + camera.offset_x
-        player.x = self.x + config.DIMENSION_SPAWN_X
+        player.x = self.x + self.memory.SPAWN_X
         player.y = player.prev_y = config.GROUND_TOP
         player.vy = 0
-        # 마녀는 차원 안에 숨어 있다. 플레이어가 마녀 쪽을 보고 칼을 휘두르는 기준이 차원 안에 오게 한다.
-        self.witch.x = self.x + config.SCREEN_W / 2
         self.state = 'inside'
+
+    def open_seam(self):
+        x = self.x + config.SCREEN_W / 2
+        self.seam = Seam(self, x)
+        game_world.add_object(self.seam, game_world.LAYER_BACKGROUND)
+        game_world.add_collision_pair('sword:monster', None, self.seam)
+        game_world.add_object(Effect('back-portal-burst', x, self.seam.y), game_world.LAYER_EFFECT)
+        self.player.camera.shake(*config.RIFT_PORTAL_BURST_SHAKE)
 
     def inside(self):
         return self.state == 'inside' or (self.state == 'tear' and not self.returned)
 
     def arena_right(self):
         return self.x + config.SCREEN_W
-
-    def can_tear(self):
-        return self.state == 'inside' and self.fade == 0
 
     def tear(self):
         self.state = 'tear'
@@ -184,9 +234,9 @@ class Nightmare:
         self.returned = True
         player = self.player
         camera = player.camera
-        game_world.remove_object(self.scenery)
-        game_world.remove_object(self.floor)
-        game_world.remove_object(self.portal)
+        self.memory.clear()
+        for obj in (self.scenery, self.memory, self.seam, self.floor, self.portal):
+            game_world.remove_object(obj)
         camera.base_x = self.arena_camera_x
         camera.x = camera.base_x + camera.offset_x
         player.x = self.portal.x
@@ -204,9 +254,10 @@ class Nightmare:
             r = frames[min(self.tear_frame(), len(frames) - 1)]['frame']
             image.clip_draw_to_origin(r['x'], image.h - r['y'] - r['h'], r['w'], r['h'], 0, 0, config.SCREEN_W, config.SCREEN_H)
             return
-        if self.can_tear():
-            # 추억의 악당을 처치하는 기믹이 정해지기 전까지는 F로 바로 차원을 찢는다.
-            draw_text(PROMPT_SIZE, config.SCREEN_W / 2, config.GROUND_TOP / 2, 'F 차원 찢기', PROMPT_COLOR, align=0.5)
+        if self.state == 'inside':
+            self.memory.draw_ui()
+            if self.seam:
+                draw_text(PROMPT_SIZE, config.SCREEN_W / 2, PROMPT_Y, '균열을 베어 차원을 찢어라', PROMPT_COLOR, align=0.5)
         if self.fade > 0:
             draw_overlay('assets/ui/black.png', self.fade)
 

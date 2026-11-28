@@ -232,9 +232,6 @@ class Boss(Monster):
     def holds_player(self):
         return False
 
-    def can_interact(self):
-        return False
-
     def on_damaged(self):
         pass
 
@@ -968,6 +965,9 @@ class Witch(Boss):
             self.enter('descent_fall')
         elif self.state == 'descent_land':
             self.enter('descent_return')
+        elif self.at_flee_hp():
+            # 개발자 테스트의 차원 시작은 HP를 경계에 맞춰 두므로, 등장하자마자 그 차원으로 도망친다.
+            self.flee()
         else:
             self.enter('descent_aim', config.WITCH_DESCENT_AIM_TIME + config.WITCH_DESCENT_LOCK_TIME)
 
@@ -992,8 +992,11 @@ class Witch(Boss):
             return self.nightmare.arena_right()
         return super().arena_right()
 
+    def at_flee_hp(self):
+        return self.flee_count < len(config.WITCH_FLEE_HP) and self.hp <= self.MAX_HP * config.WITCH_FLEE_HP[self.flee_count]
+
     def on_damaged(self):
-        if self.flee_count < len(config.WITCH_FLEE_HP) and self.hp <= self.MAX_HP * config.WITCH_FLEE_HP[self.flee_count]:
+        if self.at_flee_hp():
             self.flee()
 
     def defeat(self, by_dash):
@@ -1059,12 +1062,6 @@ class Witch(Boss):
 
     def holds_player(self):
         return self.nightmare is not None and self.nightmare.holds_player()
-
-    def can_interact(self):
-        return self.nightmare is not None and self.nightmare.can_tear()
-
-    def interact(self):
-        self.nightmare.tear()
 
     def knock_back(self):
         pass

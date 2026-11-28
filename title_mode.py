@@ -20,7 +20,7 @@ INFO_SIZE = 20
 HELP_SIZE = 18
 DEV_OPACITY = 0.82
 DEV_TITLE_SIZE = 44
-DEV_COL_GAP = 310
+DEV_COL_GAP = 300
 DEV_COL_W = 270
 DEV_COL_BOTTOM = 178
 DEV_COL_TOP = 532
@@ -46,11 +46,17 @@ DEV_COLUMNS = (
         ('마녀 격파', 'midboss_end'),
         ('발판 등반', 'climb'),
         ('보스 2', 'boss'),
-        ('차원 도주', 'boss_rift'),
     )),
     (2, (
         ('스테이지 3', 'run'),
         ('보스 3', 'boss'),
+    )),
+    # 스테이지 2 보스가 도망쳐 들어가는 추억의 차원
+    (1, (
+        ('봄 차원', 'dim_spring'),
+        ('여름 차원', 'dim_summer'),
+        ('가을 차원', 'dim_autumn'),
+        ('겨울 차원', 'dim_winter'),
     )),
 )
 
@@ -103,6 +109,11 @@ def draw_menu_button(button, fill, hover, border, text=None, size=INFO_SIZE, tex
     draw_text(size, (button.left + button.right) / 2, (button.bottom + button.top) / 2, text or button.text, text_color, align=0.5)
 
 
+def dev_col_x(col):
+    """개발자 테스트 칸들을 화면 가운데에 고르게 늘어놓을 때 col번째 칸의 가운데 x."""
+    return config.SCREEN_W / 2 + (col - (len(DEV_COLUMNS) - 1) / 2) * DEV_COL_GAP
+
+
 def init():
     global camera, time, sunburst, reset_armed, dev_open
     global start_button, reset_button, quit_button, dev_button, dev_starts, dev_reset_button, dev_prologue_button
@@ -119,13 +130,13 @@ def init():
 
     dev_starts = []
     for col, (stage, items) in enumerate(DEV_COLUMNS):
-        x = center_x + (col - 1) * DEV_COL_GAP
+        x = dev_col_x(col)
         for row, (label, goal) in enumerate(items):
             y = DEV_ROW_TOP - row * DEV_ROW_STEP
             dev_starts.append((Button(x, y, DEV_BUTTON_W, DEV_BUTTON_H, label), stage, goal))
     dev_reset_button = Button(center_x, DEV_BOTTOM_Y, DEV_RESET_W, 46, '테스트 강화 초기화')
     # 스테이지 칸이 다 차서 왼쪽 스테이지 1 칸 아래에 둔다.
-    dev_prologue_button = Button(center_x - DEV_COL_GAP, DEV_BOTTOM_Y, DEV_BUTTON_W, 46, '프롤로그')
+    dev_prologue_button = Button(dev_col_x(0), DEV_BOTTOM_Y, DEV_BUTTON_W, 46, '프롤로그')
     camera = Camera()
     time = 0
     sunburst = Effect('sunburst', center_x, SUNBURST_Y, scale=SUNBURST_SCALE, loop=True)
@@ -249,7 +260,7 @@ def draw_dev_panel(center_x):
     draw_text(18, center_x, 596, '골드 무제한 · 스킬트리 3단계까지 모두 열림 · 기록은 저장되지 않음', GOLD_COLOR, align=0.5)
     draw_text(18, center_x, 566, '진화의 허수아비 앞에서 시작합니다. F로 강화 창을 열고, 배운 스킬을 다시 누르면 취소됩니다.', SUB_COLOR, align=0.5)
     for col in range(len(DEV_COLUMNS)):
-        x = center_x + (col - 1) * DEV_COL_GAP
+        x = dev_col_x(col)
         draw_panel(x - DEV_COL_W / 2, DEV_COL_BOTTOM, x + DEV_COL_W / 2, DEV_COL_TOP, opacity=0.55)
     for button, _, goal in dev_starts:
         if goal == 'run':

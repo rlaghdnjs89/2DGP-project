@@ -326,7 +326,6 @@ RIFT_PORTAL_ENTER_W = 30
 RIFT_PORTAL_EDGE_GAP = 160
 # 추억의 차원 공간. 청크 관리자는 카메라 왼쪽 밖의 물체를 지우고 오른쪽 끝에 다음 구간을 이으므로, 아레나와 멀리 떨어진 왼쪽에 둔다.
 DIMENSION_X = -30000
-DIMENSION_SPAWN_X = 200
 DIMENSION_FADE_TIME = 0.5
 # 날씨 효과(320x180을 4배로 그림)의 바닥이 지면 높이에 오도록 올려 그리는 높이.
 DIMENSION_FLOOR_SHIFT = 88
@@ -334,6 +333,78 @@ DIMENSION_FLOOR_SHIFT = 88
 DIMENSION_TEAR_SWAP_FRAME = 20
 DIMENSION_TEAR_SPLIT_FRAME = 33
 DIMENSION_TEAR_SHAKE = (0.3, 8)
+# 기믹을 풀고 균열이 열리기까지 쉬는 시간과, 균열(dimension-seam)의 바닥이 지면에서 떠 있는 높이, 베는 판정 크기.
+DIMENSION_SEAM_DELAY = 0.8
+DIMENSION_SEAM_Y = 16
+DIMENSION_SEAM_W = 70
+DIMENSION_SEAM_H = 190
+# 추억의 차원 기믹(memories.py). 들어온 뒤 제목을 읽는 동안 기믹이 쉬고, 제목은 조금 더 남는다.
+MEMORY_START_DELAY = 1.5
+MEMORY_TITLE_TIME = 3.5
+# 봄: 사형제의 환영 검사가 물결마다 이만큼씩 양옆에서 나온다.
+SPRING_WAVES = (1, 2, 2)
+SPRING_WAVE_DELAY = 1.2
+SPRING_SPAWN_MARGIN = 90
+SPRING_PHANTOM_OPACITY = 0.72
+# 여름: 반딧불을 SUMMER_GOAL마리 잡으면 풀린다. 한 번에 SUMMER_FIREFLY_MAX마리까지 떠 있다.
+SUMMER_GOAL = 10
+SUMMER_FIREFLY_MAX = 4
+SUMMER_FIREFLY_SPAWN_TIME = 0.8
+SUMMER_FIREFLY_SPEED = 70
+# 지면 위 높이. 위쪽은 2단 점프나 일섬으로만 닿는다.
+SUMMER_FIREFLY_HEIGHT = (150, 430)
+SUMMER_FIREFLY_MARGIN = 90
+SUMMER_FIREFLY_RISE_Y = 30
+SUMMER_FIREFLY_SIZE = 44
+# 그림자 손은 이 간격으로 플레이어 발밑에 경고를 띄우고, 경고 뒤 HIT 구간(초) 동안 움켜쥔다. 웅덩이가 먼저 열려 0.35초 뒤에 손이 솟는다.
+SUMMER_HAND_INTERVAL = 1.7
+SUMMER_HAND_WARNING = 0.5
+SUMMER_HAND_HIT = (0.35, 1.75)
+SUMMER_HAND_W = 160
+SUMMER_HAND_H = 130
+SUMMER_DARKNESS = 0.5
+# 가을: 라운드마다 기억할 등불 순서의 길이. 등불 셋의 자리(차원 왼쪽 끝에서 잰 x, 지면 위 가운데 높이)는 맨땅, 2단 점프, 점프로 닿는다.
+AUTUMN_ROUNDS = (3, 4, 5)
+AUTUMN_ORB_SPOTS = ((260, 70), (640, 330), (1020, 190))
+AUTUMN_ORB_R = 48
+AUTUMN_ORB_DIM = 0.65
+AUTUMN_ORB_LIT_SCALE = 1.25
+AUTUMN_SHOW_TIME = 0.55
+AUTUMN_SHOW_GAP = 0.3
+AUTUMN_HIT_GLOW = 0.4
+AUTUMN_PAUSE_TIME = 1.2
+# 낙엽 귀신은 평소 이 간격으로 IDLE_MAX마리까지 깨어나고, 순서를 틀리면 MISTAKE마리가 더 깨어난다(최대 MAX마리).
+AUTUMN_GHOST_INTERVAL = 7
+AUTUMN_GHOST_IDLE_MAX = 2
+AUTUMN_GHOST_MAX = 4
+AUTUMN_MISTAKE_GHOSTS = 2
+AUTUMN_GHOST_SPEED = 70
+AUTUMN_GHOST_SWAY = 14
+AUTUMN_GHOST_SWAY_SPEED = 3
+AUTUMN_GHOST_SIZE = 56
+AUTUMN_GHOST_MARGIN = 70
+AUTUMN_GHOST_HEIGHT = (180, 360)
+# 겨울: 눈보라 정령 셋(차원 왼쪽 끝에서 잰 x)은 쳐낸 눈덩이에 WINTER_SPIRIT_HP번 맞으면 흩어진다.
+WINTER_SPIRIT_X = (260, 700, 1060)
+WINTER_SPIRIT_HP = 2
+WINTER_SPIRIT_W = 70
+WINTER_SPIRIT_H = 150
+WINTER_SPIRIT_MUZZLE_Y = 140
+WINTER_SPIRIT_DRIFT = 70
+WINTER_SPIRIT_DRIFT_SPEED = 0.9
+WINTER_SPIRIT_FLASH = 0.25
+# 정령을 겹쳐 그릴 때 두 번째 장의 시각을 이만큼(초) 어긋나게 해 바람결이 촘촘해 보이게 한다.
+WINTER_SPIRIT_LAYER_OFFSET = 0.5
+WINTER_FIRST_THROW = 1.0
+WINTER_THROW_STAGGER = 0.8
+WINTER_THROW_INTERVAL = 2.4
+WINTER_SNOWBALL_SPEED = 300
+# 돌풍은 GUST_INTERVAL 동안 잠잠하다가 GUST_WARNING 뒤 GUST_TIME 동안 플레이어를 민다. 방향은 번갈아 바뀐다.
+WINTER_GUST_INTERVAL = 6
+WINTER_GUST_WARNING = 1
+WINTER_GUST_TIME = 2.5
+# 보스전 이동 속도(360)의 절반쯤이라 걸어서 버틸 수 있다.
+WINTER_GUST_PUSH = 170
 BLINK_FX_SPEED = 3
 
 # 스테이지 2 중간 보스 전 중력 반전 구간. 바닥과 천장(공중 조각 또는 최상단)이 짧은 길이로 번갈아 생성되며 SPACE로 중력을 뒤집어 건넌다.

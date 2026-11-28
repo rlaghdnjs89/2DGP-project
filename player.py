@@ -1093,8 +1093,8 @@ class Player:
 
     def use_ultimate(self):
         skill = self.learned_ultimate()
-        # 궁극기는 보스에게만 쓰므로 달리기 구간에서는 쿨타임을 쓰지 않는다.
-        if skill and self.boss and self.ultimate_cooldown <= 0 and self.cast_timer <= 0:
+        # 궁극기는 보스에게만 쓰므로 달리기 구간과 마녀가 숨은 추억의 차원에서는 쿨타임을 쓰지 않는다.
+        if skill and self.boss and not self.boss.hidden and self.ultimate_cooldown <= 0 and self.cast_timer <= 0:
             self.ultimate_cooldown = config.ULTIMATE_COOLDOWN
             skills.cast_ultimate(skill, self, self.boss)
 
@@ -1175,8 +1175,6 @@ class Player:
             self.relic.collect()
         elif event.type == SDL_KEYDOWN and event.key == SDLK_f and self.route and self.route.can_interact():
             self.route.interact()
-        elif event.type == SDL_KEYDOWN and event.key == SDLK_f and self.boss and self.boss.can_interact():
-            self.boss.interact()
         elif event.type == SDL_KEYDOWN and event.key in GUARD_KEYS and not self.ambush:
             self.use_guard(GUARD_KEYS[event.key])
         elif event.type == SDL_KEYDOWN and event.key == SDLK_w:

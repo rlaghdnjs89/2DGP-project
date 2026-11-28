@@ -251,6 +251,7 @@ class Swordsman(Monster):
     BLEEDS = True
     # 칼끝이 닿는 거리. 다가오는 플레이어가 이 거리에 닿는 순간 칼이 떨어지게 휘두른다.
     REACH = config.SWORDSMAN_REACH
+    OPACITY = 1
 
     def __init__(self, x, y, player, facing=-1, ambush=None):
         super().__init__(x, y, player)
@@ -407,7 +408,7 @@ class Swordsman(Monster):
         flip = self.facing > 0
         if self.state == 'stun':
             sprite = self.sprites['stagger']
-            sprite.draw(min(int(self.time * SWORDSMAN_STAGGER_FPS), sprite.count - 1), x - camera.x, y - camera.y, flip=flip)
+            sprite.draw(min(int(self.time * SWORDSMAN_STAGGER_FPS), sprite.count - 1), x - camera.x, y - camera.y, self.OPACITY, flip)
             stars = int(self.time * SWORDSMAN_STARS_FPS) % self.stars.count
             self.stars.draw(stars, self.x - camera.x, self.y + SWORDSMAN_STARS_Y - camera.y)
             return
@@ -417,7 +418,7 @@ class Swordsman(Monster):
         else:
             sprite = self.sprites[f'{self.attack}_{self.state}']
             frame = min(int(self.time / SWORDSMAN_TIMES[self.state] * sprite.count), sprite.count - 1)
-        sprite.draw(frame, x - camera.x, y - camera.y, flip=flip)
+        sprite.draw(frame, x - camera.x, y - camera.y, self.OPACITY, flip)
 
     def make_death(self):
         flip = self.facing > 0
@@ -456,7 +457,29 @@ class Footman(Swordsman):
         return left - config.LORD_FOOTMAN_HIT_BONUS, bottom, right, top
 
 
-class SwordsmanAmbush:
+class SwordsmanPack:
+    """여러 검사가 한 화면에서 함께 싸울 때 앞 검사에 막히면 기다리고, 한 번에 한 명만 휘두르게 한다.
+    검사들(enemies)과 플레이어(player), 검사가 움직일 수 있는 범위(left, right), 싸우는 중이면 'fight'인 state가 있어야 한다."""
+
+    def is_blocked_ahead(self, enemy):
+        index = self.enemies.index(enemy)
+        for i, other in enumerate(self.enemies):
+            if other is enemy or other.dead:
+                continue
+            # 플레이어 반대쪽에 있는 검사는 길을 막지 않는다.
+            if (self.player.x - other.x) * enemy.facing < 0:
+                continue
+            dist = (other.x - enemy.x) * enemy.facing
+            if 0 < dist < config.AMBUSH_ENEMY_SPACING or (dist == 0 and i < index):
+                return True
+        return False
+
+    def can_attack(self, enemy):
+        return not any(other is not enemy and not other.dead and other.state in ('windup', 'strike')
+                       for other in self.enemies)
+
+
+class SwordsmanAmbush(SwordsmanPack):
     """스테이지 1 중간 매복. 카메라가 멈추고 플레이어가 화면 가운데에 선 뒤, 양옆에서 검사 3명씩 걸어 나와 모두 처치할 때까지 싸운다."""
     NAME = '검사의 매복'
 
@@ -479,23 +502,6 @@ class SwordsmanAmbush:
 
     def alive_count(self):
         return sum(not enemy.dead for enemy in self.enemies)
-
-    def is_blocked_ahead(self, enemy):
-        index = self.enemies.index(enemy)
-        for i, other in enumerate(self.enemies):
-            if other is enemy or other.dead:
-                continue
-            # 플레이어 반대쪽에 있는 검사는 길을 막지 않는다.
-            if (self.player.x - other.x) * enemy.facing < 0:
-                continue
-            dist = (other.x - enemy.x) * enemy.facing
-            if 0 < dist < config.AMBUSH_ENEMY_SPACING or (dist == 0 and i < index):
-                return True
-        return False
-
-    def can_attack(self, enemy):
-        return not any(other is not enemy and not other.dead and other.state in ('windup', 'strike')
-                       for other in self.enemies)
 
     def start_intro(self):
         self.state = 'intro'
