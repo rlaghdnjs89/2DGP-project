@@ -129,7 +129,8 @@ class Memory:
 
     def draw_ui(self):
         if self.time < config.MEMORY_TITLE_TIME:
-            draw_text(TITLE_SIZE, config.SCREEN_W / 2, TITLE_Y, self.TITLE, TEXT_COLOR, align=0.5)
+            if self.TITLE:
+                draw_text(TITLE_SIZE, config.SCREEN_W / 2, TITLE_Y, self.TITLE, TEXT_COLOR, align=0.5)
             draw_text(HINT_SIZE, config.SCREEN_W / 2, HINT_Y, self.HINT, HINT_COLOR, align=0.5)
         if not self.done:
             draw_text(OBJECTIVE_SIZE, config.SCREEN_W / 2, OBJECTIVE_Y, self.objective(), TEXT_COLOR, align=0.5)
@@ -368,7 +369,8 @@ class ShadowHands:
 
 
 class SummerFireflies(Memory):
-    TITLE = '여름 · 반딧불 연못'
+    # 여름 차원은 이름을 띄우지 않고 할 일만 알린다.
+    TITLE = ''
     HINT = f'반딧불 {config.SUMMER_GOAL}마리를 잡아라   일섬(Space)으로 잡으면 일섬이 돌아온다 · 바닥에서 솟는 그림자 손을 피하라'
     SPAWN_X = 200
 
