@@ -7,7 +7,12 @@ import config
 import game_world
 import record
 from dimension import SEASONS, Nightmare
+from fox_magic import Foxfire, FoxSummon, SpiritFox, Talisman, TalismanSeal, draw_comet
+from midboss import (BROOM_FRAME_W, FLEE_ESCAPE_ANGLE, FLEE_FPS, FLEE_TRAIL_INTERVAL,
+                     FLEE_TRAIL_OPACITY, FLEE_TRAIL_TIME, PANIC_IMAGE)
 from monster import Monster
+from player import Flash
+from skill_window import SkillGainWindow
 from sprite import Effect, OneShot, Strip, get_image, load_fx_sheet
 from ui import draw_text
 
@@ -167,7 +172,13 @@ class Boss(Monster):
             self.think(dt * self.time_rate())
         elif self.x - self.player.x <= config.BOSS_ENGAGE_GAP:
             self.player.enter_boss_fight(self)
-            self.enter('intro', config.BOSS_INTRO_TIME)
+            self.on_engage()
+
+    def on_engage(self):
+        self.enter('intro', config.BOSS_INTRO_TIME)
+
+    def letterbox(self):
+        return 0
 
     def face_player(self):
         self.facing = 1 if self.player.x > self.x else -1
@@ -687,17 +698,20 @@ class Warden(Boss):
 
 
 class Ascension:
-    """수문장의 목을 벤 뒤 이어지는 연출. 엎어진 몸에서 빛(holy/sunburst)이 떠오르고, 플레이어가 걸어가 F로 획득하면
-    빛이 플레이어에게 빨려 들어간 뒤 빛기둥(holy/holy-pillar)이 내리꽂혀 다음 스테이지 모습으로 바뀐다. 그 기세에 장벽이 무너져 차원 절단 없이 다음 스테이지로 간다."""
+    """보스를 쓰러뜨린 뒤 이어지는 연출. 쓰러진 몸에서 빛(holy/sunburst)이 떠오르고, 플레이어가 걸어가 F로 획득하면
+    빛이 플레이어에게 빨려 들어간 뒤 빛기둥(holy/holy-pillar)이 내리꽂혀 다음 스테이지 모습으로 바뀐다.
+    스테이지 1은 그 기세에 장벽이 무너져 차원 절단 없이 다음 스테이지로 간다. 장벽이 없는 스테이지 2는 바뀐 뒤 on_end를 부른다.
+    start_time만큼 지난 채로 시작하면 빛이 그만큼 빨리 떠오른다."""
 
-    def __init__(self, player, x, y, wall):
+    def __init__(self, player, x, y, wall, on_end=None, start_time=0):
         self.player = player
         self.x = x
         self.y = y
         self.wall = wall
-        # 'fall'은 몸이 엎어지는 중, 'ready'는 빛을 획득하기를 기다리는 중, 'rise'는 빛을 빨아들이고 빛기둥 속에서 바뀌는 중이다.
+        self.on_end = on_end
+        # 'fall'은 몸이 쓰러지는 중, 'ready'는 빛을 획득하기를 기다리는 중, 'rise'는 빛을 빨아들이고 빛기둥 속에서 바뀌는 중이다.
         self.state = 'fall'
-        self.time = 0
+        self.time = start_time
         self.light = None
 
     def in_reach(self):
@@ -739,7 +753,9 @@ class Ascension:
                 game_world.add_object(self.light, game_world.LAYER_EFFECT)
                 player.relic = self
             if reached(config.ASCEND_FREE_TIME):
-                player.end_execution()
+                # 처형을 마친 수문장전과 달리 마녀전에서는 플레이어가 이미 자유롭다.
+                if player.state is player.execute_state:
+                    player.end_execution()
                 self.state = 'ready'
         elif self.state == 'rise':
             if self.light:
@@ -748,10 +764,13 @@ class Ascension:
             if reached(config.ASCEND_ABSORB_TIME + config.ASCEND_PILLAR_HIT):
                 player.evolve()
                 player.camera.shake(config.BOSS_DEATH_SHAKE_TIME, config.BOSS_DEATH_SHAKE_AMP)
-                self.wall.shatter()
+                if self.wall:
+                    self.wall.shatter()
             if reached(config.ASCEND_ABSORB_TIME + config.ASCEND_END_TIME):
                 player.end_execution()
                 game_world.remove_object(self)
+                if self.on_end:
+                    self.on_end()
 
     def glow(self):
         """플레이어 몸이 빛나는 세기. 빛이 다가오며 빛나기 시작해 빛줄기가 내리꽂힐 때까지 밝아지고, 모습이 바뀐 뒤 사그라든다."""
@@ -771,11 +790,13 @@ class Ascension:
 
 
 # 구미호 무녀 그림(tools/make_fox_boss_art.py). 꼬리가 뒤로 길어 몸통이 가운데에 오도록 프레임을 넓게 잘랐다.
-WITCH_FRAME_W = 382
+WITCH_FRAME_W = 384
 WITCH_SCALE = 1.5
-WITCH_CENTER_Y = 96
+WITCH_CENTER_Y = 92.25
 # 시전은 6프레임을 한 번만 재생하고 마지막 프레임(손을 앞으로 내민 모습)에 멈춰 겨누는 동안 유지한다.
-WITCH_FPS = {'float': 8, 'cast': 10}
+# 첫 등장(꼬리를 펼침), 부적 던지기(부채를 휘두름), 처치(무릎 꿇음)도 한 번 재생하고 마지막 프레임에 멈춘다.
+WITCH_FPS = {'float': 8, 'cast': 10, 'appear': 8, 'throw': 12, 'defeat': 8}
+WITCH_HOLD = ('cast', 'appear', 'throw', 'defeat')
 WITCH_DEATH_FPS = 8
 # 도망쳐 숨는 동안 빼 두는 충돌 그룹. 보스는 ChunkManager.add_monster가 이 그룹들에 넣는다.
 WITCH_COLLISION_GROUPS = ('player:monster', 'sword:monster', 'shard:monster')
@@ -1505,8 +1526,281 @@ class Executor(Boss):
         return self.make_death_shot(path, EXEC_FRAME_W, EXEC_DEATH_FPS, EXEC_CENTER_Y, EXEC_SCALE)
 
 
+WITCH_INTRO_BROOM_SCALE = 1.5
+WITCH_INTRO_PLEAD_FPS = 10
+WITCH_INTRO_POINT_FPS = 12
+WITCH_INTRO_TEAR_INTERVAL = 0.065
+WITCH_INTRO_TEAR_LIFE = 0.55
+WITCH_INTRO_TEAR_GRAVITY = 640
+WITCH_INTRO_TEAR_COLORS = ((115, 225, 255), (215, 250, 255), (65, 175, 240))
+# 첫 등장에서 모여드는 여우불 수와 처음 반지름(px), 나타나기 전 하얀 윤곽이 짙어지는 시간(초)
+WITCH_APPEAR_ORBS = 9
+WITCH_APPEAR_RADIUS = 520
+WITCH_APPEAR_SILHOUETTE = 0.45
+WITCH_APPEAR_NAME_SIZE = 48
+WITCH_APPEAR_SUB_SIZE = 24
+WITCH_APPEAR_NAME_COLOR = (236, 196, 255)
+WITCH_APPEAR_SUB_COLOR = (200, 180, 230)
+
+
+class WitchIntro:
+    """스테이지 2 보스 진입 컷신. 도망간 빗자루 마녀가 위에서 날아와 텅 빈 달문을 향해 두 손을 모아 울며 애원하면,
+    방 둘레에서 보랏빛 여우불 아홉 개가 휘감아 모여들어 터지고 그 자리에 균열의 마녀가 아홉 꼬리를 펼치며 처음 모습을 드러낸다('summon').
+    빗자루 마녀가 플레이어를 손가락질하며 처치해 달라고 호소한 뒤 빠져나가면 보스와의 결투가 시작된다."""
+
+    def __init__(self, boss):
+        self.boss = boss
+        self.player = boss.player
+        self.target_x = boss.x + config.WITCH_INTRO_OFFSET_X
+        self.target_y = boss.y + config.WITCH_INTRO_OFFSET_Y
+        self.start_x = boss.x + 260
+        self.start_y = config.SCREEN_H + 120
+        self.x = self.start_x
+        self.y = self.start_y
+        self.state = 'swoop'
+        self.time = 0
+        self.total_time = 0
+        self.reacted = False
+        self.trail_timer = 0
+        self.trail = []
+        self.tear_timer = 0
+        self.tears = []
+        # 첫 등장에서 모여드는 여우불의 처음 각도
+        self.orb_angles = [2 * math.pi * i / WITCH_APPEAR_ORBS for i in range(WITCH_APPEAR_ORBS)]
+        self.revealed = False
+
+        self.panic = Strip(PANIC_IMAGE, BROOM_FRAME_W, WITCH_INTRO_BROOM_SCALE)
+        self.plead = Strip('assets/monster/broom_plead.png', BROOM_FRAME_W, WITCH_INTRO_BROOM_SCALE)
+        self.point = Strip('assets/monster/broom_cry_point.png', BROOM_FRAME_W, WITCH_INTRO_BROOM_SCALE)
+
+    def boss_ready(self):
+        return self.reacted
+
+    def letterbox(self):
+        if self.state == 'retreat':
+            return max(0, 1 - self.time / config.WITCH_INTRO_LETTERBOX_TIME)
+        return min(1, self.total_time / config.WITCH_INTRO_LETTERBOX_TIME)
+
+    def spawn_tears(self, facing):
+        # 마녀 얼굴(안경 양옆)에서 양쪽으로 튀어나가는 픽셀 눈물방울을 생성한다.
+        ratio = WITCH_INTRO_BROOM_SCALE / config.SPRITE_SCALE
+        face_x = self.x + facing * 14 * ratio
+        face_y = self.y + 34 * ratio
+        for side in (-1, 1):
+            vx = side * random.uniform(55, 130) + facing * random.uniform(-15, 25)
+            vy = random.uniform(45, 125)
+            size = random.choice((4, 5, 6))
+            color = random.choice(WITCH_INTRO_TEAR_COLORS)
+            self.tears.append([face_x + side * 12 * ratio, face_y, vx, vy, 0, size, color])
+
+    def update_tears(self, dt):
+        alive = []
+        for drop in self.tears:
+            drop[4] += dt
+            if drop[4] < WITCH_INTRO_TEAR_LIFE:
+                drop[0] += drop[2] * dt
+                drop[1] += drop[3] * dt
+                drop[3] -= WITCH_INTRO_TEAR_GRAVITY * dt
+                alive.append(drop)
+        self.tears = alive
+
+    def update(self, dt):
+        self.time += dt
+        self.total_time += dt
+        self.trail = [(x, y, age + dt) for x, y, age in self.trail if age + dt < FLEE_TRAIL_TIME]
+        self.update_tears(dt)
+
+        if self.state == 'swoop':
+            t = min(1, self.time / config.WITCH_INTRO_SWOOP_TIME)
+            e = 1 - (1 - t) ** 2
+            self.x = self.start_x + (self.target_x - self.start_x) * e
+            self.y = self.start_y + (self.target_y - self.start_y) * e
+            self.trail_timer -= dt
+            if self.trail_timer <= 0:
+                self.trail_timer = FLEE_TRAIL_INTERVAL
+                self.trail.append((self.x, self.y, 0))
+            if t >= 1:
+                self.x, self.y = self.target_x, self.target_y
+                self.state = 'plead'
+                self.time = 0
+                self.player.camera.shake(0.12, 4)
+                game_world.add_object(Effect('blink-in', self.x, self.y, speed=config.BLINK_FX_SPEED), game_world.LAYER_EFFECT)
+            return
+
+        if self.state == 'plead':
+            self.tear_timer -= dt
+            if self.tear_timer <= 0:
+                self.tear_timer = WITCH_INTRO_TEAR_INTERVAL
+                self.spawn_tears(1)
+            if self.time >= config.WITCH_INTRO_PLEAD_TIME:
+                self.state = 'summon'
+                self.time = 0
+            return
+
+        if self.state == 'summon':
+            self.tear_timer -= dt
+            if self.tear_timer <= 0:
+                self.tear_timer = WITCH_INTRO_TEAR_INTERVAL * 2
+                self.spawn_tears(1)
+            if not self.revealed and self.time >= config.WITCH_APPEAR_GATHER:
+                self.reveal()
+            if self.time >= config.WITCH_APPEAR_GATHER + config.WITCH_APPEAR_HOLD:
+                self.state = 'point'
+                self.time = 0
+                self.player.camera.shake(0.15, 5)
+            return
+
+        if self.state == 'point':
+            self.tear_timer -= dt
+            if self.tear_timer <= 0:
+                self.tear_timer = WITCH_INTRO_TEAR_INTERVAL
+                self.spawn_tears(-1)
+            if not self.reacted and self.time >= config.WITCH_INTRO_BOSS_REACT:
+                self.reacted = True
+                self.boss.time = 0
+                self.player.camera.shake(0.22, 6)
+                game_world.add_object(Effect('blink-in', self.boss.x, self.boss.y + WITCH_CENTER_Y, speed=config.BLINK_FX_SPEED),
+                                      game_world.LAYER_EFFECT)
+            if self.time >= config.WITCH_INTRO_POINT_TIME:
+                self.state = 'retreat'
+                self.time = 0
+                game_world.add_object(Effect('blink-out', self.x, self.y, speed=config.BLINK_FX_SPEED), game_world.LAYER_EFFECT)
+            return
+
+        # 'retreat': 보스가 결투에 나서자 빗자루 마녀가 오른쪽 위 화면 밖으로 재빨리 빠져나간다.
+        t = min(1, self.time / config.WITCH_INTRO_RETREAT_TIME)
+        self.x += 720 * (0.5 + 1.1 * t) * dt
+        self.y += 860 * (0.5 + 1.3 * t) * dt
+        self.trail_timer -= dt
+        if self.trail_timer <= 0:
+            self.trail_timer = FLEE_TRAIL_INTERVAL
+            self.trail.append((self.x, self.y, 0))
+        if t >= 1:
+            game_world.add_object(Effect('blink-out', self.x, self.y, speed=config.BLINK_FX_SPEED), game_world.LAYER_EFFECT)
+            self.boss.finish_intro()
+            game_world.remove_object(self)
+
+    def reveal(self):
+        """여우불이 한 점에 모여 터지며 마녀가 나타난다."""
+        boss = self.boss
+        self.revealed = True
+        boss.hidden = False
+        boss.time = 0
+        center_y = boss.y + boss.H / 2
+        game_world.add_object(Effect('foxfire-burst', boss.x, center_y - 60, scale=3), game_world.LAYER_EFFECT)
+        game_world.add_object(Effect('blink-in', boss.x, boss.y, speed=config.BLINK_FX_SPEED, scale=config.WITCH_BLINK_FX_SCALE),
+                              game_world.LAYER_EFFECT)
+        game_world.add_object(Flash(config.WITCH_APPEAR_FLASH, config.WITCH_APPEAR_FLASH_TIME), game_world.LAYER_EFFECT)
+        self.player.camera.shake(*config.WITCH_APPEAR_SHAKE)
+
+    def orb_positions(self):
+        """방 둘레에서 마녀가 나타날 자리로 소용돌이치며 모여드는 여우불 자리."""
+        boss = self.boss
+        k = min(1, self.time / config.WITCH_APPEAR_GATHER)
+        pull = k * k
+        radius = WITCH_APPEAR_RADIUS * (1 - pull)
+        spin = 4.5 * pull
+        center_y = boss.y + boss.H / 2
+        # 꼬리는 도는 쪽에서 안쪽으로 조금 꺾여 소용돌이처럼 빨려 드는 것이 보이게 한다.
+        return [(boss.x + radius * math.cos(a + spin), center_y + 0.55 * radius * math.sin(a + spin), a + spin + math.pi / 2 + 0.5)
+                for a in self.orb_angles]
+
+    def draw_boss(self, camera):
+        """첫 등장 동안의 마녀. 나타나기 직전에는 하얀 윤곽이 짙어지고, 나타난 뒤에는 꼬리를 펼치며 하얀빛이 걷힌다."""
+        boss = self.boss
+        if not self.revealed:
+            glow = (self.time - (config.WITCH_APPEAR_GATHER - WITCH_APPEAR_SILHOUETTE)) / WITCH_APPEAR_SILHOUETTE
+            if glow > 0:
+                sprite = boss.flash_sprites['appear']
+                sprite.draw(0, boss.x - camera.x, boss.y + WITCH_CENTER_Y - camera.y, min(1, glow) * 0.85, boss.facing > 0)
+            return
+        boss.draw_body(camera, boss.sprites, 'appear', WITCH_FPS['appear'], WITCH_CENTER_Y, hold=True)
+        fade = 1 - (self.time - config.WITCH_APPEAR_GATHER) / config.WITCH_APPEAR_WHITE_FADE
+        if fade > 0:
+            frame = min(boss.sprites['appear'].count - 1, int(boss.time * WITCH_FPS['appear']))
+            boss.flash_sprites['appear'].draw(frame, boss.x - camera.x, boss.y + WITCH_CENTER_Y - camera.y, fade, boss.facing > 0)
+
+    def draw_banner(self):
+        """나타난 뒤 손가락질이 끝날 때까지 화면 위쪽에 이름이 떠오른다."""
+        if self.state == 'summon':
+            t = self.time - config.WITCH_APPEAR_GATHER - 0.2
+        elif self.state == 'point':
+            t = config.WITCH_APPEAR_HOLD - 0.2 + self.time
+        else:
+            return
+        if t <= 0:
+            return
+        alpha = min(1, t / 0.4)
+        x = config.SCREEN_W / 2
+        y = config.SCREEN_H * 0.8 + 12 * (1 - alpha)
+        draw_text(WITCH_APPEAR_SUB_SIZE, x, y + 44, '아홉 꼬리의 무녀', tuple(round(c * alpha) for c in WITCH_APPEAR_SUB_COLOR), align=0.5)
+        draw_text(WITCH_APPEAR_NAME_SIZE, x, y, self.boss.NAME, tuple(round(c * alpha) for c in WITCH_APPEAR_NAME_COLOR), align=0.5)
+
+    def draw_rotated(self, sprite, frame, x, y, angle, flip, opacity=1):
+        w, h = sprite.frame_w, sprite.image.h
+        scale = sprite.scale
+        sprite.image.opacify(opacity)
+        sprite.image.clip_composite_draw(frame * w, 0, w, h, angle, 'h' if flip else '', x, y, w * scale, h * scale)
+        sprite.image.opacify(1)
+
+    def draw_tears(self, camera):
+        for x, y, _, _, age, size, color in self.tears:
+            half = size / 2
+            sx, sy = x - camera.x, y - camera.y
+            draw_rectangle(sx - half, sy - half, sx + half, sy + half, *color, 255, True)
+
+    def draw(self, camera):
+        if self.state == 'swoop':
+            frame = int(self.time * FLEE_FPS) % self.panic.count
+            for tx, ty, age in self.trail:
+                opacity = FLEE_TRAIL_OPACITY * (1 - age / FLEE_TRAIL_TIME)
+                self.draw_rotated(self.panic, frame, tx - camera.x, ty - camera.y, -0.3, False, opacity)
+            self.draw_rotated(self.panic, frame, self.x - camera.x, self.y - camera.y, -0.3, False)
+            return
+
+        if self.state == 'summon':
+            frame = int(self.time * WITCH_INTRO_PLEAD_FPS) % self.plead.count
+            self.plead.draw(frame, self.x - camera.x + 3 * math.sin(self.time * 55), self.y - camera.y + 4 * math.sin(self.time * 14), flip=True)
+            self.draw_tears(camera)
+            if not self.revealed:
+                for x, y, angle in self.orb_positions():
+                    draw_comet(self.time, x - camera.x, y - camera.y, angle, config.WITCH_FOXFIRE_SCALE)
+            self.draw_banner()
+            return
+
+        if self.state == 'plead':
+            # 텅 빈 달문(오른쪽)을 향해 두 손을 모으고 부들부들 떨며 눈물을 쏟는다.
+            frame = int(self.time * WITCH_INTRO_PLEAD_FPS) % self.plead.count
+            dx = 4 * math.sin(self.time * 55)
+            dy = 6 * math.sin(self.time * 14)
+            self.plead.draw(frame, self.x - camera.x + dx, self.y - camera.y + dy, flip=True)
+            self.draw_tears(camera)
+            return
+
+        if self.state == 'point':
+            # 플레이어(왼쪽) 쪽으로 돌아서서 울며 손가락질한다.
+            frame = int(self.time * WITCH_INTRO_POINT_FPS) % self.point.count
+            dx = 3.5 * math.sin(self.time * 62)
+            dy = 5 * math.sin(self.time * 16)
+            self.point.draw(frame, self.x - camera.x + dx, self.y - camera.y + dy, flip=False)
+            self.draw_tears(camera)
+            self.draw_banner()
+            return
+
+        frame = int(self.time * FLEE_FPS) % self.panic.count
+        for tx, ty, age in self.trail:
+            opacity = FLEE_TRAIL_OPACITY * (1 - age / FLEE_TRAIL_TIME)
+            self.draw_rotated(self.panic, frame, tx - camera.x, ty - camera.y, FLEE_ESCAPE_ANGLE, True, opacity)
+        self.draw_rotated(self.panic, frame, self.x - camera.x, self.y - camera.y, FLEE_ESCAPE_ANGLE, True)
+        self.draw_tears(camera)
+
+
 class Witch(Boss):
+    """스테이지 2 보스. 구미호 무녀로, 떠서 부적을 부채로 날리고 여우불을 쏘고 여우 정령을 불러내며, 내리꽂히는 강림과 부적 결계를 쓴다.
+    HP가 WITCH_FLEE_HP마다 깎이면 추억의 차원으로 도망치고, 돌아올 때마다 다음 단계(WITCH_PHASES)의 기술을 더 세게 쓴다."""
     TELEGRAPH_STATES = ('descent_aim',)
+    # 떠 있는 마녀는 점프 베기로 쳐야 하므로 몸에 닿아도 다치지 않고, 부적과 여우불, 여우, 결계, 강림에만 다친다.
+    CONTACT_DAMAGE = False
     NAME = '균열의 마녀'
     MAX_HP = config.WITCH_HP
     W = config.WITCH_W
@@ -1516,16 +1810,58 @@ class Witch(Boss):
         super().__init__(x, y + config.WITCH_FLOAT_Y, player, wall)
         self.sprites = {name: Strip(f'assets/monster/witch_{name}.png', WITCH_FRAME_W, WITCH_SCALE) for name in WITCH_FPS}
         self.flash_sprites = {name: Strip(f'assets/monster/witch_{name}_flash.png', WITCH_FRAME_W, WITCH_SCALE) for name in WITCH_FPS}
+        self.death = Strip('assets/monster/witch_death.png', WITCH_FRAME_W, WITCH_SCALE)
         self.flee_count = 0
         self.nightmare = None
+        self.intro_scene = None
+        # 개발자 테스트에서 균열의 방 입구부터 시작하면 첫 등장 컷신을 건너뛴다.
+        self.skip_intro = False
+        # 첫 등장 컷신에서 달문 앞에 나타나기 전까지는 보이지 않는다.
+        self.hidden = True
+        self.pattern = 0
+        self.volleys = 0
+        self.released = False
+        self.fall_from = 0
+        # 부적, 여우불, 여우 정령, 부적 결계. 도망치거나 쓰러지면 모두 거둔다.
+        self.minions = []
+
+    def phase(self):
+        return config.WITCH_PHASES[self.flee_count]
+
+    def on_engage(self):
+        if self.skip_intro:
+            self.hidden = False
+            self.enter('intro', config.BOSS_INTRO_TIME)
+            return
+        self.intro_scene = WitchIntro(self)
+        game_world.add_object(self.intro_scene, game_world.LAYER_WARNING)
+        self.enter('cutscene')
+
+    def finish_intro(self):
+        self.intro_scene = None
+        self.enter('intro', config.BOSS_INTRO_TIME)
+
+    def letterbox(self):
+        return self.intro_scene.letterbox() if self.intro_scene else 0
 
     @property
     def AIRBORNE(self):
         # 강림으로 내려앉은 동안은 지상 보스처럼 급강하 충격파에 맞고, 일섬 뒤 공중에 머물지 않는다.
         return self.y > config.GROUND_TOP
 
+    def update(self, dt):
+        if not self.dead:
+            super().update(dt)
+            return
+        self.time += dt
+        self.flash = max(0, self.flash - dt)
+        self.collapse()
+
     def think(self, dt):
-        self.face_player()
+        if self.state not in ('throw', 'seal'):
+            self.face_player()
+        if self.state == 'cutscene':
+            return
         self.timer -= dt
         if self.state == 'descent_aim':
             self.y = min(self.y + config.WITCH_DESCENT_RISE_SPEED * dt, config.GROUND_TOP + config.WITCH_DESCENT_Y)
@@ -1539,7 +1875,7 @@ class Witch(Boss):
         elif self.state == 'descent_return':
             self.y = min(self.y + config.WITCH_RETURN_SPEED * dt, config.GROUND_TOP + config.WITCH_FLOAT_Y)
             if self.y == config.GROUND_TOP + config.WITCH_FLOAT_Y:
-                self.enter('idle', config.WITCH_IDLE_TIME)
+                self.enter('idle', self.phase()['idle'])
             return
         elif self.state == 'flee_open':
             if self.nightmare.portal.ready():
@@ -1550,6 +1886,12 @@ class Witch(Boss):
             return
         elif self.state == 'gone':
             return
+        elif self.state in ('throw', 'seal') and not self.released and self.time >= config.WITCH_THROW_RELEASE:
+            self.released = True
+            if self.state == 'throw':
+                self.throw_talismans()
+            else:
+                self.place_seals()
         if self.timer <= 0:
             self.next_state()
 
@@ -1558,11 +1900,106 @@ class Witch(Boss):
             self.enter('descent_fall')
         elif self.state == 'descent_land':
             self.enter('descent_return')
-        elif self.at_flee_hp():
+        elif self.state == 'throw' and self.volleys > 0:
+            self.begin_throw()
+        elif self.state in ('intro', 'idle') and self.at_flee_hp():
             # 개발자 테스트의 차원 시작은 HP를 경계에 맞춰 두므로, 등장하자마자 그 차원으로 도망친다.
             self.flee()
+        elif self.state in ('intro', 'idle'):
+            self.start_skill()
         else:
+            self.enter('idle', self.phase()['idle'])
+
+    def start_skill(self):
+        pattern = config.WITCH_PATTERNS[self.flee_count]
+        skill = pattern[self.pattern % len(pattern)]
+        self.pattern += 1
+        foxes = sum(1 for minion in self.minions if isinstance(minion, FoxSummon) or isinstance(minion, SpiritFox) and not minion.dead)
+        if skill == 'summon' and foxes >= config.WITCH_MAX_FOXES:
+            skill = 'throw'
+        if skill == 'descent':
             self.enter('descent_aim', config.WITCH_DESCENT_AIM_TIME + config.WITCH_DESCENT_LOCK_TIME)
+        elif skill == 'throw':
+            self.volleys = self.phase()['volleys']
+            self.begin_throw()
+        elif skill == 'foxfire':
+            self.cast_foxfire()
+        elif skill == 'summon':
+            self.summon_foxes()
+        else:
+            # 기둥이 다 솟을 때까지 부채를 든 채 기다려 다음 기술이 겹치지 않게 한다.
+            self.released = False
+            self.enter('seal', config.WITCH_THROW_RELEASE + config.WITCH_SEAL_WARNING + config.WITCH_SEAL_HIT_TIME)
+
+    def begin_throw(self):
+        self.volleys -= 1
+        self.released = False
+        self.enter('throw', config.WITCH_THROW_TIME)
+
+    def hand(self):
+        """부채와 방울을 든 손. 부적과 여우불이 여기서 나온다."""
+        return self.x + self.facing * config.WITCH_HAND_X, self.y + config.WITCH_HAND_Y
+
+    def add_minion(self, minion):
+        # 이미 사라진 것은 목록에서 빼 둔다.
+        alive = game_world.layers[game_world.LAYER_EFFECT] + game_world.layers[game_world.LAYER_MONSTER] + game_world.layers[game_world.LAYER_WARNING]
+        self.minions = [m for m in self.minions if m in alive]
+        self.minions.append(minion)
+
+    def clear_minions(self):
+        for minion in self.minions:
+            if isinstance(minion, SpiritFox) and not minion.dead:
+                minion.vanish()
+            else:
+                game_world.remove_object(minion)
+        self.minions = []
+
+    def throw_talismans(self):
+        """부채를 휘둘러 플레이어 쪽으로 부적을 부챗살처럼 날린다. 가운데 부적이 플레이어를 노린다."""
+        x, y = self.hand()
+        aim = math.atan2(self.player.y + config.PLAYER_H / 2 - y, self.player.x - x)
+        count = self.phase()['talismans']
+        for i in range(count):
+            angle = aim + (i - (count - 1) / 2) * config.WITCH_TALISMAN_SPREAD
+            self.add_minion(Talisman(self, x, y, angle))
+        self.player.camera.shake(0.1, 3)
+
+    def cast_foxfire(self):
+        count = self.phase()['foxfire']
+        for i in range(count):
+            launch = config.WITCH_FOXFIRE_ORBIT_TIME + i * config.WITCH_FOXFIRE_INTERVAL
+            self.add_minion(Foxfire(self, i, count, launch))
+        cast_time = config.WITCH_FOXFIRE_ORBIT_TIME + count * config.WITCH_FOXFIRE_INTERVAL + config.WITCH_FOXFIRE_RECOVER
+        self.enter('foxfire', cast_time)
+
+    def summon_foxes(self):
+        """플레이어 양옆 바닥에 소환진을 그린다. 진은 아레나 안, 플레이어와 조금 떨어진 곳에 놓인다."""
+        left = self.player.camera.base_x + config.WITCH_SUMMON_EDGE
+        right = self.arena_right() - config.WITCH_SUMMON_EDGE
+        count = self.phase()['foxes']
+        sides = (-1, 1) if count > 1 else (random.choice((-1, 1)),)
+        for i in range(count):
+            side = sides[i % len(sides)]
+            x = self.player.x + side * config.WITCH_SUMMON_GAP * (1 + i // 2)
+            # 벽 너머로 나가면 반대쪽에 놓는다.
+            if not left <= x <= right:
+                x = self.player.x - side * config.WITCH_SUMMON_GAP * (1 + i // 2)
+            self.add_minion(FoxSummon(self, max(left, min(x, right))))
+        self.enter('summon', config.WITCH_SUMMON_TIME)
+
+    def place_seals(self):
+        """플레이어가 선 자리와 그 양옆 바닥에 부적을 붙인다. 깜빡이다가 여우불 기둥이 솟는다."""
+        left = self.player.camera.base_x + config.WITCH_SEAL_W / 2
+        right = self.arena_right() - config.WITCH_SEAL_W / 2
+        side = random.choice((-1, 1))
+        offsets = [0] + [side * (1 if i % 2 == 0 else -1) * config.WITCH_SEAL_SPREAD * (1 + i // 2) for i in range(self.phase()['seals'] - 1)]
+        for offset in offsets:
+            self.add_minion(TalismanSeal(self, max(left, min(self.player.x + offset, right))))
+
+    def seal_strike(self, x):
+        half = config.WITCH_SEAL_W / 2
+        self.add_attack(AttackBox(x - half, config.GROUND_TOP, x + half, config.GROUND_TOP + config.WITCH_SEAL_H, config.WITCH_SEAL_HIT_TIME))
+        self.player.camera.shake(config.BOSS_BLOCK_SHAKE_TIME, config.BOSS_BLOCK_SHAKE_AMP)
 
     def track_player(self, dt):
         half_w = self.W / 2
@@ -1599,13 +2036,46 @@ class Witch(Boss):
             return
         super().defeat(by_dash)
 
+    def fall(self, by_dash):
+        """마지막 일격을 맞으면 뒤로 젖혀졌다가 꼬리가 늘어지며 바닥에 무릎 꿇고, 보랏빛으로 흩어지며 빛(holy/sunburst)을 남긴다.
+        차원 절단으로 부수는 장벽이 없으므로 그 빛을 얻으면 무너진 회랑으로 걸어간다."""
+        player = self.player
+        player.on_kill(self, by_dash)
+        if player.stage not in record.data['bosses']:
+            record.data['bosses'].append(player.stage)
+        self.clear_minions()
+        player.end_boss_fight()
+        for group in WITCH_COLLISION_GROUPS:
+            game_world.remove_collision(group, self)
+        player.freeze(config.BOSS_DEATH_HIT_STOP)
+        player.camera.shake(config.BOSS_DEATH_SHAKE_TIME, config.BOSS_DEATH_SHAKE_AMP)
+        player.slow_timer = config.WITCH_DEFEAT_SLOW_TIME
+        camera = player.camera
+        game_world.add_object(Effect('impact-frame', camera.base_x + config.SCREEN_W / 2, camera.y + config.SCREEN_H / 2,
+                                     speed=config.IMPACT_FRAME_SPEED, scale=config.IMPACT_FRAME_SCALE), game_world.LAYER_EFFECT)
+        self.fall_from = self.y
+        self.enter('defeat')
+
+    def collapse(self):
+        if self.state == 'defeat':
+            k = min(1, self.time / config.WITCH_DEFEAT_TIME)
+            self.y = self.fall_from + (config.GROUND_TOP + config.WITCH_KNEEL_Y - self.fall_from) * k * k
+            if self.time >= config.WITCH_DEFEAT_TIME + config.WITCH_DEFEAT_HOLD:
+                self.enter('dissolve')
+                route = self.player.route
+                ascension = Ascension(self.player, self.x, config.GROUND_TOP, None, on_end=lambda: SkillGainWindow(self.player, route.open_exit),
+                                      start_time=config.ASCEND_LIGHT_TIME - config.WITCH_LIGHT_DELAY)
+                game_world.add_object(ascension, game_world.LAYER_EFFECT)
+        elif self.time * WITCH_DEATH_FPS >= self.death.count:
+            game_world.remove_object(self)
+
     def take_hit(self, damage, by_dash=False):
-        # 도망쳐 숨은 동안에는 화상이나 궁극기도 닿지 않는다.
-        if self.nightmare is None:
+        # 등장 컷신과 도망쳐 숨은 동안에는 화상이나 궁극기도 닿지 않는다.
+        if self.nightmare is None and self.state != 'cutscene':
             super().take_hit(damage, by_dash)
 
     def lose_hp(self, amount):
-        if self.nightmare is None:
+        if self.nightmare is None and self.state != 'cutscene':
             super().lose_hp(amount)
 
     def flee(self):
@@ -1613,13 +2083,27 @@ class Witch(Boss):
         self.hp = self.MAX_HP * config.WITCH_FLEE_HP[self.flee_count]
         season = SEASONS[self.flee_count]
         self.flee_count += 1
+        self.pattern = 0
         self.burn_timer = self.slow_timer = self.freeze_timer = 0
         for name in list(self.status_fx):
             self.hide_status(name)
+        for attack in self.attacks:
+            game_world.remove_object(attack)
+        self.attacks = []
+        self.clear_minions()
         for group in WITCH_COLLISION_GROUPS:
             game_world.remove_collision(group, self)
+        # 강림 중에 도망치면 바닥에 붙은 채로 포털에 날아가지 않게 띄워 둔다.
+        self.y = max(self.y, config.GROUND_TOP + config.WITCH_FLOAT_Y)
         gap = config.RIFT_PORTAL_EDGE_GAP
-        x = max(self.player.camera.base_x + gap, min(self.x, self.arena_right() - gap))
+        left, right = self.player.camera.base_x + gap, self.arena_right() - gap
+        x = max(left, min(self.x, right))
+        # 떠다니는 돌 발판 밑에 열리면 발판 위에서는 들어갈 수 없으므로 발판 끝 바깥으로 비킨다.
+        hall_x = self.player.route.hall_x
+        for rock_left, rock_right, _ in config.SANCTUARY_PLATFORMS:
+            low, high = hall_x + rock_left - config.RIFT_PORTAL_REACH, hall_x + rock_right + config.RIFT_PORTAL_REACH
+            if low < x < high:
+                x = low if (x - low < high - x and low >= left) or high > right else high
         self.nightmare = Nightmare(self, x, season)
         game_world.add_object(self.nightmare, game_world.LAYER_UI)
         self.enter('flee_open')
@@ -1661,12 +2145,30 @@ class Witch(Boss):
         self.nightmare.enter()
 
     def holds_player(self):
-        return self.nightmare is not None and self.nightmare.holds_player()
+        return self.state == 'cutscene' or (self.nightmare is not None and self.nightmare.holds_player())
 
     def knock_back(self):
         pass
 
+    def sprite_name(self):
+        if self.state == 'cutscene':
+            return 'cast' if self.intro_scene.boss_ready() else 'float'
+        if self.state in ('throw', 'seal'):
+            return 'throw'
+        if self.state == 'defeat':
+            return 'defeat'
+        if self.state in ('descent_aim', 'flee_open', 'foxfire', 'summon'):
+            return 'cast'
+        return 'float'
+
     def draw(self, camera):
+        if self.state == 'dissolve':
+            frame = min(self.death.count - 1, int(self.time * WITCH_DEATH_FPS))
+            self.death.draw(frame, self.x - camera.x, self.y + WITCH_CENTER_Y - camera.y, flip=self.facing > 0)
+            return
+        if self.state == 'cutscene' and self.intro_scene.state == 'summon':
+            self.intro_scene.draw_boss(camera)
+            return
         if self.hidden:
             return
         if self.state in ('descent_aim', 'descent_fall'):
@@ -1675,8 +2177,5 @@ class Witch(Boss):
             left, right = self.descent_span()
             bottom = config.GROUND_TOP - 8 - camera.y
             draw_rectangle(left - camera.x, bottom, right - camera.x, bottom + 8, *config.BOSS_STRIKE_WARNING_COLOR, 255, locked)
-        name = 'cast' if self.state in ('descent_aim', 'flee_open') else 'float'
-        self.draw_body(camera, self.sprites, name, WITCH_FPS[name], WITCH_CENTER_Y, hold=name == 'cast')
-
-    def make_death(self):
-        return self.make_death_shot('assets/monster/witch_death.png', WITCH_FRAME_W, WITCH_DEATH_FPS, WITCH_CENTER_Y, WITCH_SCALE)
+        name = self.sprite_name()
+        self.draw_body(camera, self.sprites, name, WITCH_FPS[name], WITCH_CENTER_Y, hold=name in WITCH_HOLD)

@@ -1,0 +1,831 @@
+{
+ "frames": [
+  {
+   "filename": "foxfire-ball 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "foxfire-ball 1",
+   "frame": {
+    "x": 117,
+    "y": 0,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "foxfire-ball 2",
+   "frame": {
+    "x": 234,
+    "y": 0,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "foxfire-ball 3",
+   "frame": {
+    "x": 351,
+    "y": 0,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "foxfire-ball 4",
+   "frame": {
+    "x": 468,
+    "y": 0,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "foxfire-ball 5",
+   "frame": {
+    "x": 585,
+    "y": 0,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "foxfire-ball 6",
+   "frame": {
+    "x": 702,
+    "y": 0,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "foxfire-ball 7",
+   "frame": {
+    "x": 819,
+    "y": 0,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "foxfire-ball 8",
+   "frame": {
+    "x": 936,
+    "y": 0,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "foxfire-ball 9",
+   "frame": {
+    "x": 1053,
+    "y": 0,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "foxfire-ball 10",
+   "frame": {
+    "x": 1170,
+    "y": 0,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "foxfire-ball 11",
+   "frame": {
+    "x": 1287,
+    "y": 0,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "foxfire-ball 12",
+   "frame": {
+    "x": 1404,
+    "y": 0,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "foxfire-ball 13",
+   "frame": {
+    "x": 1521,
+    "y": 0,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "foxfire-ball 14",
+   "frame": {
+    "x": 1638,
+    "y": 0,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "foxfire-ball 15",
+   "frame": {
+    "x": 1755,
+    "y": 0,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "foxfire-ball 16",
+   "frame": {
+    "x": 1872,
+    "y": 0,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "foxfire-ball 17",
+   "frame": {
+    "x": 0,
+    "y": 52,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "foxfire-ball 18",
+   "frame": {
+    "x": 117,
+    "y": 52,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "foxfire-ball 19",
+   "frame": {
+    "x": 234,
+    "y": 52,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "foxfire-ball 20",
+   "frame": {
+    "x": 351,
+    "y": 52,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "foxfire-ball 21",
+   "frame": {
+    "x": 468,
+    "y": 52,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "foxfire-ball 22",
+   "frame": {
+    "x": 585,
+    "y": 52,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "foxfire-ball 23",
+   "frame": {
+    "x": 702,
+    "y": 52,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "foxfire-ball 24",
+   "frame": {
+    "x": 819,
+    "y": 52,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "foxfire-ball 25",
+   "frame": {
+    "x": 936,
+    "y": 52,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "foxfire-ball 26",
+   "frame": {
+    "x": 1053,
+    "y": 52,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "foxfire-ball 27",
+   "frame": {
+    "x": 1170,
+    "y": 52,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "foxfire-ball 28",
+   "frame": {
+    "x": 1287,
+    "y": 52,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "foxfire-ball 29",
+   "frame": {
+    "x": 1404,
+    "y": 52,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "foxfire-ball 30",
+   "frame": {
+    "x": 1521,
+    "y": 52,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "foxfire-ball 31",
+   "frame": {
+    "x": 1638,
+    "y": 52,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "foxfire-ball 32",
+   "frame": {
+    "x": 1755,
+    "y": 52,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "foxfire-ball 33",
+   "frame": {
+    "x": 1872,
+    "y": 52,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "foxfire-ball 34",
+   "frame": {
+    "x": 0,
+    "y": 104,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "foxfire-ball 35",
+   "frame": {
+    "x": 117,
+    "y": 104,
+    "w": 117,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 72
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "foxfire-ball.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1989,
+   "h": 156
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "foxfire-ball",
+    "from": 0,
+    "to": 35,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "fire/fireball",
+   "name": "Fireball",
+   "fps": 30,
+   "loop": true,
+   "frames": 36,
+   "frameSize": [
+    117,
+    52
+   ],
+   "pivot": [
+    94,
+    26
+   ],
+   "columns": 5
+  }
+ }
+}

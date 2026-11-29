@@ -776,7 +776,9 @@ class Player:
         """베기 게이지를 띄울 (몬스터, 몬스터까지 남은 거리, 베기 사거리)를 돌려준다.
         앞에 있고 베기 높이에 걸치는 몬스터 중 가장 가까운 것이다. 남은 거리가 사거리 이하면 지금 베어 맞힐 수 있다."""
         # 막는 중에도 클릭하면 막기를 끊고 바로 베므로 게이지를 보여 준다.
-        if self.bullet_target or self.in_ambush_cutscene() or self.midboss_intro or not (self.can_use_skill_key() or self.state is self.guard_state):
+        if (self.bullet_target or self.in_ambush_cutscene() or self.midboss_intro
+                or (self.boss and self.boss.holds_player())
+                or not (self.can_use_skill_key() or self.state is self.guard_state)):
             return None
         sword_left, sword_bottom, sword_right, sword_top = self.slash_bb(self.spin_ready())
         front = self.x + self.facing * config.PLAYER_W / 2
@@ -1162,7 +1164,8 @@ class Player:
             if event.type == SDL_KEYUP and event.key == SDLK_s:
                 self.s_held = False
             return
-        if self.in_ambush_cutscene() or self.midboss_intro or self.state is self.wakeup_state:
+        if (self.in_ambush_cutscene() or self.midboss_intro or self.state is self.wakeup_state
+                or (self.boss and self.boss.holds_player())):
             if event.type == SDL_KEYUP and event.key == SDLK_s:
                 self.s_held = False
             return
@@ -1186,6 +1189,10 @@ class Player:
             return
         if event.type == SDL_KEYDOWN and event.key == SDLK_f and self.relic and self.relic.in_reach():
             self.relic.collect()
+        elif event.type == SDL_KEYDOWN and event.key == SDLK_f and self.boss and self.boss.can_interact():
+            self.boss.interact()
+        elif event.type == SDL_KEYDOWN and event.key == SDLK_f and self.hideout and self.hideout.can_interact():
+            self.hideout.interact()
         elif event.type == SDL_KEYDOWN and event.key == SDLK_f and self.route and self.route.can_interact():
             self.route.interact()
         elif event.type == SDL_KEYDOWN and event.key in GUARD_KEYS and not self.ambush:
@@ -1287,7 +1294,7 @@ class Player:
                 self.x = min(self.x, self.hideout.right_limit())
             if self.route and self.route.manual():
                 self.x = min(self.x, self.route.right_limit())
-            if self.relic:
+            if self.relic and self.next_wall:
                 # 빛을 획득하기 전에는 장벽을 지나가지 못한다.
                 self.x = min(self.x, self.next_wall.x - config.PLAYER_W / 2 - config.BOSS_CONTACT_GAP)
             elif self.climb and self.climb.manual():
@@ -1428,7 +1435,9 @@ class Player:
     def is_invincible(self):
         # 불릿 타임에는 장벽 외의 피해를 받지 않는다. 장벽에 닿으면 불릿 타임을 먼저 끝낸다.
         return (self.invincible_timer > 0 or self.rampage.active() or self.bullet_target is not None or self.at_altar() or self.in_ambush_cutscene()
-                or self.midboss_intro or self.state in (self.dash_state, self.pierce_state, self.flurry_state, self.cut_state, self.finish_state, self.execute_state, self.wakeup_state))
+                or self.midboss_intro or (self.boss is not None and self.boss.holds_player())
+                or (self.hideout is not None and self.hideout.is_inside())
+                or self.state in (self.dash_state, self.pierce_state, self.flurry_state, self.cut_state, self.finish_state, self.execute_state, self.wakeup_state))
 
     def take_damage(self):
         if self.is_invincible():
@@ -1500,8 +1509,14 @@ class Player:
         if self.is_manual_move():
             if self.state is self.hit_state or self.state is self.dive_state:
                 return 0
-            return self.held_axis(MOVE_KEYS) * run_speed
-        return run_speed
+            if self.hideout and self.hideout.is_inside():
+                walk_speed = config.HIDEOUT_WALK_SPEED
+            elif self.route and hasattr(self.route, 'move_speed'):
+                walk_speed = self.route.move_speed()
+            else:
+                walk_speed = run_speed
+            return self.held_axis(MOVE_KEYS) * walk_speed
+        return run_speed * (self.climb.speed_scale() if self.climb else 1)
 
     def play_hit_feedback(self, monster, by_dash, perfect=False):
         y = monster.dash_y() + config.PLAYER_H / 2

@@ -59,6 +59,7 @@ STAGES = (
     # manual_move가 True이면 자동 달리기 대신 A, D로 직접 좌우 이동한다.
     # spawn_monsters, spawn_boss가 False이면 해당 스테이지에서 일반 몬스터나 보스를 소환하지 않는다.
     # castle_route가 True이면 원석 뒤에 성문, 복도, 보스방이 차례로 나온다(castle_route.py).
+    # sanctuary_route가 True이면 달리기 끝에 신사 입구, 회랑, 균열의 방, 무너진 회랑이 차례로 나온다(sanctuary_route.py).
     {'name': '무너지는 고성', 'gravity': 1.0, 'speed': 1.25, 'gold_rate': 1, 'manual_move': False,
      'spawn_monsters': True, 'spawn_boss': False, 'castle_route': True,
      # 매복(AMBUSH_PROGRESS 0.5) 뒤에는 중반 조각에 후반 조각을 섞어 올리다가 0.75부터 후반 조각만 쓴다.
@@ -70,15 +71,15 @@ STAGES = (
      'ground': 'assets/map/ground_phase1.png',
      'platform': 'assets/map/platform_phase1.png', 'platform_cap': 'assets/map/platform_cap_phase1.png', 'arena_platforms': ()},
     {'name': '무중력 균열', 'gravity': 0.6, 'speed': 1.25, 'gold_rate': 1.5, 'manual_move': False,
-     'spawn_monsters': True, 'spawn_boss': True, 'castle_route': False,
+     'spawn_monsters': True, 'spawn_boss': True, 'castle_route': False, 'sanctuary_route': True,
      'pattern_tiers': (), 'pattern_gap': (420, 600), 'cliff_run_up': None,
      'low': ('assets/map/low_crate.png', 'assets/map/low_rock.png'), 'low_size': (60, 60), 'high': 'assets/map/high_pillar.png',
      'gate': 'assets/map/gate.png',
      'background': (('assets/bg/phase2_far.png', 0.1), ('assets/bg/phase2_near.png', 0.35)),
      'ground': 'assets/map/ground_phase2.png',
      'platform': 'assets/map/platform_phase2.png', 'platform_cap': 'assets/map/platform_cap_phase2.png',
-     # 아레나 시작 기준 (왼쪽, 오른쪽, 지면 위 높이). 카메라가 멈추면 화면 150~370px, 480~720px에 놓인다.
-     'arena_platforms': ((375, 595, 130), (705, 945, 250))},
+     # 보스방 발판은 SANCTUARY_PLATFORMS에 둔다.
+     'arena_platforms': ()},
     {'name': '폭주하는 심연', 'gravity': 1.0, 'speed': 1.75, 'gold_rate': 2, 'manual_move': False,
      'spawn_monsters': True, 'spawn_boss': True, 'castle_route': False, 'abyss_route': True,
      'pattern_tiers': ((0, ('normal',)), (0.3, ('normal', 'hard')), (0.65, ('hard',))),
@@ -378,7 +379,6 @@ WITCH_W = 90
 WITCH_H = 170
 # 지면 위 높이. 땅에서 베면 닿지 않고, 저중력 점프(250px)나 발판에서는 닿는다.
 WITCH_FLOAT_Y = 170
-WITCH_IDLE_TIME = 1.2
 # 강림: 이 높이까지 떠올라 플레이어 위를 쫓다가(AIM), 자리를 굳히고(LOCK) 내리꽂힌 뒤 땅에 머문다(LAND).
 WITCH_DESCENT_Y = 330
 WITCH_DESCENT_RISE_SPEED = 600
@@ -394,11 +394,107 @@ WITCH_DESCENT_SHAKE_TIME = 0.25
 WITCH_DESCENT_SHAKE_AMP = 8
 WITCH_DESCENT_LAND_TIME = 1.4
 WITCH_RETURN_SPEED = 250
+# 스테이지 2 보스 진입 연출. 도망쳤던 빗자루 마녀가 위에서 날아와 균열의 마녀에게 울며 애원하고,
+# 플레이어를 가리키며 처치해 달라고 호소한 뒤 달아나면 보스전이 시작된다.
+WITCH_INTRO_SWOOP_TIME = 0.55
+WITCH_INTRO_PLEAD_TIME = 1.75
+WITCH_INTRO_POINT_TIME = 1.65
+WITCH_INTRO_BOSS_REACT = 0.55
+WITCH_INTRO_RETREAT_TIME = 0.6
+WITCH_INTRO_OFFSET_X = -175
+WITCH_INTRO_OFFSET_Y = 145
+WITCH_INTRO_LETTERBOX_H = 56
+WITCH_INTRO_LETTERBOX_TIME = 0.35
 # 남은 HP가 이 비율까지 깎일 때마다 포털을 열고 추억의 차원(봄, 여름, 가을, 겨울 순)으로 도망친다.
 WITCH_FLEE_HP = (0.75, 0.5, 0.3, 0.15)
 WITCH_FLEE_SPEED = 420
 WITCH_BLINK_FX_SCALE = 3
 WITCH_REAPPEAR_IDLE_TIME = 2
+# 균열의 마녀 기술. 도망친 횟수(flee_count)가 단계이고, 단계마다 기술 순서(WITCH_PATTERNS)와 세기(WITCH_PHASES)가 바뀐다.
+# 'throw' 부적 부챗살, 'foxfire' 여우불, 'summon' 여우 정령, 'seal' 부적 결계, 'descent' 강림이다.
+# 강림 뒤 땅에 머무는 동안이 가장 크게 벨 수 있는 틈이라 단계마다 두 번씩 넣는다.
+WITCH_PATTERNS = (
+    ('throw', 'descent', 'foxfire', 'descent'),
+    ('summon', 'throw', 'descent', 'foxfire', 'descent'),
+    ('foxfire', 'seal', 'descent', 'summon', 'throw', 'descent'),
+    ('seal', 'throw', 'summon', 'descent', 'foxfire', 'seal', 'descent'),
+    ('summon', 'seal', 'foxfire', 'descent', 'throw', 'seal', 'descent'),
+)
+# idle: 기술 사이에 떠서 쉬는 시간(초), talismans: 한 번에 날리는 부적 수, volleys: 부채를 휘두르는 횟수,
+# foxfire: 여우불 수, foxes: 한 번에 부르는 여우 정령 수, seals: 부적 결계 수
+WITCH_PHASES = (
+    {'idle': 1.3, 'talismans': 3, 'volleys': 1, 'foxfire': 3, 'foxes': 1, 'seals': 2},
+    {'idle': 1.2, 'talismans': 4, 'volleys': 1, 'foxfire': 3, 'foxes': 1, 'seals': 2},
+    {'idle': 1.1, 'talismans': 5, 'volleys': 1, 'foxfire': 4, 'foxes': 2, 'seals': 3},
+    {'idle': 1.0, 'talismans': 5, 'volleys': 2, 'foxfire': 4, 'foxes': 2, 'seals': 3},
+    {'idle': 0.9, 'talismans': 6, 'volleys': 2, 'foxfire': 5, 'foxes': 2, 'seals': 3},
+)
+# 부채를 휘두르는 동작 길이(throw 7프레임, 12fps)와 부적이 손을 떠나는 때(초)
+WITCH_THROW_TIME = 0.75
+WITCH_THROW_RELEASE = 0.38
+# 몸통 가운데에서 부채와 방울을 든 손까지(px). 마녀의 y는 판정 아래끝이다.
+WITCH_HAND_X = 70
+WITCH_HAND_Y = 130
+WITCH_TALISMAN_SPEED = 340
+# 부적 사이 각도(라디안). 플레이어 앞 500px에서 부적 사이 틈이 몸 폭보다 조금 넓다.
+WITCH_TALISMAN_SPREAD = 0.2
+WITCH_TALISMAN_SCALE = 3
+WITCH_TALISMAN_SIZE = 28
+# 여우불: 둘레를 도는 반지름(px)과 빠르기(라디안/초), 첫 발사까지 도는 시간, 하나씩 쏘는 간격, 다 쏜 뒤 쉬는 시간(초)
+WITCH_FOXFIRE_ORBIT_R = 130
+WITCH_FOXFIRE_ORBIT_SPEED = 3.2
+WITCH_FOXFIRE_ORBIT_TIME = 0.9
+WITCH_FOXFIRE_INTERVAL = 0.32
+WITCH_FOXFIRE_RECOVER = 0.5
+WITCH_FOXFIRE_SPEED = 400
+# 쏜 뒤 이 시간 동안 초당 이 각도(라디안)까지 플레이어 쪽으로 휜다.
+WITCH_FOXFIRE_HOMING = 0.4
+WITCH_FOXFIRE_TURN = 2.4
+WITCH_FOXFIRE_SCALE = 1.5
+WITCH_FOXFIRE_SIZE = 30
+# 여우 소환: 진을 플레이어에게서 띄우는 거리와 아레나 끝에서 띄우는 거리(px), 진에서 여우가 나오기까지의 시간,
+# 소환진 이펙트 재생 속도, 시전 시간(초), 한 번에 살아 있을 수 있는 여우 수
+WITCH_SUMMON_GAP = 330
+WITCH_SUMMON_EDGE = 90
+WITCH_SUMMON_DELAY = 1.0
+WITCH_SUMMON_FX_SPEED = 2.2
+WITCH_SUMMON_TIME = 0.9
+WITCH_MAX_FOXES = 3
+# 부적 결계: 기둥 폭과 높이, 부적 사이 간격(px), 붙은 뒤 터지기까지의 시간, 기둥 이펙트(foxfire-pillar)가 솟기까지 먼저 띄워 둘 시간, 판정 시간(초)
+WITCH_SEAL_W = 90
+WITCH_SEAL_H = 300
+WITCH_SEAL_SPREAD = 230
+WITCH_SEAL_WARNING = 1.1
+WITCH_SEAL_ERUPT = 0.55
+# 기둥이 하얗게 솟아 있는 동안 판정이 남는다.
+WITCH_SEAL_HIT_TIME = 0.7
+# 처치: 뒤로 젖혀지며 내려앉는 시간, 무릎 꿇은 채 머무는 시간(초), 무릎 꿇은 그림의 치맛자락이 바닥에 닿는 판정 아래끝 높이(px), 느린 시간(초)
+WITCH_DEFEAT_TIME = 1.0
+WITCH_DEFEAT_HOLD = 0.6
+WITCH_KNEEL_Y = 36
+WITCH_DEFEAT_SLOW_TIME = 0.8
+# 흩어지기 시작하고 이만큼(초) 뒤에 빛이 떠오른다.
+WITCH_LIGHT_DELAY = 0.5
+# 첫 등장: 여우불이 모여드는 시간, 나타난 뒤 손가락질까지의 시간, 하얀빛이 걷히는 시간(초), 화면 번쩍임 세기와 시간, 흔들림
+WITCH_APPEAR_GATHER = 1.3
+WITCH_APPEAR_HOLD = 1.3
+WITCH_APPEAR_WHITE_FADE = 0.4
+WITCH_APPEAR_FLASH = 0.55
+WITCH_APPEAR_FLASH_TIME = 0.35
+WITCH_APPEAR_SHAKE = (0.45, 12)
+# 마녀가 불러내는 여우 정령(fox_magic.SpiritFox)
+SPIRIT_FOX_GOLD = 6
+SPIRIT_FOX_W = 70
+SPIRIT_FOX_H = 56
+SPIRIT_FOX_SPEED = 260
+SPIRIT_FOX_EMERGE_TIME = 0.35
+SPIRIT_FOX_LIFE = 7
+SPIRIT_FOX_POUNCE_RANGE = 230
+SPIRIT_FOX_CROUCH_TIME = 0.45
+SPIRIT_FOX_LEAP_SPEED = 520
+SPIRIT_FOX_LEAP_TIME = 0.42
+SPIRIT_FOX_LAND_TIME = 0.3
+SPIRIT_FOX_POUNCE_COOLDOWN = 0.9
 RIFT_PORTAL_GROW_TIME = 0.5
 RIFT_PORTAL_SETTLE_TIME = 0.3
 RIFT_PORTAL_BURST_SHAKE = (0.3, 8)
@@ -1417,6 +1513,26 @@ CASTLE_FOUNTAIN_REACH = 90
 CASTLE_FOUNTAIN_HEAL = 2
 # 뒤편 끝에서 스테이지 2가 시작되는 곳까지의 빈 거리(px). 카메라가 뒤편에서 멈추므로 보이지 않는다.
 CASTLE_EXIT_GAP = SCREEN_W
+
+# 스테이지 2 보스 앞뒤 구간(sanctuary_route.SanctuaryRoute): 신사 입구 -> 신사 회랑 -> 균열의 방 -> 무너진 회랑.
+# 달리기가 끝난 뒤 신사 입구 그림이 화면에 다 들어올 때까지 달리는 거리(px)
+SANCTUARY_RUN_UP = SCREEN_W
+SANCTUARY_CORRIDOR_TILES = 2
+# 허수아비는 균열의 방이 화면에 들어오기 전 회랑 안에 둔다(균열의 방 왼쪽 끝에서 잰 거리).
+SANCTUARY_ALTAR_GAP = 900
+# 입구 문과 무너진 회랑 돌문의 가운데(그림 왼쪽 끝에서, 화면 px). 플레이어가 이 거리(px) 안에서 F로 들어간다.
+SANCTUARY_GATE_DOOR_X = 1058
+SANCTUARY_EXIT_DOOR_X = 900
+SANCTUARY_DOOR_REACH = 70
+SANCTUARY_PROMPT_Y = 230
+# 균열의 방 화로 위 여우불(그림 원본 px, 바닥선 위 높이)
+SANCTUARY_HALL_FLAMES = ((218, 50), (420, 50))
+# 균열의 방에서 마녀가 떠 있는 자리(방 왼쪽 끝에서). 둥근 달문 바로 오른쪽 앞이다.
+SANCTUARY_WITCH_X = 820
+# 균열의 방의 떠다니는 돌 발판 (방 왼쪽 끝에서 왼쪽, 오른쪽, 지면 위 높이)
+SANCTUARY_PLATFORMS = ((150, 370, 130), (500, 740, 250))
+# 무너진 회랑 끝에서 스테이지 3이 시작되는 곳까지의 빈 거리(px)
+SANCTUARY_EXIT_GAP = SCREEN_W
 
 GOBLIN_W = 50
 # 1단 점프(150)로 여유 있게 넘도록 낮다.

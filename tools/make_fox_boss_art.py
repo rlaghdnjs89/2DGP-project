@@ -9,6 +9,10 @@ tools/monster_src/fox_boss/ 의 만든 과정:
 - cast/: 같은 방식의 시전 (seed 7). 1-4: 방울을 머리 위로 들어 흔든다. 5는 흰 폭발이, 6-7은 분홍 고리가 몸을 덮고 방울이 사라져 쓰지 않는다.
 - swing/: cast 4번에서 base256까지 방울을 앞으로 휘두르는 4프레임 (seed 23). 1: 휘두르는 잔상, 2: 앞으로 겨눔.
   2번은 둘레에 점선 고리가 붙고 방울이 사라져서, 떨어진 작은 조각을 지우고 base256의 방울을 손에 다시 붙인다.
+- appear/: 첫 등장 포즈. 처음과 끝을 base256으로 고정하고 아홉 꼬리를 부채처럼 활짝 펼치며 방울을 높이 드는 8프레임 (seed 5).
+- defeat/: 처치. base256에서 시작해 칼에 맞아 뒤로 젖혀지고 방울을 놓친 채 꼬리가 늘어지며 무릎 꿇는 8프레임 (seed 13).
+  1-3번의 붉은 핏방울은 지운다. 마지막 프레임(무릎 꿇음)을 보랏빛 조각으로 흩어지는 사망 스트립의 시작으로 쓴다.
+- throw/: 부적 던지기. 처음과 끝을 base256으로 고정하고 붉은 부채를 펼쳐 앞으로 휘두르는 8프레임 (seed 29).
 """
 import os
 import sys
@@ -45,10 +49,26 @@ def point_frame():
     return img
 
 
+def defeat_frame(i):
+    img = load('defeat', f'{i}.png')
+    px = img.load()
+    for y in range(img.height):
+        for x in range(img.width):
+            r, g, b, a = px[x, y]
+            # 핏방울: 몸에 없는 진한 빨강
+            if a and r > 120 and r > g * 2.2 and r > b * 2:
+                px[x, y] = (0, 0, 0, 0)
+    drop_small_blobs(img, MIN_BLOB)
+    return img
+
+
 def main():
     strips = {
         'float': [load('float', f'{i}.png') for i in range(8)],
         'cast': [load('cast', f'{i}.png') for i in (1, 2, 3, 4)] + [load('swing', '1.png'), point_frame()],
+        'appear': [load('appear', f'{i}.png') for i in range(1, 8)],
+        'defeat': [defeat_frame(i) for i in range(1, 9)],
+        'throw': [load('throw', f'{i}.png') for i in range(1, 8)],
     }
     box = None
     for frames in strips.values():
@@ -67,7 +87,7 @@ def main():
         frames = [cut(f) for f in frames]
         save(strip(frames), f'monster/witch_{name}.png')
         save(strip([tint_all(f, (255, 255, 255)) for f in frames]), f'monster/witch_{name}_flash.png')
-    save(strip(witch_death_frames(cut(load('base256.png')))), 'monster/witch_death.png')
+    save(strip(witch_death_frames(cut(defeat_frame(8)))), 'monster/witch_death.png')
     feet = 206 - crop[1]
     print('frame', crop[2] - crop[0], crop[3] - crop[1], 'feet row from top', feet)
 

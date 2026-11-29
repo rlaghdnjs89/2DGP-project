@@ -561,7 +561,7 @@ class FaceCloseup:
     beats의 (시각, 떨림, 대사)마다 얼굴이 튀어나오듯 커졌다 돌아오며 떨리고, 대사((글, 크기, 색), None이면 앞 대사 그대로)가 띠 왼쪽에 뜬다.
     flash_time을 주면 그 순간 얼굴이 잠깐 하얗게 번쩍인다. 하얀 시트는 경로 뒤에 _flash를 붙인 그림이다."""
 
-    def __init__(self, path, frames, times, beats, flash_time=None):
+    def __init__(self, path, frames, times, beats, flash_time=None, text_x=FACE_TEXT_X):
         self.image = get_image(f'{path}.png')
         self.flash = get_image(f'{path}_flash.png') if flash_time is not None else None
         self.frames = tuple(frames)
@@ -569,6 +569,7 @@ class FaceCloseup:
         self.end = sum(times)
         self.beats = beats
         self.flash_time = flash_time
+        self.text_x = text_x
 
     def done(self, t):
         return t >= self.end + FACE_OPEN_TIME
@@ -604,7 +605,7 @@ class FaceCloseup:
         if opened < 1 or line is None:
             return
         text, text_size, color = line
-        draw_text(text_size, FACE_TEXT_X + dx, FACE_BAND_Y + dy, text, color, align=0.5)
+        draw_text(text_size, self.text_x + dx, FACE_BAND_Y + dy, text, color, align=0.5)
 
 
 class BroomFlee:

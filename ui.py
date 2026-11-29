@@ -243,6 +243,10 @@ class HUD:
         self.was_in_hideout = in_hideout
 
     def stage_label(self):
+        if self.player.hideout and self.player.hideout.is_inside():
+            return self.player.hideout.location_name()
+        if self.player.route and hasattr(self.player.route, 'location_name'):
+            return self.player.route.location_name()
         return f'STAGE {self.player.stage + 1} · {config.STAGES[self.player.stage]["name"]}'
 
     def draw_stage(self):
@@ -308,8 +312,8 @@ class HUD:
             draw_text(BOSS_INTRO_SIZE, x, config.SCREEN_H * 0.66, f'{boss.NAME} 등장', BOSS_INTRO_COLOR, align=0.5)
             draw_text(BOSS_NAME_SIZE, x, config.SCREEN_H * 0.58, hint, align=0.5)
 
-    def draw_letterbox(self, ambush):
-        bar_h = config.AMBUSH_LETTERBOX_H * ambush.letterbox()
+    def draw_letterbox(self, ratio, max_h=config.AMBUSH_LETTERBOX_H):
+        bar_h = max_h * ratio
         if bar_h > 0:
             draw_rectangle(0, 0, config.SCREEN_W, bar_h, 0, 0, 0, 255, True)
             draw_rectangle(0, config.SCREEN_H - bar_h, config.SCREEN_W, config.SCREEN_H, 0, 0, 0, 255, True)
@@ -419,9 +423,11 @@ class HUD:
             left -= len(row)
 
     def draw(self, camera):
-        # 매복의 검은 띠는 하트와 일섬 표시가 가려지지 않도록 HUD보다 먼저 그린다.
+        # 매복이나 보스 등장 컷신의 검은 띠는 하트와 일섬 표시가 가려지지 않도록 HUD보다 먼저 그린다.
         if self.player.ambush:
-            self.draw_letterbox(self.player.ambush)
+            self.draw_letterbox(self.player.ambush.letterbox())
+        elif self.player.boss and self.player.boss.letterbox() > 0:
+            self.draw_letterbox(self.player.boss.letterbox(), config.WITCH_INTRO_LETTERBOX_H)
         if self.player.bullet_target:
             self.draw_bullet_time()
         self.draw_slash_gauge(camera)
@@ -456,7 +462,8 @@ class HUD:
         ambush = self.player.ambush
         lord = self.player.lord
         if boss:
-            self.draw_boss(boss, boss.hp / boss.MAX_HP, 'A, D로 움직여 베어라')
+            if boss.state != 'cutscene':
+                self.draw_boss(boss, boss.hp / boss.MAX_HP, 'A, D로 움직여 베어라')
         elif midboss:
             self.draw_boss(midboss, midboss.remain / config.MIDBOSS_TIME, '마우스를 따라 날아 버티고, 반짝이는 탄은 베어 튕겨 내라')
             if midboss.state == 'counter':
@@ -465,7 +472,9 @@ class HUD:
             self.draw_ambush(ambush)
         elif lord and lord.state != 'wait':
             self.draw_boss(lord, 1 - lord.hits / config.LORD_HP, LORD_HINT)
-        elif not self.player.window:
+        elif (not self.player.window and not (self.player.hideout and self.player.hideout.is_inside())
+              and not (self.player.route and self.player.route.state != 'approach')
+              and not self.player.abyss and not self.player.eclipse):
             self.draw_progress()
 
         if self.player.gravity_flip and self.flip_hint > 0 and not self.player.window and not self.player.climb:
