@@ -468,7 +468,7 @@ class HUD:
         elif not self.player.window:
             self.draw_progress()
 
-        if self.player.gravity_flip and self.flip_hint > 0 and not self.player.window:
+        if self.player.gravity_flip and self.flip_hint > 0 and not self.player.window and not self.player.climb:
             draw_text(BOSS_NAME_SIZE, config.SCREEN_W / 2, config.SCREEN_H * 0.72,
                       '중력 반전! SPACE 반전 · W 점프 · S 슬라이딩 · 클릭 베기', GOLD_COLOR, align=0.5)
 

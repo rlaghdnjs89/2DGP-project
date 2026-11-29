@@ -3,29 +3,34 @@ import random
 import config
 from sprite import Strip, get_image, load_fx_sheet
 
-# 스테이지 2 중간 보스전 원경. tools/render_midboss_fx.mjs로 pixelfx weather/shooting-stars를 별똥별 없이 밤하늘까지 구워 320x180에 렌더링했다.
+# 스테이지 2 중간 보스전과 수직 등반 구간 원경 효과(tools/render_midboss_fx.mjs).
 MIDBOSS_SKY_FX = 'starry-sky'
+CLIMB_CLOUDS_FX = 'climb-clouds'
+CLIMB_FOG_FX = 'climb-fog'
 
 
-def draw_layer(path, parallax, camera, opacity=1, tile_y=False):
+def move_toward(value, target, step):
+    if value < target:
+        return min(target, value + step)
+    return max(target, value - step)
+
+
+def draw_layer(path, parallax, camera, opacity=1, scroll_y=False):
     image = get_image(path)
     # 이미지 두 장을 이어 그려 화면을 항상 덮는다. 정수로 맞춰 이음매에 틈이 생기지 않게 한다.
     x = -(int(camera.x * parallax) % image.w)
+    y = -int((camera.base_y + camera.bg_y) * parallax) if scroll_y else 0
+    if y + image.h <= 0:
+        return
     image.opacify(opacity)
-    if tile_y:
-        y = -(int((camera.base_y + camera.bg_y) * parallax) % image.h)
-        for dy in (0, image.h):
-            image.draw_to_origin(x, y + dy)
-            image.draw_to_origin(x + image.w, y + dy)
-    else:
-        image.draw_to_origin(x, 0)
-        image.draw_to_origin(x + image.w, 0)
+    image.draw_to_origin(x, y)
+    image.draw_to_origin(x + image.w, y)
     image.opacify(1)
 
 
 def draw_background(stage, camera, rain=0, after_far=None):
     for i, (path, parallax) in enumerate(config.STAGES[stage]['background']):
-        draw_layer(path, parallax, camera, tile_y=stage == config.MIDBOSS_STAGE and i == 1)
+        draw_layer(path, parallax, camera, scroll_y=stage == config.MIDBOSS_STAGE and i == 1)
         if rain > 0 and stage == config.AMBUSH_STAGE:
             draw_layer(config.RAIN_BACKGROUND[i], parallax, camera, rain)
         if i == 0 and after_far:
@@ -198,6 +203,10 @@ class Background:
         self.rain = rain
         # 스테이지 2 중간 보스전의 밤하늘이 덮은 정도. 마녀의 마법으로 한순간에 바뀌고, 싸움이 끝나면 서서히 걷힌다.
         self.sky = 0
+        # 마녀가 위로 도망치고 발판을 등반할 때 깔리는 달·구름 밤하늘과 정상 부근의 안개 농도.
+        self.clouds = 0
+        self.fog = 0
+        self.climb_ratio = 0
         self.sky_time = 0
 
     def update(self, dt):
@@ -206,22 +215,58 @@ class Background:
             self.sky = 1
         else:
             self.sky = max(0, self.sky - dt / config.MIDBOSS_SKY_FADE)
+        if self.player.stage != config.MIDBOSS_STAGE:
+            self.clouds = 0
+            self.fog = 0
+            self.climb_ratio = 0
+            return
+        climb = self.player.climb
+        if self.rain.chunks.climb_done:
+            clouds_target = 1
+            fog_target = 1
+        elif climb and climb.state in ('climb', 'summit'):
+            if climb.state == 'summit':
+                ratio = 1
+            else:
+                height = max(self.player.camera.base_y, self.player.y - config.GROUND_TOP)
+                ratio = max(0, min(1, height / climb.shift))
+            self.climb_ratio = max(self.climb_ratio, ratio)
+            clouds_target = min(1, 0.25 + 0.75 * self.climb_ratio / config.CLIMB_CLOUDS_END)
+            fog_span = config.CLIMB_FOG_END - config.CLIMB_FOG_START
+            fog_target = max(0, min(1, (self.climb_ratio - config.CLIMB_FOG_START) / fog_span))
+        else:
+            clouds_target = 0
+            fog_target = 0
+        step = dt / config.CLIMB_BG_FADE
+        self.clouds = move_toward(self.clouds, clouds_target, step)
+        self.fog = move_toward(self.fog, fog_target, step)
+
+    def draw_fx_bg(self, fx_name, opacity):
+        image, data = load_fx_sheet(fx_name)
+        frames = data['frames']
+        r = frames[int(self.sky_time * data['meta']['pixelfx']['fps']) % len(frames)]['frame']
+        image.opacify(opacity)
+        image.clip_draw_to_origin(r['x'], image.h - r['y'] - r['h'], r['w'], r['h'], 0, 0, config.SCREEN_W, config.SCREEN_H)
+        image.opacify(1)
 
     def draw_after_far(self, camera):
         # 번개 줄기는 원경 하늘 앞, 근경 나무와 폐허 뒤에 친다.
         self.rain.lightning.draw_bolt(camera)
         # 밤하늘은 원경만 덮는다. 근경 바위는 그 앞에서 계속 흘러가 앞으로 날아가는 것이 보인다.
         if self.sky > 0:
-            image, data = load_fx_sheet(MIDBOSS_SKY_FX)
-            frames = data['frames']
-            r = frames[int(self.sky_time * data['meta']['pixelfx']['fps']) % len(frames)]['frame']
-            image.opacify(self.sky)
-            image.clip_draw_to_origin(r['x'], image.h - r['y'] - r['h'], r['w'], r['h'], 0, 0, config.SCREEN_W, config.SCREEN_H)
-            image.opacify(1)
+            self.draw_fx_bg(MIDBOSS_SKY_FX, self.sky)
 
     def draw(self, camera):
-        # 하늘빛은 캐릭터보다 먼저 겹쳐 배경만 밝힌다.
-        draw_background(self.player.stage, camera, self.rain.amount, self.draw_after_far)
+        if self.player.hideout and self.player.hideout.is_inside():
+            self.player.hideout.draw_scenery(camera)
+            return
+        # 등반으로 달·구름 밤하늘이 완전히 덮으면 떠 있는 신사·근경 바위 없이 밤하늘만 그린다.
+        if self.clouds < 1:
+            draw_background(self.player.stage, camera, self.rain.amount, self.draw_after_far)
+        if self.clouds > 0:
+            self.draw_fx_bg(CLIMB_CLOUDS_FX, self.clouds)
+        if self.fog > 0:
+            self.draw_fx_bg(CLIMB_FOG_FX, self.fog)
         self.rain.lightning.draw_glow()
         self.rain.draw_far(camera)
         if self.player.route:

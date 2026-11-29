@@ -1,3 +1,4 @@
+import json
 import math
 import random
 
@@ -573,6 +574,86 @@ class CeilingPlatform(Platform):
         half_cap = PLATFORM_CAP_W / 2
         self.cap.composite_draw(0, 'v', self.left + half_cap - camera.x, center_y, PLATFORM_CAP_W, h)
         self.cap.composite_draw(0, 'hv', self.right - half_cap - camera.x, center_y, PLATFORM_CAP_W, h)
+
+    def get_bb(self):
+        return self.left, self.bottom, self.right, self.bottom + config.PLATFORM_H
+
+
+FLOAT_ROCK_IMAGE = 'assets/map/float_rocks.png'
+FLOAT_ROCK_INFO = 'assets/map/float_rocks.json'
+float_rock_info = None
+
+
+def load_float_rocks():
+    global float_rock_info
+    if float_rock_info is None:
+        with open(FLOAT_ROCK_INFO, encoding='utf-8') as f:
+            float_rock_info = json.load(f)
+    return get_image(FLOAT_ROCK_IMAGE), float_rock_info
+
+
+class FloatRock(Platform):
+    """스테이지 2 등반 구간과 보스방의 중력으로 떠다니는 돌 발판(tools/make_float_rock_art.py). 윗면 석판을 밟는다.
+    밑에서 자갈이 둥둥 떠다니고 뾰족한 끝에 보랏빛 중력 빛이 맥박친다."""
+
+    def __init__(self, left, right, top, stage):
+        super().__init__(left, right, top, stage)
+        self.image, info = load_float_rocks()
+        width = right - left
+        best = min(abs(rock['w'] * config.SPRITE_SCALE - width) for rock in info['rocks'])
+        choices = [rock['rect'] for rock in info['rocks'] if abs(rock['w'] * config.SPRITE_SCALE - width) == best]
+        # 같은 폭의 발판이 똑같아 보이지 않게 자리에 따라 다른 바위를 고른다.
+        self.rect = choices[int(left) // 7 % len(choices)]
+        self.h = self.rect[3] * config.SPRITE_SCALE
+        self.time = left / 97
+        pebbles = info['pebbles']
+        self.pebbles = [(pebbles[(int(left) + i * 3) % len(pebbles)], dx, phase)
+                        for i, (dx, phase) in enumerate(((-0.3, 0), (0.22, 2.1), (0.05, 4.2)))]
+
+    def update(self, dt):
+        self.time += dt
+
+    def draw_part(self, rect, x, y, w, h, flip_v, opacity=1):
+        # sheet JSON의 y는 위에서 센다.
+        bottom = self.image.h - rect[1] - rect[3]
+        self.image.opacify(opacity)
+        self.image.clip_composite_draw(rect[0], bottom, rect[2], rect[3], 0, 'v' if flip_v else '', x, y, w, h)
+        self.image.opacify(1)
+
+    def draw_rock(self, camera, surface, flip_v):
+        """surface는 밟는 면의 높이다. 거꾸로 뒤집으면 바위가 위로 솟는다."""
+        if self.right < camera.x or self.left > camera.x + config.SCREEN_W:
+            return
+        scale = config.SPRITE_SCALE
+        side = -1 if flip_v else 1
+        # 발이 석판 윗변보다 조금 안쪽에 닿아 보이게 그림을 밟는 면 너머로 조금 밀어 둔다.
+        edge = surface + side * config.FLOAT_ROCK_SINK
+        tip = edge - side * self.h
+        center_x = (self.left + self.right) / 2 - camera.x
+        glow = load_float_rocks()[1]['glow']
+        pulse = 0.55 + 0.35 * math.sin(self.time * config.FLOAT_ROCK_GLOW_SPEED)
+        self.draw_part(glow, center_x, tip + side * 6 - camera.y, glow[2] * scale, glow[3] * scale, flip_v, pulse)
+        self.draw_part(self.rect, center_x, (edge + tip) / 2 - camera.y, self.right - self.left, self.h, flip_v)
+        width = self.right - self.left
+        for rect, dx, phase in self.pebbles:
+            # 바위는 끝으로 갈수록 좁아지므로 가장자리 쪽 자갈은 끝보다 높이 떠 있어도 바위 밑이다.
+            rise = width * abs(dx) * 0.35 - 14 + config.FLOAT_ROCK_BOB * math.sin(self.time * config.FLOAT_ROCK_BOB_SPEED + phase)
+            self.draw_part(rect, center_x + dx * width, tip + side * rise - camera.y, rect[2] * scale, rect[3] * scale, flip_v)
+
+    def draw(self, camera):
+        self.draw_rock(camera, self.top, False)
+
+
+class CeilingFloatRock(FloatRock):
+    """중력 반전 중 아랫면에 거꾸로 착지하는 떠다니는 돌. 석판이 아래를 보고 바위는 위로 솟는다."""
+    CEILING = True
+
+    def __init__(self, left, right, bottom, stage):
+        super().__init__(left, right, bottom + config.PLATFORM_H, stage)
+        self.bottom = bottom
+
+    def draw(self, camera):
+        self.draw_rock(camera, self.bottom, True)
 
     def get_bb(self):
         return self.left, self.bottom, self.right, self.bottom + config.PLATFORM_H

@@ -45,6 +45,7 @@ DEV_COLUMNS = (
         ('중간 보스 2', 'midboss'),
         ('마녀 격파', 'midboss_end'),
         ('발판 등반', 'climb'),
+        ('자동 등반', 'run_climb'),
         ('보스 2', 'boss'),
     )),
     (2, (

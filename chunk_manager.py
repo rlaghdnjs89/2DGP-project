@@ -2,6 +2,8 @@ import math
 import random
 from collections import namedtuple
 
+from pico2d import draw_rectangle
+
 import config
 import game_world
 from abyss import AbyssChase, BloodEclipse
@@ -11,7 +13,7 @@ from castle_route import CastleRoute
 from midboss import BroomFlee, BroomWitch, PRESS_LINE_GAP, PRESS_LINE_OPACITY, SHOCK_IMAGE, draw_bolt
 from monster import Familiar, Goblin, Grunt, Mage, Swordsman, SwordsmanAmbush
 from sword_lord import SwordLord
-from obstacle import (Boulder, Ceiling, CeilingPlatform, EvolutionAltar, Ground, Pendulum, PlasmaShot, Platform, Portcullis, Rubble,
+from obstacle import (Boulder, Ceiling, CeilingFloatRock, CeilingPlatform, EvolutionAltar, FloatRock, Ground, Pendulum, PlasmaShot, Platform, Portcullis, Rubble,
                       StageGate, Wall, make_barricade, make_beam, make_ceiling_high_obstacle, make_ceiling_low_obstacle,
                       make_high_obstacle, make_low_obstacle, make_spikes)
 from sprite import Effect, get_image
@@ -91,11 +93,134 @@ BOSSES = (Warden, Witch, Executor)
 DIMENSION_GOALS = ('dim_spring', 'dim_summer', 'dim_autumn', 'dim_winter')
 CLIMB_HINT_SIZE = 28
 CLIMB_HINT_COLOR = (255, 214, 90)
+CLIMB_CUE_SIZE = 22
+CLIMB_CUE_COLOR = (175, 235, 255)
+CLIMB_CUE_BOB = 8
+CLIMB_CUE_SPEED = 5
+
+
+def draw_climb_cues(cues, time, camera):
+    bob = CLIMB_CUE_BOB * math.sin(time * CLIMB_CUE_SPEED)
+    for x, y, text in cues:
+        sx = x - camera.x
+        sy = y - camera.y + bob
+        if -120 <= sx <= config.SCREEN_W + 120 and -40 <= sy <= config.SCREEN_H + 40:
+            draw_text(CLIMB_CUE_SIZE, sx, sy, text, CLIMB_CUE_COLOR, align=0.5)
+
+
+def rebase_climb(player, chunks, summit_ground, removable, shift):
+    """정상 아래 화면 밖에 남은 등반 발판과 시작 바닥을 치운 뒤 좌표를 GROUND_TOP으로 내린다."""
+    player.end_gravity_flip()
+    for obj in removable:
+        if obj in chunks.objects:
+            chunks.objects.remove(obj)
+        game_world.remove_object(obj)
+    player.camera.base_y = shift
+    player.camera.rebase_y(shift)
+    player.y -= shift
+    player.prev_y -= shift
+    player.prev_top -= shift
+    player.trail = [(x, y - shift, age) for x, y, age in player.trail]
+    summit_ground.top = config.GROUND_TOP
+    summit_ground.bottom = 0
+    for obj in game_world.layers[game_world.LAYER_EFFECT]:
+        if isinstance(obj, Effect) and obj.anchor is None:
+            obj.y -= shift
+    player.climb = None
+
+
+# 발판 등반에서 치솟는 전기(tools/make_rift_electric_art.py). 몸통 타일, 지지직거리는 윗면 띠, 윗면 위로 번지는 빛이다.
+ELECTRIC_BODY = 'assets/map/rift_electric_body.png'
+ELECTRIC_SURFACE = 'assets/map/rift_electric_surface.png'
+ELECTRIC_GLOW = 'assets/map/rift_electric_glow.png'
+ELECTRIC_FRAMES = 8
+# 윗면 띠 그림에서 윗면 선이 놓인 줄(위에서, 원본 픽셀)
+ELECTRIC_SURFACE_LINE = 20
+ELECTRIC_SPARK_COLORS = ((255, 236, 255), (236, 170, 255), (190, 100, 255))
+
+
+class RiftElectric:
+    """발판 등반에서 아래에서 치솟는 전기. 갈라지는 번개 줄기가 흐르는 플라스마 위로 지지직거리는 윗면이 있고,
+    윗면에서 불티가 튀어 오르며 이따금 긴 번개가 위로 솟는다. surface_y는 윗면의 월드 높이다."""
+
+    def __init__(self):
+        self.time = 0
+        # 윗면 기준 불티: [월드 x, 윗면 위 높이, 오르는 속도, 지난 시간, 수명, 크기, 색]
+        self.sparks = []
+        # 윗면에서 솟는 긴 번개: [윗면 기준 꺾인 점들, 지난 시간]
+        self.arcs = []
+        self.spark_timer = 0
+        self.arc_timer = 0
+
+    def update(self, dt, camera):
+        self.time += dt
+        self.spark_timer -= dt
+        while self.spark_timer <= 0:
+            self.spark_timer += config.ELECTRIC_SPARK_INTERVAL
+            self.sparks.append([camera.x + random.uniform(0, config.SCREEN_W), 0, random.uniform(*config.ELECTRIC_SPARK_SPEED), 0,
+                                random.uniform(*config.ELECTRIC_SPARK_LIFE), random.choice((2, 4, 4, 6)), random.choice(ELECTRIC_SPARK_COLORS)])
+        for spark in self.sparks:
+            spark[1] += spark[2] * dt
+            spark[3] += dt
+        self.sparks = [spark for spark in self.sparks if spark[3] < spark[4]]
+        self.arc_timer -= dt
+        if self.arc_timer <= 0:
+            self.arc_timer = random.uniform(*config.ELECTRIC_ARC_INTERVAL)
+            x = camera.x + random.uniform(60, config.SCREEN_W - 60)
+            height = random.uniform(*config.ELECTRIC_ARC_HEIGHT)
+            points = [(x, 0)]
+            while points[-1][1] < height:
+                points.append((points[-1][0] + random.uniform(-26, 26), points[-1][1] + random.uniform(16, 30)))
+            self.arcs.append([points, 0])
+        for arc in self.arcs:
+            arc[1] += dt
+        self.arcs = [arc for arc in self.arcs if arc[1] < config.ELECTRIC_ARC_TIME]
+
+    def draw(self, camera, surface_y, opacity=1):
+        scale = config.SPRITE_SCALE
+        top = surface_y - camera.y
+        frame = int(self.time * config.ELECTRIC_FPS) % ELECTRIC_FRAMES
+        body = get_image(ELECTRIC_BODY)
+        bw, bh = body.w // ELECTRIC_FRAMES, body.h
+        tw, th = bw * scale, bh * scale
+        body.opacify(opacity)
+        # 몸통 타일은 윗면에 붙어 함께 올라오고, 가로로는 세상에 붙어 있어 화면이 움직이면 흘러간다.
+        bottom = min(top - config.ELECTRIC_BODY_GAP, config.SCREEN_H + th) - th
+        while bottom + th > 0:
+            x = -(camera.x % tw)
+            while x < config.SCREEN_W:
+                body.clip_draw_to_origin(frame * bw, 0, bw, bh, x, bottom, tw, th)
+                x += tw
+            bottom -= th
+        body.opacify(1)
+        surface = get_image(ELECTRIC_SURFACE)
+        sw, sh = surface.w // ELECTRIC_FRAMES, surface.h
+        surface.opacify(opacity)
+        band_bottom = top + (ELECTRIC_SURFACE_LINE - sh) * scale
+        x = -((camera.x + self.time * config.ELECTRIC_DRIFT) % (sw * scale))
+        while x < config.SCREEN_W:
+            surface.clip_draw_to_origin(frame * sw, 0, sw, sh, x, band_bottom, sw * scale, sh * scale)
+            x += sw * scale
+        surface.opacify(1)
+        glow = get_image(ELECTRIC_GLOW)
+        glow.opacify(opacity * (0.75 + 0.25 * math.sin(self.time * 9)))
+        glow.draw_to_origin(0, top, config.SCREEN_W, config.ELECTRIC_GLOW_H)
+        glow.opacify(1)
+        for x, rise, _, age, life, size, color in self.sparks:
+            sx, sy = x - camera.x, top + rise
+            # 끝 무렵에는 깜빡이며 사라진다.
+            if age < life * 0.7 or int(age * 30) % 2:
+                draw_rectangle(sx, sy, sx + size, sy + size, *color, 255, True)
+        for points, age in self.arcs:
+            if int(age * 40) % 3 == 2:
+                continue
+            for (x0, y0), (x1, y1) in zip(points, points[1:]):
+                draw_bolt(camera, x0, surface_y + y0, x1, surface_y + y1, self.time, opacity)
 
 
 class RiftClimb:
     """스테이지 2 중간 보스 뒤의 수직 등반 구간. 마녀가 바닥에 전기 마법을 걸고 위로 달아나면,
-    A, D와 W로 작은 발판을 밟아 올라가 전기를 피하고 정상에서 좌표를 바닥 높이로 맞춰 원석과 보스로 잇는다."""
+    A, D와 W, 그리고 SPACE 중력 반전으로 일반 발판과 천장 발판을 오가며 전기를 피해 올라간다."""
 
     def __init__(self, chunks, shaft_x, player):
         self.chunks = chunks
@@ -105,15 +230,28 @@ class RiftClimb:
         self.time = 0
         self.cast_timer = config.CLIMB_CAST_TIME
         self.electric_y = 0
+        self.view_y = 0
         self.target_y = 0
         self.witch = None
+        self.electric = RiftElectric()
         self.start_ground = chunks.add_ground(shaft_x, shaft_x + config.SCREEN_W)
         self.platforms = []
+        self.cues = []
         x, y = shaft_x + config.PLAYER_SCREEN_X, config.GROUND_TOP
-        for dx, dy, width in config.CLIMB_STEPS:
+        prev_kind = 'floor'
+        for dx, dy, width, kind in config.CLIMB_STEPS:
+            prev_x, prev_y = x, y
             x += dx
             y += dy
-            self.platforms.append(chunks.add_platform(x - width / 2, x + width / 2, y - config.GROUND_TOP))
+            if kind == 'ceiling':
+                self.platforms.append(chunks.add_ceiling_platform(x - width / 2, x + width / 2, y, rock=True))
+                if prev_kind == 'floor':
+                    self.cues.append(((prev_x + x) / 2, (prev_y + y) / 2, 'SPACE ▲'))
+            else:
+                self.platforms.append(chunks.add_platform(x - width / 2, x + width / 2, y - config.GROUND_TOP, rock=True))
+                if prev_kind == 'ceiling':
+                    self.cues.append((x, y + 64, 'SPACE ▼'))
+            prev_kind = kind
         self.summit_x = x + config.CLIMB_SUMMIT_DX
         self.summit_y = y + config.CLIMB_SUMMIT_DY
         self.shift = self.summit_y - config.GROUND_TOP
@@ -127,6 +265,9 @@ class RiftClimb:
     def manual(self):
         return self.state in ('cast', 'climb')
 
+    def speed_scale(self):
+        return 1
+
     def camera_limit(self):
         return self.shaft_x if self.state in ('approach', 'cast') else math.inf
 
@@ -138,12 +279,14 @@ class RiftClimb:
 
     def progress(self):
         ratio = max(0, min(1, (self.player.y - config.GROUND_TOP) / self.shift))
-        return config.MIDBOSS_PROGRESS + (1 - config.MIDBOSS_PROGRESS) * ratio
+        return config.MIDBOSS_PROGRESS + (config.CLIMB_PROGRESS_END - config.MIDBOSS_PROGRESS) * ratio
 
     def update(self, dt):
         self.time += dt
         player = self.player
         camera = player.camera
+        if self.state != 'approach':
+            self.electric.update(dt, camera)
         if self.state == 'approach':
             if camera.base_x >= self.shaft_x:
                 self.state = 'cast'
@@ -157,6 +300,7 @@ class RiftClimb:
                 self.cast_timer -= dt
             if self.cast_timer <= 0:
                 self.state = 'climb'
+                player.gravity_flip = True
                 camera.shake(config.BOSS_BLOCK_SHAKE_TIME, config.BOSS_BLOCK_SHAKE_AMP)
         elif self.state == 'climb':
             self.electric_y += config.CLIMB_ELECTRIC_SPEED * dt
@@ -168,63 +312,176 @@ class RiftClimb:
             self.electric_y -= config.CLIMB_ELECTRIC_RETREAT * dt
 
     def update_target(self):
-        """카메라가 상승하는 전기 높이를 기준으로 따라 올라가도록 목표 높이를 맞춘다."""
+        """카메라가 착지한 발판과 상승하는 전기 중 더 높은 쪽을 따라 올라가도록 목표 높이를 맞춘다."""
         player = self.player
-        if player.on_ground and self.state != 'summit' and player.y >= self.summit_y - 1 and player.x >= self.summit_x - config.PLAYER_W / 2:
+        if (player.on_ground and player.gravity_dir > 0 and self.state != 'summit'
+                and player.y >= self.summit_y - 1 and player.x >= self.summit_x - config.PLAYER_W / 2):
             self.state = 'summit'
             player.facing = 1
+            player.end_gravity_flip()
         if self.state == 'summit':
             self.target_y = self.shift
             return
-        self.target_y = max(0, min(self.shift, self.electric_y - config.CLIMB_ELECTRIC_SCREEN_H))
+        if player.on_ground:
+            self.view_y = max(self.view_y, player.y - config.CLIMB_VIEW_BELOW)
+        self.target_y = max(0, min(self.shift, max(self.electric_y - config.CLIMB_ELECTRIC_SCREEN_H, self.view_y)))
 
     def ready_to_finish(self):
         camera = self.player.camera
         return self.state == 'summit' and self.electric_y <= camera.base_y and abs(camera.base_y - self.shift) <= 1
 
     def finish(self):
-        player = self.player
-        shift = self.shift
-        # 정상 아래 화면 밖에 남은 등반 발판과 시작 바닥을 치운 뒤 좌표를 GROUND_TOP으로 내린다.
-        for obj in [self.start_ground, *self.platforms]:
-            if obj in self.chunks.objects:
-                self.chunks.objects.remove(obj)
-            game_world.remove_object(obj)
-        player.camera.base_y = shift
-        player.camera.rebase_y(shift)
-        player.y -= shift
-        player.prev_y -= shift
-        player.trail = [(x, y - shift, age) for x, y, age in player.trail]
-        self.summit_ground.top = config.GROUND_TOP
-        for obj in game_world.layers[game_world.LAYER_EFFECT]:
-            if isinstance(obj, Effect) and obj.anchor is None:
-                obj.y -= shift
-        player.climb = None
+        rebase_climb(self.player, self.chunks, self.summit_ground, [self.start_ground, *self.platforms], self.shift)
         self.chunks.finish_climb()
         game_world.remove_object(self)
-
-    def draw_electric(self, camera, height, opacity):
-        image = get_image(SHOCK_IMAGE)
-        image.opacify(opacity)
-        image.draw_to_origin(0, 0, config.SCREEN_W, height)
-        image.opacify(1)
 
     def draw(self, camera):
         if self.state == 'cast':
             blink = 0.35 + 0.45 * (0.5 + 0.5 * math.sin(self.time * config.PRESS_WARNING_BLINK))
-            self.draw_electric(camera, config.GROUND_TOP + 24, blink)
-            draw_bolt(camera, camera.x, config.GROUND_TOP + 24, camera.x + config.SCREEN_W, config.GROUND_TOP + 24, self.time)
+            self.electric.draw(camera, config.GROUND_TOP + 24, blink)
             draw_text(CLIMB_HINT_SIZE, config.SCREEN_W / 2, config.SCREEN_H * 0.78,
-                      '전기가 올라온다! A D 이동 · W 점프로 위로 올라가라', CLIMB_HINT_COLOR, align=0.5)
+                      '전기가 올라온다! A D 이동 · W 점프 · SPACE 중력 반전으로 위로 올라가라', CLIMB_HINT_COLOR, align=0.5)
             return
         if self.state not in ('climb', 'summit'):
             return
-        top = self.electric_y - camera.y
-        if top > 0:
-            self.draw_electric(camera, top, 1)
-            for i in range(int(top // PRESS_LINE_GAP) + 1):
-                y = self.electric_y - i * PRESS_LINE_GAP
-                draw_bolt(camera, camera.x, y, camera.x + config.SCREEN_W, y, self.time + i, 1 if i == 0 else PRESS_LINE_OPACITY)
+        if self.state == 'climb':
+            draw_climb_cues(self.cues, self.time, camera)
+        if self.electric_y - camera.y > -config.ELECTRIC_GLOW_H:
+            self.electric.draw(camera, self.electric_y)
+
+
+class AutoClimb:
+    """스테이지 2 수동 발판 등반 뒤의 자동 달리기 등반 구간.
+    A, D 이동 없이 자동으로 달리며 점프, 2단 점프, 중력 반전을 섞어 정상까지 올라간다."""
+
+    def __init__(self, chunks, start_x, player):
+        self.chunks = chunks
+        self.player = player
+        self.start_x = start_x
+        self.state = 'approach'
+        self.time = 0
+        self.hint_timer = 0
+        self.speed_mul = 1
+        self.target_y = 0
+        self.start_ground = chunks.add_ground(start_x, start_x + config.AUTO_CLIMB_RUNWAY)
+        self.platforms = []
+        self.steps_info = [(start_x, start_x + config.AUTO_CLIMB_RUNWAY, config.GROUND_TOP, 'floor')]
+        self.cues = []
+        prev_right = start_x + config.AUTO_CLIMB_RUNWAY
+        y = config.GROUND_TOP
+        prev_kind = 'floor'
+        rapid_started = False
+        for gap, dy, width, kind in config.AUTO_CLIMB_STEPS:
+            prev_y = y
+            left = prev_right + gap
+            right = left + width
+            y += dy
+            rapid = width <= 150
+            if kind == 'ceiling':
+                self.platforms.append(chunks.add_ceiling_platform(left, right, y, rock=True))
+                if prev_kind == 'floor':
+                    if rapid and not rapid_started:
+                        rapid_started = True
+                        label = 'SPACE 연타! ▲'
+                    elif rapid:
+                        label = '▲'
+                    else:
+                        label = 'W → SPACE ▲' if dy > 430 else 'SPACE ▲'
+                    self.cues.append((prev_right + gap / 2, (prev_y + y) / 2, label))
+                elif gap >= 360:
+                    self.cues.append((prev_right + gap / 2, prev_y - 120, 'W'))
+            else:
+                self.platforms.append(chunks.add_platform(left, right, y - config.GROUND_TOP, rock=True))
+                if prev_kind == 'ceiling':
+                    if rapid or rapid_started:
+                        label = '▼'
+                    else:
+                        label = 'SPACE ▼ → W' if dy > -140 else 'SPACE ▼'
+                    cue_x = left + 40 if gap < 0 else prev_right + gap / 2
+                    self.cues.append((cue_x, y + 64, label))
+                elif dy > 235:
+                    self.cues.append((prev_right + gap / 2, (prev_y + y) / 2 + 40, 'W×2'))
+            self.steps_info.append((left, right, y, kind))
+            prev_right = right
+            prev_kind = kind
+        self.summit_x = prev_right + config.AUTO_CLIMB_SUMMIT_GAP
+        self.summit_y = y + config.AUTO_CLIMB_SUMMIT_DY
+        self.shift = self.summit_y - config.GROUND_TOP
+        self.cues.append((prev_right + config.AUTO_CLIMB_SUMMIT_GAP / 2, (y + self.summit_y) / 2 + 40, 'W×2'))
+        self.summit_ground = chunks.add_ground(self.summit_x, self.summit_x + config.AUTO_CLIMB_SUMMIT_LENGTH, self.summit_y)
+        self.steps_info.append((self.summit_x, self.summit_x + config.AUTO_CLIMB_SUMMIT_LENGTH, self.summit_y, 'floor'))
+        chunks.end_x = self.summit_x + config.AUTO_CLIMB_SUMMIT_LENGTH
+        player.climb = self
+
+    def manual(self):
+        return False
+
+    def speed_scale(self):
+        return self.speed_mul
+
+    def camera_limit(self):
+        return math.inf
+
+    def camera_floor(self):
+        return None
+
+    def progress(self):
+        ratio = max(0, min(1, (self.player.x - self.start_x) / max(1, self.summit_x - self.start_x)))
+        return config.CLIMB_PROGRESS_END + (1 - config.CLIMB_PROGRESS_END) * ratio
+
+    def update(self, dt):
+        self.time += dt
+        if self.hint_timer > 0:
+            self.hint_timer = max(0, self.hint_timer - dt)
+        if self.state == 'approach' and self.player.x >= self.start_x - 300:
+            self.state = 'climb'
+            self.player.gravity_flip = True
+            self.hint_timer = config.AUTO_CLIMB_HINT_TIME
+        target_mul = config.AUTO_CLIMB_SPEED_SCALE if self.state == 'climb' else 1
+        step = abs(config.AUTO_CLIMB_SPEED_SCALE - 1) * dt / config.AUTO_CLIMB_ACCEL_TIME
+        if self.speed_mul < target_mul:
+            self.speed_mul = min(target_mul, self.speed_mul + step)
+        elif self.speed_mul > target_mul:
+            self.speed_mul = max(target_mul, self.speed_mul - step)
+
+    def update_target(self):
+        """앞쪽 발판과 천장 발판이 모두 화면에 들어오도록 카메라 목표 높이를 맞춘다."""
+        player = self.player
+        if (player.on_ground and player.gravity_dir > 0 and self.state != 'summit'
+                and player.y >= self.summit_y - 1 and player.x >= self.summit_x - config.PLAYER_W / 2):
+            self.state = 'summit'
+            player.end_gravity_flip()
+        if self.state == 'summit':
+            self.target_y = self.shift
+            return
+        if self.state == 'approach':
+            self.target_y = 0
+            return
+        vis = [p for p in self.steps_info if p[1] >= player.x - 240 and p[0] <= player.x + 920]
+        if not vis:
+            return
+        # 천장 발판에서는 몸이 아래로 매달리고 천장 점프 시 아래로 내려가므로 아래 여유를 충분히 둔다.
+        low_y = min(p[2] - (config.PLAYER_H + 170 if p[3] == 'ceiling' else 0) for p in vis)
+        high_y = max(p[2] + (40 if p[3] == 'ceiling' else config.PLAYER_H) for p in vis)
+        base = low_y - config.AUTO_CLIMB_VIEW_BELOW
+        base = max(base, high_y + 70 - config.SCREEN_H)
+        base = min(base, low_y - 50)
+        self.target_y = max(0, min(self.shift, base))
+
+    def ready_to_finish(self):
+        return self.state == 'summit' and abs(self.player.camera.base_y - self.shift) <= 1
+
+    def finish(self):
+        rebase_climb(self.player, self.chunks, self.summit_ground, [self.start_ground, *self.platforms], self.shift)
+        self.chunks.finish_run_climb()
+        game_world.remove_object(self)
+
+    def draw(self, camera):
+        if self.state == 'climb':
+            draw_climb_cues(self.cues, self.time, camera)
+            if self.hint_timer > 0:
+                draw_text(CLIMB_HINT_SIZE, config.SCREEN_W / 2, config.SCREEN_H * 0.78,
+                          '자동 질주 등반! W 점프(2단) · SPACE 중력 반전으로 올라가라', CLIMB_HINT_COLOR, align=0.5)
 
 
 class ChunkManager:
@@ -255,6 +512,7 @@ class ChunkManager:
         self.midboss = 'ahead'
         self.climb = None
         self.climb_done = False
+        self.run_climb_done = False
         # 스테이지 2 중간 보스 전 중력 반전 구간. 마지막으로 깐 면('bottom' 또는 'top'), 천장 높이, 구간 시작·끝 x를 기억한다.
         self.flip_side = 'bottom'
         self.flip_top_y = config.CEILING_BOTTOM
@@ -305,6 +563,10 @@ class ChunkManager:
             elif dev_goal == 'climb':
                 self.run_time = config.STAGE_RUN_TIME * config.MIDBOSS_PROGRESS
                 self.midboss = 'done'
+            elif dev_goal == 'run_climb':
+                self.run_time = config.STAGE_RUN_TIME * config.CLIMB_PROGRESS_END
+                self.midboss = 'done'
+                self.climb_done = True
 
     def add_ground(self, left, right, top=config.GROUND_TOP):
         ground = Ground(left, right, self.stage, top)
@@ -342,8 +604,16 @@ class ChunkManager:
     def add_surface(self, side, left, right, top_y=config.CEILING_BOTTOM):
         return self.add_ground(left, right) if side == 'bottom' else self.add_ceiling(left, right, top_y)
 
-    def add_platform(self, left, right, height):
-        platform = Platform(left, right, config.GROUND_TOP + height, self.stage)
+    def add_ceiling_platform(self, left, right, bottom, rock=False):
+        """rock이면 판 대신 떠다니는 돌(obstacle.CeilingFloatRock)을 놓는다."""
+        ceiling = (CeilingFloatRock if rock else CeilingPlatform)(left, right, bottom, self.stage)
+        self.objects.append(ceiling)
+        game_world.add_object(ceiling, game_world.LAYER_MAP)
+        game_world.add_collision_pair('player:ground', None, ceiling)
+        return ceiling
+
+    def add_platform(self, left, right, height, rock=False):
+        platform = (FloatRock if rock else Platform)(left, right, config.GROUND_TOP + height, self.stage)
         self.objects.append(platform)
         game_world.add_object(platform, game_world.LAYER_MAP)
         game_world.add_collision_pair('player:ground', None, platform)
@@ -522,6 +792,15 @@ class ChunkManager:
     def finish_climb(self):
         self.climb = None
         self.climb_done = True
+        self.run_time = config.STAGE_RUN_TIME * config.CLIMB_PROGRESS_END
+
+    def spawn_run_climb(self):
+        self.climb = AutoClimb(self, self.end_x, self.player)
+        game_world.add_object(self.climb, game_world.LAYER_WARNING)
+
+    def finish_run_climb(self):
+        self.climb = None
+        self.run_climb_done = True
         self.run_time = config.STAGE_RUN_TIME
 
     def pick_pattern(self):
@@ -699,6 +978,8 @@ class ChunkManager:
             self.spawn_flat(config.SCREEN_W)
         elif self.midboss == 'done' and self.stage == config.MIDBOSS_STAGE and not self.climb_done:
             self.spawn_climb()
+        elif self.climb_done and self.stage == config.MIDBOSS_STAGE and not self.run_climb_done:
+            self.spawn_run_climb()
         elif self.lord == 'ahead' and self.ambush == 'done' and self.stage == config.AMBUSH_STAGE:
             # 개발자 테스트에서 매복 없이 검귀부터 시작할 때다. 카메라가 이 평지의 시작에 닿으면 나타난다.
             self.start_lord(self.end_x)
@@ -749,7 +1030,7 @@ class ChunkManager:
         self.update_floor()
         # 아레나를 붙인 뒤 다음 스테이지의 관문을 지나기 전까지는 달린 시간을 세지 않는다.
         # 개발자 테스트에서 시작 원석에 멈춰 있는 동안과 중간 보스전, 발판 등반 동안도 세지 않는다.
-        if (not self.player.boss and not self.player.midboss and not self.player.midboss_intro and not self.player.ambush and not self.player.lord and not self.player.abyss
+        if (not self.player.boss and not self.player.midboss and not self.player.midboss_intro and not self.player.ambush and not self.player.lord and not self.player.abyss and not self.player.eclipse
                 and not self.player.altar and not self.climb and self.player.stage == self.stage
                 and self.player.state is not self.player.wakeup_state):
             if config.STAGES[self.stage]['manual_move']:
@@ -757,7 +1038,7 @@ class ChunkManager:
             else:
                 self.run_time += dt
         self.last_camera_x = camera.base_x
-        if self.flip_start_x is not None and self.player.x >= self.flip_start_x:
+        if not self.climb and self.flip_start_x is not None and self.player.x >= self.flip_start_x:
             if self.flip_end_x is None or self.player.x < self.flip_end_x:
                 self.player.gravity_flip = True
                 if not self.player.at_altar():

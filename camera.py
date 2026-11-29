@@ -37,8 +37,9 @@ class Camera:
         if climb:
             climb.update_target()
             self.base_y += (climb.target_y - self.base_y) * min(1, config.CLIMB_CAMERA_CATCH_UP * dt)
-            top_floor = min(climb.shift, target.y - (config.SCREEN_H - config.PLAYER_H - config.CLIMB_TOP_MARGIN))
-            self.base_y = max(self.base_y, top_floor)
+            if target.gravity_dir > 0:
+                top_floor = min(climb.shift, target.y - (config.SCREEN_H - config.PLAYER_H - config.CLIMB_TOP_MARGIN))
+                self.base_y = max(self.base_y, top_floor)
             if climb.state == 'summit' and abs(climb.shift - self.base_y) < 1:
                 self.base_y = climb.shift
         self.y = self.base_y + self.offset_y
