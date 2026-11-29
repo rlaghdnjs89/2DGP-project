@@ -80,7 +80,7 @@ STAGES = (
      # 아레나 시작 기준 (왼쪽, 오른쪽, 지면 위 높이). 카메라가 멈추면 화면 150~370px, 480~720px에 놓인다.
      'arena_platforms': ((375, 595, 130), (705, 945, 250))},
     {'name': '폭주하는 심연', 'gravity': 1.0, 'speed': 1.75, 'gold_rate': 2, 'manual_move': False,
-     'spawn_monsters': True, 'spawn_boss': True, 'castle_route': False,
+     'spawn_monsters': True, 'spawn_boss': True, 'castle_route': False, 'abyss_route': True,
      'pattern_tiers': ((0, ('normal',)), (0.3, ('normal', 'hard')), (0.65, ('hard',))),
      'pattern_gap': (420, 600), 'cliff_run_up': None,
      'low': ('assets/map/low_crate_phase3.png', 'assets/map/low_rock_phase3.png'), 'low_size': (60, 60), 'high': 'assets/map/high_pillar_phase3.png',
@@ -1153,9 +1153,9 @@ RAMPAGE_SMASH_SHAKE = (0.12, 6)
 RAMPAGE_VIGNETTE = 0.7
 RAMPAGE_PULSE_SPEED = 9
 RAMPAGE_BANNER_TIME = 1.2
-# 스테이지 3 심연의 눈 추격전(abyss.AbyssChase). 달리기 절반 지점에서 시작한다.
+# 스테이지 3 심연의 눈 추격전(abyss.AbyssChase). 달리기 중반에서 시작한다.
 ABYSS_STAGE = 2
-ABYSS_PROGRESS = 0.5
+ABYSS_PROGRESS = 0.42
 ABYSS_RISE_TIME = 1.2
 ABYSS_INTRO_TIME = 2.6
 ABYSS_RISE_SHAKE = (0.8, 7)
@@ -1195,6 +1195,65 @@ ABYSS_GOLD = 100
 ABYSS_DEFEAT_SHAKE = (0.6, 12)
 ABYSS_RETREAT_TIME = 1.5
 ABYSS_CLEAR_TEXT_TIME = 1.0
+
+# 스테이지 3 두 번째 기믹: 혈월 강림(abyss.BloodEclipse). 심연의 눈을 물리친 뒤 후반부에 하늘에 붉은 일식이 열린다.
+# 공중과 지상의 혈인 구체를 베거나 일섬으로 깨뜨리면 일섬이 충전되고 다가오는 붉은 운석을 쳐낸다.
+ECLIPSE_STAGE = 2
+ECLIPSE_PROGRESS = 0.72
+ECLIPSE_RISE_TIME = 1.6
+ECLIPSE_DURATION = 22.0
+ECLIPSE_GOAL = 6
+ECLIPSE_GOLD = 120
+ECLIPSE_SIGIL_INTERVAL = 2.2
+ECLIPSE_SIGIL_HEIGHTS = (82, 185, 290)
+ECLIPSE_SIGIL_R = 48
+ECLIPSE_SIGIL_SCALE = 1.65
+ECLIPSE_METEOR_INTERVAL = 2.0
+ECLIPSE_METEOR_WARNING = 0.85
+ECLIPSE_METEOR_LEAD = 0.82
+ECLIPSE_METEOR_W = 112
+ECLIPSE_METEOR_H = 112
+ECLIPSE_METEOR_HIT_TIME = 0.28
+ECLIPSE_GEYSER_INTERVAL = 2.9
+ECLIPSE_GEYSER_WARNING = 0.72
+ECLIPSE_GEYSER_LEAD = 1.15
+ECLIPSE_GEYSER_W = 92
+ECLIPSE_GEYSER_H = 185
+ECLIPSE_GEYSER_HIT_TIME = 0.42
+ECLIPSE_CLEAR_TIME = 1.8
+
+# 스테이지 3 보스 루트(abyss_route.AbyssRoute): 성채 대문(진입 맵) -> 심연의 회랑 + 전초 리듬 시련(보스로 가는 맵) -> 심연의 옥좌(보스 결투 맵).
+ABYSS_GATE_RUN_UP = SCREEN_W
+ABYSS_GATE_PORTAL_X = 524
+ABYSS_GATE_PORTAL_Y = 6
+ABYSS_GATE_BRAZIERS = ((440, 2), (596, 2))
+ABYSS_GATE_PORTAL_ENTER_W = 48
+ABYSS_CORRIDOR_TILES = 2
+ABYSS_CORRIDOR_TORCHES = ((216, 123), (425, 120))
+ABYSS_CORRIDOR_ALTAR_X = 430
+ABYSS_CORRIDOR_ALTAR_REACH = 120
+ABYSS_BOSS_BRAZIERS = ((86, 26), (554, 26))
+ABYSS_BOSS_PLAYER_X = 200
+ABYSS_BOSS_SPAWN_X = 990
+ABYSS_FADE_TIME = 0.35
+# 전초 리듬 시련(심연의 시련 · 붉은 진혼곡)
+TRIAL_BPM_ACT1 = 112
+TRIAL_BPM_ACT2 = 124
+TRIAL_ACT1_WAVES = (('grunt', 'bat', 'grunt'), ('bat', 'grunt', 'bat'))
+TRIAL_ACT2_BEATS = 24
+TRIAL_WAVE_SPEED = 560
+TRIAL_PILLAR_WARNING = 0.72
+TRIAL_PILLAR_HIT_TIME = 0.38
+TRIAL_PILLAR_W = 94
+TRIAL_PILLAR_H = 380
+TRIAL_CORE_LIFE = 1.55
+TRIAL_CORE_R = 50
+TRIAL_SAFE_W = 240
+TRIAL_ACT3_GUARDS = 2
+TRIAL_CLEAR_GOLD = 150
+TRIAL_HEAL_X = 640
+TRIAL_PORTAL_X = 1110
+TRIAL_PORTAL_REACH = 75
 LORD_HIT_TIME = 0.7
 LORD_DEATH_FPS = 8
 

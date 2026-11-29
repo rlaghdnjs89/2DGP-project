@@ -4,7 +4,8 @@ from collections import namedtuple
 
 import config
 import game_world
-from abyss import AbyssChase
+from abyss import AbyssChase, BloodEclipse
+from abyss_route import AbyssRoute
 from boss import Executor, Warden, Witch
 from castle_route import CastleRoute
 from midboss import BroomFlee, BroomWitch, PRESS_LINE_GAP, PRESS_LINE_OPACITY, SHOCK_IMAGE, draw_bolt
@@ -248,8 +249,9 @@ class ChunkManager:
         self.ambush_event = None
         # 매복 뒤의 검귀. 매복과 같이 'ahead', 'active', 'done'이다.
         self.lord = 'ahead'
-        # 스테이지 3 심연의 눈 추격전. 매복과 같이 'ahead', 'active', 'done'이다.
+        # 스테이지 3 심연의 눈 추격전과 혈월 강림. 매복과 같이 'ahead', 'active', 'done'이다.
         self.abyss = 'ahead'
+        self.eclipse = 'ahead'
         self.midboss = 'ahead'
         self.climb = None
         self.climb_done = False
@@ -278,6 +280,9 @@ class ChunkManager:
             self.run_time = config.STAGE_RUN_TIME
             if dev_goal == 'gate':
                 self.ambush = 'done'
+            if dev_goal in ('boss', 'boss_rage', 'abyss_gate', 'abyss_trial'):
+                self.abyss = 'done'
+                self.eclipse = 'done'
         else:
             # 스테이지 끝의 원석은 따로 나와야 한다.
             self.altar_placed = False
@@ -292,6 +297,9 @@ class ChunkManager:
                 self.run_time = config.STAGE_RUN_TIME * config.MIDBOSS_PROGRESS
             elif dev_goal == 'abyss':
                 self.run_time = config.STAGE_RUN_TIME * config.ABYSS_PROGRESS
+            elif dev_goal == 'eclipse':
+                self.run_time = config.STAGE_RUN_TIME * config.ECLIPSE_PROGRESS
+                self.abyss = 'done'
             elif dev_goal == 'rampage':
                 self.player.rampage.gauge = config.RAMPAGE_GOAL - 1
             elif dev_goal == 'climb':
@@ -392,7 +400,66 @@ class ChunkManager:
         self.end_x = arena_x
         return route
 
+    def spawn_abyss_route(self):
+        gate_x = self.end_x + config.ABYSS_GATE_RUN_UP
+        self.add_ground(self.end_x, gate_x)
+
+        def make_boss(boss_x):
+            boss = Executor(boss_x, config.GROUND_TOP, self.player, None)
+            if self.dev_goal == 'boss_rage':
+                boss.hp = boss.MAX_HP * (config.EXEC_RAGE_HP_RATIO + 0.03)
+            self.add_monster(boss)
+            return boss
+
+        route = AbyssRoute(gate_x, self.player, make_boss)
+        game_world.add_object(route, game_world.LAYER_WARNING)
+        self.end_x = route.boss_end + config.SCREEN_W
+        self.last_chunk = None
+        self.altar_placed = False
+        if self.dev_goal == 'abyss_trial':
+            route.skip_to_trial()
+        elif self.dev_goal in ('boss', 'boss_rage'):
+            route.skip_to_boss()
+        return route
+
+    def spawn_sanctuary_route(self):
+        """스테이지 2 달리기 끝의 신사 입구, 회랑, 균열의 방, 무너진 회랑. 차원 절단으로 부수는 장벽 없이 균열의 방에서 마녀와 싸운다."""
+        gate_x = self.end_x + config.SANCTUARY_RUN_UP
+        self.add_ground(self.end_x, gate_x)
+        route = SanctuaryRoute(gate_x, self.player)
+        # 입구 문 위로 그리는 어두운 화면 전환이 이펙트까지 덮도록 경고 층에 둔다.
+        game_world.add_object(route, game_world.LAYER_WARNING)
+        route.altar = self.add_altar(route.altar_x)
+        for left, right, height in config.SANCTUARY_PLATFORMS:
+            self.add_platform(route.hall_x + left, route.hall_x + right, height, rock=True)
+        boss = Witch(route.hall_x + config.SANCTUARY_WITCH_X, config.GROUND_TOP, self.player, None)
+        if self.dev_goal in DIMENSION_GOALS:
+            boss.flee_count = DIMENSION_GOALS.index(self.dev_goal)
+            boss.hp = boss.MAX_HP * config.WITCH_FLEE_HP[boss.flee_count]
+        elif self.dev_goal == 'witch_end':
+            boss.flee_count = len(config.WITCH_FLEE_HP)
+            boss.hp = config.BOSS_DEV_END_HP
+        self.add_monster(boss)
+        route.boss = boss
+        if self.dev_goal in DIMENSION_GOALS or self.dev_goal == 'witch_end':
+            boss.skip_intro = True
+            route.skip_to_hall()
+        self.end_x = route.next_x
+        self.last_chunk = None
+        self.altar_placed = False
+        self.stage += 1
+        self.run_time = 0
+        # 돌문에서 나와 반응할 시간을 주도록 첫 화면은 평지로 둔다.
+        self.add_ground(self.end_x, self.end_x + config.SCREEN_W)
+        self.end_x += config.SCREEN_W
+
     def spawn_arena(self):
+        if config.STAGES[self.stage].get('abyss_route'):
+            self.spawn_abyss_route()
+            return
+        if config.STAGES[self.stage].get('sanctuary_route'):
+            self.spawn_sanctuary_route()
+            return
         route = self.spawn_castle_route() if config.STAGES[self.stage]['castle_route'] else None
         self.add_ground(self.end_x, self.end_x + config.ARENA_LENGTH)
         for left, right, height in config.STAGES[self.stage]['arena_platforms']:
@@ -610,6 +677,17 @@ class ChunkManager:
             self.abyss = 'active'
             game_world.add_object(AbyssChase(self.end_x, self.player), game_world.LAYER_WARNING)
             # 어둠은 카메라가 이 평지의 시작에 닿으면 깨어난다. 그때까지 다음 청크가 붙지 않도록 화면 두 개 길이로 깐다.
+            self.spawn_flat(2 * config.SCREEN_W)
+            return
+        if self.eclipse == 'active':
+            # 혈월 강림 중에는 평지만 잇는다.
+            if self.player.eclipse:
+                self.spawn_flat(config.SCREEN_W)
+                return
+            self.eclipse = 'done'
+        elif self.eclipse == 'ahead' and self.abyss == 'done' and self.stage == config.ECLIPSE_STAGE and self.progress() >= config.ECLIPSE_PROGRESS:
+            self.eclipse = 'active'
+            game_world.add_object(BloodEclipse(self.end_x, self.player), game_world.LAYER_WARNING)
             self.spawn_flat(2 * config.SCREEN_W)
             return
         if self.midboss == 'active':

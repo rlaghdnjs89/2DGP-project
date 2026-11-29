@@ -598,8 +598,9 @@ class Player:
         self.ambush = None
         # 매복 뒤 함께 달리며 싸우는 검귀(sword_lord.SwordLord)와, 그 필살 참격을 맞받아치는 동안의 sword_lord.Clash
         self.lord = None
-        # 스테이지 3 중반에 쫓아오는 심연의 어둠(abyss.AbyssChase)
+        # 스테이지 3 중반에 쫓아오는 심연의 어둠(abyss.AbyssChase)과 후반 기믹 혈월 강림(abyss.BloodEclipse)
         self.abyss = None
+        self.eclipse = None
         # 스테이지 3 달리기 구간의 심연 폭주(abyss.Rampage)
         self.rampage = Rampage(self)
         self.clash = None

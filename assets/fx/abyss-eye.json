@@ -20,7 +20,7 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 1",
@@ -42,7 +42,7 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 2",
@@ -64,7 +64,7 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 3",
@@ -86,7 +86,7 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 4",
@@ -108,7 +108,7 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 5",
@@ -130,7 +130,7 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 6",
@@ -152,7 +152,7 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 7",
@@ -174,7 +174,7 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 8",
@@ -196,13 +196,13 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 9",
    "frame": {
-    "x": 1512,
-    "y": 0,
+    "x": 0,
+    "y": 160,
     "w": 168,
     "h": 160
    },
@@ -218,12 +218,12 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 10",
    "frame": {
-    "x": 0,
+    "x": 168,
     "y": 160,
     "w": 168,
     "h": 160
@@ -240,12 +240,12 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 11",
    "frame": {
-    "x": 168,
+    "x": 336,
     "y": 160,
     "w": 168,
     "h": 160
@@ -262,12 +262,12 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 12",
    "frame": {
-    "x": 336,
+    "x": 504,
     "y": 160,
     "w": 168,
     "h": 160
@@ -284,12 +284,12 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 13",
    "frame": {
-    "x": 504,
+    "x": 672,
     "y": 160,
     "w": 168,
     "h": 160
@@ -306,12 +306,12 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 14",
    "frame": {
-    "x": 672,
+    "x": 840,
     "y": 160,
     "w": 168,
     "h": 160
@@ -328,12 +328,12 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 15",
    "frame": {
-    "x": 840,
+    "x": 1008,
     "y": 160,
     "w": 168,
     "h": 160
@@ -350,12 +350,12 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 16",
    "frame": {
-    "x": 1008,
+    "x": 1176,
     "y": 160,
     "w": 168,
     "h": 160
@@ -372,12 +372,12 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 17",
    "frame": {
-    "x": 1176,
+    "x": 1344,
     "y": 160,
     "w": 168,
     "h": 160
@@ -394,13 +394,13 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 18",
    "frame": {
-    "x": 1344,
-    "y": 160,
+    "x": 0,
+    "y": 320,
     "w": 168,
     "h": 160
    },
@@ -416,13 +416,13 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 19",
    "frame": {
-    "x": 1512,
-    "y": 160,
+    "x": 168,
+    "y": 320,
     "w": 168,
     "h": 160
    },
@@ -438,12 +438,12 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 20",
    "frame": {
-    "x": 0,
+    "x": 336,
     "y": 320,
     "w": 168,
     "h": 160
@@ -460,12 +460,12 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 21",
    "frame": {
-    "x": 168,
+    "x": 504,
     "y": 320,
     "w": 168,
     "h": 160
@@ -482,12 +482,12 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 22",
    "frame": {
-    "x": 336,
+    "x": 672,
     "y": 320,
     "w": 168,
     "h": 160
@@ -504,12 +504,12 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 23",
    "frame": {
-    "x": 504,
+    "x": 840,
     "y": 320,
     "w": 168,
     "h": 160
@@ -526,12 +526,12 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 24",
    "frame": {
-    "x": 672,
+    "x": 1008,
     "y": 320,
     "w": 168,
     "h": 160
@@ -548,12 +548,12 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 25",
    "frame": {
-    "x": 840,
+    "x": 1176,
     "y": 320,
     "w": 168,
     "h": 160
@@ -570,12 +570,12 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 26",
    "frame": {
-    "x": 1008,
+    "x": 1344,
     "y": 320,
     "w": 168,
     "h": 160
@@ -592,13 +592,13 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 27",
    "frame": {
-    "x": 1176,
-    "y": 320,
+    "x": 0,
+    "y": 480,
     "w": 168,
     "h": 160
    },
@@ -614,13 +614,13 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 28",
    "frame": {
-    "x": 1344,
-    "y": 320,
+    "x": 168,
+    "y": 480,
     "w": 168,
     "h": 160
    },
@@ -636,13 +636,13 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 29",
    "frame": {
-    "x": 1512,
-    "y": 320,
+    "x": 336,
+    "y": 480,
     "w": 168,
     "h": 160
    },
@@ -658,12 +658,12 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 30",
    "frame": {
-    "x": 0,
+    "x": 504,
     "y": 480,
     "w": 168,
     "h": 160
@@ -680,12 +680,12 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 31",
    "frame": {
-    "x": 168,
+    "x": 672,
     "y": 480,
     "w": 168,
     "h": 160
@@ -702,12 +702,12 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 32",
    "frame": {
-    "x": 336,
+    "x": 840,
     "y": 480,
     "w": 168,
     "h": 160
@@ -724,12 +724,12 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 33",
    "frame": {
-    "x": 504,
+    "x": 1008,
     "y": 480,
     "w": 168,
     "h": 160
@@ -746,12 +746,12 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 34",
    "frame": {
-    "x": 672,
+    "x": 1176,
     "y": 480,
     "w": 168,
     "h": 160
@@ -768,12 +768,12 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 35",
    "frame": {
-    "x": 840,
+    "x": 1344,
     "y": 480,
     "w": 168,
     "h": 160
@@ -790,13 +790,13 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 36",
    "frame": {
-    "x": 1008,
-    "y": 480,
+    "x": 0,
+    "y": 640,
     "w": 168,
     "h": 160
    },
@@ -812,13 +812,13 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 37",
    "frame": {
-    "x": 1176,
-    "y": 480,
+    "x": 168,
+    "y": 640,
     "w": 168,
     "h": 160
    },
@@ -834,13 +834,13 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 38",
    "frame": {
-    "x": 1344,
-    "y": 480,
+    "x": 336,
+    "y": 640,
     "w": 168,
     "h": 160
    },
@@ -856,13 +856,13 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 39",
    "frame": {
-    "x": 1512,
-    "y": 480,
+    "x": 504,
+    "y": 640,
     "w": 168,
     "h": 160
    },
@@ -878,12 +878,12 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 40",
    "frame": {
-    "x": 0,
+    "x": 672,
     "y": 640,
     "w": 168,
     "h": 160
@@ -900,12 +900,12 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 41",
    "frame": {
-    "x": 168,
+    "x": 840,
     "y": 640,
     "w": 168,
     "h": 160
@@ -922,12 +922,12 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 42",
    "frame": {
-    "x": 336,
+    "x": 1008,
     "y": 640,
     "w": 168,
     "h": 160
@@ -944,12 +944,12 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 43",
    "frame": {
-    "x": 504,
+    "x": 1176,
     "y": 640,
     "w": 168,
     "h": 160
@@ -966,12 +966,12 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 44",
    "frame": {
-    "x": 672,
+    "x": 1344,
     "y": 640,
     "w": 168,
     "h": 160
@@ -988,13 +988,13 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 45",
    "frame": {
-    "x": 840,
-    "y": 640,
+    "x": 0,
+    "y": 800,
     "w": 168,
     "h": 160
    },
@@ -1010,13 +1010,13 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 46",
    "frame": {
-    "x": 1008,
-    "y": 640,
+    "x": 168,
+    "y": 800,
     "w": 168,
     "h": 160
    },
@@ -1032,13 +1032,13 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 47",
    "frame": {
-    "x": 1176,
-    "y": 640,
+    "x": 336,
+    "y": 800,
     "w": 168,
     "h": 160
    },
@@ -1054,13 +1054,13 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 48",
    "frame": {
-    "x": 1344,
-    "y": 640,
+    "x": 504,
+    "y": 800,
     "w": 168,
     "h": 160
    },
@@ -1076,13 +1076,13 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 49",
    "frame": {
-    "x": 1512,
-    "y": 640,
+    "x": 672,
+    "y": 800,
     "w": 168,
     "h": 160
    },
@@ -1098,12 +1098,12 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 50",
    "frame": {
-    "x": 0,
+    "x": 840,
     "y": 800,
     "w": 168,
     "h": 160
@@ -1120,12 +1120,12 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 51",
    "frame": {
-    "x": 168,
+    "x": 1008,
     "y": 800,
     "w": 168,
     "h": 160
@@ -1142,12 +1142,12 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 52",
    "frame": {
-    "x": 336,
+    "x": 1176,
     "y": 800,
     "w": 168,
     "h": 160
@@ -1164,12 +1164,12 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 53",
    "frame": {
-    "x": 504,
+    "x": 1344,
     "y": 800,
     "w": 168,
     "h": 160
@@ -1186,13 +1186,13 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 54",
    "frame": {
-    "x": 672,
-    "y": 800,
+    "x": 0,
+    "y": 960,
     "w": 168,
     "h": 160
    },
@@ -1208,13 +1208,13 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 55",
    "frame": {
-    "x": 840,
-    "y": 800,
+    "x": 168,
+    "y": 960,
     "w": 168,
     "h": 160
    },
@@ -1230,13 +1230,13 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 56",
    "frame": {
-    "x": 1008,
-    "y": 800,
+    "x": 336,
+    "y": 960,
     "w": 168,
     "h": 160
    },
@@ -1252,13 +1252,13 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 57",
    "frame": {
-    "x": 1176,
-    "y": 800,
+    "x": 504,
+    "y": 960,
     "w": 168,
     "h": 160
    },
@@ -1274,13 +1274,13 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 58",
    "frame": {
-    "x": 1344,
-    "y": 800,
+    "x": 672,
+    "y": 960,
     "w": 168,
     "h": 160
    },
@@ -1296,13 +1296,13 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 59",
    "frame": {
-    "x": 1512,
-    "y": 800,
+    "x": 840,
+    "y": 960,
     "w": 168,
     "h": 160
    },
@@ -1318,12 +1318,12 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 60",
    "frame": {
-    "x": 0,
+    "x": 1008,
     "y": 960,
     "w": 168,
     "h": 160
@@ -1340,12 +1340,12 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 61",
    "frame": {
-    "x": 168,
+    "x": 1176,
     "y": 960,
     "w": 168,
     "h": 160
@@ -1362,12 +1362,12 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 62",
    "frame": {
-    "x": 336,
+    "x": 1344,
     "y": 960,
     "w": 168,
     "h": 160
@@ -1384,13 +1384,13 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 63",
    "frame": {
-    "x": 504,
-    "y": 960,
+    "x": 0,
+    "y": 1120,
     "w": 168,
     "h": 160
    },
@@ -1406,13 +1406,13 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 64",
    "frame": {
-    "x": 672,
-    "y": 960,
+    "x": 168,
+    "y": 1120,
     "w": 168,
     "h": 160
    },
@@ -1428,13 +1428,13 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 65",
    "frame": {
-    "x": 840,
-    "y": 960,
+    "x": 336,
+    "y": 1120,
     "w": 168,
     "h": 160
    },
@@ -1450,13 +1450,13 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 66",
    "frame": {
-    "x": 1008,
-    "y": 960,
+    "x": 504,
+    "y": 1120,
     "w": 168,
     "h": 160
    },
@@ -1472,13 +1472,13 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 67",
    "frame": {
-    "x": 1176,
-    "y": 960,
+    "x": 672,
+    "y": 1120,
     "w": 168,
     "h": 160
    },
@@ -1494,13 +1494,13 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 68",
    "frame": {
-    "x": 1344,
-    "y": 960,
+    "x": 840,
+    "y": 1120,
     "w": 168,
     "h": 160
    },
@@ -1516,13 +1516,13 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 69",
    "frame": {
-    "x": 1512,
-    "y": 960,
+    "x": 1008,
+    "y": 1120,
     "w": 168,
     "h": 160
    },
@@ -1538,12 +1538,12 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 70",
    "frame": {
-    "x": 0,
+    "x": 1176,
     "y": 1120,
     "w": 168,
     "h": 160
@@ -1560,12 +1560,12 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 71",
    "frame": {
-    "x": 168,
+    "x": 1344,
     "y": 1120,
     "w": 168,
     "h": 160
@@ -1582,13 +1582,13 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 72",
    "frame": {
-    "x": 336,
-    "y": 1120,
+    "x": 0,
+    "y": 1280,
     "w": 168,
     "h": 160
    },
@@ -1604,13 +1604,13 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 73",
    "frame": {
-    "x": 504,
-    "y": 1120,
+    "x": 168,
+    "y": 1280,
     "w": 168,
     "h": 160
    },
@@ -1626,13 +1626,13 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 74",
    "frame": {
-    "x": 672,
-    "y": 1120,
+    "x": 336,
+    "y": 1280,
     "w": 168,
     "h": 160
    },
@@ -1648,13 +1648,13 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 75",
    "frame": {
-    "x": 840,
-    "y": 1120,
+    "x": 504,
+    "y": 1280,
     "w": 168,
     "h": 160
    },
@@ -1670,187 +1670,11 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
+   "duration": 42
   },
   {
    "filename": "abyss-eye 76",
    "frame": {
-    "x": 1008,
-    "y": 1120,
-    "w": 168,
-    "h": 160
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 168,
-    "h": 160
-   },
-   "sourceSize": {
-    "w": 168,
-    "h": 160
-   },
-   "duration": 33
-  },
-  {
-   "filename": "abyss-eye 77",
-   "frame": {
-    "x": 1176,
-    "y": 1120,
-    "w": 168,
-    "h": 160
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 168,
-    "h": 160
-   },
-   "sourceSize": {
-    "w": 168,
-    "h": 160
-   },
-   "duration": 33
-  },
-  {
-   "filename": "abyss-eye 78",
-   "frame": {
-    "x": 1344,
-    "y": 1120,
-    "w": 168,
-    "h": 160
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 168,
-    "h": 160
-   },
-   "sourceSize": {
-    "w": 168,
-    "h": 160
-   },
-   "duration": 33
-  },
-  {
-   "filename": "abyss-eye 79",
-   "frame": {
-    "x": 1512,
-    "y": 1120,
-    "w": 168,
-    "h": 160
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 168,
-    "h": 160
-   },
-   "sourceSize": {
-    "w": 168,
-    "h": 160
-   },
-   "duration": 33
-  },
-  {
-   "filename": "abyss-eye 80",
-   "frame": {
-    "x": 0,
-    "y": 1280,
-    "w": 168,
-    "h": 160
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 168,
-    "h": 160
-   },
-   "sourceSize": {
-    "w": 168,
-    "h": 160
-   },
-   "duration": 33
-  },
-  {
-   "filename": "abyss-eye 81",
-   "frame": {
-    "x": 168,
-    "y": 1280,
-    "w": 168,
-    "h": 160
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 168,
-    "h": 160
-   },
-   "sourceSize": {
-    "w": 168,
-    "h": 160
-   },
-   "duration": 33
-  },
-  {
-   "filename": "abyss-eye 82",
-   "frame": {
-    "x": 336,
-    "y": 1280,
-    "w": 168,
-    "h": 160
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 168,
-    "h": 160
-   },
-   "sourceSize": {
-    "w": 168,
-    "h": 160
-   },
-   "duration": 33
-  },
-  {
-   "filename": "abyss-eye 83",
-   "frame": {
-    "x": 504,
-    "y": 1280,
-    "w": 168,
-    "h": 160
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 168,
-    "h": 160
-   },
-   "sourceSize": {
-    "w": 168,
-    "h": 160
-   },
-   "duration": 33
-  },
-  {
-   "filename": "abyss-eye 84",
-   "frame": {
     "x": 672,
     "y": 1280,
     "w": 168,
@@ -1868,249 +1692,7 @@
     "w": 168,
     "h": 160
    },
-   "duration": 33
-  },
-  {
-   "filename": "abyss-eye 85",
-   "frame": {
-    "x": 840,
-    "y": 1280,
-    "w": 168,
-    "h": 160
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 168,
-    "h": 160
-   },
-   "sourceSize": {
-    "w": 168,
-    "h": 160
-   },
-   "duration": 33
-  },
-  {
-   "filename": "abyss-eye 86",
-   "frame": {
-    "x": 1008,
-    "y": 1280,
-    "w": 168,
-    "h": 160
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 168,
-    "h": 160
-   },
-   "sourceSize": {
-    "w": 168,
-    "h": 160
-   },
-   "duration": 33
-  },
-  {
-   "filename": "abyss-eye 87",
-   "frame": {
-    "x": 1176,
-    "y": 1280,
-    "w": 168,
-    "h": 160
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 168,
-    "h": 160
-   },
-   "sourceSize": {
-    "w": 168,
-    "h": 160
-   },
-   "duration": 33
-  },
-  {
-   "filename": "abyss-eye 88",
-   "frame": {
-    "x": 1344,
-    "y": 1280,
-    "w": 168,
-    "h": 160
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 168,
-    "h": 160
-   },
-   "sourceSize": {
-    "w": 168,
-    "h": 160
-   },
-   "duration": 33
-  },
-  {
-   "filename": "abyss-eye 89",
-   "frame": {
-    "x": 1512,
-    "y": 1280,
-    "w": 168,
-    "h": 160
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 168,
-    "h": 160
-   },
-   "sourceSize": {
-    "w": 168,
-    "h": 160
-   },
-   "duration": 33
-  },
-  {
-   "filename": "abyss-eye 90",
-   "frame": {
-    "x": 0,
-    "y": 1440,
-    "w": 168,
-    "h": 160
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 168,
-    "h": 160
-   },
-   "sourceSize": {
-    "w": 168,
-    "h": 160
-   },
-   "duration": 33
-  },
-  {
-   "filename": "abyss-eye 91",
-   "frame": {
-    "x": 168,
-    "y": 1440,
-    "w": 168,
-    "h": 160
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 168,
-    "h": 160
-   },
-   "sourceSize": {
-    "w": 168,
-    "h": 160
-   },
-   "duration": 33
-  },
-  {
-   "filename": "abyss-eye 92",
-   "frame": {
-    "x": 336,
-    "y": 1440,
-    "w": 168,
-    "h": 160
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 168,
-    "h": 160
-   },
-   "sourceSize": {
-    "w": 168,
-    "h": 160
-   },
-   "duration": 33
-  },
-  {
-   "filename": "abyss-eye 93",
-   "frame": {
-    "x": 504,
-    "y": 1440,
-    "w": 168,
-    "h": 160
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 168,
-    "h": 160
-   },
-   "sourceSize": {
-    "w": 168,
-    "h": 160
-   },
-   "duration": 33
-  },
-  {
-   "filename": "abyss-eye 94",
-   "frame": {
-    "x": 672,
-    "y": 1440,
-    "w": 168,
-    "h": 160
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 168,
-    "h": 160
-   },
-   "sourceSize": {
-    "w": 168,
-    "h": 160
-   },
-   "duration": 33
-  },
-  {
-   "filename": "abyss-eye 95",
-   "frame": {
-    "x": 840,
-    "y": 1440,
-    "w": 168,
-    "h": 160
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 168,
-    "h": 160
-   },
-   "sourceSize": {
-    "w": 168,
-    "h": 160
-   },
-   "duration": 33
+   "duration": 42
   }
  ],
  "meta": {
@@ -2119,24 +1701,24 @@
   "image": "abyss-eye.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1680,
-   "h": 1600
+   "w": 1512,
+   "h": 1440
   },
   "scale": "1",
   "frameTags": [
    {
     "name": "abyss-eye",
     "from": 0,
-    "to": 95,
+    "to": 76,
     "direction": "forward"
    }
   ],
   "pixelfx": {
    "id": "shadow/void-orb",
    "name": "Void orb",
-   "fps": 30,
+   "fps": 24,
    "loop": true,
-   "frames": 96,
+   "frames": 77,
    "frameSize": [
     168,
     160
@@ -2145,7 +1727,7 @@
     84,
     150
    ],
-   "columns": 10
+   "columns": 9
   }
  }
 }

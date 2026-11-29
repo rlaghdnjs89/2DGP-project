@@ -1,0 +1,1029 @@
+{
+ "frames": [
+  {
+   "filename": "brazier-crimson 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 1",
+   "frame": {
+    "x": 112,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 2",
+   "frame": {
+    "x": 224,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 3",
+   "frame": {
+    "x": 336,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 4",
+   "frame": {
+    "x": 448,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 5",
+   "frame": {
+    "x": 560,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 6",
+   "frame": {
+    "x": 672,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 7",
+   "frame": {
+    "x": 784,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 8",
+   "frame": {
+    "x": 0,
+    "y": 148,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 9",
+   "frame": {
+    "x": 112,
+    "y": 148,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 10",
+   "frame": {
+    "x": 224,
+    "y": 148,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 11",
+   "frame": {
+    "x": 336,
+    "y": 148,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 12",
+   "frame": {
+    "x": 448,
+    "y": 148,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 13",
+   "frame": {
+    "x": 560,
+    "y": 148,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 14",
+   "frame": {
+    "x": 672,
+    "y": 148,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 15",
+   "frame": {
+    "x": 784,
+    "y": 148,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 16",
+   "frame": {
+    "x": 0,
+    "y": 296,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 17",
+   "frame": {
+    "x": 112,
+    "y": 296,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 18",
+   "frame": {
+    "x": 224,
+    "y": 296,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 19",
+   "frame": {
+    "x": 336,
+    "y": 296,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 20",
+   "frame": {
+    "x": 448,
+    "y": 296,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 21",
+   "frame": {
+    "x": 560,
+    "y": 296,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 22",
+   "frame": {
+    "x": 672,
+    "y": 296,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 23",
+   "frame": {
+    "x": 784,
+    "y": 296,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 24",
+   "frame": {
+    "x": 0,
+    "y": 444,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 25",
+   "frame": {
+    "x": 112,
+    "y": 444,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 26",
+   "frame": {
+    "x": 224,
+    "y": 444,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 27",
+   "frame": {
+    "x": 336,
+    "y": 444,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 28",
+   "frame": {
+    "x": 448,
+    "y": 444,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 29",
+   "frame": {
+    "x": 560,
+    "y": 444,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 30",
+   "frame": {
+    "x": 672,
+    "y": 444,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 31",
+   "frame": {
+    "x": 784,
+    "y": 444,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 32",
+   "frame": {
+    "x": 0,
+    "y": 592,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 33",
+   "frame": {
+    "x": 112,
+    "y": 592,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 34",
+   "frame": {
+    "x": 224,
+    "y": 592,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 35",
+   "frame": {
+    "x": 336,
+    "y": 592,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 36",
+   "frame": {
+    "x": 448,
+    "y": 592,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 37",
+   "frame": {
+    "x": 560,
+    "y": 592,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 38",
+   "frame": {
+    "x": 672,
+    "y": 592,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 39",
+   "frame": {
+    "x": 784,
+    "y": 592,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 40",
+   "frame": {
+    "x": 0,
+    "y": 740,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 41",
+   "frame": {
+    "x": 112,
+    "y": 740,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 42",
+   "frame": {
+    "x": 224,
+    "y": 740,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 43",
+   "frame": {
+    "x": 336,
+    "y": 740,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "brazier-crimson 44",
+   "frame": {
+    "x": 448,
+    "y": 740,
+    "w": 112,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 148
+   },
+   "duration": 67
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "brazier-crimson.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 896,
+   "h": 888
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "brazier-crimson",
+    "from": 0,
+    "to": 44,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "fire/brazier",
+   "name": "Brazier",
+   "fps": 15,
+   "loop": true,
+   "frames": 45,
+   "frameSize": [
+    112,
+    148
+   ],
+   "pivot": [
+    56,
+    136
+   ],
+   "columns": 8
+  }
+ }
+}

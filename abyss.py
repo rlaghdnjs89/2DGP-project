@@ -48,10 +48,10 @@ CHASE_BAR_W = 300
 CHASE_BAR_H = 10
 CHASE_BAR_Y = config.SCREEN_H - 112
 CHASE_HINT_SIZE = 20
-CHASE_TEXT_COLOR = (230, 210, 255)
-CHASE_BAR_FILL = (150, 80, 230)
-CHASE_BAR_BG = (30, 20, 40)
-CHASE_WARN_COLOR = (255, 120, 140)
+CHASE_TEXT_COLOR = (255, 218, 212)
+CHASE_BAR_FILL = (212, 40, 52)
+CHASE_BAR_BG = (38, 12, 16)
+CHASE_WARN_COLOR = (255, 200, 96)
 
 
 class Rampage:
@@ -66,7 +66,8 @@ class Rampage:
         self.flames = None
 
     def available(self):
-        return self.player.stage == config.RAMPAGE_STAGE and self.player.boss is None
+        in_route = self.player.route is not None and self.player.route.indoors()
+        return self.player.stage == config.RAMPAGE_STAGE and self.player.boss is None and not in_route
 
     def active(self):
         return self.timer > 0
@@ -293,12 +294,12 @@ class AbyssChase:
         # 어둠 속의 눈이 감기고 플레이어 앞에 나타난다.
         x, y = self.eye_wall_pos()
         camera = self.player.camera
-        game_world.add_object(Effect('blink-out', camera.base_x + x, y, speed=config.BLINK_FX_SPEED), game_world.LAYER_EFFECT)
+        game_world.add_object(Effect('abyss-blink-out', camera.base_x + x, y, speed=config.BLINK_FX_SPEED), game_world.LAYER_EFFECT)
         self.eye = AbyssEye(self, config.ABYSS_EYE_SPAWN_X)
         game_world.add_object(self.eye, game_world.LAYER_MONSTER)
         for group in ('player:monster', 'sword:monster', 'shard:monster'):
             game_world.add_collision_pair(group, None, self.eye)
-        game_world.add_object(Effect('blink-in', self.eye.x, self.eye.y - config.PLAYER_H / 2, speed=config.BLINK_FX_SPEED),
+        game_world.add_object(Effect('abyss-blink-in', self.eye.x, self.eye.y - config.PLAYER_H / 2, speed=config.BLINK_FX_SPEED),
                               game_world.LAYER_EFFECT)
         self.enter('eye')
 
@@ -316,14 +317,14 @@ class AbyssChase:
         eye = self.eye
         self.eye = None
         game_world.remove_object(eye)
-        game_world.add_object(Effect('blink-out', eye.x, eye.y - config.PLAYER_H / 2, speed=config.BLINK_FX_SPEED), game_world.LAYER_EFFECT)
+        game_world.add_object(Effect('abyss-blink-out', eye.x, eye.y - config.PLAYER_H / 2, speed=config.BLINK_FX_SPEED), game_world.LAYER_EFFECT)
         self.player.take_damage()
         self.start_attacks()
 
     def defeat(self, eye):
         player = self.player
         player.camera.shake(*config.ABYSS_DEFEAT_SHAKE)
-        game_world.add_object(Effect('plasma-explosion', eye.x, eye.y), game_world.LAYER_EFFECT)
+        game_world.add_object(Effect('abyss-explosion', eye.x, eye.y), game_world.LAYER_EFFECT)
         player.gain_gold(config.ABYSS_GOLD, eye.x, eye.y)
         self.enter('retreat')
 
@@ -357,3 +358,308 @@ class AbyssChase:
             draw_text(CHASE_HINT_SIZE, center, CHASE_BAR_Y - 30, '눈이 다가온다! 물리기 전에 베거나 일섬으로 꿰뚫어라', CHASE_WARN_COLOR, align=0.5)
         elif self.state == 'retreat':
             draw_text(BANNER_SIZE, center, BANNER_Y, '심연이 물러났다', CHASE_TEXT_COLOR, align=0.5)
+
+
+ECLIPSE_FX = 'blood-eclipse'
+ECLIPSE_SCALE = 2.8
+ECLIPSE_SCREEN_X = config.SCREEN_W * 0.72
+ECLIPSE_SCREEN_Y = config.SCREEN_H - 138
+SIGIL_FX = 'blood-sigil'
+SIGIL_CENTER = 52
+ECLIPSE_BAR_FILL = (232, 64, 52)
+ECLIPSE_BAR_GOLD = (255, 198, 92)
+
+
+class BloodSigil(Monster):
+    """혈월 강림 중 공중과 지상에 나타나는 붉은 혈인 구체.
+    베거나 일섬으로 깨뜨리면 일섬이 1회 즉시 충전되고, 폭주 게이지가 오르며, 낙하 중인 붉은 운석을 모두 쳐낸다."""
+    GOLD = 0
+    DASH_BONUS = 0
+    AIRBORNE = True
+    CONTACT_DAMAGE = False
+
+    def __init__(self, eclipse, x, height):
+        super().__init__(x, config.GROUND_TOP + height, eclipse.player)
+        self.eclipse = eclipse
+        self.base_y = self.y
+        self.time = random.uniform(0, 4)
+
+    def update(self, dt):
+        self.time += dt
+        self.y = self.base_y + 10 * math.sin(self.time * 4.2)
+        if self.x < self.player.camera.x - 100:
+            self.dead = True
+            game_world.remove_object(self)
+
+    def kill(self, by_dash=False, bonus=0, perfect=False):
+        if self.dead:
+            return
+        self.dead = True
+        game_world.remove_object(self)
+        self.eclipse.on_sigil_shattered(self, by_dash, perfect)
+
+    def draw(self, camera):
+        sx = self.x - camera.x
+        sy = self.y - camera.y
+        draw_sheet(SIGIL_FX, self.time, sx, sy - SIGIL_CENTER * config.ECLIPSE_SIGIL_SCALE, config.ECLIPSE_SIGIL_SCALE)
+
+    def get_bb(self):
+        r = config.ECLIPSE_SIGIL_R
+        return self.x - r, self.y - r, self.x + r, self.y + r
+
+    def dash_y(self):
+        return self.y - config.PLAYER_H / 2
+
+
+class EclipseMeteor:
+    """혈월이 떨어뜨리는 붉은 운석. 비스듬한 경고선과 바닥 낙하 지점을 예고한 뒤 내리꽂힌다.
+    혈인을 깨뜨리면 낙하 도중 산산조각 난다."""
+
+    def __init__(self, target_x, player):
+        self.x = target_x
+        self.player = player
+        self.time = 0
+        self.state = 'warn'
+        self.fx_spawned = False
+        self.dead = False
+
+    def vaporize(self):
+        if self.dead:
+            return
+        self.dead = True
+        game_world.remove_object(self)
+        game_world.add_object(Effect('crit-hit', self.x, config.GROUND_TOP + 160, scale=2.5), game_world.LAYER_EFFECT)
+
+    def update(self, dt):
+        self.time += dt
+        if self.state == 'warn':
+            if not self.fx_spawned and self.time >= config.ECLIPSE_METEOR_WARNING - 0.55:
+                self.fx_spawned = True
+                game_world.add_object(Effect('crimson-meteor', self.x, config.GROUND_TOP, speed=1.35), game_world.LAYER_EFFECT)
+            if self.time >= config.ECLIPSE_METEOR_WARNING:
+                self.state = 'hit'
+                self.time = 0
+                self.player.camera.shake(0.22, 8)
+                game_world.add_object(Effect('exec-ground-slam', self.x, config.GROUND_TOP, speed=1.5, scale=1.5), game_world.LAYER_EFFECT)
+                game_world.add_collision_pair('player:strike', None, self)
+        else:
+            if self.time >= config.ECLIPSE_METEOR_HIT_TIME:
+                self.dead = True
+                game_world.remove_object(self)
+
+    def draw(self, camera):
+        if self.state != 'warn':
+            return
+        hw = config.ECLIPSE_METEOR_W / 2
+        sx = self.x - camera.x
+        bottom = config.GROUND_TOP - 8 - camera.y
+        blink = 0.45 + 0.55 * (0.5 + 0.5 * math.sin(self.time * 24))
+        warn = get_image('assets/ui/warning.png')
+        warn.opacify(0.32 * blink)
+        warn.draw_to_origin(sx - hw, config.GROUND_TOP - camera.y, config.ECLIPSE_METEOR_W, config.SCREEN_H - config.GROUND_TOP)
+        warn.opacify(1)
+        draw_rectangle(sx - hw, bottom, sx + hw, bottom + 10, 255, 86, 68, 255, True)
+
+    def get_bb(self):
+        if self.state != 'hit':
+            return -1e9, -1e9, -1e9, -1e9
+        hw = config.ECLIPSE_METEOR_W / 2
+        return self.x - hw, config.GROUND_TOP, self.x + hw, config.GROUND_TOP + config.ECLIPSE_METEOR_H
+
+    def handle_collision(self, group, other):
+        pass
+
+
+class EclipseGeyser:
+    """혈월 강림 중 플레이어 앞 바닥이 갈라지며 솟아오르는 붉은 화염 균열."""
+
+    def __init__(self, x, player):
+        self.x = x
+        self.player = player
+        self.time = 0
+        self.state = 'warn'
+        self.fx_spawned = False
+        self.dead = False
+
+    def update(self, dt):
+        self.time += dt
+        if self.state == 'warn':
+            if not self.fx_spawned and self.time >= config.ECLIPSE_GEYSER_WARNING - 0.52:
+                self.fx_spawned = True
+                game_world.add_object(Effect('abyss-flame-pillar', self.x, config.GROUND_TOP, speed=1.3), game_world.LAYER_EFFECT)
+            if self.time >= config.ECLIPSE_GEYSER_WARNING:
+                self.state = 'hit'
+                self.time = 0
+                self.player.camera.shake(0.16, 5)
+                game_world.add_collision_pair('player:strike', None, self)
+        else:
+            if self.time >= config.ECLIPSE_GEYSER_HIT_TIME:
+                self.dead = True
+                game_world.remove_object(self)
+
+    def draw(self, camera):
+        if self.state != 'warn':
+            return
+        hw = config.ECLIPSE_GEYSER_W / 2
+        sx = self.x - camera.x
+        bottom = config.GROUND_TOP - 8 - camera.y
+        draw_rectangle(sx - hw, bottom, sx + hw, bottom + 8, 255, 110, 60, 255, True)
+
+    def get_bb(self):
+        if self.state != 'hit':
+            return -1e9, -1e9, -1e9, -1e9
+        hw = config.ECLIPSE_GEYSER_W / 2
+        return self.x - hw, config.GROUND_TOP, self.x + hw, config.GROUND_TOP + config.ECLIPSE_GEYSER_H
+
+    def handle_collision(self, group, other):
+        pass
+
+
+class BloodEclipse:
+    """스테이지 3 후반 기믹(심연의 눈 추격전 이후). 하늘에 붉은 일식이 열리며 붉은 운석과 용암 균열이 쏟아진다.
+    앞에 떠 있는 붉은 혈인 구체를 베거나 일섬으로 깨뜨리면 일섬이 즉시 돌아오고 낙하 중인 운석이 산산조각 난다.
+    혈인을 ECLIPSE_GOAL개 깨뜨리거나 끝까지 버티면 혈월이 부서지며 심연 폭주가 즉시 발동한다."""
+    NAME = '혈월 강림'
+
+    def __init__(self, start_x, player):
+        self.player = player
+        self.start_x = start_x
+        self.state = 'wait'
+        self.time = 0
+        self.clock = 0
+        self.elapsed = 0
+        self.shattered = 0
+        self.shattered_all = False
+        self.sigil_timer = 0.6
+        self.meteor_timer = 1.2
+        self.geyser_timer = 2.2
+        self.last_height = -1
+        self.meteors = []
+        self.geysers = []
+        self.sigils = []
+        player.eclipse = self
+
+    def enter(self, state):
+        self.state = state
+        self.time = 0
+
+    def update(self, dt):
+        self.time += dt
+        self.clock += dt
+        camera = self.player.camera
+        self.meteors = [m for m in self.meteors if not m.dead]
+        self.geysers = [g for g in self.geysers if not g.dead]
+        self.sigils = [s for s in self.sigils if not s.dead]
+
+        if self.state == 'wait':
+            if camera.base_x >= self.start_x:
+                camera.shake(0.6, 8)
+                self.enter('rise')
+        elif self.state == 'rise':
+            if self.time >= config.ECLIPSE_RISE_TIME:
+                self.enter('active')
+        elif self.state == 'active':
+            self.elapsed += dt
+            self.sigil_timer -= dt
+            self.meteor_timer -= dt
+            self.geyser_timer -= dt
+            if self.sigil_timer <= 0:
+                self.spawn_sigil()
+                self.sigil_timer = config.ECLIPSE_SIGIL_INTERVAL
+            if self.meteor_timer <= 0:
+                self.spawn_meteor()
+                self.meteor_timer = config.ECLIPSE_METEOR_INTERVAL
+            if self.geyser_timer <= 0:
+                self.spawn_geyser()
+                self.geyser_timer = config.ECLIPSE_GEYSER_INTERVAL
+            if self.elapsed >= config.ECLIPSE_DURATION:
+                self.finish(False)
+        elif self.state == 'clear':
+            if self.time >= config.ECLIPSE_CLEAR_TIME:
+                self.player.eclipse = None
+                game_world.remove_object(self)
+
+    def spawn_sigil(self):
+        choices = [i for i in range(len(config.ECLIPSE_SIGIL_HEIGHTS)) if i != self.last_height]
+        idx = random.choice(choices)
+        self.last_height = idx
+        x = self.player.camera.base_x + config.SCREEN_W + 90
+        sigil = BloodSigil(self, x, config.ECLIPSE_SIGIL_HEIGHTS[idx])
+        self.sigils.append(sigil)
+        game_world.add_object(sigil, game_world.LAYER_MONSTER)
+        for group in ('player:monster', 'sword:monster', 'shard:monster'):
+            game_world.add_collision_pair(group, None, sigil)
+        game_world.add_object(Effect('abyss-blink-in', sigil.x, sigil.y - config.PLAYER_H / 2, speed=config.BLINK_FX_SPEED),
+                              game_world.LAYER_EFFECT)
+
+    def spawn_meteor(self):
+        target_x = self.player.x + self.player.run_speed() * config.ECLIPSE_METEOR_LEAD
+        meteor = EclipseMeteor(target_x, self.player)
+        self.meteors.append(meteor)
+        game_world.add_object(meteor, game_world.LAYER_WARNING)
+
+    def spawn_geyser(self):
+        target_x = self.player.x + self.player.run_speed() * config.ECLIPSE_GEYSER_LEAD
+        geyser = EclipseGeyser(target_x, self.player)
+        self.geysers.append(geyser)
+        game_world.add_object(geyser, game_world.LAYER_WARNING)
+
+    def on_sigil_shattered(self, sigil, by_dash, perfect):
+        player = self.player
+        player.play_hit_feedback(sigil, by_dash, perfect)
+        # 혈인을 부수면 일섬 충전이 1칸 돌아오고, 폭주 게이지가 차며, 떨어지던 운석을 쳐낸다.
+        player.dash_charges = min(player.max_dash_charges(), player.dash_charges + 1)
+        player.rampage.on_kill(True)
+        for meteor in self.meteors[:]:
+            meteor.vaporize()
+        self.meteors.clear()
+        self.shattered += 1
+        if self.shattered >= config.ECLIPSE_GOAL:
+            self.finish(True)
+
+    def finish(self, shattered_all):
+        self.shattered_all = shattered_all
+        for obj in self.meteors + self.geysers + self.sigils:
+            obj.dead = True
+            game_world.remove_object(obj)
+        self.meteors.clear()
+        self.geysers.clear()
+        self.sigils.clear()
+        player = self.player
+        camera = player.camera
+        camera.shake(0.65, 14)
+        game_world.add_object(Effect('abyss-explosion', camera.base_x + ECLIPSE_SCREEN_X, ECLIPSE_SCREEN_Y, scale=3.2),
+                              game_world.LAYER_EFFECT)
+        player.gain_gold(config.ECLIPSE_GOLD, player.x + 80, player.y + 120)
+        if not player.rampage.active() and player.rampage.available():
+            player.rampage.start()
+        self.enter('clear')
+
+    def draw(self, camera):
+        if self.state == 'wait':
+            return
+        if self.state in ('rise', 'active'):
+            alpha = min(1, self.time / config.ECLIPSE_RISE_TIME) if self.state == 'rise' else 1
+            # 하늘이 붉은 혈월 빛으로 은은하게 물든다.
+            pulse = 0.5 + 0.5 * math.sin(self.clock * 4)
+            draw_overlay('assets/ui/warning.png', 0.14 * alpha * (0.75 + 0.25 * pulse))
+            ey = ECLIPSE_SCREEN_Y + (1 - alpha) * 140
+            draw_sheet(ECLIPSE_FX, self.clock, ECLIPSE_SCREEN_X, ey, ECLIPSE_SCALE, opacity=alpha)
+        self.draw_ui()
+
+    def draw_ui(self):
+        center = config.SCREEN_W / 2
+        draw_text(CHASE_NAME_SIZE, center, CHASE_BAR_Y + 24,
+                  f'{self.NAME}   혈인 {self.shattered} / {config.ECLIPSE_GOAL}', CHASE_TEXT_COLOR, align=0.5)
+        left = center - CHASE_BAR_W / 2
+        ratio = max(0, 1 - self.shattered / config.ECLIPSE_GOAL)
+        draw_rectangle(left, CHASE_BAR_Y, left + CHASE_BAR_W, CHASE_BAR_Y + CHASE_BAR_H, *CHASE_BAR_BG, 255, True)
+        draw_rectangle(left, CHASE_BAR_Y, left + CHASE_BAR_W * ratio, CHASE_BAR_Y + CHASE_BAR_H, *ECLIPSE_BAR_FILL, 255, True)
+        draw_rectangle(left, CHASE_BAR_Y, left + CHASE_BAR_W, CHASE_BAR_Y + CHASE_BAR_H, *ECLIPSE_BAR_GOLD, 255, False)
+        if self.state == 'rise':
+            draw_text(BANNER_SIZE, center, BANNER_Y, '혈월이 떠올랐다!', ECLIPSE_BAR_GOLD, align=0.5)
+            draw_text(CHASE_HINT_SIZE, center, BANNER_Y - 44,
+                      '붉은 혈인을 베거나 일섬(SPACE)으로 깨뜨려 운석을 쳐내라!', CHASE_TEXT_COLOR, align=0.5)
+        elif self.state == 'clear':
+            msg = '혈월이 산산조각 났다!' if self.shattered_all else '혈월을 버텨 냈다!'
+            draw_text(BANNER_SIZE, center, BANNER_Y, msg, ECLIPSE_BAR_GOLD, align=0.5)

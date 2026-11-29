@@ -22,14 +22,14 @@ DEV_OPACITY = 0.82
 DEV_TITLE_SIZE = 44
 DEV_COL_GAP = 300
 DEV_COL_W = 270
-DEV_COL_BOTTOM = 178
-DEV_COL_TOP = 532
+DEV_COL_BOTTOM = 156
+DEV_COL_TOP = 540
 DEV_BUTTON_W = 230
-DEV_BUTTON_H = 44
-DEV_ROW_TOP = 492
-DEV_ROW_STEP = 48
+DEV_BUTTON_H = 40
+DEV_ROW_TOP = 508
+DEV_ROW_STEP = 44
 DEV_RESET_W = 300
-DEV_BOTTOM_Y = 126
+DEV_BOTTOM_Y = 114
 DEV_COLUMNS = (
     (0, (
         ('스테이지 1', 'run'),
@@ -51,6 +51,9 @@ DEV_COLUMNS = (
         ('스테이지 3', 'run'),
         ('심연 폭주', 'rampage'),
         ('심연의 눈', 'abyss'),
+        ('혈월 강림', 'eclipse'),
+        ('성채 입구', 'abyss_gate'),
+        ('전초 시련', 'abyss_trial'),
         ('보스 3', 'boss'),
         ('보스 3 폭주', 'boss_rage'),
     )),

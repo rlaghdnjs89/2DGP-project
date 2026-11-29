@@ -1,7 +1,7 @@
 """스테이지 3 기믹(abyss.py)에 쓰는 그림을 코드로 그린다.
 
-monster/abyss_wall.png: 심연의 눈 추격전에서 화면 왼쪽을 덮고 쫓아오는 어둠. 오른쪽 가장자리가 물결치며 흐르는 4프레임(반 해상도로 그려 2배로 키움).
-monster/abyss_wave.png: 어둠이 날리는 촉수 물결. 검귀의 참격(monster/lord_slash.png)을 남보라로 바꾸고 오른쪽으로 날아가게 뒤집음.
+monster/abyss_wall.png: 심연의 눈 추격전에서 화면 왼쪽을 덮고 쫓아오는 검붉은 심연의 어둠. 오른쪽 가장자리가 물결치며 흐르는 4프레임(반 해상도로 그려 2배로 키움).
+monster/abyss_wave.png: 어둠이 날리는 붉은 촉수 물결. 검귀의 참격(monster/lord_slash.png)을 스테이지 3 배경에 맞는 검붉은 크림슨으로 바꾸고 오른쪽으로 날아가게 뒤집음.
 ui/rampage_vignette.png: 심연 폭주 동안 화면 가장자리에 번지는 주황빛.
 
     python tools/make_abyss_art.py
@@ -16,11 +16,11 @@ ASSETS = os.path.join(os.path.dirname(__file__), '..', 'assets')
 WALL_W = 180
 WALL_H = 360
 WALL_FRAMES = 4
-WALL_COLOR = (7, 4, 13)
-WALL_RIM = (106, 42, 168)
+WALL_COLOR = (12, 4, 6)
+WALL_RIM = (196, 36, 48)
 
-# 참격의 밝기를 이 색들로 옮긴다(어두운 쪽부터).
-WAVE_RAMP = ((20, 8, 36), (58, 22, 104), (110, 52, 186), (176, 120, 255), (236, 214, 255), (255, 255, 255))
+# 참격의 밝기를 스테이지 3 심연 배경에 맞는 검붉은 크림슨 계조로 옮긴다(어두운 쪽부터).
+WAVE_RAMP = ((34, 6, 10), (92, 14, 22), (160, 26, 36), (224, 56, 56), (255, 134, 114), (255, 226, 212))
 
 VIGNETTE_W = 160
 VIGNETTE_H = 90
