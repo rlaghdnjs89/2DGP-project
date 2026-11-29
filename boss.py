@@ -148,11 +148,6 @@ class Boss(Monster):
         self.time = 0
         self.flash = 0
         self.attacks = []
-        self.burn_timer = 0
-        self.slow_timer = 0
-        self.frost_hits = 0
-        self.freeze_timer = 0
-        self.status_fx = {}
 
     def enter(self, state, timer=0):
         self.state = state
@@ -165,7 +160,6 @@ class Boss(Monster):
         # 불릿 타임에는 적의 공격이 멈춘다 (CT-3).
         if self.player.bullet_target:
             return
-        self.tick_status(dt)
         if self.hp <= 0:
             return
         if self.state != 'wait':
@@ -203,39 +197,9 @@ class Boss(Monster):
         stage = self.player.stage
         return config.BOSS_REPEAT_GOLD[stage] if stage in record.data['bosses'] else config.BOSS_FIRST_GOLD[stage]
 
-    def tick_status(self, dt):
-        if self.burn_timer > 0:
-            self.burn_timer -= dt
-            self.lose_hp(record.stat('attack') * config.BURN_DAMAGE_RATIO * dt)
-            # 화상으로 쓰러지면 defeat가 상태 이펙트를 이미 모두 지웠다.
-            if self.dead:
-                return
-            if self.burn_timer <= 0:
-                self.hide_status('burning')
-        if self.slow_timer > 0:
-            self.slow_timer -= dt
-            if self.slow_timer <= 0:
-                self.hide_status('slowed')
-        self.freeze_timer = max(0, self.freeze_timer - dt)
-
-    def show_status(self, name):
-        if name not in self.status_fx:
-            info = config.STATUS_FX[name]
-            self.status_fx[name] = Effect(name, 0, info['y'], self, scale=info['scale'], loop=True)
-            game_world.add_object(self.status_fx[name], game_world.LAYER_EFFECT)
-
-    def hide_status(self, name):
-        game_world.remove_object(self.status_fx.pop(name))
-
-    def freeze(self):
-        self.freeze_timer = config.FREEZE_TIME
-        effect = Effect('freeze', 0, 0, self, config.FREEZE_FX_SPEED, config.STATUS_FX['burning']['scale'])
-        game_world.add_object(effect, game_world.LAYER_EFFECT)
-
     def time_rate(self):
-        if self.freeze_timer > 0:
-            return 0
-        return config.FROST_SLOW_RATE if self.slow_timer > 0 else 1
+        """동작 속도 배율. 분노한 보스가 빨라질 때 바꾼다."""
+        return 1
 
     def damage_rate(self):
         return 1
@@ -251,8 +215,7 @@ class Boss(Monster):
         pass
 
     def take_hit(self, damage, by_dash=False):
-        frozen_rate = config.FREEZE_DAMAGE_RATE if self.freeze_timer > 0 else 1
-        self.hp -= damage * self.damage_rate() * frozen_rate
+        self.hp -= damage * self.damage_rate()
         self.flash = config.BOSS_FLASH_TIME
         if self.hp > 0:
             self.player.play_hit_feedback(self, by_dash)
@@ -261,39 +224,18 @@ class Boss(Monster):
             self.defeat(by_dash)
 
     def lose_hp(self, amount):
-        """화상과 감전처럼 방패와 갑옷을 무시하는 피해."""
+        """방패와 갑옷을 무시하는 피해."""
         self.hp -= amount
         if self.hp > 0:
             self.on_damaged()
         else:
             self.defeat(False)
 
-    def ignite(self):
-        self.burn_timer = config.BURN_TIME
-        self.show_status('burning')
-
-    def apply_element(self):
-        """베기가 들어갔을 때 각인의 효과를 준다."""
-        if record.has_skill('fire1'):
-            self.ignite()
-        elif record.has_skill('ice1'):
-            self.frost_hits += 1
-            if self.frost_hits >= config.FROST_HITS:
-                self.frost_hits = 0
-                self.slow_timer = config.FROST_SLOW_TIME
-                self.show_status('slowed')
-        elif record.has_skill('bolt1') and random.random() < config.ZAP_CHANCE:
-            effect = Effect('zap-hit', self.x, self.y + self.H / 2)
-            game_world.add_object(effect, game_world.LAYER_EFFECT)
-            self.lose_hp(record.stat('attack') * config.ZAP_DAMAGE_RATIO)
-
     def defeat(self, by_dash):
-        # 일섬으로 돌진하는 사이 화상이나 번개로 먼저 쓰러질 수 있다.
+        # 초속발도의 잔상처럼 늦게 닿는 피해가 이미 쓰러진 보스에 다시 닿을 수 있다.
         if self.dead:
             return
         self.dead = True
-        for name in list(self.status_fx):
-            self.hide_status(name)
         for attack in self.attacks:
             game_world.remove_object(attack)
         self.fall(by_dash)
@@ -327,28 +269,14 @@ class Boss(Monster):
         if self.player.on_boss_head and self.state != 'groggy':
             self.block_slash(self.x, self.y + self.H)
             return
-        ratio = config.TRIPLE_DAMAGE_RATIO if sword.finisher else 1
-        self.take_hit(record.stat('attack') * ratio)
-        if self.hp > 0:
-            self.apply_element()
-            if sword.finisher:
-                self.knock_back()
+        self.take_hit(record.stat('attack'))
 
     def block_slash(self, x, y):
-        """베기를 튕겨내고 (x, y)에 방패를 띄운다. 화상은 방패를 무시한다."""
-        if record.has_skill('fire1'):
-            self.ignite()
+        """베기를 튕겨내고 (x, y)에 방패를 띄운다."""
         self.player.freeze(config.BOSS_BLOCK_HIT_STOP)
         self.player.camera.shake(config.BOSS_BLOCK_SHAKE_TIME, config.BOSS_BLOCK_SHAKE_AMP)
         effect = Effect('shield-block', x, y, scale=config.BOSS_BLOCK_FX_SCALE, flip=self.player.x < self.x)
         game_world.add_object(effect, game_world.LAYER_EFFECT)
-
-    def knock_back(self):
-        # 플레이어 반대쪽으로 민다. 오른쪽으로는 시작 자리 뒤로, 왼쪽으로는 화면 밖으로 밀리지 않는다.
-        if self.player.x < self.x:
-            self.x = max(self.x, min(self.x + config.TRIPLE_KNOCKBACK, self.start_x))
-        else:
-            self.x = max(self.x - config.TRIPLE_KNOCKBACK, self.player.camera.base_x + self.W / 2)
 
     def on_dash_hit(self):
         self.take_hit(record.stat('attack') * config.DASH_DAMAGE_RATIO, by_dash=True)
@@ -356,11 +284,11 @@ class Boss(Monster):
     def on_dive_hit(self):
         self.take_hit(record.stat('attack') * config.DIVE_BOSS_DAMAGE_RATIO)
 
-    def on_flurry_hit(self):
-        self.take_hit(record.stat('attack'))
+    def on_wave_hit(self, wave):
+        self.take_hit(wave.boss_damage)
 
-    def on_pierce_hit(self):
-        self.take_hit(record.stat('attack') * config.DASH_DAMAGE_RATIO * config.PIERCE_DAMAGE_RATIO, by_dash=True)
+    def on_iai_hit(self, damage):
+        self.take_hit(damage, by_dash=True)
 
     def draw_body(self, camera, body_sprites, name, fps, center_y, hold=False):
         """hold면 한 번 재생하고 마지막 프레임에 멈춘다."""
@@ -2073,7 +2001,7 @@ class Witch(Boss):
             game_world.remove_object(self)
 
     def take_hit(self, damage, by_dash=False):
-        # 등장 컷신과 도망쳐 숨은 동안에는 화상이나 궁극기도 닿지 않는다.
+        # 등장 컷신과 도망쳐 숨은 동안에는 검기나 초속발도도 닿지 않는다.
         if self.nightmare is None and self.state != 'cutscene':
             super().take_hit(damage, by_dash)
 
@@ -2087,9 +2015,6 @@ class Witch(Boss):
         season = SEASONS[self.flee_count]
         self.flee_count += 1
         self.pattern = 0
-        self.burn_timer = self.slow_timer = self.freeze_timer = 0
-        for name in list(self.status_fx):
-            self.hide_status(name)
         for attack in self.attacks:
             game_world.remove_object(attack)
         self.attacks = []

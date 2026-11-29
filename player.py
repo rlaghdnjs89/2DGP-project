@@ -3,9 +3,10 @@ import math
 import os
 
 from pico2d import (SDL_BUTTON_LEFT, SDL_BUTTON_RIGHT, SDL_KEYDOWN, SDL_KEYUP, SDL_MOUSEBUTTONDOWN, SDL_MOUSEBUTTONUP, SDL_MOUSEMOTION,
-                    SDLK_SPACE, SDLK_a, SDLK_d, SDLK_e, SDLK_f, SDLK_q, SDLK_r, SDLK_s, SDLK_w, get_time)
+                    SDLK_LSHIFT, SDLK_RSHIFT, SDLK_SPACE, SDLK_a, SDLK_d, SDLK_e, SDLK_f, SDLK_q, SDLK_r, SDLK_s, SDLK_w, get_time)
 
 import config
+import dialogues
 import game_world
 import record
 import skills
@@ -15,11 +16,11 @@ from sprite import Effect, Strip, load_fx_sheet
 from ui import draw_overlay, mouse_pos
 
 ANIMATION_FPS = {'run': 16, 'idle': 6, 'wakeup': 5, 'rise': 8, 'fall': 8, 'slide': 10, 'slash': 16, 'dash': 16, 'hit': 16, 'charge': 10, 'cut': 16,
-                 'guard_high': 20, 'guard_mid': 20, 'finish_neck': 14, 'finish_torso': 12}
+                 'guard_high': 20, 'guard_mid': 20, 'finish_neck': 14, 'finish_torso': 12, 'sheathe': 12}
 OTHER_BUTTON = {SDL_BUTTON_LEFT: SDL_BUTTON_RIGHT, SDL_BUTTON_RIGHT: SDL_BUTTON_LEFT}
 MOVE_KEYS = {SDLK_a: -1, SDLK_d: 1}
 GUARD_KEYS = {SDLK_r: 'high', SDLK_f: 'mid'}
-ULTIMATES = ('fire3', 'ice3', 'bolt3')
+SHIELD_KEYS = (SDLK_LSHIFT, SDLK_RSHIFT)
 # 연달아 벨 때 차례로 나오는 기본 베기 동작
 SLASH_COMBO = ('slash', 'charge', 'cut')
 CHARGE_FX = 'charge-up'
@@ -110,7 +111,7 @@ class Run:
         self.player = player
 
     def enter(self):
-        self.player.air_jumps = config.AIR_JUMPS
+        self.player.air_jumps = self.player.max_air_jumps()
 
     def update(self, dt):
         player = self.player
@@ -256,78 +257,25 @@ class Dash:
             player.finish_dash(self.target)
 
 
-class Flurry:
-    """천검난무. 그 자리에 떠서 주변을 연속으로 베고 그동안 무적이다."""
-    ANIMATION = 'slash'
+class Iai:
+    """초속발도. 눈 깜짝할 새 적 뒤로 파고들어 서서 칼을 칼집에 넣는다(sheathe). 칼을 다 넣는 순간 벤 적이 쓰러진다.
+    그 자리에 떠서 칼을 넣는 동안은 무적이다."""
+    ANIMATION = 'sheathe'
 
     def __init__(self, player):
         self.player = player
         self.timer = 0
-        self.next_hit = 0
-        self.effect = None
+        # 칼을 넣는 순간 쓰러질 적과, 처음 노린 적
+        self.targets = []
+        self.target = None
 
     def enter(self):
-        player = self.player
-        self.timer = config.FLURRY_TIME
-        self.next_hit = 0
-        player.flurry_cooldown = config.FLURRY_COOLDOWN
-        player.vy = 0
-        self.effect = Effect('dagger-flurry', 0, 0, player, config.FLURRY_FX_SPEED, flip=player.facing < 0, loop=True)
-        game_world.add_object(self.effect, game_world.LAYER_EFFECT)
+        self.timer = 0
 
     def update(self, dt):
-        player = self.player
-        self.timer -= dt
-        self.next_hit -= dt
-        # 다음 프레임의 중력을 건너뛰어 그 높이에 머문다.
-        player.hang_timer = dt
-        if self.next_hit <= 0:
-            self.next_hit = config.FLURRY_INTERVAL
-            self.hit_around()
-        if self.timer <= 0:
-            game_world.remove_object(self.effect)
-            player.change_state(player.run_state if player.on_ground else player.jump_state)
-
-    def hit_around(self):
-        player = self.player
-        center_y = player.y + config.PLAYER_H / 2
-        for monster in game_world.collision_pairs['player:monster'][1][:]:
-            if math.hypot(monster.dash_x() - player.x, monster.dash_y() + config.PLAYER_H / 2 - center_y) <= config.FLURRY_RADIUS:
-                monster.on_flurry_hit()
-
-
-class Pierce:
-    """관통 일섬. 화면 끝까지 곧게 돌진하며 경로의 적을 벤다."""
-    ANIMATION = 'dash'
-
-    def __init__(self, player):
-        self.player = player
-        self.timer = 0
-        self.start_x = 0
-        self.end_x = 0
-
-    def enter(self):
-        player = self.player
-        self.timer = 0
-        self.start_x = player.x
-        if player.facing > 0:
-            self.end_x = max(player.x, min(player.camera.base_x + config.SCREEN_W - config.PIERCE_END_MARGIN, player.forward_limit()))
-        else:
-            self.end_x = min(player.x, max(player.camera.base_x + config.PIERCE_END_MARGIN, player.forward_limit()))
-        player.pierce_cooldown = config.PIERCE_COOLDOWN
-        player.vy = 0
-        player.hang_timer = 0
-
-    def update(self, dt):
-        player = self.player
         self.timer += dt
-        t = min(1, self.timer / config.PIERCE_TIME)
-        player.x = self.start_x + (self.end_x - self.start_x) * t
-        for monster in game_world.collision_pairs['player:monster'][1][:]:
-            if not monster.IS_BOSS and game_world.collide(player, monster):
-                monster.kill(by_dash=True)
-        if t >= 1:
-            player.finish_pierce()
+        if self.timer >= config.IAI_SHEATHE_TIME:
+            self.player.finish_iai()
 
 
 class Layer:
@@ -409,10 +357,8 @@ class Cut:
 
 
 class Sword:
-    def __init__(self, player, spin, finisher, perfect_target, click_age):
+    def __init__(self, player, perfect_target, click_age):
         self.player = player
-        self.spin = spin
-        self.finisher = finisher
         # 베기를 누른 뒤 칼이 나오기까지 흐른 시간
         self.click_age = click_age
         # 게이지가 허용 범위에 있을 때 벤 몬스터. 이 칼로 처치하면 더 강한 타격 연출을 낸다.
@@ -429,7 +375,7 @@ class Sword:
         pass
 
     def get_bb(self):
-        return self.player.slash_bb(self.spin)
+        return self.player.slash_bb()
 
     def handle_collision(self, group, other):
         pass
@@ -579,7 +525,7 @@ class Player:
         self.facing = 1
         self.on_ground = True
         self.on_boss_head = False
-        self.air_jumps = config.AIR_JUMPS
+        self.air_jumps = self.max_air_jumps()
         self.coyote_timer = 0
         self.jump_buffer = 0
         self.slide_buffer = 0
@@ -626,18 +572,23 @@ class Player:
         self.relic = None
         # 빛을 흡수해 몸이 빛나는 세기(0~1). boss.Ascension이 정한다.
         self.glow = 0
-        self.flurry_cooldown = 0
-        self.pierce_cooldown = 0
-        self.ultimate_cooldown = 0
-        self.cast_timer = 0
+        # 참격의 기를 모은 시간. 모으지 않을 때는 None이다. 모으는 동안 몸 둘레를 도는 빛 알갱이가 charge_fx다.
+        self.wave_charge = None
+        self.charge_fx = None
+        self.wave_cooldown = 0
+        self.iai_cooldown = 0
+        # 방어막이 남은 시간과 그 그림
+        self.shield_timer = 0
+        self.shield_cooldown = 0
+        self.shield_fx = None
+        # 이번 판에 부활을 썼는지
+        self.revived = False
         self.cleared = False
         self.upgraded = False
         self.just_upgraded = False
         self.dialogue_active = False
         # 화면 아래 대사 띠에 띄울 독백. HUD가 띄우고 비운다.
         self.line = None
-        self.triple_count = 0
-        self.triple_timer = 0
         self.slash_step = 0
         self.slash_combo_timer = 0
         self.held_move = set()
@@ -664,8 +615,7 @@ class Player:
         self.dash_state = Dash(self)
         self.dive_state = Dive(self)
         self.fly_state = Fly(self)
-        self.flurry_state = Flurry(self)
-        self.pierce_state = Pierce(self)
+        self.iai_state = Iai(self)
         self.cut_state = Cut(self)
         self.hit_state = Hit(self)
         self.guard_state = Guard(self)
@@ -729,11 +679,6 @@ class Player:
             self.change_state(self.jump_state)
 
     def try_attack(self):
-        # 운석을 시전하는 동안에는 공격할 수 없다.
-        if self.cast_timer > 0:
-            self.slash_buffer = 0
-            self.dash_buffer = 0
-            return False
         if not self.gravity_flip and self.dash_buffer > 0 and self.dash_charges > 0:
             target = self.find_dash_target()
             if target:
@@ -751,7 +696,6 @@ class Player:
         # 베는 중에 눌러 둔 베기는 앞 베기가 끝난 뒤에 나가므로, 누른 뒤 흐른 시간을 칼에 넘겨 누른 순간으로 판정하게 한다.
         click_age = config.INPUT_BUFFER - self.slash_buffer
         self.slash_buffer = 0
-        spin = self.spin_ready()
         aim = self.gauge_target()
         perfect_target = aim[0] if aim and aim[1] <= aim[2] else None
         # 게이지로 노리던 몬스터가 사거리 밖이면 칼이 닿지 않으니 따로 알린다. 검사는 MISS를 띄운다.
@@ -762,23 +706,14 @@ class Player:
         self.slash_state.ANIMATION = SLASH_COMBO[self.slash_step]
         self.slash_state.prev_state = self.state
         self.change_state(self.slash_state)
-        finisher = self.count_triple()
-        self.sword = Sword(self, spin, finisher, perfect_target, click_age)
+        self.sword = Sword(self, perfect_target, click_age)
         game_world.add_object(self.sword, game_world.LAYER_EFFECT)
         game_world.add_collision_pair('sword:monster', self.sword, None)
         game_world.add_collision_pair('sword:bullet', self.sword, None)
 
-    def spin_ready(self):
-        """지금 베면 회전 베기가 나가는지."""
-        return not self.on_ground and record.has_skill('spin')
-
-    def slash_bb(self, spin):
-        if spin:
-            center_y = self.y + config.PLAYER_H / 2
-            return (self.x - config.SPIN_REACH_X, center_y - config.SPIN_REACH_Y,
-                    self.x + config.SPIN_REACH_X, center_y + config.SPIN_REACH_Y)
+    def slash_bb(self):
         bottom = self.y + (config.PLAYER_H - config.SWORD_H) / 2
-        reach = config.THRUST_REACH if record.has_skill('thrust') else config.SWORD_REACH
+        reach = config.SWORD_REACH
         front = self.x + self.facing * config.PLAYER_W / 2
         left, right = (front, front + reach) if self.facing > 0 else (front - reach, front)
         return left, bottom, right, bottom + config.SWORD_H
@@ -791,7 +726,7 @@ class Player:
                 or (self.boss and self.boss.holds_player())
                 or not (self.can_use_skill_key() or self.state is self.guard_state)):
             return None
-        sword_left, sword_bottom, sword_right, sword_top = self.slash_bb(self.spin_ready())
+        sword_left, sword_bottom, sword_right, sword_top = self.slash_bb()
         front = self.x + self.facing * config.PLAYER_W / 2
         reach = sword_right - front if self.facing > 0 else front - sword_left
         aims = []
@@ -808,19 +743,6 @@ class Player:
             return None
         gap, monster = min(aims, key=lambda aim: aim[0])
         return monster, gap, reach
-
-    def count_triple(self):
-        """이번 베기가 3연격의 마지막이면 True를 돌려준다."""
-        if not record.has_skill('triple'):
-            return False
-        if self.triple_timer <= 0:
-            self.triple_count = 0
-            self.triple_timer = config.TRIPLE_WINDOW
-        self.triple_count += 1
-        if self.triple_count < 3:
-            return False
-        self.triple_timer = 0
-        return True
 
     def find_dash_target(self):
         def dist2(monster):
@@ -855,15 +777,198 @@ class Player:
     def can_use_skill_key(self):
         return self.state in (self.run_state, self.jump_state, self.slash_state)
 
-    def use_flurry(self):
-        if record.has_skill('flurry') and self.flurry_cooldown <= 0 and self.can_use_skill_key():
-            self.change_state(self.flurry_state)
+    def can_cast(self):
+        """스킬트리의 스킬을 쓸 수 있는지. 컷신, 불릿 타임, 맞받아치기, 강화 창과 대사 연출 중에는 쓰지 못한다."""
+        return (self.can_use_skill_key() and self.bullet_target is None and self.clash is None and self.window is None
+                and not self.at_altar() and not self.in_ambush_cutscene() and not self.midboss_intro
+                and not (self.boss and self.boss.holds_player()) and not (self.route and self.route.holds_player())
+                and not (self.hideout and self.hideout.holds_player()))
 
-    def use_pierce(self):
-        if record.has_skill('pierce') and self.pierce_cooldown <= 0 and self.can_use_skill_key():
-            if self.sword:
-                game_world.remove_object(self.sword)
-            self.change_state(self.pierce_state)
+    def start_wave_charge(self):
+        if record.has_skill('wave') and self.wave_charge is None and self.wave_cooldown <= 0 and self.can_cast():
+            self.wave_charge = 0
+
+    def wave_level(self):
+        """지금까지 모은 참격의 단(0~3). 0이면 아직 1단에 못 미쳤다."""
+        rate = config.WAVE_MASTERY_CHARGE_RATE if record.has_skill('wave2') else 1
+        return sum(self.wave_charge >= time * rate for time in config.WAVE_CHARGE_TIMES)
+
+    def tick_wave_charge(self, dt):
+        """기를 모으는 시간을 재고, 단이 오를 때마다 몸 둘레의 빛 알갱이를 키운다. 쓸 수 없게 되면 모은 기를 버린다."""
+        if self.wave_charge is None:
+            return
+        if not self.can_cast():
+            self.cancel_wave_charge()
+            return
+        before = self.wave_level()
+        self.wave_charge += dt
+        level = self.wave_level()
+        if level > before:
+            if self.charge_fx is None:
+                self.charge_fx = Effect('skill-wave-charge', 0, 0, self, loop=True)
+                game_world.add_object(self.charge_fx, game_world.LAYER_EFFECT)
+            self.charge_fx.scale = config.WAVE_CHARGE_FX_SCALES[level - 1]
+            if level == len(config.WAVE_CHARGE_TIMES):
+                # 다 모으면 칼끝에 빛이 한 번 번쩍여 놓아도 된다고 알린다.
+                game_world.add_object(Effect('hit-spark', self.x + self.facing * config.PLAYER_W / 2, self.y + config.PLAYER_H * 0.55,
+                                             speed=KILL_FX_SPEED), game_world.LAYER_EFFECT)
+
+    def cancel_wave_charge(self):
+        self.wave_charge = None
+        if self.charge_fx:
+            game_world.remove_object(self.charge_fx)
+            self.charge_fx = None
+
+    def release_wave(self):
+        """Q를 떼면 모은 단만큼의 검기를 날린다. 1단에 못 미쳤으면 쿨타임 없이 그냥 그친다."""
+        if self.wave_charge is None:
+            return
+        level = self.wave_level()
+        self.cancel_wave_charge()
+        if level == 0 or not self.can_cast():
+            return
+        self.wave_cooldown = config.WAVE_COOLDOWN
+        # 크게 모은 3단은 웅크렸다 베어 올리는 동작, 1·2단은 발도 베기 동작으로 날린다.
+        self.slash_state.ANIMATION = 'cut' if level == len(config.WAVE_CHARGE_TIMES) else 'slash'
+        if self.state is not self.slash_state:
+            self.slash_state.prev_state = self.state
+        self.change_state(self.slash_state)
+        skills.SwordWave(self, level)
+
+    def find_iai_target(self):
+        """초속발도로 벨 적. 몸통 가운데가 보는 쪽 IAI_RANGE 안에 있는 가장 가까운 적이고, 순간이동해 숨은 마녀는 고르지 않는다.
+        보스의 dash_x는 플레이어 쪽 몸 옆이라 바짝 붙으면 등 뒤가 되므로 몸통 가운데로 잰다."""
+        center_y = self.y + config.PLAYER_H / 2
+
+        def offset(monster):
+            left, bottom, right, top = monster.get_bb()
+            return (left + right) / 2 - self.x, (bottom + top) / 2 - center_y
+
+        def dist2(monster):
+            dx, dy = offset(monster)
+            return dx * dx + dy * dy
+
+        monsters = [m for m in game_world.collision_pairs['player:monster'][1]
+                    if offset(m)[0] * self.facing > 0 and dist2(m) <= config.IAI_RANGE ** 2 and not (m.IS_BOSS and m.hidden)]
+        return min(monsters, key=dist2, default=None)
+
+    def iai_end_x(self, target):
+        """target 몸 뒤로 IAI_BEHIND만큼 지나 선 자리. 보스전에서는 아레나 안, 그 밖에서는 앞으로 나갈 수 있는 끝까지다."""
+        left, _, right, _ = target.get_bb()
+        half_w = config.PLAYER_W / 2
+        x = (right if self.facing > 0 else left) + self.facing * (half_w + config.IAI_BEHIND)
+        if self.boss:
+            return max(self.camera.base_x + half_w, min(x, self.boss.arena_right() - half_w - config.BOSS_CONTACT_GAP))
+        return min(x, self.forward_limit()) if self.facing > 0 else max(x, self.forward_limit())
+
+    def use_iai(self):
+        if not (record.has_skill('iai') and self.iai_cooldown <= 0 and not self.gravity_flip and self.can_cast()):
+            return
+        target = self.find_iai_target()
+        if target is None:
+            return
+        self.iai_cooldown = config.IAI_MASTERY_COOLDOWN if record.has_skill('iai2') else config.IAI_COOLDOWN
+        self.cancel_wave_charge()
+        if self.sword:
+            game_world.remove_object(self.sword)
+        start_x, start_y = self.x, self.y
+        end_x, end_y = self.iai_end_x(target), target.dash_y()
+        targets = [target]
+        if record.has_skill('iai2'):
+            # 발도 숙련: 파고드는 길(지나온 몸 높이의 띠)에 걸친 일반 적도 함께 벤다.
+            path = (min(start_x, end_x), min(start_y, end_y), max(start_x, end_x), max(start_y, end_y) + config.PLAYER_H)
+            for monster in game_world.collision_pairs['player:monster'][1]:
+                left, bottom, right, top = monster.get_bb()
+                if (monster is not target and not monster.IS_BOSS and left <= path[2] and right >= path[0]
+                        and bottom <= path[3] and top >= path[1]):
+                    targets.append(monster)
+        # 베기선은 벤 적의 몸 한가운데를 가로지른다.
+        left, bottom, right, top = target.get_bb()
+        cut_x, cut_y = (left + right) / 2, (bottom + top) / 2
+        self.streak_to(end_x, end_y)
+        self.vy = 0
+        self.hang_timer = 0
+        self.freeze(config.IAI_HIT_STOP)
+        game_world.add_object(Effect('skill-iai-cut', cut_x, cut_y, scale=config.IAI_CUT_SCALE, flip=self.facing < 0), game_world.LAYER_EFFECT)
+        self.iai_state.targets = targets
+        self.iai_state.target = target
+        self.change_state(self.iai_state)
+
+    def finish_iai(self):
+        """칼을 다 넣는 순간. 벤 적이 쓰러지고 보스는 큰 피해를 입는다. 잔영 발도를 배웠으면 잔상이 한 번 더 벤다."""
+        targets = self.iai_state.targets
+        self.freeze(config.IAI_CLICK_HIT_STOP)
+        self.camera.shake(*config.IAI_CLICK_SHAKE)
+        game_world.add_object(Flash(*config.IAI_CLICK_FLASH), game_world.LAYER_EFFECT)
+        for target in targets:
+            self.iai_hit(target, config.IAI_BOSS_DAMAGE)
+        if record.has_skill('iai3'):
+            game_world.add_object(skills.IaiEcho(self, targets, self.iai_state.target), game_world.LAYER_EFFECT)
+        if self.iai_state.target.AIRBORNE:
+            self.hang_timer = config.DASH_HANG_TIME
+        self.change_state(self.jump_state)
+
+    def iai_hit(self, target, ratio):
+        """초속발도와 잔영이 target을 벤다. 보스는 공격력의 ratio배 피해를 입고, 일반 적은 쓰러진다."""
+        if target.dead:
+            return
+        if target.IS_BOSS:
+            target.on_iai_hit(record.stat('attack') * ratio)
+        else:
+            target.on_iai_hit()
+
+    def use_shield(self):
+        if not (record.has_skill('shield') and self.shield_cooldown <= 0 and self.shield_timer <= 0 and self.can_cast()):
+            return
+        counter = record.has_skill('shield2')
+        self.shield_timer = config.SHIELD_COUNTER_TIME if counter else config.SHIELD_TIME
+        self.shield_cooldown = config.SHIELD_COUNTER_COOLDOWN if counter else config.SHIELD_COOLDOWN
+        self.shield_fx = Effect('divine-shield', 0, 0, self, scale=config.SHIELD_FX_SCALE, loop=True)
+        game_world.add_object(self.shield_fx, game_world.LAYER_EFFECT)
+
+    def tick_shield(self, dt):
+        if self.shield_timer <= 0:
+            return
+        self.shield_timer -= dt
+        if self.shield_timer <= 0:
+            game_world.remove_object(self.shield_fx)
+            self.shield_fx = None
+
+    def block_with_shield(self, x, y):
+        """방어막에 막힌 자리에 막는 빛을 띄운다."""
+        effect = Effect('shield-block', x, y, scale=config.SHIELD_BLOCK_FX_SCALE, flip=x < self.x)
+        game_world.add_object(effect, game_world.LAYER_EFFECT)
+
+    def max_air_jumps(self):
+        return config.AIR_JUMPS + 1 if record.has_skill('air_jump') else config.AIR_JUMPS
+
+    def try_revive(self, fell):
+        """부활을 배웠고 이번 판에 아직 쓰지 않았으면 최대 HP의 1/3로 되살아나고 True를 돌려준다.
+        낭떠러지에 떨어졌으면 화면 아래에서 빛과 함께 솟구쳐 땅 위로 돌아온다."""
+        if not record.has_skill('revive') or self.revived:
+            return False
+        self.revived = True
+        self.hp = max(1, round(self.max_hp * config.REVIVE_HP_RATIO))
+        self.invincible_timer = config.REVIVE_INVINCIBLE
+        self.combo = 0
+        if fell:
+            # 중력이 뒤집힌 구간에서는 화면 위로 떨어지므로 위에서 아래로 솟구친다.
+            if self.gravity_dir > 0:
+                self.y = self.camera.base_y
+            else:
+                self.y = self.camera.base_y + config.SCREEN_H - config.PLAYER_H
+            self.prev_y = self.y
+            self.vy = config.REVIVE_LAUNCH_SPEED * self.gravity_dir
+            self.hang_timer = 0
+            self.air_jumps = self.max_air_jumps()
+            self.dash_charges = self.max_dash_charges()
+        if self.state not in (self.run_state, self.jump_state, self.slide_state):
+            self.change_state(self.jump_state)
+        self.camera.shake(*config.REVIVE_SHAKE)
+        game_world.add_object(Flash(*config.REVIVE_FLASH), game_world.LAYER_EFFECT)
+        game_world.add_object(Effect('resurrection', 0, 0, self, config.REVIVE_FX_SPEED, config.REVIVE_FX_SCALE), game_world.LAYER_EFFECT)
+        self.line = dialogues.REVIVE_LINE
+        return True
 
     def start_finish(self, kind):
         """검사를 처치한 마무리 베기를 한다. kind는 'neck'(목) 또는 'torso'(허리)다."""
@@ -921,15 +1026,6 @@ class Player:
             self.guard_state.kind = kind
             self.guard_state.auto = auto
             self.change_state(self.guard_state)
-
-    def finish_pierce(self):
-        game_world.add_object(Effect('crit-hit', self.x, self.y + config.PLAYER_H / 2, speed=DASH_KILL_FX_SPEED), game_world.LAYER_EFFECT)
-        boss = self.boss
-        # 등진 보스나 공중의 마녀처럼 높이가 다른 보스에게는 닿지 않는다.
-        if boss and self.faces_boss() and self.y <= boss.y + boss.H and self.y + config.PLAYER_H >= boss.y:
-            boss.on_pierce_hit()
-        self.hang_timer = config.DASH_HANG_TIME
-        self.change_state(self.jump_state)
 
     def forward_limit(self):
         """스킬로 앞으로 튀어 나갈 때 넘으면 안 되는 위치."""
@@ -1024,7 +1120,7 @@ class Player:
             self.y = self.prev_y = config.GROUND_TOP
             self.vy = 0
         # 비행이 끝나면 떨어지는 동안 공중 점프를 쓸 수 있다.
-        self.air_jumps = config.AIR_JUMPS
+        self.air_jumps = self.max_air_jumps()
 
     def enter_ambush(self, ambush):
         self.ambush = ambush
@@ -1116,16 +1212,6 @@ class Player:
         self.press_times[button] = now
         return False
 
-    def learned_ultimate(self):
-        return next((skill for skill in ULTIMATES if record.has_skill(skill)), None)
-
-    def use_ultimate(self):
-        skill = self.learned_ultimate()
-        # 궁극기는 보스에게만 쓰므로 달리기 구간과 마녀가 숨은 추억의 차원에서는 쿨타임을 쓰지 않는다.
-        if skill and self.boss and not self.boss.hidden and self.ultimate_cooldown <= 0 and self.cast_timer <= 0:
-            self.ultimate_cooldown = config.ULTIMATE_COOLDOWN
-            skills.cast_ultimate(skill, self, self.boss)
-
     def cut_target(self, target):
         target.on_cut()
         self.cut_after_timer = config.CUT_AFTER_TIME
@@ -1168,6 +1254,10 @@ class Player:
                 self.held_guard.discard(GUARD_KEYS[event.key])
         if event.type in (SDL_MOUSEBUTTONDOWN, SDL_MOUSEBUTTONUP) and event.button == SDL_BUTTON_RIGHT:
             self.guard_click_held = event.type == SDL_MOUSEBUTTONDOWN
+        if event.type == SDL_KEYUP and event.key == SDLK_q:
+            # 원석이나 컷신 중에 떼어도 모으던 기가 남지 않게 항상 받는다. 쓸 수 없는 때면 날리지 않고 버린다.
+            self.release_wave()
+            return
         if event.type == SDL_MOUSEMOTION:
             # 비행이 시작되는 순간부터 커서를 따라가도록 항상 기록한다. 원석의 버튼도 이 이벤트를 쓰므로 아래로 그대로 넘긴다.
             self.mouse = mouse_pos(event)
@@ -1193,9 +1283,6 @@ class Player:
             # 불릿 타임 중 마우스는 동시 클릭 판정에만 쓰고 다른 입력은 받지 않는다 (CT-2, Q3).
             if event.type == SDL_MOUSEBUTTONDOWN:
                 if self.is_simultaneous_click(event.button):
-                    # 천검난무는 끝날 때 이펙트를 지우는데, 절단으로 넘어가면 끝나지 않으므로 여기서 지운다.
-                    if self.state is self.flurry_state:
-                        game_world.remove_object(self.flurry_state.effect)
                     self.change_state(self.cut_state)
             elif event.type == SDL_KEYUP and event.key == SDLK_s:
                 self.s_held = False
@@ -1219,21 +1306,19 @@ class Player:
             self.s_held = False
         elif event.type == SDL_MOUSEBUTTONDOWN and self.ambush and event.button == SDL_BUTTON_RIGHT:
             self.use_guard(self.guard_state.kind, auto=True)
-        elif event.type == SDL_MOUSEBUTTONDOWN:
-            # 평소 좌클릭은 지연 없이 베기가 나가고, 우클릭까지 이어지면 궁극기가 함께 나간다.
-            if event.button == SDL_BUTTON_LEFT:
-                self.slash_buffer = config.INPUT_BUFFER
-            if self.is_simultaneous_click(event.button):
-                self.use_ultimate()
+        elif event.type == SDL_MOUSEBUTTONDOWN and event.button == SDL_BUTTON_LEFT:
+            self.slash_buffer = config.INPUT_BUFFER
         elif event.type == SDL_KEYDOWN and event.key == SDLK_SPACE:
             if self.gravity_flip:
                 self.flip_buffer = config.INPUT_BUFFER
             else:
                 self.dash_buffer = config.INPUT_BUFFER
         elif event.type == SDL_KEYDOWN and event.key == SDLK_q:
-            self.use_flurry()
+            self.start_wave_charge()
         elif event.type == SDL_KEYDOWN and event.key == SDLK_e:
-            self.use_pierce()
+            self.use_iai()
+        elif event.type == SDL_KEYDOWN and event.key in SHIELD_KEYS:
+            self.use_shield()
 
     def freeze(self, time):
         self.hit_stop = max(self.hit_stop, time)
@@ -1241,7 +1326,7 @@ class Player:
     def update(self, dt):
         self.animation_time += dt
         self.trail = [(x, y, age + dt) for x, y, age in self.trail if age + dt < config.TRAIL_TIME]
-        if self.state is self.dash_state or self.state is self.pierce_state or self.flip_trail > 0 or self.rampage.active():
+        if self.state is self.dash_state or self.flip_trail > 0 or self.rampage.active():
             self.trail.append((self.x, self.y, 0))
         self.update_facing()
         if self.midboss and self.state in (self.run_state, self.jump_state, self.slide_state, self.dive_state, self.hit_state):
@@ -1255,18 +1340,18 @@ class Player:
         self.slash_buffer = max(0, self.slash_buffer - dt)
         self.dash_buffer = max(0, self.dash_buffer - dt)
         self.tick_dash_recharge(dt)
-        self.triple_timer = max(0, self.triple_timer - dt)
         self.slash_combo_timer = max(0, self.slash_combo_timer - dt)
-        self.flurry_cooldown = max(0, self.flurry_cooldown - dt)
-        self.pierce_cooldown = max(0, self.pierce_cooldown - dt)
-        self.ultimate_cooldown = max(0, self.ultimate_cooldown - dt)
-        self.cast_timer = max(0, self.cast_timer - dt)
+        self.wave_cooldown = max(0, self.wave_cooldown - dt)
+        self.iai_cooldown = max(0, self.iai_cooldown - dt)
+        self.shield_cooldown = max(0, self.shield_cooldown - dt)
+        self.tick_wave_charge(dt)
+        self.tick_shield(dt)
         self.invincible_timer = max(0, self.invincible_timer - dt)
         # 머리 위에 서 있으면 아래 stay_in_arena가 다시 True로 바꾼다.
         self.on_boss_head = False
 
-        # 돌진 중에는 상태가 위치를 직접 정하고, 절단과 맞받아치기 중에는 그 자리에 떠서 힘을 모은다.
-        if self.state in (self.dash_state, self.pierce_state, self.cut_state, self.gather_state):
+        # 돌진 중에는 상태가 위치를 직접 정하고, 절단과 맞받아치기, 초속발도의 칼을 넣는 동안에는 그 자리에 떠 있는다.
+        if self.state in (self.dash_state, self.iai_state, self.cut_state, self.gather_state):
             return
 
         self.x += self.speed() * dt
@@ -1352,8 +1437,8 @@ class Player:
                 return
 
     def update_facing(self):
-        """보스전이나 직접 이동 스테이지에서 보는 방향을 맞춘다. 돌진 중에는 처음 노린 쪽을 그대로 본다."""
-        if self.state in (self.dash_state, self.pierce_state):
+        """보스전이나 직접 이동 스테이지에서 보는 방향을 맞춘다. 돌진과 초속발도 중에는 처음 노린 쪽을 그대로 본다."""
+        if self.state in (self.dash_state, self.iai_state):
             return
         if self.boss:
             move = self.speed()
@@ -1430,6 +1515,8 @@ class Player:
             duration = record.stat('attack_speed')
         elif self.state is self.wakeup_state:
             duration = config.WAKEUP_RISE_TIME
+        elif self.state is self.iai_state:
+            duration = config.IAI_SHEATHE_TIME
         else:
             duration = self.execute_state.duration if self.state is self.execute_state else None
         if self.state is self.gather_state and self.gather_state.ANIMATION == 'charge':
@@ -1453,10 +1540,10 @@ class Player:
 
     def is_invincible(self):
         # 불릿 타임에는 장벽 외의 피해를 받지 않는다. 장벽에 닿으면 불릿 타임을 먼저 끝낸다.
-        return (self.invincible_timer > 0 or self.rampage.active() or self.bullet_target is not None or self.at_altar() or self.in_ambush_cutscene()
-                or self.midboss_intro or (self.boss is not None and self.boss.holds_player())
+        return (self.invincible_timer > 0 or self.shield_timer > 0 or self.rampage.active() or self.bullet_target is not None or self.at_altar()
+                or self.in_ambush_cutscene() or self.midboss_intro or (self.boss is not None and self.boss.holds_player())
                 or (self.hideout is not None and self.hideout.is_inside())
-                or self.state in (self.dash_state, self.pierce_state, self.flurry_state, self.cut_state, self.finish_state, self.execute_state, self.wakeup_state))
+                or self.state in (self.dash_state, self.iai_state, self.cut_state, self.finish_state, self.execute_state, self.wakeup_state))
 
     def take_damage(self):
         if self.is_invincible():
@@ -1499,8 +1586,8 @@ class Player:
         return config.SCROLL_SPEED * config.STAGES[self.stage]['speed'] * rampage
 
     def speed(self):
-        # 절단과 맞받아치기, 마무리 베기, 처형, 기상 연출 중에는 제자리에 선다.
-        if self.state in (self.cut_state, self.gather_state, self.finish_state, self.execute_state, self.wakeup_state):
+        # 절단과 맞받아치기, 마무리 베기, 처형, 기상 연출, 초속발도의 칼을 넣는 동안에는 제자리에 선다.
+        if self.state in (self.cut_state, self.gather_state, self.finish_state, self.execute_state, self.wakeup_state, self.iai_state):
             return 0
         if self.midboss_intro:
             return 0
@@ -1579,7 +1666,8 @@ class Player:
         self.rampage.on_kill(by_dash or perfect)
         self.kills += 1
         self.combo += 1
-        if self.combo % config.COMBO_HEAL == 0 and self.hp < self.max_hp:
+        heal_every = config.BLOODLUST_HEAL if record.has_skill('bloodlust') else config.COMBO_HEAL
+        if self.combo % heal_every == 0 and self.hp < self.max_hp:
             self.hp += 1
 
     def enter_stage(self, stage):
@@ -1616,7 +1704,11 @@ class Player:
             self.rampage.smash(group, other)
         elif group == 'player:bullet':
             # 피해를 주면 곧바로 무적이 되므로 탄 쪽에서 무적을 확인하면 맞은 탄이 사라지지 않는다.
-            if not self.is_invincible():
+            if self.shield_timer > 0:
+                left, bottom, right, top = other.get_bb()
+                self.block_with_shield((left + right) / 2, (bottom + top) / 2)
+                game_world.remove_object(other)
+            elif not self.is_invincible():
                 self.take_damage()
                 game_world.remove_object(other)
         elif group == 'player:wall':
@@ -1624,6 +1716,10 @@ class Player:
             if self.bullet_target:
                 self.end_bullet_time()
             self.take_damage()
+        elif group == 'player:monster' and self.shield_timer > 0 and record.has_skill('shield2') and not other.IS_BOSS:
+            # 반격 방어막에 닿은 일반 적은 일섬에 베인 것처럼 튕겨 쓰러진다.
+            self.block_with_shield(other.dash_x(), other.dash_y() + config.PLAYER_H / 2)
+            other.on_dash_hit()
         elif group == 'player:monster' and not other.CONTACT_DAMAGE:
             return
         else:

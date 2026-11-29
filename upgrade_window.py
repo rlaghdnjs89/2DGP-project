@@ -38,10 +38,10 @@ TAB_W = 110
 TAB_H = 40
 # 제목 '진화의 허수아비'(x 552~730)와 겹치지 않게 그 오른쪽에 둔다.
 TAB_X = (800, 920)
-COLUMNS = ('sword', 'move', 'fire', 'ice', 'bolt')
-NODE_W = 90
+COLUMNS = ('sword', 'iai', 'guard', 'move')
+NODE_W = 116
 NODE_H = 64
-NODE_GAP_X = 9
+NODE_GAP_X = 8
 NODE_GAP_Y = 12
 TREE_TOP = LIST_TOP - 34
 NODE_LEARNED = (214, 176, 70)
@@ -147,7 +147,7 @@ class SkillNode:
         elif locked:
             get_image('assets/ui/lock.png').draw_to_origin(center_x - LOCK_SIZE / 2, bottom + 6, LOCK_SIZE, LOCK_SIZE)
         else:
-            price = record.skill_price(self.id)
+            price = self.info['cost']
             draw_text(SMALL_SIZE, center_x, bottom + 18, f'{price}G', GOLD_COLOR if record.data['gold'] >= price else DENY_COLOR, align=0.5)
 
     def draw_detail(self, y):
@@ -155,6 +155,8 @@ class SkillNode:
         y = draw_wrapped(BIG_SIZE, DETAIL_LEFT, y, self.info['name'], width, (250, 250, 250)) - 8
         y = draw_wrapped(SMALL_SIZE, DETAIL_LEFT, y, f'{config.BRANCH_NAMES[self.info["branch"]]} {self.info["tier"]}단계', width) - 6
         y = draw_wrapped(SMALL_SIZE, DETAIL_LEFT, y, self.info['desc'], width, (250, 250, 250)) - 12
+        if self.info['requires']:
+            y = draw_wrapped(SMALL_SIZE, DETAIL_LEFT, y, f'필요: {config.SKILLS[self.info["requires"]]["name"]}', width) - 8
         reason = record.skill_lock_reason(self.id)
         if record.has_skill(self.id):
             text = '이미 배웠습니다. 다시 누르면 취소합니다 (개발자 테스트).' if record.is_dev() else '이미 배웠습니다.'
@@ -163,19 +165,14 @@ class SkillNode:
         if reason:
             draw_wrapped(SMALL_SIZE, DETAIL_LEFT, y, reason, width, DENY_COLOR)
             return
-        if record.is_element_change(self.id):
-            element = record.data['element']
-            text = f'각인 변경: {config.ELEMENT_CHANGE_COST}G를 내고 {config.BRANCH_NAMES[element]}에 쓴 {record.element_spent(element)}G를 돌려받습니다.'
-            y = draw_wrapped(SMALL_SIZE, DETAIL_LEFT, y, text, width, DENY_COLOR) - 8
-        elif self.info['branch'] in config.ELEMENTS and not record.data['element']:
-            y = draw_wrapped(SMALL_SIZE, DETAIL_LEFT, y, '처음 사는 각인이 원소를 정합니다.', width) - 8
-        draw_wrapped(BIG_SIZE, DETAIL_LEFT, y, f'{record.skill_price(self.id)}G', width, GOLD_COLOR)
+        draw_wrapped(BIG_SIZE, DETAIL_LEFT, y, f'{self.info["cost"]}G', width, GOLD_COLOR)
 
     def buy(self, player):
         if record.is_dev() and record.has_skill(self.id):
             record.forget_skill(self.id)
-            # 충전 +1을 지우면 남은 충전이 최대를 넘어 충전이 멈추지 않으므로 맞춘다.
+            # 충전 +1이나 허공 딛기를 지우면 남은 횟수가 최대를 넘어 충전이 멈추지 않으므로 맞춘다.
             player.dash_charges = min(player.dash_charges, player.max_dash_charges())
+            player.air_jumps = min(player.air_jumps, player.max_air_jumps())
             return True
         return record.buy_skill(self.id)
 

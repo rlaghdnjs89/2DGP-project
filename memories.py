@@ -13,7 +13,7 @@ from pico2d import draw_rectangle
 import config
 import game_world
 from bullet import Bullet
-from monster import Monster, Swordsman, SwordsmanPack, random_zone
+from monster import Monster, Swordsman, SwordsmanPack, gauge_zone, random_zone
 from sprite import Effect, Strip, load_fx_sheet
 from ui import draw_overlay, draw_text, get_font, text_width
 
@@ -214,7 +214,7 @@ class Comrade(Swordsman):
 
     def zone_width(self):
         # 마지막 한 번을 빼고는 게이지 절반 폭의 넓은 칸에서 베어도 맞고, 마지막은 매복 검사처럼 좁은 칸에서 베야 쓰러진다.
-        return config.SWORDSMAN_GAUGE_ZONE if self.hp <= 1 else config.SPRING_COMRADE_WIDE_ZONE
+        return gauge_zone(config.SWORDSMAN_GAUGE_ZONE if self.hp <= 1 else config.SPRING_COMRADE_WIDE_ZONE)
 
     def update(self, dt):
         self.age += dt

@@ -1,0 +1,261 @@
+{
+ "frames": [
+  {
+   "filename": "blade-shift-iai-quick-draw-cut 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 123,
+    "h": 37
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 123,
+    "h": 37
+   },
+   "sourceSize": {
+    "w": 123,
+    "h": 37
+   },
+   "pivot": {
+    "x": 0.43902439024390244,
+    "y": 0.5675675675675675
+   },
+   "duration": 63
+  },
+  {
+   "filename": "blade-shift-iai-quick-draw-cut 1.png",
+   "frame": {
+    "x": 123,
+    "y": 0,
+    "w": 123,
+    "h": 37
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 123,
+    "h": 37
+   },
+   "sourceSize": {
+    "w": 123,
+    "h": 37
+   },
+   "pivot": {
+    "x": 0.43902439024390244,
+    "y": 0.5675675675675675
+   },
+   "duration": 63
+  },
+  {
+   "filename": "blade-shift-iai-quick-draw-cut 2.png",
+   "frame": {
+    "x": 246,
+    "y": 0,
+    "w": 123,
+    "h": 37
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 123,
+    "h": 37
+   },
+   "sourceSize": {
+    "w": 123,
+    "h": 37
+   },
+   "pivot": {
+    "x": 0.43902439024390244,
+    "y": 0.5675675675675675
+   },
+   "duration": 63
+  },
+  {
+   "filename": "blade-shift-iai-quick-draw-cut 3.png",
+   "frame": {
+    "x": 0,
+    "y": 37,
+    "w": 123,
+    "h": 37
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 123,
+    "h": 37
+   },
+   "sourceSize": {
+    "w": 123,
+    "h": 37
+   },
+   "pivot": {
+    "x": 0.43902439024390244,
+    "y": 0.5675675675675675
+   },
+   "duration": 63
+  },
+  {
+   "filename": "blade-shift-iai-quick-draw-cut 4.png",
+   "frame": {
+    "x": 123,
+    "y": 37,
+    "w": 123,
+    "h": 37
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 123,
+    "h": 37
+   },
+   "sourceSize": {
+    "w": 123,
+    "h": 37
+   },
+   "pivot": {
+    "x": 0.43902439024390244,
+    "y": 0.5675675675675675
+   },
+   "duration": 63
+  },
+  {
+   "filename": "blade-shift-iai-quick-draw-cut 5.png",
+   "frame": {
+    "x": 246,
+    "y": 37,
+    "w": 123,
+    "h": 37
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 123,
+    "h": 37
+   },
+   "sourceSize": {
+    "w": 123,
+    "h": 37
+   },
+   "pivot": {
+    "x": 0.43902439024390244,
+    "y": 0.5675675675675675
+   },
+   "duration": 63
+  },
+  {
+   "filename": "blade-shift-iai-quick-draw-cut 6.png",
+   "frame": {
+    "x": 0,
+    "y": 74,
+    "w": 123,
+    "h": 37
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 123,
+    "h": 37
+   },
+   "sourceSize": {
+    "w": 123,
+    "h": 37
+   },
+   "pivot": {
+    "x": 0.43902439024390244,
+    "y": 0.5675675675675675
+   },
+   "duration": 63
+  },
+  {
+   "filename": "blade-shift-iai-quick-draw-cut 7.png",
+   "frame": {
+    "x": 123,
+    "y": 74,
+    "w": 123,
+    "h": 37
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 123,
+    "h": 37
+   },
+   "sourceSize": {
+    "w": 123,
+    "h": 37
+   },
+   "pivot": {
+    "x": 0.43902439024390244,
+    "y": 0.5675675675675675
+   },
+   "duration": 63
+  },
+  {
+   "filename": "blade-shift-iai-quick-draw-cut 8.png",
+   "frame": {
+    "x": 246,
+    "y": 74,
+    "w": 123,
+    "h": 37
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 123,
+    "h": 37
+   },
+   "sourceSize": {
+    "w": 123,
+    "h": 37
+   },
+   "pivot": {
+    "x": 0.43902439024390244,
+    "y": 0.5675675675675675
+   },
+   "duration": 63
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "blade-shift-iai-quick-draw-cut.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 369,
+   "h": 111
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 54,
+   "y": 21
+  },
+  "frameTags": [
+   {
+    "name": "blade-shift-iai-quick-draw-cut",
+    "from": 0,
+    "to": 8,
+    "direction": "forward"
+   }
+  ]
+ }
+}

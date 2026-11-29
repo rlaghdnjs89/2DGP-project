@@ -74,6 +74,8 @@ MAZE_WAKE_LINE = '"...여긴 어디지. 결계 아래로 떨어진 건가."'
 MAZE_SPIRIT_LINE = '"푸른 불빛...? 따라오라는 건가."'
 MAZE_SKELETON_LINE = '"뼈만 남은 망령들인가. 길을 잘못 들었군."'
 MAZE_AMBUSH_LINE = '"길목을 지키는 망령들... 베고 지나갈 수밖에."'
+# 부활 스킬로 되살아날 때의 독백
+REVIVE_LINE = '"아직... 쓰러질 수 없다."'
 
 # 스테이지 1 검사 매복 — 포위 당한 직후 랜덤 독백
 AMBUSH_STANDOFF_LINES = (

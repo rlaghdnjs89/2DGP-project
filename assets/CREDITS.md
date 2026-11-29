@@ -12,14 +12,15 @@
 | `fx/impact-frame`, `fx/parry`, `fx/hit-spark`, `fx/crit-hit` | pixelfx, `impacts/`의 같은 이름 효과를 같은 방법으로 렌더링 | MIT, Patch, Hugo Duprez |
 | `bg/phase1_far_rain`, `bg/phase1_near_rain`, `bg/rain_*` | 이 프로젝트의 `tools/make_rain_art.py`가 만듦. 비 배경은 `bg/phase1_*`를 흐리게 하고 어두운 빗안개 색으로 바꿈, 빗줄기와 물보라는 코드로 그림 (Claude와 함께 작성) | 프로젝트 소유 |
 | `fx/level-up`, `fx/shield-block` | pixelfx, `ui/level-up`, `impacts/shield-block`을 같은 방법으로 렌더링 | MIT, Patch, Hugo Duprez |
-| `fx/dagger-flurry` | pixelfx, `melee/dagger-flurry`를 같은 방법에 `--fps 15`를 더해 렌더링 | MIT, Patch, Hugo Duprez |
 | `fx/spin-slash`, `fx/thrust`, `fx/double-slash` | pixelfx, `melee/`의 같은 이름 효과를 같은 방법으로 렌더링 | MIT, Patch, Hugo Duprez |
 | `fx/heavy-landing` | pixelfx, `impacts/heavy-landing`을 같은 방법으로 렌더링 | MIT, Patch, Hugo Duprez |
 | `fx/sword-slash-fire`, `-ice`, `-bolt` | pixelfx, `melee/sword-slash`를 같은 방법에 `--opts`의 `palette`로 색만 바꿔 렌더링 | MIT, Patch, Hugo Duprez |
-| `fx/small-explosion`, `fx/ice-shatter` | pixelfx, `explosions/small-explosion`, `ice/ice-shatter`를 같은 방법에 `--fps 15`를 더해 렌더링 | MIT, Patch, Hugo Duprez |
-| `fx/burning`, `fx/slowed`, `fx/zap-hit` | pixelfx, `status/burning`, `status/slowed`, `lightning/zap-hit`을 같은 방법으로 렌더링 | MIT, Patch, Hugo Duprez |
+| `fx/ice-shatter` | pixelfx, `ice/ice-shatter`를 같은 방법에 `--fps 15`를 더해 렌더링 | MIT, Patch, Hugo Duprez |
+| `fx/zap-hit` | pixelfx, `lightning/zap-hit`을 같은 방법으로 렌더링 | MIT, Patch, Hugo Duprez |
 | `fx/ground-slam` | pixelfx, `impacts/ground-slam`을 같은 방법에 `--fps 15`를 더해 렌더링 | MIT, Patch, Hugo Duprez |
-| `fx/meteor`, `fx/lightning-strike`, `fx/freeze` | pixelfx, `fire/meteor`, `lightning/lightning-strike`, `ice/freeze`를 같은 방법에 `--fps 15`를 더해 렌더링 | MIT, Patch, Hugo Duprez |
+| `fx/divine-shield`, `fx/resurrection` | pixelfx, `holy/divine-shield`, `holy/resurrection`을 `tools/make_skill_fx_art.py`로 렌더링 | MIT, Patch, Hugo Duprez |
+| `fx/skill-wave`, `fx/skill-iai-cut`, `fx/skill-wave-charge`, `fx/rampage-flames`, `player/stage3/*_aura`, `player/stage3/*_eyes` | PixelLab VFX Creator(MCP `vfx_workbench`)의 `wave_slash`, `dash_slash`, `orbit_motes`, `aura_flames` 부품으로 만든 시트(`tools/fx_src/skills`)를 `tools/make_skill_fx_art.py`가 게임 시트로 옮김. 몸 테두리와 눈빛은 스테이지 3 그림에서 코드로 그림 (Claude와 함께 작성) | PixelLab 이용 약관에 따라 생성자 소유 |
+| `player/stage*/sheathe` | PixelLab(`animate_image_pixminimax`)으로 각 스테이지의 베기 끝 자세에서 대기 자세까지 칼을 칼집에 넣는 동작을 만들어 `tools/make_player_art.py`로 옮김 | PixelLab 이용 약관에 따라 생성자 소유 |
 | `fx/flame-pillar` | pixelfx, `fire/flame-pillar`를 같은 방법에 `--fps 15`를 더해 렌더링 | MIT, Patch, Hugo Duprez |
 | `fx/blink-out`, `fx/blink-in`, `fx/black-hole` | pixelfx, `arcane/blink-out`, `arcane/blink-in`, `shadow/black-hole`을 같은 방법에 `--fps 15`를 더해 렌더링 | MIT, Patch, Hugo Duprez |
 | `fx/hammer-smash`, `fx/charge-up`, `fx/implosion`, `fx/plasma-explosion` | pixelfx, `melee/hammer-smash`, `lightning/charge-up`, `explosions/implosion`, `explosions/plasma-explosion`을 같은 방법으로 렌더링 | MIT, Patch, Hugo Duprez |

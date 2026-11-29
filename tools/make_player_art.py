@@ -51,6 +51,8 @@ SHEETS = {
         # 처치한 칼이 곧 마무리 베기이므로 치켜드는 예비 동작은 빼고 베는 순간부터 쓴다. 검사의 죽음 그림과 같은 순간에 시작한다.
         'finish_neck': {'frames': 8, 'keep': (3, 4, 5, 6, 7), 'hold': True, 'fps': 14},
         'finish_torso': {'frames': 6, 'keep': (1, 2, 3, 4, 5), 'hold': True, 'fps': 12},
+        # 초속발도로 적 뒤에 선 뒤 칼의 피를 털고 내리는 동작. 칼집이 없어 넣지 않고 내린 자세에 머문다.
+        'sheathe': {'frames': 6, 'hold': True, 'fps': 12},
     },
     # 어둠에서 조금 풀려난 붉은 머리 검객. 왼팔에 아직 어둠이 남아 있다.
     'stage2': {
@@ -74,6 +76,8 @@ SHEETS = {
         # 시트는 베는 순간부터 그렸다.
         'finish_neck': {'frames': 5, 'hold': True, 'fps': 14},
         'finish_torso': {'frames': 5, 'hold': True, 'fps': 12},
+        # 초속발도로 적 뒤에 선 뒤 칼을 허리의 칼집에 밀어 넣는 동작. 칼집에 넣은 자세에 머문다.
+        'sheathe': {'frames': 8, 'hold': True, 'fps': 14},
     },
     # 어둠에서 완전히 풀려난 검객. 겉옷 없이 와인색 기모노와 회색 하카마, 눈가에 사선 흉터가 있다.
     'stage3': {
@@ -94,6 +98,7 @@ SHEETS = {
         'guard_mid': {'frames': 3, 'hold': True, 'fps': 20},
         'finish_neck': {'frames': 5, 'hold': True, 'fps': 14},
         'finish_torso': {'frames': 5, 'hold': True, 'fps': 12},
+        'sheathe': {'frames': 7, 'hold': True, 'fps': 12},
     },
 }
 

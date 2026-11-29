@@ -1,0 +1,45 @@
+{
+ "app": "PixelLab VFX Creator",
+ "name": "Blade Shift - slash wave charging motes",
+ "fps": 12,
+ "frame_ms": 83,
+ "frames": 24,
+ "loop": true,
+ "canvas": {
+  "w": 92,
+  "h": 102
+ },
+ "anchor": {
+  "kind": "feet",
+  "x": 46,
+  "y": 99
+ },
+ "clips": [
+  {
+   "name": "part-orbit_motes",
+   "title": "the orbit motes part",
+   "part": "orbit_motes",
+   "depth": "behind",
+   "loop": true,
+   "start_frame": 0,
+   "frames": 24,
+   "frame": {
+    "w": 86,
+    "h": 38
+   },
+   "sheets": [
+    {
+     "file": "part-orbit_motes.png",
+     "first_frame": 0,
+     "frames": 24,
+     "columns": 5,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": -43,
+    "y": -66
+   }
+  }
+ ]
+}

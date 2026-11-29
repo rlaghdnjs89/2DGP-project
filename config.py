@@ -877,66 +877,104 @@ STATS = {
     'gold_gain': {'name': '골드 획득', 'effect': '얻는 골드 +10%', 'base': 0, 'step': 0.1, 'costs': STAT_COSTS, 'format': '+{:.0%}'},
 }
 
-# 갈래마다 1단계는 처음부터, 2단계는 보스 1 처치 후, 3단계는 보스 2 처치 후에 열린다.
-# slot은 같은 단계에 노드가 둘일 때 위아래 자리다.
+# 스킬트리. 갈래마다 1단계는 처음부터, 2단계는 보스 1 처치 후, 3단계는 보스 2 처치 후에 열린다. requires가 있으면 그 스킬을 먼저 배워야 한다.
+# slot은 같은 단계에 노드가 둘일 때 위아래 자리다. 값은 1단계 150~400G(스테이지 1을 한두 판 달려 모으는 골드),
+# 2단계 400~700G(보스 1 첫 처치 200G와 스테이지 2의 1.5배 골드), 3단계 800~1000G(스테이지 3의 2배 골드와 보스 2 첫 처치 400G)로 잡았다.
 SKILLS = {
-    'spin': {'name': '회전 베기', 'branch': 'sword', 'tier': 1, 'slot': 0, 'cost': 150, 'desc': '공중에서 베면 몸 둘레에 판정이 생기고 위아래로 200px까지 닿아 공중의 사역마를 벤다.'},
-    'thrust': {'name': '찌르기', 'branch': 'sword', 'tier': 1, 'slot': 1, 'cost': 200, 'desc': '베기 사거리가 100px에서 150px로 늘어난다.'},
-    'charge': {'name': '일섬 충전 +1', 'branch': 'move', 'tier': 1, 'slot': 0, 'cost': 250, 'desc': '일섬 최대 충전이 2회에서 3회로 늘어난다.'},
-    'dive': {'name': '급강하', 'branch': 'move', 'tier': 1, 'slot': 1, 'cost': 200, 'desc': '공중에서 S로 수직 낙하한다. 착지 충격파(좌우 150px)로 지상 적을 처치하고, 보스에게는 베기 2배 피해를 준다.'},
-    'triple': {'name': '3연격', 'branch': 'sword', 'tier': 2, 'slot': 0, 'cost': 400, 'desc': '0.6초 안에 세 번 베면 세 번째가 피해 3배와 넉백을 준다.'},
-    'blink': {'name': '점멸', 'branch': 'move', 'tier': 2, 'slot': 0, 'cost': 400, 'desc': '일섬 대상이 없으면 앞으로 200px 순간이동한다. 충전을 1회 쓰며 낭떠러지 보험이 된다.'},
-    'flurry': {'name': '천검난무 (Q)', 'branch': 'sword', 'tier': 3, 'slot': 0, 'cost': 800, 'desc': 'Q로 1.5초 동안 주변을 연속으로 베고 그동안 무적이다. 쿨타임 20초.'},
-    'pierce': {'name': '관통 일섬 (E)', 'branch': 'move', 'tier': 3, 'slot': 0, 'cost': 800, 'desc': 'E로 화면 끝까지 직선으로 돌진하며 경로의 적을 모두 벤다. 보스는 뚫지 못하고 일섬 3배 피해를 받는다. 쿨타임 20초.'},
-    'fire1': {'name': '화염 베기', 'branch': 'fire', 'tier': 1, 'slot': 0, 'cost': 250, 'desc': '보스에게 화상을 입힌다. 3초 동안 초당 공격력의 30% 피해를 주며 방패와 갑옷을 무시한다.'},
-    'ice1': {'name': '서리 베기', 'branch': 'ice', 'tier': 1, 'slot': 0, 'cost': 250, 'desc': '보스를 5번 벨 때마다 2초 동안 보스의 동작이 0.7배속이 된다.'},
-    'bolt1': {'name': '감전 베기', 'branch': 'bolt', 'tier': 1, 'slot': 0, 'cost': 250, 'desc': '보스를 벨 때 25% 확률로 번개가 떨어져 공격력의 50% 피해를 추가로 준다.'},
-    'fire2': {'name': '시체 폭발', 'branch': 'fire', 'tier': 2, 'slot': 0, 'cost': 400, 'desc': '처치한 적이 터져 반경 120px 안의 적을 처치한다.'},
-    'ice2': {'name': '얼음 파편', 'branch': 'ice', 'tier': 2, 'slot': 0, 'cost': 400, 'desc': '처치한 적이 깨지며 파편 3개가 앞으로 날아가 적을 처치한다.'},
-    'fire3': {'name': '운석', 'branch': 'fire', 'tier': 3, 'slot': 0, 'cost': 800, 'desc': '보스전에서 좌+우 동시 클릭. 2초 시전 뒤 보스 최대 체력의 12% 피해를 준다. 시전 중에는 공격할 수 없다. 쿨타임 30초.'},
-    'ice3': {'name': '빙창', 'branch': 'ice', 'tier': 3, 'slot': 0, 'cost': 800, 'desc': '보스전에서 좌+우 동시 클릭. 맞추면 보스가 2초 빙결되고, 그동안 받는 피해가 1.5배가 된다. 쿨타임 30초.'},
-    'bolt3': {'name': '낙뢰', 'branch': 'bolt', 'tier': 3, 'slot': 0, 'cost': 800, 'desc': '보스전에서 좌+우 동시 클릭. 보스 위로 번개 3연발, 한 발에 공격력의 3배 피해를 준다. 쿨타임 30초.'},
-    'bolt2': {'name': '연쇄 번개', 'branch': 'bolt', 'tier': 2, 'slot': 0, 'cost': 400, 'desc': '처치하면 가장 가까운 적 1마리에게 번개가 튀어 처치한다. 연쇄된다.'},
+    'wave': {'name': '참격 (Q)', 'branch': 'sword', 'tier': 1, 'slot': 0, 'cost': 250, 'requires': None,
+             'desc': 'Q를 누르고 있으면 기를 모아 1단(0.35초), 2단(0.8초), 3단(1.3초)이 되고, 떼면 검기를 날린다. 1단은 처음 닿은 적 하나를 베고, '
+                     '2단과 3단은 적을 꿰뚫으며 3단은 크고 멀리 날아가 탄까지 지운다. 보스에게 공격력의 1, 2, 4배 피해. 쿨타임 1.5초.'},
+    'wave2': {'name': '참격 숙련', 'branch': 'sword', 'tier': 2, 'slot': 0, 'cost': 500, 'requires': 'wave',
+              'desc': '기를 모으는 시간이 40% 줄고, 검기가 보스에게 주는 피해가 1.5배가 된다.'},
+    'wave3': {'name': '참격 극의', 'branch': 'sword', 'tier': 3, 'slot': 0, 'cost': 900, 'requires': 'wave2',
+              'desc': '3단 참격이 돌과 상자, 가시 같은 장애물까지 부수며 날아가고, 3단 검기의 보스 피해가 공격력의 4배에서 7배가 된다.'},
+    'iai': {'name': '초속발도 (E)', 'branch': 'iai', 'tier': 1, 'slot': 0, 'cost': 400, 'requires': None,
+            'desc': 'E로 앞 600px 안의 적에게 눈 깜짝할 새 파고들어 베고 적 뒤에 선다. 칼을 칼집에 넣는 순간 적이 쓰러지고, '
+                    '보스는 공격력의 6배 피해를 입는다. 파고들고 칼을 넣는 동안은 무적이다. 쿨타임 10초.'},
+    'insight': {'name': '심안', 'branch': 'iai', 'tier': 1, 'slot': 1, 'cost': 150, 'requires': None,
+                'desc': '검사와 해골, 꿈속 동료의 머리 위 타이밍 게이지에서 초록 칸이 1.5배 넓어져 베기를 맞히기 쉬워진다.'},
+    'iai2': {'name': '발도 숙련', 'branch': 'iai', 'tier': 2, 'slot': 0, 'cost': 600, 'requires': 'iai',
+             'desc': '초속발도의 쿨타임이 10초에서 6초로 줄고, 파고드는 길에 있는 적도 모두 함께 벤다.'},
+    'iai3': {'name': '잔영 발도', 'branch': 'iai', 'tier': 3, 'slot': 0, 'cost': 1000, 'requires': 'iai2',
+             'desc': '칼을 넣은 뒤 벤 자리에 잔상이 남아 한 번 더 벤다. 남은 적을 쓰러뜨리고 보스에게 공격력의 4배 피해를 더 준다.'},
+    'shield': {'name': '방어막 (SHIFT)', 'branch': 'guard', 'tier': 1, 'slot': 0, 'cost': 300, 'requires': None,
+               'desc': 'SHIFT로 3초 동안 몸 둘레에 방어막을 둘러 모든 피해를 막는다. 방어막에 닿은 탄은 사라진다. 쿨타임 20초.'},
+    'bloodlust': {'name': '피의 갈망', 'branch': 'guard', 'tier': 1, 'slot': 1, 'cost': 150, 'requires': None,
+                  'desc': '적을 10명이 아니라 6명 처치할 때마다 HP를 1칸 회복한다.'},
+    'revive': {'name': '부활', 'branch': 'guard', 'tier': 2, 'slot': 0, 'cost': 700, 'requires': None,
+               'desc': 'HP가 다 떨어지거나 낭떠러지에 떨어져도 한 판에 한 번 최대 HP의 1/3로 되살아난다. 낭떠러지에서는 빛과 함께 솟아오른다.'},
+    'shield2': {'name': '반격 방어막', 'branch': 'guard', 'tier': 3, 'slot': 0, 'cost': 900, 'requires': 'shield',
+                'desc': '방어막이 4.5초로 길어지고 쿨타임이 14초로 줄며, 방어막에 닿은 일반 적을 튕겨 쓰러뜨린다.'},
+    'charge': {'name': '일섬 충전 +1', 'branch': 'move', 'tier': 1, 'slot': 0, 'cost': 250, 'requires': None,
+               'desc': '일섬 최대 충전이 2회에서 3회로 늘어난다.'},
+    'dive': {'name': '급강하', 'branch': 'move', 'tier': 1, 'slot': 1, 'cost': 200, 'requires': None,
+             'desc': '공중에서 S로 수직 낙하한다. 착지 충격파(좌우 150px)로 지상 적을 처치하고, 보스에게는 베기 2배 피해를 준다.'},
+    'blink': {'name': '점멸', 'branch': 'move', 'tier': 2, 'slot': 0, 'cost': 400, 'requires': None,
+              'desc': '일섬 대상이 없으면 앞으로 200px 순간이동한다. 충전을 1회 쓰며 낭떠러지 보험이 된다.'},
+    'air_jump': {'name': '허공 딛기', 'branch': 'move', 'tier': 3, 'slot': 0, 'cost': 800, 'requires': None,
+                 'desc': '공중 점프를 한 번 더 할 수 있다. 3단 점프로 넓은 낭떠러지와 높은 발판을 넘는다.'},
 }
-BRANCH_NAMES = {'sword': '검술', 'move': '기동', 'fire': '화염', 'ice': '빙결', 'bolt': '번개'}
-ELEMENTS = ('fire', 'ice', 'bolt')
-ELEMENT_CHANGE_COST = 300
-ULTIMATE_COOLDOWN = 30
-METEOR_CAST_TIME = 2
-METEOR_DAMAGE_RATIO = 0.12
-# fire/meteor 시트에서 운석이 바닥에 닿는 시점이다.
-METEOR_FX_IMPACT = 0.67
-LANCE_SPEED = 1400
-LANCE_LIFE = 1.2
-FREEZE_TIME = 2
-FREEZE_DAMAGE_RATE = 1.5
-FREEZE_FX_SPEED = 1.25
-LIGHTNING_INTERVAL = 0.35
-LIGHTNING_COUNT = 3
-LIGHTNING_DAMAGE_RATIO = 3
-LIGHTNING_FX_SPEED = 2
-# lightning/lightning-strike 시트에서 번개가 내리치는 시점이다.
-LIGHTNING_FX_IMPACT = 0.8
-CORPSE_RADIUS = 120
-CORPSE_FX_SPEED = 3
-CORPSE_FX_SCALE = 1
-SHARD_ANGLES = (-18, 0, 18)
-SHARD_SPEED = 800
-SHARD_LIFE = 0.7
+BRANCH_NAMES = {'sword': '검술', 'iai': '발도', 'guard': '수호', 'move': '기동'}
+# 겨울 차원 정령이 깨질 때의 얼음 파편 효과(ice-shatter)
 SHATTER_FX_SPEED = 2.5
 SHATTER_FX_SCALE = 1
-# 끝없이 번지면 화면의 적이 한 번에 사라지므로 닿는 거리를 둔다.
-CHAIN_RANGE = 450
-CHAIN_DELAY = 0.1
-BURN_TIME = 3
-BURN_DAMAGE_RATIO = 0.3
-FROST_HITS = 5
-FROST_SLOW_TIME = 2
-FROST_SLOW_RATE = 0.7
-ZAP_CHANCE = 0.25
-ZAP_DAMAGE_RATIO = 0.5
-# status 시트는 기본 캐릭터(24×38) 기준이다. 화상은 보스 몸집에 맞춰 키우고, 둔화 시계는 몸을 가리지 않게 머리 위에 작게 띄운다.
-STATUS_FX = {'burning': {'scale': 5, 'y': 0}, 'slowed': {'scale': 3, 'y': 120}}
+
+# 참격. Q를 누른 시간이 단마다 이 시간을 넘으면 1~3단이 된다. 참격 숙련은 시간에 MASTERY_CHARGE_RATE를 곱한다.
+WAVE_CHARGE_TIMES = (0.35, 0.8, 1.3)
+WAVE_MASTERY_CHARGE_RATE = 0.6
+# 단마다 (검기 그림 배율, 보스 피해 배율(공격력에 곱한다), 날아가는 거리 px)
+WAVE_LEVELS = ((1.6, 1, 520), (2.2, 2, 760), (3.0, 4, 1000))
+WAVE_MASTERY_DAMAGE = 1.5
+WAVE_FINAL_DAMAGE = 7
+WAVE_SPEED = 1100
+WAVE_COOLDOWN = 1.5
+# 검기 그림(skill-wave) 초승달의 크기(그림 px). 판정은 이 크기에 단의 배율을 곱한다.
+WAVE_HIT_W = 22
+WAVE_HIT_H = 48
+# 기를 모으는 빛 알갱이(skill-wave-charge)의 단마다 배율. 스테이지 3 그림과 같은 밀도라 1이 몸 크기다.
+WAVE_CHARGE_FX_SCALES = (1.0, 1.25, 1.55)
+
+# 초속발도. 앞 IAI_RANGE 안의 적에게 파고들어 적 몸 뒤로 IAI_BEHIND만큼 지나 선 뒤 칼을 넣는다(sheathe 동작).
+IAI_RANGE = 600
+IAI_BEHIND = 50
+IAI_COOLDOWN = 10
+IAI_MASTERY_COOLDOWN = 6
+IAI_SHEATHE_TIME = 0.55
+IAI_BOSS_DAMAGE = 6
+# 베기선(skill-iai-cut)은 벤 적 위에 크게 그린다.
+IAI_CUT_SCALE = 2.6
+IAI_HIT_STOP = 0.06
+IAI_CLICK_HIT_STOP = 0.1
+IAI_CLICK_SHAKE = (0.25, 9)
+IAI_CLICK_FLASH = (0.3, 0.12)
+# 잔영 발도: 칼을 넣고 이만큼 뒤 잔상이 벤 자리를 한 번 더 벤다.
+IAI_ECHO_DELAY = 0.35
+IAI_ECHO_TIME = 0.18
+IAI_ECHO_DAMAGE = 4
+IAI_ECHO_OPACITY = 0.55
+
+# 방어막과 반격 방어막. 방어막 그림(holy/divine-shield)은 기본 캐릭터(24×38) 기준이라 플레이어 몸집에 맞춰 키운다.
+SHIELD_TIME = 3
+SHIELD_COOLDOWN = 20
+SHIELD_COUNTER_TIME = 4.5
+SHIELD_COUNTER_COOLDOWN = 14
+SHIELD_FX_SCALE = 2.6
+SHIELD_BLOCK_FX_SCALE = 1.5
+
+# 부활. 최대 HP에 이 비율을 곱해 반올림한 칸(적어도 1칸)으로 되살아난다.
+REVIVE_HP_RATIO = 1 / 3
+REVIVE_INVINCIBLE = 2.5
+# 낭떠러지에 떨어지면 화면 아래에서 이 속도로 솟구친다. 1단 점프의 1.5배 속도라 2.25배 높이까지 올라 땅 위로 돌아온다.
+REVIVE_LAUNCH_SPEED = JUMP_SPEED * 1.5
+REVIVE_FX_SPEED = 2
+REVIVE_FX_SCALE = 2.6
+REVIVE_FLASH = (0.5, 0.3)
+REVIVE_SHAKE = (0.3, 8)
+
+# 피의 갈망을 배우면 COMBO_HEAL 대신 이만큼 처치할 때마다 HP를 1칸 회복한다.
+BLOODLUST_HEAL = 6
+# 심안을 배우면 타이밍 게이지의 초록 칸이 이 배율만큼 넓어진다.
+INSIGHT_ZONE_RATE = 1.5
 
 INVINCIBLE_TIME = 1.5
 HIT_STUN_TIME = 0.3
@@ -949,7 +987,6 @@ CLEAR_TIME = 1.5
 SWORD_TIME = 0.1
 SWORD_REACH = 100
 SWORD_H = 120
-THRUST_REACH = 150
 # 베기 게이지는 노리는 몬스터가 베기 사거리보다 이만큼 더 멀 때부터 그 몬스터 위에 나타난다. 달리기 속도로 약 0.5초다.
 SLASH_GAUGE_LEAD = 220
 # 게이지가 허용 범위에 들었을 때 베어 처치하면 보통 베기보다 오래 멈추고 크게 흔들리며 화면이 하얗게 번쩍인다.
@@ -959,25 +996,9 @@ PERFECT_SHAKE_AMP = 10
 PERFECT_FLASH_OPACITY = 0.4
 PERFECT_FLASH_TIME = 0.12
 PERFECT_FX_SCALE = 3
-TRIPLE_WINDOW = 0.6
 # 이전 베기를 시작한 뒤 이 시간 안에 다시 베면 기본 베기 동작이 다음 동작으로 이어진다.
 SLASH_COMBO_WINDOW = 0.6
-TRIPLE_DAMAGE_RATIO = 3
-TRIPLE_KNOCKBACK = 70
 BLINK_DISTANCE = 200
-FLURRY_TIME = 1.5
-FLURRY_COOLDOWN = 20
-FLURRY_INTERVAL = 0.15
-FLURRY_RADIUS = 260
-FLURRY_FX_SPEED = 1.5
-PIERCE_TIME = 0.3
-PIERCE_COOLDOWN = 20
-PIERCE_DAMAGE_RATIO = 3
-# 화면 오른쪽 끝에서 이만큼 안쪽에서 멈춘다.
-PIERCE_END_MARGIN = 60
-# 회전 베기는 공중의 적을 노리는 기술이라 좌우보다 위아래로 길다. 몸 중심에서 잰 거리다.
-SPIN_REACH_X = 130
-SPIN_REACH_Y = 200
 
 DASH_RANGE = 400
 DASH_TIME = 0.15

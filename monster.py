@@ -3,7 +3,7 @@ import random
 
 import config
 import game_world
-import skills
+import record
 from bullet import Bullet
 from sprite import Effect, OneShot, Strip
 from ui import draw_overlay, draw_text
@@ -77,6 +77,11 @@ def random_zone(width=config.SWORDSMAN_GAUGE_ZONE):
     return random.uniform(0, 1 - width)
 
 
+def gauge_zone(width):
+    """타이밍 게이지 초록 칸의 폭. 심안을 배웠으면 넓어진다."""
+    return min(1, width * config.INSIGHT_ZONE_RATE) if record.has_skill('insight') else width
+
+
 def swordsman_anchor(x, y, frame_w=SWORDSMAN_FRAME_W, facing=-1):
     """검사 캔버스 중심의 게임 좌표. 몸통 중심이 x, 발이 y에 오게 한다.
     마무리 죽음의 128px 캔버스도 몸을 같은 자리(가운데에서 BODY_X 오른쪽, 바닥 FOOT_PAD 위)에 그렸다."""
@@ -117,7 +122,6 @@ class Monster:
         self.dead = True
         self.die()
         self.player.on_kill(self, by_dash, bonus, perfect)
-        skills.on_monster_killed(self.player, self)
 
     def gold(self, by_dash, bonus):
         base = self.GOLD + bonus + (self.DASH_BONUS if by_dash else 0)
@@ -135,8 +139,13 @@ class Monster:
     def on_dive_hit(self):
         self.kill()
 
-    def on_flurry_hit(self):
+    def on_wave_hit(self, wave):
+        """참격의 검기에 베였다."""
         self.kill()
+
+    def on_iai_hit(self):
+        """초속발도로 베였다. 칼을 칼집에 넣는 순간 쓰러진다."""
+        self.kill(by_dash=True)
 
     def die(self):
         game_world.remove_object(self)
@@ -256,7 +265,15 @@ class TimingGauge:
 
     def zone_width(self):
         """타이밍 게이지 초록 칸의 폭(게이지 전체가 1)."""
-        return config.SWORDSMAN_GAUGE_ZONE
+        return gauge_zone(config.SWORDSMAN_GAUGE_ZONE)
+
+    def on_wave_hit(self, wave):
+        # 검기는 게이지와 상관없이 단 수만큼 HP를 깎는다.
+        self.hp -= wave.level
+        if self.hp > 0:
+            self.player.play_hit_feedback(self, False)
+        else:
+            self.kill()
 
     def gauge_cursor(self, time):
         """타이밍 게이지 커서의 위치(0~1). 끝에 닿으면 되돌아온다."""
@@ -470,6 +487,9 @@ class Footman(Swordsman):
 
     def on_slash_out_of_reach(self):
         Monster.on_slash_out_of_reach(self)
+
+    def on_wave_hit(self, wave):
+        Monster.on_wave_hit(self, wave)
 
     def get_bb(self):
         left, bottom, right, top = super().get_bb()

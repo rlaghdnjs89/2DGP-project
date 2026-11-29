@@ -17,8 +17,14 @@ GOLD_SIZE = 24
 GOLD_COLOR = (255, 214, 90)
 COMBO_SIZE = 24
 DASH_SIZE = 24
-SKILL_SLOT_X = 240
-SKILL_SLOT_GAP = 130
+SKILL_SLOT_X = 230
+SKILL_SLOT_GAP = 170
+SKILL_SLOT_SIZE = 20
+WAVE_CHARGE_COLOR = (200, 228, 255)
+SHIELD_ON_COLOR = (255, 236, 150)
+# 부활이 남았는지 하트 오른쪽에 띄운다.
+REVIVE_SIZE = 20
+REVIVE_COLOR = (255, 226, 140)
 DASH_EMPTY_COLOR = (130, 130, 130)
 STAGE_SIZE = 24
 BOSS_BAR_W = 560
@@ -286,19 +292,26 @@ class HUD:
         self.draw_skill_slots()
 
     def draw_skill_slots(self):
+        """배운 키 스킬의 쿨타임. 참격은 기를 모으는 동안 단을, 방어막은 켜져 있는 동안 남은 시간을 보여 준다."""
         player = self.player
         slots = []
-        if record.has_skill('flurry'):
-            slots.append(('Q', player.flurry_cooldown))
-        if record.has_skill('pierce'):
-            slots.append(('E', player.pierce_cooldown))
-        if player.learned_ultimate():
-            slots.append(('좌+우', player.ultimate_cooldown))
+        if record.has_skill('wave'):
+            if player.wave_charge is not None:
+                slots.append((f'Q {player.wave_level()}단', 0, WAVE_CHARGE_COLOR))
+            else:
+                slots.append(('Q 참격', player.wave_cooldown, GOLD_COLOR))
+        if record.has_skill('iai'):
+            slots.append(('E 발도', player.iai_cooldown, GOLD_COLOR))
+        if record.has_skill('shield'):
+            if player.shield_timer > 0:
+                slots.append((f'방어막 {player.shield_timer:.1f}', 0, SHIELD_ON_COLOR))
+            else:
+                slots.append(('SHIFT 방어막', player.shield_cooldown, GOLD_COLOR))
         x = SKILL_SLOT_X
         y = MARGIN + DASH_SIZE / 2
-        for name, cooldown in slots:
+        for name, cooldown, color in slots:
             text = f'{name} {cooldown:.0f}' if cooldown > 0 else name
-            draw_text(DASH_SIZE, x, y, text, DASH_EMPTY_COLOR if cooldown > 0 else GOLD_COLOR)
+            draw_text(SKILL_SLOT_SIZE, x, y, text, DASH_EMPTY_COLOR if cooldown > 0 else color)
             x += SKILL_SLOT_GAP
 
     def draw_boss(self, boss, ratio, hint):
@@ -445,6 +458,9 @@ class HUD:
                 bottom += random.randint(-HEART_SHAKE, HEART_SHAKE)
             image = full if i < self.player.hp else empty
             image.draw_to_origin(left, bottom, HP_SIZE, HP_SIZE)
+        if record.has_skill('revive') and not self.player.revived:
+            draw_text(REVIVE_SIZE, MARGIN + self.player.max_hp * (HP_SIZE + HP_GAP) + 4, config.SCREEN_H - MARGIN - HP_SIZE / 2,
+                      '부활', REVIVE_COLOR)
 
         # 강화 창이 상단 가운데를 가리므로 창을 연 동안은 그리지 않는다.
         if not self.player.window:

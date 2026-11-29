@@ -7,6 +7,7 @@
 - skill-iai-cut: 초속발도의 베기선. PixelLab dash_slash(tools/fx_src/skills/iai.*). 기준점은 베기선 가운데다.
 - rampage-flames: 심연 폭주 중 등 뒤에서 솟는 불길. PixelLab aura_flames를 스테이지 3 달리기 그림에 맞춰 만든 것(tools/fx_src/skills/rampage_flames.*).
   기준점은 발이다.
+- skill-wave-charge: 참격의 기를 모으는 동안 몸 둘레를 도는 빛 알갱이. PixelLab orbit_motes(tools/fx_src/skills/wave_charge.*). 기준점은 발이다.
 - divine-shield, resurrection: 방어막과 부활. pixelfx holy/divine-shield, holy/resurrection.
 - assets/player/stage3/<동작>_aura.png, <동작>_eyes.png: 심연 폭주 중 몸을 감싸는 진홍 테두리와 눈에서 뒤로 흐르는 빛.
   눈은 프레임마다 머리 쪽의 푸르스름한 흰자 픽셀을 찾아 그 자리에 둔다.
@@ -126,16 +127,18 @@ def make_iai():
     write_sheet('skill-iai-cut', frames, [f['duration'] for f in data['frames']], pivot, False)
 
 
-def make_flames():
-    with open(os.path.join(SRC, 'rampage_flames.json'), encoding='utf-8') as f:
-        clip = json.load(f)['clips'][0]
+def make_part(source, name):
+    """PixelLab VFX Creator가 부품 하나만 내보낸 격자 시트(source.png와 매니페스트 source.json)를 반복 시트로 옮긴다."""
+    with open(os.path.join(SRC, f'{source}.json'), encoding='utf-8') as f:
+        manifest = json.load(f)
+    clip = manifest['clips'][0]
     w, h = clip['frame']['w'], clip['frame']['h']
     columns = clip['sheets'][0]['columns']
-    sheet = Image.open(os.path.join(SRC, 'rampage_flames.png')).convert('RGBA')
+    sheet = Image.open(os.path.join(SRC, f'{source}.png')).convert('RGBA')
     frames = [sheet.crop(((i % columns) * w, (i // columns) * h, (i % columns + 1) * w, (i // columns + 1) * h)) for i in range(clip['frames'])]
     # 매니페스트의 offset은 발에서 프레임 왼쪽 위까지다.
     pivot = (-clip['offset']['x'], -clip['offset']['y'])
-    write_sheet('rampage-flames', frames, [83] * len(frames), pivot, True)
+    write_sheet(name, frames, [manifest['frame_ms']] * len(frames), pivot, True)
 
 
 def copy_pixelfx():
@@ -257,7 +260,8 @@ def make_rage(name, frame_w, fallback):
 def main():
     make_wave()
     make_iai()
-    make_flames()
+    make_part('rampage_flames', 'rampage-flames')
+    make_part('wave_charge', 'skill-wave-charge')
     copy_pixelfx()
     with open(os.path.join(STAGE3, 'meta.json'), encoding='utf-8') as f:
         frame_w = json.load(f)['frame_w']

@@ -130,6 +130,8 @@ def update(dt):
         fell = player.get_bb()[3] < camera.base_y or (player.gravity_flip and player.get_bb()[1] > top_limit)
         # 스테이지 2 산정에서 결계 아래로 떨어지는 연출은 낙사가 아니다.
         fell = fell and not (player.route and player.route.holds_player())
+        if not player.cleared and (player.hp <= 0 or fell) and player.try_revive(fell):
+            return
         if player.cleared or player.hp <= 0 or fell:
             game_over_timer = config.CLEAR_TIME if player.cleared else config.GAME_OVER_TIME
             if dev_start is None:
