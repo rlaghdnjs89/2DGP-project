@@ -604,6 +604,8 @@ class Player:
         self.rampage = Rampage(self)
         self.clash = None
         self.altar = None
+        # 게임 시작 거처 구간(hideout.Hideout). 거처에서 스테이지 1로 넘어가기 전까지만 있다.
+        self.hideout = None
         # 스테이지 1 보스 앞의 성문, 복도, 보스방 구간(castle_route.CastleRoute). 그 구간이 화면에 있을 때만 있다.
         self.route = None
         # 스테이지 2 중간 보스 뒤의 작은 발판 등반 구간(chunk_manager.RiftClimb). 등반하는 동안만 있다.
@@ -619,6 +621,9 @@ class Player:
         self.ultimate_cooldown = 0
         self.cast_timer = 0
         self.cleared = False
+        self.upgraded = False
+        self.just_upgraded = False
+        self.dialogue_active = False
         self.triple_count = 0
         self.triple_timer = 0
         self.slash_step = 0
@@ -925,6 +930,8 @@ class Player:
             if self.facing > 0:
                 return self.camera.base_x + config.SCREEN_W - half_w
             return self.camera.base_x + half_w
+        if self.hideout and self.hideout.manual():
+            return self.hideout.right_limit() if self.facing > 0 else self.hideout.left_limit()
         if self.facing < 0:
             return self.camera.base_x + config.PLAYER_W / 2
         if self.route and self.route.manual():
@@ -1257,8 +1264,9 @@ class Player:
             self.y += self.vy * dt + accel * dt * dt / 2
             self.vy += accel * dt
             # 중력이 약한 스테이지에서는 2단 점프로 화면 위까지 올라갈 수 있어 천장에서 멈춘다. 위로 등반하거나 중력을 뒤집는 구간은 제외한다.
-            if not self.climb and not self.gravity_flip and self.y + config.PLAYER_H > config.SCREEN_H:
-                self.y = config.SCREEN_H - config.PLAYER_H
+            ceiling = self.hideout.ceiling_limit() if self.hideout and self.hideout.is_inside() else config.SCREEN_H
+            if not self.climb and not self.gravity_flip and self.y + config.PLAYER_H > ceiling:
+                self.y = ceiling - config.PLAYER_H
                 self.vy = min(self.vy, 0)
         if self.boss:
             self.stay_in_arena(dt)
@@ -1271,8 +1279,11 @@ class Player:
         elif self.is_manual_move():
             # 카메라는 대개 뒤로 되감지 않으므로 화면 왼쪽 끝 밖으로는 나가지 못하게 막는다.
             # 성 안에서는 카메라가 뒤로도 따라오므로 이 끝은 복도 입구에서만 걸린다.
-            self.x = max(self.camera.base_x + config.PLAYER_W / 2, self.x)
-            # 성문과 보스방, 발판 등반에서는 카메라가 멈춰 있으므로 화면 오른쪽 끝 밖으로도 나가지 못한다.
+            left_limit = self.hideout.left_limit() if self.hideout and self.hideout.manual() else self.camera.base_x + config.PLAYER_W / 2
+            self.x = max(left_limit, self.x)
+            # 거처와 성문, 보스방, 발판 등반에서는 카메라가 멈춰 있으므로 화면 오른쪽 끝 밖으로도 나가지 못한다.
+            if self.hideout and self.hideout.manual():
+                self.x = min(self.x, self.hideout.right_limit())
             if self.route and self.route.manual():
                 self.x = min(self.x, self.route.right_limit())
             if self.relic:
@@ -1435,10 +1446,13 @@ class Player:
         return self.boss is not None or self.ambush is not None or self.in_execution() or self.state is self.cut_state
 
     def camera_limit(self):
-        return min(self.route.camera_limit() if self.route else math.inf,
+        return min(self.hideout.camera_limit() if self.hideout else math.inf,
+                   self.route.camera_limit() if self.route else math.inf,
                    self.climb.camera_limit() if self.climb else math.inf)
 
     def camera_floor(self):
+        if self.hideout:
+            return self.hideout.camera_floor()
         if self.route:
             return self.route.camera_floor()
         if self.climb:
@@ -1447,6 +1461,7 @@ class Player:
 
     def is_manual_move(self):
         return self.relic is not None or (config.STAGES[self.stage]['manual_move']
+                or (self.hideout is not None and self.hideout.manual())
                 or (self.route is not None and self.route.manual())
                 or (self.climb is not None and self.climb.manual()))
 
@@ -1459,6 +1474,8 @@ class Player:
         if self.state in (self.cut_state, self.gather_state, self.finish_state, self.execute_state, self.wakeup_state):
             return 0
         if self.midboss_intro:
+            return 0
+        if self.hideout and self.hideout.holds_player():
             return 0
         if self.route and self.route.holds_player():
             return 0

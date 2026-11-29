@@ -664,6 +664,7 @@ def init():
 
 
 def finish():
+    play_mode.from_prologue = True
     record.data['prologue_seen'] = True
     record.save()
     game_framework.change_mode(play_mode)

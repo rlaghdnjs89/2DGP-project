@@ -2,6 +2,7 @@
 
 대화형 시트나 컷신 연출을 추가할 때 그대로 불러다 쓸 수 있도록 장면·상황별로 모아 둔다.
 """
+import random
 
 # 프롤로그 (스테이지 1 시작 전 — 완전한 모습의 주인공 vs 최종보스)
 PROLOGUE_DIALOGUES = (
@@ -82,3 +83,36 @@ AMBUSH_CLEAR_LINES = (
     '"이 정도로 날 막을 수 있을 리가."',
     '"다음은 누구냐."',
 )
+
+
+def pick_line(lines, last_line=''):
+    """직전과 같은 대사가 연달아 나오지 않게 후보에서 하나를 고른다."""
+    pool = [line for line in lines if line != last_line] or list(lines)
+    return random.choice(pool)
+
+
+def pick_wakeup_line(last_run, from_prologue, cleared_before, last_line=''):
+    """거처 동굴에서 깨어날 때 직전 판의 결과와 진행도에 맞는 독백을 고른다."""
+    if from_prologue:
+        if cleared_before:
+            return pick_line(WAKEUP_CONTEXT_LINES['post_clear'], last_line)
+        return WAKEUP_FIRST_LINE
+    if last_run is None:
+        return WAKEUP_FIRST_LINE
+    if last_run['cleared']:
+        return pick_line(WAKEUP_CONTEXT_LINES['post_clear'], last_line)
+    stage = last_run['stage']
+    if last_run['boss']:
+        key = ('boss_1', 'stage2_witch_or_boss', 'final_boss')[min(stage, 2)]
+        return pick_line(WAKEUP_CONTEXT_LINES[key], last_line)
+    if last_run['midboss'] and stage == 1:
+        return pick_line(WAKEUP_CONTEXT_LINES['stage2_witch_or_boss'], last_line)
+    if last_run['fell'] and stage == 1:
+        return pick_line(WAKEUP_CONTEXT_LINES['stage2_fall'], last_line)
+    if stage == 2:
+        return pick_line(WAKEUP_CONTEXT_LINES['stage3_abyss'], last_line)
+    if last_run['upgraded']:
+        return pick_line(WAKEUP_CONTEXT_LINES['upgraded'], last_line)
+    if last_run['run_time'] < 20 or (last_run['death_streak'] >= 3 and last_run['death_streak'] % 3 == 0):
+        return pick_line(WAKEUP_CONTEXT_LINES['quick_or_streak_death'], last_line)
+    return pick_line(WAKEUP_RETRY_LINES, last_line)

@@ -662,6 +662,8 @@ class ChunkManager:
         game_world.add_object(SwordLord(start_x, self.player), game_world.LAYER_MONSTER)
 
     def update(self, camera, dt):
+        if self.player.hideout and self.player.hideout.is_inside():
+            return
         if self.ambush == 'active' and self.ambush_event.state == 'clear' and not self.player.ambush:
             # 매복의 검사를 모두 처치하면 조금 더 달린 뒤 우두머리 검귀가 나타난다.
             self.ambush = 'done'

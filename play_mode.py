@@ -1,6 +1,7 @@
 from pico2d import SDL_KEYDOWN, SDL_KEYUP, SDLK_ESCAPE, SDLK_q
 
 import config
+import dialogues
 import game_framework
 import game_world
 import record
@@ -9,6 +10,7 @@ import title_mode
 from background import Background, Rain
 from camera import Camera
 from chunk_manager import ChunkManager
+from hideout import Hideout
 from player import Player
 from ui import HUD, draw_overlay, draw_text
 
@@ -23,10 +25,14 @@ game_over_timer = None
 paused = False
 # 개발자 테스트로 시작할 (스테이지 번호, 원석 다음에 나올 것: 'run', 'ambush', 'lord', 'after_ambush', 'midboss', 'midboss_end', 'climb', 'rampage', 'abyss', 'boss', 'dim_spring', 'dim_summer', 'dim_autumn', 'dim_winter', 'boss_end', 'gate'). 보통 시작이면 None이고, 결과 화면에서 재도전해도 그대로 쓴다.
 dev_start = None
+from_prologue = False
+last_run = None
+death_streak = 0
+last_wakeup_line = ''
 
 
 def init():
-    global player, camera, chunks, game_over_timer, paused
+    global player, camera, chunks, game_over_timer, paused, from_prologue, last_wakeup_line
     paused = False
     game_world.clear()
     camera = Camera()
@@ -39,9 +45,6 @@ def init():
     game_world.add_object(player, game_world.LAYER_PLAYER)
     # 근경 빗줄기는 캐릭터 앞에 내린다.
     game_world.add_object(rain, game_world.LAYER_EFFECT)
-    game_world.add_object(HUD(player, chunks), game_world.LAYER_UI)
-    # 스테이지 3 폭주 게이지와 폭주 중 화면 가장자리 빛
-    game_world.add_object(player.rampage, game_world.LAYER_UI)
     game_world.add_collision_pair('player:ground', player, None)
     game_world.add_collision_pair('player:gate', player, None)
     # 같은 프레임에 닿으면 베기가 이기도록 피격 그룹보다 먼저 처리한다.
@@ -56,6 +59,15 @@ def init():
     game_world.add_collision_pair('reflected:shot', None, None)
     game_world.add_collision_pair('reflected:witch', None, None)
     game_world.add_collision_pair('shard:monster', None, None)
+    wakeup_line = None
+    if stage == 0 and dev_goal is None:
+        game_world.add_object(Hideout(player, chunks), game_world.LAYER_WARNING)
+        wakeup_line = dialogues.pick_wakeup_line(last_run, from_prologue, record.data['best_clear_time'] is not None, last_wakeup_line)
+        last_wakeup_line = wakeup_line
+        from_prologue = False
+    game_world.add_object(HUD(player, chunks, wakeup_line), game_world.LAYER_UI)
+    # 스테이지 3 폭주 게이지와 폭주 중 화면 가장자리 빛
+    game_world.add_object(player.rampage, game_world.LAYER_UI)
 
 
 def handle_event(event):
@@ -79,13 +91,13 @@ def handle_event(event):
 
 
 def update(dt):
-    global game_over_timer
+    global game_over_timer, last_run, death_streak
     if paused:
         return
     if player.window:
         game_world.update_layer(game_world.LAYER_EFFECT, dt)
         return
-    if player.state is not player.wakeup_state:
+    if player.state is not player.wakeup_state and not (player.hideout and player.hideout.is_inside()):
         player.run_time += dt
     camera.update_shake(dt)
     # 멈춤 동안 로직만 쉬고 입력은 handle_event로 계속 받아 버퍼에 남는다.
@@ -114,10 +126,22 @@ def update(dt):
     camera.follow(player, dt)
     chunks.update(camera, dt)
     if game_over_timer is None:
-        if player.cleared:
-            game_over_timer = config.CLEAR_TIME
-        elif player.hp <= 0 or player.get_bb()[3] < camera.base_y or (player.gravity_flip and player.get_bb()[1] > config.SCREEN_H):
-            game_over_timer = config.GAME_OVER_TIME
+        top_limit = (max(camera.base_y, player.climb.target_y) if player.climb else camera.base_y) + config.SCREEN_H
+        fell = player.get_bb()[3] < camera.base_y or (player.gravity_flip and player.get_bb()[1] > top_limit)
+        if player.cleared or player.hp <= 0 or fell:
+            game_over_timer = config.CLEAR_TIME if player.cleared else config.GAME_OVER_TIME
+            if dev_start is None:
+                death_streak = 0 if player.cleared else death_streak + 1
+                last_run = {
+                    'cleared': player.cleared,
+                    'stage': player.stage,
+                    'boss': player.boss is not None,
+                    'midboss': player.midboss is not None,
+                    'fell': fell,
+                    'upgraded': player.upgraded,
+                    'run_time': player.run_time,
+                    'death_streak': death_streak,
+                }
 
 
 def draw():

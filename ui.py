@@ -5,7 +5,7 @@ from pico2d import TTF_SizeUTF8, draw_rectangle, get_canvas_height, load_font
 
 import config
 import record
-from dialogues import AMBUSH_CLEAR_LINES, AMBUSH_STANDOFF_LINES
+from dialogues import AMBUSH_CLEAR_LINES, AMBUSH_STANDOFF_LINES, WAKEUP_CONTEXT_LINES, pick_line
 from sprite import get_image
 
 HP_SIZE = 32
@@ -63,8 +63,20 @@ BANNER_SHRINK_TIME = 0.5
 # 픽셀 폰트가 깨지지 않는 크기만 거쳐 줄어든다.
 BANNER_SIZES = (60, 48, 36, 24)
 AMBUSH_HELP = '우클릭 막기   W 점프   A D 이동'
-AMBUSH_LINE_TIME = 2.4
-AMBUSH_LINE_SHADOW = (15, 12, 24)
+# 화면 맨 아래 검은 띠 위에 프롤로그와 같은 배치로 대사를 그린다.
+DIALOGUE_BAR_H = 76
+DIALOGUE_ROW_GAP = 30
+DIALOGUE_TEXT_COLOR = (245, 241, 232)
+DIALOGUE_SPEAKER = '검사'
+DIALOGUE_SPEAKER_X = 56
+DIALOGUE_TEXT_X = 190
+DIALOGUE_TEXT_W = config.SCREEN_W - DIALOGUE_TEXT_X - 60
+DIALOGUE_TEXT_SIZE = 24
+DIALOGUE_OPEN_TIME = 0.18
+DIALOGUE_TYPE_TIME = 0.035
+DIALOGUE_HOLD_TIME = 2.4
+DIALOGUE_FADE_OUT = 0.35
+DIALOGUE_CLOSE_RATIO = 0.45
 LORD_HINT = '참격은 점프와 슬라이딩으로 피하고, 필살 참격은 SPACE로 맞받아쳐라'
 
 fonts = {}
@@ -102,6 +114,22 @@ def mouse_pos(event):
     return event.x, get_canvas_height() - 1 - event.y
 
 
+def fade_color(color, alpha):
+    return tuple(round(c * alpha) for c in color)
+
+
+def wrap_dialogue(text):
+    font = get_font(DIALOGUE_TEXT_SIZE)
+    rows = ['']
+    for word in text.split(' '):
+        joined = f'{rows[-1]} {word}' if rows[-1] else word
+        if text_width(font, joined) <= DIALOGUE_TEXT_W:
+            rows[-1] = joined
+        else:
+            rows.append(word)
+    return rows
+
+
 class Button:
     def __init__(self, x, y, w, h, text):
         self.left = x - w / 2
@@ -122,7 +150,7 @@ class Button:
 
 
 class HUD:
-    def __init__(self, player, chunks):
+    def __init__(self, player, chunks, wakeup_line=None):
         self.player = player
         self.chunks = chunks
         self.shown_stage = player.stage
@@ -133,12 +161,32 @@ class HUD:
         self.heal_notice = 0
         self.flip_hint = 0
         self.was_gravity_flip = False
-        self.ambush_line = ''
-        self.ambush_line_timer = 0
+        self.wakeup_line = wakeup_line
+        self.dialogue_text = ''
+        self.dialogue_rows = None
+        self.dialogue_open = 0
+        self.dialogue_shown = 0
+        self.dialogue_hold = 0
+        self.dialogue_fade = 0
+        self.last_dialogue = ''
         self.was_ambush_standoff = False
         self.was_ambush_clear = False
+        self.was_in_hideout = player.hideout is not None and player.hideout.is_inside()
         # 배너는 스테이지가 바뀔 때만 나오므로 처음에는 이미 끝난 상태로 둔다.
         self.banner_time = BANNER_HOLD_TIME + BANNER_SHRINK_TIME
+
+    def show_dialogue(self, text):
+        already_open = self.has_dialogue() and self.dialogue_open >= DIALOGUE_OPEN_TIME and self.dialogue_fade >= DIALOGUE_FADE_OUT * DIALOGUE_CLOSE_RATIO
+        self.last_dialogue = text
+        self.dialogue_text = text.strip().strip('"')
+        self.dialogue_rows = None
+        self.dialogue_open = DIALOGUE_OPEN_TIME if already_open else 0
+        self.dialogue_shown = 0
+        self.dialogue_hold = DIALOGUE_HOLD_TIME
+        self.dialogue_fade = DIALOGUE_FADE_OUT
+
+    def has_dialogue(self):
+        return bool(self.dialogue_text) and self.dialogue_fade > 0
 
     def update(self, dt):
         self.time += dt
@@ -146,22 +194,40 @@ class HUD:
         self.heart_shake = max(0, self.heart_shake - dt)
         self.heal_notice = max(0, self.heal_notice - dt)
         self.flip_hint = max(0, self.flip_hint - dt)
-        self.ambush_line_timer = max(0, self.ambush_line_timer - dt)
         self.banner_time += dt
         if self.player.gravity_flip and not self.was_gravity_flip:
             self.flip_hint = config.GRAVITY_FLIP_HINT_TIME
         self.was_gravity_flip = self.player.gravity_flip
+        if self.wakeup_line and (self.player.state is not self.player.wakeup_state
+                                 or self.player.wakeup_state.timer >= config.WAKEUP_FADE_TIME):
+            self.show_dialogue(self.wakeup_line)
+            self.wakeup_line = None
+        if self.player.just_upgraded and not self.player.window:
+            self.player.just_upgraded = False
+            self.show_dialogue(pick_line(WAKEUP_CONTEXT_LINES['upgraded'], self.last_dialogue))
         ambush = self.player.ambush
         standoff = ambush is not None and ambush.in_standoff()
         cleared = ambush is not None and ambush.state == 'clear'
         if standoff and not self.was_ambush_standoff:
-            self.ambush_line = random.choice(AMBUSH_STANDOFF_LINES)
-            self.ambush_line_timer = AMBUSH_LINE_TIME
+            self.show_dialogue(pick_line(AMBUSH_STANDOFF_LINES, self.last_dialogue))
         elif cleared and not self.was_ambush_clear:
-            self.ambush_line = random.choice(AMBUSH_CLEAR_LINES)
-            self.ambush_line_timer = AMBUSH_LINE_TIME
+            self.show_dialogue(pick_line(AMBUSH_CLEAR_LINES, self.last_dialogue))
         self.was_ambush_standoff = standoff
         self.was_ambush_clear = cleared
+        if self.dialogue_text:
+            length = len(self.dialogue_text)
+            if self.dialogue_open < DIALOGUE_OPEN_TIME:
+                self.dialogue_open = min(DIALOGUE_OPEN_TIME, self.dialogue_open + dt)
+            elif self.dialogue_shown < length:
+                self.dialogue_shown = min(length, self.dialogue_shown + dt / DIALOGUE_TYPE_TIME)
+            elif self.dialogue_hold > 0:
+                self.dialogue_hold = max(0, self.dialogue_hold - dt)
+            else:
+                self.dialogue_fade = max(0, self.dialogue_fade - dt)
+                if self.dialogue_fade <= 0:
+                    self.dialogue_text = ''
+                    self.dialogue_rows = None
+        self.player.dialogue_active = self.has_dialogue()
         if self.player.hp < self.shown_hp:
             self.heart_shake = HEART_SHAKE_TIME
         elif self.player.hp > self.shown_hp:
@@ -171,6 +237,10 @@ class HUD:
             self.shown_stage = self.player.stage
             self.flash = FLASH_TIME
             self.banner_time = 0
+        in_hideout = self.player.hideout is not None and self.player.hideout.is_inside()
+        if self.was_in_hideout and not in_hideout:
+            self.banner_time = 0
+        self.was_in_hideout = in_hideout
 
     def stage_label(self):
         return f'STAGE {self.player.stage + 1} · {config.STAGES[self.player.stage]["name"]}'
@@ -319,6 +389,35 @@ class HUD:
         remain = self.player.bullet_timer / config.BULLET_TIME_MAX
         draw_rectangle(left, y, left + BULLET_BAR_W * remain, y + BULLET_BAR_H, *BULLET_BAR_COLOR, 255, True)
 
+    def draw_dialogue(self):
+        if not self.has_dialogue() or self.player.window or self.player.bullet_target:
+            return
+        if self.dialogue_rows is None:
+            self.dialogue_rows = wrap_dialogue(self.dialogue_text)
+        h = DIALOGUE_BAR_H + DIALOGUE_ROW_GAP * max(0, len(self.dialogue_rows) - 1)
+        fade_t = self.dialogue_fade / DIALOGUE_FADE_OUT
+        if self.dialogue_open < DIALOGUE_OPEN_TIME:
+            bar_h = h * (self.dialogue_open / DIALOGUE_OPEN_TIME)
+            draw_rectangle(0, 0, config.SCREEN_W, bar_h, 0, 0, 0, 255, True)
+            return
+        if fade_t <= DIALOGUE_CLOSE_RATIO:
+            bar_h = h * (fade_t / DIALOGUE_CLOSE_RATIO)
+            draw_rectangle(0, 0, config.SCREEN_W, bar_h, 0, 0, 0, 255, True)
+            return
+        draw_rectangle(0, 0, config.SCREEN_W, h, 0, 0, 0, 255, True)
+        alpha = min(1, (fade_t - DIALOGUE_CLOSE_RATIO) / (1 - DIALOGUE_CLOSE_RATIO))
+        speaker_color = fade_color(GOLD_COLOR, alpha)
+        text_color = fade_color(DIALOGUE_TEXT_COLOR, alpha)
+        mid = h / 2
+        draw_text(DIALOGUE_TEXT_SIZE, DIALOGUE_SPEAKER_X, mid, DIALOGUE_SPEAKER, speaker_color)
+        top_row = mid + DIALOGUE_ROW_GAP * (len(self.dialogue_rows) - 1) / 2
+        left = int(self.dialogue_shown)
+        for i, row in enumerate(self.dialogue_rows):
+            if left <= 0:
+                break
+            draw_text(DIALOGUE_TEXT_SIZE, DIALOGUE_TEXT_X, top_row - i * DIALOGUE_ROW_GAP, row[:left], text_color)
+            left -= len(row)
+
     def draw(self, camera):
         # 매복의 검은 띠는 하트와 일섬 표시가 가려지지 않도록 HUD보다 먼저 그린다.
         if self.player.ambush:
@@ -373,12 +472,7 @@ class HUD:
             draw_text(BOSS_NAME_SIZE, config.SCREEN_W / 2, config.SCREEN_H * 0.72,
                       '중력 반전! SPACE 반전 · W 점프 · S 슬라이딩 · 클릭 베기', GOLD_COLOR, align=0.5)
 
-        if self.ambush_line_timer > 0 and not self.player.window:
-            in_fight = ambush is not None and ambush.state in ('intro', 'fight')
-            y = config.SCREEN_H * (0.44 if in_fight else 0.66)
-            x = config.SCREEN_W / 2
-            draw_text(BOSS_NAME_SIZE, x + 2, y - 2, self.ambush_line, AMBUSH_LINE_SHADOW, align=0.5)
-            draw_text(BOSS_NAME_SIZE, x, y, self.ambush_line, TEXT_COLOR, align=0.5)
+        self.draw_dialogue()
 
         if self.flash > 0:
             draw_overlay('assets/ui/white.png', self.flash / FLASH_TIME)

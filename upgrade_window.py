@@ -229,6 +229,8 @@ class UpgradeWindow:
     def try_buy(self, item):
         if not item.buy(self.player):
             return
+        self.player.upgraded = True
+        self.player.just_upgraded = True
         # 연달아 사도 빛이 겹겹이 쌓이지 않게 새 연출로 바꾼다.
         if self.effect:
             game_world.remove_object(self.effect)
