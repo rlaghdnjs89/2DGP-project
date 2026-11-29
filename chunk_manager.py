@@ -311,30 +311,28 @@ class RiftClimb:
                 game_world.add_object(Effect('zap-hit', player.x, player.y + config.PLAYER_H / 2), game_world.LAYER_EFFECT)
         elif self.state == 'summit':
             self.electric_y -= config.CLIMB_ELECTRIC_RETREAT * dt
+            if self.electric_y - camera.y < -config.ELECTRIC_GLOW_H:
+                game_world.remove_object(self)
 
     def update_target(self):
-        """카메라가 착지한 발판과 상승하는 전기 중 더 높은 쪽을 따라 올라가도록 목표 높이를 맞춘다."""
+        """카메라가 착지한 발판과 상승하는 전기 중 더 높은 쪽을 따라 올라가도록 목표 높이를 맞춘다.
+        정상에 내려서면 그 자리에서 바로 자동 질주 등반이 이어진다. 전기는 물러나며 화면 아래로 사라질 때까지 그린다."""
         player = self.player
         if (player.on_ground and player.gravity_dir > 0 and self.state != 'summit'
                 and player.y >= self.summit_y - 1 and player.x >= self.summit_x - config.PLAYER_W / 2):
             self.state = 'summit'
             player.facing = 1
             player.end_gravity_flip()
-        if self.state == 'summit':
             self.target_y = self.shift
+            self.chunks.finish_climb(self.summit_ground)
             return
         if player.on_ground:
             self.view_y = max(self.view_y, player.y - config.CLIMB_VIEW_BELOW)
         self.target_y = max(0, min(self.shift, max(self.electric_y - config.CLIMB_ELECTRIC_SCREEN_H, self.view_y)))
 
     def ready_to_finish(self):
-        camera = self.player.camera
-        return self.state == 'summit' and self.electric_y <= camera.base_y and abs(camera.base_y - self.shift) <= 1
-
-    def finish(self):
-        rebase_climb(self.player, self.chunks, self.summit_ground, [self.start_ground, *self.platforms], self.shift)
-        self.chunks.finish_climb()
-        game_world.remove_object(self)
+        """정상에 내려서면 자동 질주 등반에 넘기므로 스스로 끝나지 않는다."""
+        return False
 
     def draw(self, camera):
         if self.state == 'cast':
@@ -353,9 +351,11 @@ class RiftClimb:
 
 class AutoClimb:
     """스테이지 2 수동 발판 등반 뒤의 자동 달리기 등반 구간.
-    A, D 이동 없이 자동으로 달리며 점프, 2단 점프, 중력 반전을 섞어 정상까지 올라간다."""
+    A, D 이동 없이 자동으로 달리며 점프, 2단 점프, 중력 반전을 섞어 정상까지 올라간다.
+    start_ground를 주면 수동 등반의 정상 바닥을 활주로로 삼아 그 높이에서 끊김 없이 이어 오르고,
+    좌표는 이 등반의 정상에서 두 등반을 합친 높이만큼 한 번에 내린다."""
 
-    def __init__(self, chunks, start_x, player):
+    def __init__(self, chunks, start_x, player, start_ground=None):
         self.chunks = chunks
         self.player = player
         self.start_x = start_x
@@ -363,13 +363,17 @@ class AutoClimb:
         self.time = 0
         self.hint_timer = 0
         self.speed_mul = 1
-        self.target_y = 0
-        self.start_ground = chunks.add_ground(start_x, start_x + config.AUTO_CLIMB_RUNWAY)
+        if start_ground is None:
+            start_ground = chunks.add_ground(start_x, start_x + config.AUTO_CLIMB_RUNWAY)
+        self.start_ground = start_ground
+        # 카메라가 내려가지 않는 높이. 활주로가 보이는 높이다.
+        self.floor_y = start_ground.top - config.GROUND_TOP
+        self.target_y = self.floor_y
         self.platforms = []
-        self.steps_info = [(start_x, start_x + config.AUTO_CLIMB_RUNWAY, config.GROUND_TOP, 'floor')]
+        self.steps_info = [(start_ground.left, start_ground.right, start_ground.top, 'floor')]
         self.cues = []
-        prev_right = start_x + config.AUTO_CLIMB_RUNWAY
-        y = config.GROUND_TOP
+        prev_right = start_ground.right
+        y = start_ground.top
         prev_kind = 'floor'
         rapid_started = False
         for gap, dy, width, kind in config.AUTO_CLIMB_STEPS:
@@ -456,7 +460,7 @@ class AutoClimb:
             self.target_y = self.shift
             return
         if self.state == 'approach':
-            self.target_y = 0
+            self.target_y = self.floor_y
             return
         vis = [p for p in self.steps_info if p[1] >= player.x - 240 and p[0] <= player.x + 920]
         if not vis:
@@ -467,7 +471,7 @@ class AutoClimb:
         base = low_y - config.AUTO_CLIMB_VIEW_BELOW
         base = max(base, high_y + 70 - config.SCREEN_H)
         base = min(base, low_y - 50)
-        self.target_y = max(0, min(self.shift, base))
+        self.target_y = max(self.floor_y, min(self.shift, base))
 
     def ready_to_finish(self):
         return self.state == 'summit' and abs(self.player.camera.base_y - self.shift) <= 1
@@ -794,10 +798,12 @@ class ChunkManager:
         self.climb = RiftClimb(self, self.end_x, self.player)
         game_world.add_object(self.climb, game_world.LAYER_WARNING)
 
-    def finish_climb(self):
-        self.climb = None
+    def finish_climb(self, summit_ground):
+        """수동 등반 정상에 내려서면 그 바닥 끝에서 자동 질주 등반이 바로 이어진다."""
         self.climb_done = True
         self.run_time = config.STAGE_RUN_TIME * config.CLIMB_PROGRESS_END
+        self.climb = AutoClimb(self, summit_ground.right - config.AUTO_CLIMB_RUNWAY, self.player, summit_ground)
+        game_world.add_object(self.climb, game_world.LAYER_WARNING)
 
     def spawn_run_climb(self):
         self.climb = AutoClimb(self, self.end_x, self.player)

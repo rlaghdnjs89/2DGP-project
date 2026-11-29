@@ -767,10 +767,11 @@ ELECTRIC_SPARK_LIFE = (0.25, 0.6)
 ELECTRIC_ARC_INTERVAL = (0.12, 0.35)
 ELECTRIC_ARC_HEIGHT = (40, 110)
 ELECTRIC_ARC_TIME = 0.16
-# 마지막 발판 중심에서 정상 바닥 왼쪽 끝까지의 가로 거리, 높이 차, 정상 바닥 길이(px)
+# 마지막 발판 중심에서 정상 바닥 왼쪽 끝까지의 가로 거리, 높이 차, 정상 바닥 길이(px).
+# 정상 바닥은 자동 질주 등반의 활주로를 겸해, 내려서서 1초 남짓 달리면 바로 첫 발판으로 뛴다.
 CLIMB_SUMMIT_DX = 240
 CLIMB_SUMMIT_DY = 340
-CLIMB_SUMMIT_LENGTH = 1800
+CLIMB_SUMMIT_LENGTH = 900
 # 앞 발판 중심에서 잰 (가로 이동 dx, 높이 차 dy, 발판 폭, 종류).
 # 종류가 'floor'면 위로 점프해 밟는 일반 발판(윗면 기준), 'ceiling'이면 SPACE 중력 반전으로 아랫면에 거꾸로 착지하는 천장 발판(아랫면 기준)이다.
 # 천장 발판에서는 거꾸로 선 시점에서 아래로 떨어질수록(월드 +y) 더 높은 천장 발판에 착지하며 올라가고, 마지막 천장에서 다시 SPACE로 반전해 일반 발판으로 복귀한다.
