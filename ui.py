@@ -202,6 +202,9 @@ class HUD:
                                  or self.player.wakeup_state.timer >= config.WAKEUP_FADE_TIME):
             self.show_dialogue(self.wakeup_line)
             self.wakeup_line = None
+        if self.player.line:
+            self.show_dialogue(self.player.line)
+            self.player.line = None
         if self.player.just_upgraded and not self.player.window:
             self.player.just_upgraded = False
             self.show_dialogue(pick_line(WAKEUP_CONTEXT_LINES['upgraded'], self.last_dialogue))

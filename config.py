@@ -1517,17 +1517,96 @@ CASTLE_FOUNTAIN_HEAL = 2
 # 뒤편 끝에서 스테이지 2가 시작되는 곳까지의 빈 거리(px). 카메라가 뒤편에서 멈추므로 보이지 않는다.
 CASTLE_EXIT_GAP = SCREEN_W
 
-# 스테이지 2 보스 앞뒤 구간(sanctuary_route.SanctuaryRoute): 신사 입구 -> 신사 회랑 -> 균열의 방 -> 무너진 회랑.
-# 달리기가 끝난 뒤 신사 입구 그림이 화면에 다 들어올 때까지 달리는 거리(px)
-SANCTUARY_RUN_UP = SCREEN_W
-SANCTUARY_CORRIDOR_TILES = 2
-# 허수아비는 균열의 방이 화면에 들어오기 전 회랑 안에 둔다(균열의 방 왼쪽 끝에서 잰 거리).
-SANCTUARY_ALTAR_GAP = 900
+# 스테이지 2 보스 앞뒤 구간(sanctuary_route.SanctuaryRoute): 자동 질주 등반의 정상 -> 결계 미궁 -> 균열의 방 -> 무너진 회랑.
+# 정상에 내려선 뒤 A, D로 걷는 산정의 길이(px, 정상 바닥 왼쪽 끝에서). 이만큼 바닥을 잇고 카메라는 그 끝에서 멈춘다.
+SANCTUARY_SUMMIT_LENGTH = 2600
+# 산정 바닥 왼쪽 끝에서 이만큼(px) 걸어가면 위화감을 느끼고 멈춰 선다.
+SANCTUARY_UNEASE_X = 1150
+# 위화감 연출의 시각(초): 뒤를 돌아보고, 다시 앞을 보고, 발밑에 결계가 그려지고, 결계가 열려 떨어진다. 떨어진 뒤 이만큼 지나 암전된다.
+SANCTUARY_LOOK_BACK = 0.55
+SANCTUARY_LOOK_FRONT = 1.25
+SANCTUARY_CIRCLE_AT = 1.7
+SANCTUARY_RIFT_AT = 2.9
+SANCTUARY_CIRCLE_FADE = 0.5
+SANCTUARY_DROP_FADE_DELAY = 0.2
+SANCTUARY_DROP_FADE_TIME = 0.55
+# 위화감을 느낄 때 머리 위에 뜨는 '!?'의 높이(px)와 떠 있는 시간(초)
+SANCTUARY_UNEASE_MARK_Y = 130
+SANCTUARY_UNEASE_MARK_TIME = (0.15, 2.6)
 # 입구 문과 무너진 회랑 돌문의 가운데(그림 왼쪽 끝에서, 화면 px). 플레이어가 이 거리(px) 안에서 F로 들어간다.
-SANCTUARY_GATE_DOOR_X = 1058
 SANCTUARY_EXIT_DOOR_X = 940
 SANCTUARY_DOOR_REACH = 70
 SANCTUARY_PROMPT_Y = 230
+
+# 결계 미궁(maze_route.Maze). 구역은 화면 한 칸(SCREEN_W)씩 늘어놓은 그림이고, 구역 사이는 이만큼 비워 옆 구역이 보이지 않게 한다.
+MAZE_AREA_GAP = SCREEN_W
+# (이름, 화면 위 표시 이름, 칸마다 그림). 그림 이름 끝의 '~'는 좌우로 뒤집어 그린다.
+MAZE_AREAS = (
+    ('upper', '신사 회랑', ('witch_sanctuary_corridor', 'maze_corridor_door', 'maze_corridor_stairs', 'maze_corridor_door')),
+    ('store', '먼지 쌓인 창고', ('maze_storeroom',)),
+    ('crypt1', '지하 묘실', ('maze_crypt',)),
+    ('passage', '깊은 회랑', ('maze_passage_door', 'maze_passage_stairs', 'maze_passage~', 'maze_passage_door')),
+    ('crypt2', '지하 묘실', ('maze_crypt',)),
+    ('sanctum', '봉인의 방', ('maze_sanctum',)),
+)
+# 두 구역을 잇는 문과 계단: (구역, 구역 왼쪽 끝에서 잰 x, 종류, 구역, x, 종류). 종류는 'door' 문, 'down' 내려가는 계단, 'up' 올라가는 계단이다.
+MAZE_LINKS = (
+    ('upper', SCREEN_W + 640, 'door', 'store', 280, 'door'),
+    ('upper', 2 * SCREEN_W + 640, 'down', 'crypt1', 280, 'up'),
+    ('upper', 3 * SCREEN_W + 640, 'door', 'passage', 396, 'door'),
+    ('passage', SCREEN_W + 396, 'down', 'crypt2', 280, 'up'),
+    ('passage', 3 * SCREEN_W + 396, 'door', 'sanctum', 290, 'door'),
+)
+# 잘못 고른 갈림길의 방. 방마다 보물상자나 땅에서 솟는 해골 중 하나가 나오고, 둘 다 한 번은 나온다.
+MAZE_DEAD_ENDS = ('store', 'crypt1', 'crypt2')
+# 회랑에서 깨어나는 자리(신사 회랑 왼쪽 끝에서)
+MAZE_WAKE_X = 360
+# 이만큼(px) 안에서 F로 문과 계단을 지난다. 문을 지나는 암전 시간(초)
+MAZE_DOOR_REACH = 70
+MAZE_FADE_TIME = 0.3
+# 보물상자(pickups/chest-open)와 길 안내 정령(critters/wisp) 그림의 배율. 원래 크기가 작아 배경보다 크게 그린다.
+MAZE_FX_SCALE = 3
+# 보물상자의 자리(방 왼쪽 끝에서), F로 여는 거리, 주는 골드(스테이지 골드 배율을 곱한다), 뚜껑이 열려 동전이 튀는 시각(초)
+MAZE_CHEST_X = 900
+MAZE_CHEST_REACH = 110
+MAZE_CHEST_GOLD = 40
+MAZE_CHEST_COIN_AT = 0.85
+# 방에 들어와 이 x(방 왼쪽 끝에서)를 지나면 해골이 (x, 지난 뒤 솟는 시각) 자리에서 차례로 솟는다.
+MAZE_SKELETON_TRIGGER_X = 460
+MAZE_SKELETONS = ((780, 0.0), (1000, 0.35), (1180, 0.7))
+# 길 안내 정령. 플레이어가 신사 회랑에서 이 x(구역 왼쪽 끝에서)를 지나면 그 앞(SPIRIT_APPEAR_X)에 나타난다.
+SPIRIT_TRIGGER_X = int(SCREEN_W * 1.5)
+SPIRIT_APPEAR_X = 2 * SCREEN_W + 200
+# 정령이 들어가는 문(구역, x)과 마지막에 소멸하는 자리. 봉인의 방 제단 위다.
+SPIRIT_ROUTE = (('upper', 3 * SCREEN_W + 640), ('passage', 3 * SCREEN_W + 396), ('sanctum', 980))
+# 플레이어가 이 거리(px) 안에 오면 다음 자리로 날아가고, 문을 지난 뒤에는 문에서 이만큼 앞에서 기다린다.
+SPIRIT_LEAD_DIST = 430
+SPIRIT_SPEED = 300
+SPIRIT_DOOR_AHEAD = 150
+SPIRIT_FADE_TIME = 0.5
+# 정령이 마지막 자리에 닿은 뒤 플레이어가 이 거리 안에 오면 소멸하고, 그 자리에 포털이 작게 나타나 커진다.
+SPIRIT_VANISH_DIST = 420
+SPIRIT_VANISH_SCALE = 1.5
+# 정령 그림(critters/wisp)의 바닥에서 몸통 가운데까지 높이(그림 px). 소멸하는 빛을 몸통에 맞춘다.
+SPIRIT_BODY_Y = 36
+# 봉인의 방 허수아비 자리와 제단 윗면 높이(px). 포털은 제단 위에 선다.
+MAZE_ALTAR_X = 620
+MAZE_PORTAL_Y = 44
+# 길 안내 포털과 스테이지 3 입구의 붉은 포털이 작게 나타나 다 커질 때까지 걸리는 시간(초)
+GROWING_PORTAL_TIME = 1.6
+
+# 결계 미궁의 해골. 땅에서 솟아 다가와 녹슨 칼을 내려벤다. 베기 한 번에 쓰러진다.
+SKELETON_W = 54
+SKELETON_H = 100
+SKELETON_RISE_TIME = 0.8
+SKELETON_SPEED = 130
+SKELETON_ATTACK_RANGE = 120
+SKELETON_WINDUP_TIME = 0.5
+SKELETON_STRIKE_TIME = 0.16
+SKELETON_RECOVER_TIME = 0.55
+# 내려벨 때 칼이 닿는 몸 앞 거리(px)
+SKELETON_REACH = 95
+SKELETON_GOLD = 8
 # 균열의 방 화로 위 여우불(그림 원본 px, 바닥선 위 높이)
 SANCTUARY_HALL_FLAMES = ((218, 50), (420, 50))
 # 균열의 방에서 마녀가 떠 있는 자리(방 왼쪽 끝에서). 둥근 달문 바로 오른쪽 앞이다.

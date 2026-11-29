@@ -478,7 +478,7 @@ class AutoClimb:
 
     def finish(self):
         rebase_climb(self.player, self.chunks, self.summit_ground, [self.start_ground, *self.platforms], self.shift)
-        self.chunks.finish_run_climb()
+        self.chunks.finish_run_climb(self.summit_ground)
         game_world.remove_object(self)
 
     def draw(self, camera):
@@ -494,7 +494,7 @@ class ChunkManager:
         """dev_goal이 None이 아니면 개발자 테스트다. 원석에서 시작해 강화를 고르고, 원석 다음에 나올 것을 고른다.
         'run'이면 달리기 구간의 처음, 'ambush'면 스테이지 1 검사 매복, 'lord'면 매복 뒤의 검귀, 'after_ambush'면 검귀까지 끝낸 번개 구간,
         'midboss'면 중간 보스, 'midboss_end'면 버틸 시간이 거의 끝난 중간 보스, 'climb'이면 중간 보스 뒤의 발판 등반,
-        'run_climb'이면 발판 등반 뒤의 자동 달리기 등반,
+        'run_climb'이면 발판 등반 뒤의 자동 달리기 등반, 'summit'이면 자동 달리기 등반 뒤 걷다가 결계 아래로 떨어지는 산정, 'maze'면 그 아래 결계 미궁의 회랑,
         'rampage'면 폭주 게이지가 한 칸 남은 스테이지 3 달리기, 'abyss'면 스테이지 3 심연의 눈 추격전, 'boss'면 보스 아레나, DIMENSION_GOALS면 균열의 방 입구에서 시작해 등장하자마자 그 추억의 차원으로 도망치는 스테이지 2 보스,
         'witch_end'면 균열의 방 입구에서 시작해 차원을 모두 지나 HP가 거의 없는 스테이지 2 보스, 'boss_end'면 원석과 성문, 복도 없이 보스방 입구에서 HP가 거의 없는 스테이지 1 보스를 만나고, 'gate'면 스테이지 1 매복을 끝낸 빗속의 성문(그 뒤 복도와 보스방에 보스가 나온다)이다."""
         self.player = player
@@ -540,9 +540,10 @@ class ChunkManager:
             self.spawn_arena()
             self.player.route.skip_to_hall()
             return
-        if dev_goal == 'witch_end' or dev_goal in DIMENSION_GOALS:
-            # 원석과 입구, 회랑 없이 균열의 방 입구에서 시작한다(spawn_sanctuary_route).
+        if dev_goal in ('summit', 'maze', 'witch_end') or dev_goal in DIMENSION_GOALS:
+            # 원석과 등반 없이 산정, 결계 미궁의 회랑이나 균열의 방 입구에서 시작한다(spawn_sanctuary_route).
             self.run_time = config.STAGE_RUN_TIME
+            self.climb_done = self.run_climb_done = True
             self.spawn_arena()
             return
         self.spawn_altar()
@@ -704,12 +705,16 @@ class ChunkManager:
             route.skip_to_boss()
         return route
 
-    def spawn_sanctuary_route(self):
-        """스테이지 2 달리기 끝의 신사 입구, 회랑, 균열의 방, 무너진 회랑. 차원 절단으로 부수는 장벽 없이 균열의 방에서 마녀와 싸운다."""
-        gate_x = self.end_x + config.SANCTUARY_RUN_UP
-        self.add_ground(self.end_x, gate_x)
-        route = SanctuaryRoute(gate_x, self.player)
-        # 입구 문 위로 그리는 어두운 화면 전환이 이펙트까지 덮도록 경고 층에 둔다.
+    def spawn_sanctuary_route(self, summit_ground=None):
+        """스테이지 2 자동 질주 등반 뒤의 산정, 결계 미궁, 균열의 방, 무너진 회랑. 차원 절단으로 부수는 장벽 없이 균열의 방에서 마녀와 싸운다.
+        summit_ground는 자동 질주 등반의 정상 바닥이다. 개발자 테스트로 등반 없이 시작하면 여기서 산정 바닥을 깐다."""
+        if summit_ground is None:
+            summit_ground = self.add_ground(self.end_x, self.end_x + config.AUTO_CLIMB_SUMMIT_LENGTH)
+        summit_right = summit_ground.left + config.SANCTUARY_SUMMIT_LENGTH
+        self.add_ground(summit_ground.right, summit_right)
+        grounds = [obj for obj in self.objects if type(obj) is Ground and obj.left >= summit_ground.left]
+        route = SanctuaryRoute(summit_ground.left, grounds, self.player)
+        # 결계와 문을 지날 때 그리는 어두운 화면 전환이 이펙트까지 덮도록 경고 층에 둔다.
         game_world.add_object(route, game_world.LAYER_WARNING)
         route.altar = self.add_altar(route.altar_x)
         for left, right, height in config.SANCTUARY_PLATFORMS:
@@ -726,6 +731,8 @@ class ChunkManager:
         if self.dev_goal in DIMENSION_GOALS or self.dev_goal == 'witch_end':
             boss.skip_intro = True
             route.skip_to_hall()
+        elif self.dev_goal == 'maze':
+            route.skip_to_maze()
         self.end_x = route.next_x
         self.last_chunk = None
         self.altar_placed = False
@@ -809,10 +816,12 @@ class ChunkManager:
         self.climb = AutoClimb(self, self.end_x, self.player)
         game_world.add_object(self.climb, game_world.LAYER_WARNING)
 
-    def finish_run_climb(self):
+    def finish_run_climb(self, summit_ground):
+        """자동 질주 등반의 정상에 오르면 그 자리에서 바로 A, D로 걷는 산정이 이어진다."""
         self.climb = None
         self.run_climb_done = True
         self.run_time = config.STAGE_RUN_TIME
+        self.spawn_sanctuary_route(summit_ground)
 
     def pick_pattern(self):
         tiers = next(tiers for start, tiers in reversed(config.STAGES[self.stage]['pattern_tiers']) if self.progress() >= start)

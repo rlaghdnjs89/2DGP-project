@@ -625,6 +625,8 @@ class Player:
         self.upgraded = False
         self.just_upgraded = False
         self.dialogue_active = False
+        # 화면 아래 대사 띠에 띄울 독백. HUD가 띄우고 비운다.
+        self.line = None
         self.triple_count = 0
         self.triple_timer = 0
         self.slash_step = 0
@@ -1290,6 +1292,8 @@ class Player:
             # 카메라는 대개 뒤로 되감지 않으므로 화면 왼쪽 끝 밖으로는 나가지 못하게 막는다.
             # 성 안에서는 카메라가 뒤로도 따라오므로 이 끝은 복도 입구에서만 걸린다.
             left_limit = self.hideout.left_limit() if self.hideout and self.hideout.manual() else self.camera.base_x + config.PLAYER_W / 2
+            if self.route and self.route.manual() and hasattr(self.route, 'left_limit'):
+                left_limit = max(left_limit, self.route.left_limit())
             self.x = max(left_limit, self.x)
             # 거처와 성문, 보스방, 발판 등반에서는 카메라가 멈춰 있으므로 화면 오른쪽 끝 밖으로도 나가지 못한다.
             if self.hideout and self.hideout.manual():

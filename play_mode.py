@@ -23,7 +23,7 @@ camera = None
 chunks = None
 game_over_timer = None
 paused = False
-# 개발자 테스트로 시작할 (스테이지 번호, 원석 다음에 나올 것: 'run', 'ambush', 'lord', 'after_ambush', 'midboss', 'midboss_end', 'climb', 'run_climb', 'rampage', 'abyss', 'boss', 'dim_spring', 'dim_summer', 'dim_autumn', 'dim_winter', 'boss_end', 'gate'). 보통 시작이면 None이고, 결과 화면에서 재도전해도 그대로 쓴다.
+# 개발자 테스트로 시작할 (스테이지 번호, 원석 다음에 나올 것: 'run', 'ambush', 'lord', 'after_ambush', 'midboss', 'midboss_end', 'climb', 'run_climb', 'summit', 'maze', 'rampage', 'abyss', 'boss', 'dim_spring', 'dim_summer', 'dim_autumn', 'dim_winter', 'boss_end', 'gate'). 보통 시작이면 None이고, 결과 화면에서 재도전해도 그대로 쓴다.
 dev_start = None
 from_prologue = False
 last_run = None
@@ -128,6 +128,8 @@ def update(dt):
     if game_over_timer is None:
         top_limit = (max(camera.base_y, player.climb.target_y) if player.climb else camera.base_y) + config.SCREEN_H
         fell = player.get_bb()[3] < camera.base_y or (player.gravity_flip and player.get_bb()[1] > top_limit)
+        # 스테이지 2 산정에서 결계 아래로 떨어지는 연출은 낙사가 아니다.
+        fell = fell and not (player.route and player.route.holds_player())
         if player.cleared or player.hp <= 0 or fell:
             game_over_timer = config.CLEAR_TIME if player.cleared else config.GAME_OVER_TIME
             if dev_start is None:

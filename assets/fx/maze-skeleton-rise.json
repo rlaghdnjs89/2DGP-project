@@ -1,0 +1,2437 @@
+{
+ "frames": [
+  {
+   "filename": "maze-skeleton-rise 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 1",
+   "frame": {
+    "x": 251,
+    "y": 0,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 2",
+   "frame": {
+    "x": 502,
+    "y": 0,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 3",
+   "frame": {
+    "x": 753,
+    "y": 0,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 4",
+   "frame": {
+    "x": 1004,
+    "y": 0,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 5",
+   "frame": {
+    "x": 1255,
+    "y": 0,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 6",
+   "frame": {
+    "x": 1506,
+    "y": 0,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 7",
+   "frame": {
+    "x": 1757,
+    "y": 0,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 8",
+   "frame": {
+    "x": 0,
+    "y": 227,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 9",
+   "frame": {
+    "x": 251,
+    "y": 227,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 10",
+   "frame": {
+    "x": 502,
+    "y": 227,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 11",
+   "frame": {
+    "x": 753,
+    "y": 227,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 12",
+   "frame": {
+    "x": 1004,
+    "y": 227,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 13",
+   "frame": {
+    "x": 1255,
+    "y": 227,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 14",
+   "frame": {
+    "x": 1506,
+    "y": 227,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 15",
+   "frame": {
+    "x": 1757,
+    "y": 227,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 16",
+   "frame": {
+    "x": 0,
+    "y": 454,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 17",
+   "frame": {
+    "x": 251,
+    "y": 454,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 18",
+   "frame": {
+    "x": 502,
+    "y": 454,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 19",
+   "frame": {
+    "x": 753,
+    "y": 454,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 20",
+   "frame": {
+    "x": 1004,
+    "y": 454,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 21",
+   "frame": {
+    "x": 1255,
+    "y": 454,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 22",
+   "frame": {
+    "x": 1506,
+    "y": 454,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 23",
+   "frame": {
+    "x": 1757,
+    "y": 454,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 24",
+   "frame": {
+    "x": 0,
+    "y": 681,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 25",
+   "frame": {
+    "x": 251,
+    "y": 681,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 26",
+   "frame": {
+    "x": 502,
+    "y": 681,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 27",
+   "frame": {
+    "x": 753,
+    "y": 681,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 28",
+   "frame": {
+    "x": 1004,
+    "y": 681,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 29",
+   "frame": {
+    "x": 1255,
+    "y": 681,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 30",
+   "frame": {
+    "x": 1506,
+    "y": 681,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 31",
+   "frame": {
+    "x": 1757,
+    "y": 681,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 32",
+   "frame": {
+    "x": 0,
+    "y": 908,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 33",
+   "frame": {
+    "x": 251,
+    "y": 908,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 34",
+   "frame": {
+    "x": 502,
+    "y": 908,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 35",
+   "frame": {
+    "x": 753,
+    "y": 908,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 36",
+   "frame": {
+    "x": 1004,
+    "y": 908,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 37",
+   "frame": {
+    "x": 1255,
+    "y": 908,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 38",
+   "frame": {
+    "x": 1506,
+    "y": 908,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 39",
+   "frame": {
+    "x": 1757,
+    "y": 908,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 40",
+   "frame": {
+    "x": 0,
+    "y": 1135,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 41",
+   "frame": {
+    "x": 251,
+    "y": 1135,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 42",
+   "frame": {
+    "x": 502,
+    "y": 1135,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 43",
+   "frame": {
+    "x": 753,
+    "y": 1135,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 44",
+   "frame": {
+    "x": 1004,
+    "y": 1135,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 45",
+   "frame": {
+    "x": 1255,
+    "y": 1135,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 46",
+   "frame": {
+    "x": 1506,
+    "y": 1135,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 47",
+   "frame": {
+    "x": 1757,
+    "y": 1135,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 48",
+   "frame": {
+    "x": 0,
+    "y": 1362,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 49",
+   "frame": {
+    "x": 251,
+    "y": 1362,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 50",
+   "frame": {
+    "x": 502,
+    "y": 1362,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 51",
+   "frame": {
+    "x": 753,
+    "y": 1362,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 52",
+   "frame": {
+    "x": 1004,
+    "y": 1362,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 53",
+   "frame": {
+    "x": 1255,
+    "y": 1362,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 54",
+   "frame": {
+    "x": 1506,
+    "y": 1362,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 55",
+   "frame": {
+    "x": 1757,
+    "y": 1362,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 56",
+   "frame": {
+    "x": 0,
+    "y": 1589,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 57",
+   "frame": {
+    "x": 251,
+    "y": 1589,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 58",
+   "frame": {
+    "x": 502,
+    "y": 1589,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 59",
+   "frame": {
+    "x": 753,
+    "y": 1589,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 60",
+   "frame": {
+    "x": 1004,
+    "y": 1589,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 61",
+   "frame": {
+    "x": 1255,
+    "y": 1589,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 62",
+   "frame": {
+    "x": 1506,
+    "y": 1589,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 63",
+   "frame": {
+    "x": 1757,
+    "y": 1589,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 64",
+   "frame": {
+    "x": 0,
+    "y": 1816,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 65",
+   "frame": {
+    "x": 251,
+    "y": 1816,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 66",
+   "frame": {
+    "x": 502,
+    "y": 1816,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 67",
+   "frame": {
+    "x": 753,
+    "y": 1816,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 68",
+   "frame": {
+    "x": 1004,
+    "y": 1816,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 69",
+   "frame": {
+    "x": 1255,
+    "y": 1816,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 70",
+   "frame": {
+    "x": 1506,
+    "y": 1816,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 71",
+   "frame": {
+    "x": 1757,
+    "y": 1816,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 72",
+   "frame": {
+    "x": 0,
+    "y": 2043,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 73",
+   "frame": {
+    "x": 251,
+    "y": 2043,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 74",
+   "frame": {
+    "x": 502,
+    "y": 2043,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 75",
+   "frame": {
+    "x": 753,
+    "y": 2043,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 76",
+   "frame": {
+    "x": 1004,
+    "y": 2043,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 77",
+   "frame": {
+    "x": 1255,
+    "y": 2043,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 78",
+   "frame": {
+    "x": 1506,
+    "y": 2043,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 79",
+   "frame": {
+    "x": 1757,
+    "y": 2043,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 80",
+   "frame": {
+    "x": 0,
+    "y": 2270,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 81",
+   "frame": {
+    "x": 251,
+    "y": 2270,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 82",
+   "frame": {
+    "x": 502,
+    "y": 2270,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 83",
+   "frame": {
+    "x": 753,
+    "y": 2270,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 84",
+   "frame": {
+    "x": 1004,
+    "y": 2270,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 85",
+   "frame": {
+    "x": 1255,
+    "y": 2270,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 86",
+   "frame": {
+    "x": 1506,
+    "y": 2270,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 87",
+   "frame": {
+    "x": 1757,
+    "y": 2270,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 88",
+   "frame": {
+    "x": 0,
+    "y": 2497,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 89",
+   "frame": {
+    "x": 251,
+    "y": 2497,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 90",
+   "frame": {
+    "x": 502,
+    "y": 2497,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 91",
+   "frame": {
+    "x": 753,
+    "y": 2497,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 92",
+   "frame": {
+    "x": 1004,
+    "y": 2497,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 93",
+   "frame": {
+    "x": 1255,
+    "y": 2497,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 94",
+   "frame": {
+    "x": 1506,
+    "y": 2497,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 95",
+   "frame": {
+    "x": 1757,
+    "y": 2497,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 96",
+   "frame": {
+    "x": 0,
+    "y": 2724,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 97",
+   "frame": {
+    "x": 251,
+    "y": 2724,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 98",
+   "frame": {
+    "x": 502,
+    "y": 2724,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 99",
+   "frame": {
+    "x": 753,
+    "y": 2724,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 100",
+   "frame": {
+    "x": 1004,
+    "y": 2724,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 101",
+   "frame": {
+    "x": 1255,
+    "y": 2724,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 102",
+   "frame": {
+    "x": 1506,
+    "y": 2724,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 103",
+   "frame": {
+    "x": 1757,
+    "y": 2724,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 104",
+   "frame": {
+    "x": 0,
+    "y": 2951,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 105",
+   "frame": {
+    "x": 251,
+    "y": 2951,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 106",
+   "frame": {
+    "x": 502,
+    "y": 2951,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 107",
+   "frame": {
+    "x": 753,
+    "y": 2951,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-skeleton-rise 108",
+   "frame": {
+    "x": 1004,
+    "y": 2951,
+    "w": 251,
+    "h": 227
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "maze-skeleton-rise.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 2008,
+   "h": 3178
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "maze-skeleton-rise",
+    "from": 0,
+    "to": 108,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "explosions/dirt-explosion",
+   "name": "Dirt explosion",
+   "fps": 30,
+   "loop": false,
+   "frames": 109,
+   "frameSize": [
+    251,
+    227
+   ],
+   "pivot": [
+    127,
+    197
+   ],
+   "columns": 11
+  }
+ }
+}

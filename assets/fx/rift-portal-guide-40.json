@@ -1,0 +1,831 @@
+{
+ "frames": [
+  {
+   "filename": "rift-portal-guide-40 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-guide-40 1",
+   "frame": {
+    "x": 107,
+    "y": 0,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-guide-40 2",
+   "frame": {
+    "x": 214,
+    "y": 0,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-guide-40 3",
+   "frame": {
+    "x": 321,
+    "y": 0,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-guide-40 4",
+   "frame": {
+    "x": 428,
+    "y": 0,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-guide-40 5",
+   "frame": {
+    "x": 535,
+    "y": 0,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-guide-40 6",
+   "frame": {
+    "x": 642,
+    "y": 0,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-guide-40 7",
+   "frame": {
+    "x": 749,
+    "y": 0,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-guide-40 8",
+   "frame": {
+    "x": 856,
+    "y": 0,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-guide-40 9",
+   "frame": {
+    "x": 963,
+    "y": 0,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-guide-40 10",
+   "frame": {
+    "x": 1070,
+    "y": 0,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-guide-40 11",
+   "frame": {
+    "x": 1177,
+    "y": 0,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-guide-40 12",
+   "frame": {
+    "x": 1284,
+    "y": 0,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-guide-40 13",
+   "frame": {
+    "x": 1391,
+    "y": 0,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-guide-40 14",
+   "frame": {
+    "x": 1498,
+    "y": 0,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-guide-40 15",
+   "frame": {
+    "x": 1605,
+    "y": 0,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-guide-40 16",
+   "frame": {
+    "x": 1712,
+    "y": 0,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-guide-40 17",
+   "frame": {
+    "x": 1819,
+    "y": 0,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-guide-40 18",
+   "frame": {
+    "x": 1926,
+    "y": 0,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-guide-40 19",
+   "frame": {
+    "x": 0,
+    "y": 100,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-guide-40 20",
+   "frame": {
+    "x": 107,
+    "y": 100,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-guide-40 21",
+   "frame": {
+    "x": 214,
+    "y": 100,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-guide-40 22",
+   "frame": {
+    "x": 321,
+    "y": 100,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-guide-40 23",
+   "frame": {
+    "x": 428,
+    "y": 100,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-guide-40 24",
+   "frame": {
+    "x": 535,
+    "y": 100,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-guide-40 25",
+   "frame": {
+    "x": 642,
+    "y": 100,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-guide-40 26",
+   "frame": {
+    "x": 749,
+    "y": 100,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-guide-40 27",
+   "frame": {
+    "x": 856,
+    "y": 100,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-guide-40 28",
+   "frame": {
+    "x": 963,
+    "y": 100,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-guide-40 29",
+   "frame": {
+    "x": 1070,
+    "y": 100,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-guide-40 30",
+   "frame": {
+    "x": 1177,
+    "y": 100,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-guide-40 31",
+   "frame": {
+    "x": 1284,
+    "y": 100,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-guide-40 32",
+   "frame": {
+    "x": 1391,
+    "y": 100,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-guide-40 33",
+   "frame": {
+    "x": 1498,
+    "y": 100,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-guide-40 34",
+   "frame": {
+    "x": 1605,
+    "y": 100,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-guide-40 35",
+   "frame": {
+    "x": 1712,
+    "y": 100,
+    "w": 107,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "rift-portal-guide-40.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 2033,
+   "h": 200
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "rift-portal-guide-40",
+    "from": 0,
+    "to": 35,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "arcane/portal",
+   "name": "Portal",
+   "fps": 15,
+   "loop": true,
+   "frames": 36,
+   "frameSize": [
+    107,
+    100
+   ],
+   "pivot": [
+    53,
+    74
+   ],
+   "columns": 6
+  }
+ }
+}

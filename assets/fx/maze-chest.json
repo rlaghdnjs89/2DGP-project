@@ -1,0 +1,3097 @@
+{
+ "frames": [
+  {
+   "filename": "maze-chest 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 1",
+   "frame": {
+    "x": 167,
+    "y": 0,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 2",
+   "frame": {
+    "x": 334,
+    "y": 0,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 3",
+   "frame": {
+    "x": 501,
+    "y": 0,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 4",
+   "frame": {
+    "x": 668,
+    "y": 0,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 5",
+   "frame": {
+    "x": 835,
+    "y": 0,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 6",
+   "frame": {
+    "x": 1002,
+    "y": 0,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 7",
+   "frame": {
+    "x": 1169,
+    "y": 0,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 8",
+   "frame": {
+    "x": 1336,
+    "y": 0,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 9",
+   "frame": {
+    "x": 1503,
+    "y": 0,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 10",
+   "frame": {
+    "x": 1670,
+    "y": 0,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 11",
+   "frame": {
+    "x": 1837,
+    "y": 0,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 12",
+   "frame": {
+    "x": 0,
+    "y": 80,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 13",
+   "frame": {
+    "x": 167,
+    "y": 80,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 14",
+   "frame": {
+    "x": 334,
+    "y": 80,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 15",
+   "frame": {
+    "x": 501,
+    "y": 80,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 16",
+   "frame": {
+    "x": 668,
+    "y": 80,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 17",
+   "frame": {
+    "x": 835,
+    "y": 80,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 18",
+   "frame": {
+    "x": 1002,
+    "y": 80,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 19",
+   "frame": {
+    "x": 1169,
+    "y": 80,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 20",
+   "frame": {
+    "x": 1336,
+    "y": 80,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 21",
+   "frame": {
+    "x": 1503,
+    "y": 80,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 22",
+   "frame": {
+    "x": 1670,
+    "y": 80,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 23",
+   "frame": {
+    "x": 1837,
+    "y": 80,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 24",
+   "frame": {
+    "x": 0,
+    "y": 160,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 25",
+   "frame": {
+    "x": 167,
+    "y": 160,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 26",
+   "frame": {
+    "x": 334,
+    "y": 160,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 27",
+   "frame": {
+    "x": 501,
+    "y": 160,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 28",
+   "frame": {
+    "x": 668,
+    "y": 160,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 29",
+   "frame": {
+    "x": 835,
+    "y": 160,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 30",
+   "frame": {
+    "x": 1002,
+    "y": 160,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 31",
+   "frame": {
+    "x": 1169,
+    "y": 160,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 32",
+   "frame": {
+    "x": 1336,
+    "y": 160,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 33",
+   "frame": {
+    "x": 1503,
+    "y": 160,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 34",
+   "frame": {
+    "x": 1670,
+    "y": 160,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 35",
+   "frame": {
+    "x": 1837,
+    "y": 160,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 36",
+   "frame": {
+    "x": 0,
+    "y": 240,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 37",
+   "frame": {
+    "x": 167,
+    "y": 240,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 38",
+   "frame": {
+    "x": 334,
+    "y": 240,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 39",
+   "frame": {
+    "x": 501,
+    "y": 240,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 40",
+   "frame": {
+    "x": 668,
+    "y": 240,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 41",
+   "frame": {
+    "x": 835,
+    "y": 240,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 42",
+   "frame": {
+    "x": 1002,
+    "y": 240,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 43",
+   "frame": {
+    "x": 1169,
+    "y": 240,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 44",
+   "frame": {
+    "x": 1336,
+    "y": 240,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 45",
+   "frame": {
+    "x": 1503,
+    "y": 240,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 46",
+   "frame": {
+    "x": 1670,
+    "y": 240,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 47",
+   "frame": {
+    "x": 1837,
+    "y": 240,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 48",
+   "frame": {
+    "x": 0,
+    "y": 320,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 49",
+   "frame": {
+    "x": 167,
+    "y": 320,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 50",
+   "frame": {
+    "x": 334,
+    "y": 320,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 51",
+   "frame": {
+    "x": 501,
+    "y": 320,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 52",
+   "frame": {
+    "x": 668,
+    "y": 320,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 53",
+   "frame": {
+    "x": 835,
+    "y": 320,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 54",
+   "frame": {
+    "x": 1002,
+    "y": 320,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 55",
+   "frame": {
+    "x": 1169,
+    "y": 320,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 56",
+   "frame": {
+    "x": 1336,
+    "y": 320,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 57",
+   "frame": {
+    "x": 1503,
+    "y": 320,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 58",
+   "frame": {
+    "x": 1670,
+    "y": 320,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 59",
+   "frame": {
+    "x": 1837,
+    "y": 320,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 60",
+   "frame": {
+    "x": 0,
+    "y": 400,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 61",
+   "frame": {
+    "x": 167,
+    "y": 400,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 62",
+   "frame": {
+    "x": 334,
+    "y": 400,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 63",
+   "frame": {
+    "x": 501,
+    "y": 400,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 64",
+   "frame": {
+    "x": 668,
+    "y": 400,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 65",
+   "frame": {
+    "x": 835,
+    "y": 400,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 66",
+   "frame": {
+    "x": 1002,
+    "y": 400,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 67",
+   "frame": {
+    "x": 1169,
+    "y": 400,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 68",
+   "frame": {
+    "x": 1336,
+    "y": 400,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 69",
+   "frame": {
+    "x": 1503,
+    "y": 400,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 70",
+   "frame": {
+    "x": 1670,
+    "y": 400,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 71",
+   "frame": {
+    "x": 1837,
+    "y": 400,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 72",
+   "frame": {
+    "x": 0,
+    "y": 480,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 73",
+   "frame": {
+    "x": 167,
+    "y": 480,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 74",
+   "frame": {
+    "x": 334,
+    "y": 480,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 75",
+   "frame": {
+    "x": 501,
+    "y": 480,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 76",
+   "frame": {
+    "x": 668,
+    "y": 480,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 77",
+   "frame": {
+    "x": 835,
+    "y": 480,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 78",
+   "frame": {
+    "x": 1002,
+    "y": 480,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 79",
+   "frame": {
+    "x": 1169,
+    "y": 480,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 80",
+   "frame": {
+    "x": 1336,
+    "y": 480,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 81",
+   "frame": {
+    "x": 1503,
+    "y": 480,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 82",
+   "frame": {
+    "x": 1670,
+    "y": 480,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 83",
+   "frame": {
+    "x": 1837,
+    "y": 480,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 84",
+   "frame": {
+    "x": 0,
+    "y": 560,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 85",
+   "frame": {
+    "x": 167,
+    "y": 560,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 86",
+   "frame": {
+    "x": 334,
+    "y": 560,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 87",
+   "frame": {
+    "x": 501,
+    "y": 560,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 88",
+   "frame": {
+    "x": 668,
+    "y": 560,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 89",
+   "frame": {
+    "x": 835,
+    "y": 560,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 90",
+   "frame": {
+    "x": 1002,
+    "y": 560,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 91",
+   "frame": {
+    "x": 1169,
+    "y": 560,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 92",
+   "frame": {
+    "x": 1336,
+    "y": 560,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 93",
+   "frame": {
+    "x": 1503,
+    "y": 560,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 94",
+   "frame": {
+    "x": 1670,
+    "y": 560,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 95",
+   "frame": {
+    "x": 1837,
+    "y": 560,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 96",
+   "frame": {
+    "x": 0,
+    "y": 640,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 97",
+   "frame": {
+    "x": 167,
+    "y": 640,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 98",
+   "frame": {
+    "x": 334,
+    "y": 640,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 99",
+   "frame": {
+    "x": 501,
+    "y": 640,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 100",
+   "frame": {
+    "x": 668,
+    "y": 640,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 101",
+   "frame": {
+    "x": 835,
+    "y": 640,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 102",
+   "frame": {
+    "x": 1002,
+    "y": 640,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 103",
+   "frame": {
+    "x": 1169,
+    "y": 640,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 104",
+   "frame": {
+    "x": 1336,
+    "y": 640,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 105",
+   "frame": {
+    "x": 1503,
+    "y": 640,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 106",
+   "frame": {
+    "x": 1670,
+    "y": 640,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 107",
+   "frame": {
+    "x": 1837,
+    "y": 640,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 108",
+   "frame": {
+    "x": 0,
+    "y": 720,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 109",
+   "frame": {
+    "x": 167,
+    "y": 720,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 110",
+   "frame": {
+    "x": 334,
+    "y": 720,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 111",
+   "frame": {
+    "x": 501,
+    "y": 720,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 112",
+   "frame": {
+    "x": 668,
+    "y": 720,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 113",
+   "frame": {
+    "x": 835,
+    "y": 720,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 114",
+   "frame": {
+    "x": 1002,
+    "y": 720,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 115",
+   "frame": {
+    "x": 1169,
+    "y": 720,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 116",
+   "frame": {
+    "x": 1336,
+    "y": 720,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 117",
+   "frame": {
+    "x": 1503,
+    "y": 720,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 118",
+   "frame": {
+    "x": 1670,
+    "y": 720,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 119",
+   "frame": {
+    "x": 1837,
+    "y": 720,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 120",
+   "frame": {
+    "x": 0,
+    "y": 800,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 121",
+   "frame": {
+    "x": 167,
+    "y": 800,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 122",
+   "frame": {
+    "x": 334,
+    "y": 800,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 123",
+   "frame": {
+    "x": 501,
+    "y": 800,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 124",
+   "frame": {
+    "x": 668,
+    "y": 800,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 125",
+   "frame": {
+    "x": 835,
+    "y": 800,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 126",
+   "frame": {
+    "x": 1002,
+    "y": 800,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 127",
+   "frame": {
+    "x": 1169,
+    "y": 800,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 128",
+   "frame": {
+    "x": 1336,
+    "y": 800,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 129",
+   "frame": {
+    "x": 1503,
+    "y": 800,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 130",
+   "frame": {
+    "x": 1670,
+    "y": 800,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 131",
+   "frame": {
+    "x": 1837,
+    "y": 800,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 132",
+   "frame": {
+    "x": 0,
+    "y": 880,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 133",
+   "frame": {
+    "x": 167,
+    "y": 880,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 134",
+   "frame": {
+    "x": 334,
+    "y": 880,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 135",
+   "frame": {
+    "x": 501,
+    "y": 880,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 136",
+   "frame": {
+    "x": 668,
+    "y": 880,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 137",
+   "frame": {
+    "x": 835,
+    "y": 880,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "maze-chest 138",
+   "frame": {
+    "x": 1002,
+    "y": 880,
+    "w": 167,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 112
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "maze-chest.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 2004,
+   "h": 960
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "maze-chest",
+    "from": 0,
+    "to": 138,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "pickups/chest-open",
+   "name": "Chest open",
+   "fps": 30,
+   "loop": false,
+   "frames": 139,
+   "frameSize": [
+    167,
+    80
+   ],
+   "pivot": [
+    85,
+    66
+   ],
+   "columns": 10
+  }
+ }
+}

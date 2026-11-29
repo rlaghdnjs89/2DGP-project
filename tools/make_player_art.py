@@ -55,6 +55,8 @@ SHEETS = {
     # 어둠에서 조금 풀려난 붉은 머리 검객. 왼팔에 아직 어둠이 남아 있다.
     'stage2': {
         'idle': {'frames': 4},
+        # 스테이지 2 결계 미궁의 회랑에서 깨어나는 동작. 선 자세에서 엎드려 쓰러지는 PixelLab 동작(wakeup_src)을 거꾸로 골라 붙였다.
+        'wakeup': {'frames': 6, 'hold': True, 'fps': 6},
         'run': {'frames': 6},
         'rise': {'frames': 4, 'hold': True},
         'fall': {'frames': 3, 'hold': True},

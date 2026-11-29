@@ -730,3 +730,99 @@ class Mage(Monster):
             self.kill(bonus=config.MAGE_REFLECT_BONUS)
         else:
             super().handle_collision(group, other)
+
+
+SKELETON_FRAME_W = 96
+SKELETON_FPS = {'walk': 9, 'death': 12}
+# 내려베기 시트(tools/make_skeleton_art.py)에서 구간마다 쓰는 프레임. 들어 올리고, 내려베고, 돌아온다.
+SKELETON_FRAMES = {'windup': (0, 1, 2, 3), 'strike': (4,), 'recover': (5, 6)}
+SKELETON_TIMES = {'windup': config.SKELETON_WINDUP_TIME, 'strike': config.SKELETON_STRIKE_TIME, 'recover': config.SKELETON_RECOVER_TIME}
+SKELETON_NEXT = {'windup': 'strike', 'strike': 'recover', 'recover': 'walk'}
+# 그림의 발 아래 여백(그림 px). 발이 바닥에 닿게 이만큼 내려 그린다.
+SKELETON_FOOT_PAD = 1
+SKELETON_COLLISION_GROUPS = ('player:monster', 'sword:monster', 'shard:monster')
+
+
+class Skeleton(Monster):
+    """결계 미궁의 방 바닥에서 흙먼지와 함께 솟아오르는 해골. 방 안에 플레이어가 있으면 다가와 녹슨 칼을 내려벤다.
+    몸에 닿아서는 다치지 않고 내려베는 칼끝에만 다친다. 솟는 동안은 칼에 맞지 않는다. room은 (왼쪽 x, 오른쪽 x)다."""
+    GOLD = config.SKELETON_GOLD
+    DASH_BONUS = 0
+    AIRBORNE = False
+    CONTACT_DAMAGE = False
+
+    def __init__(self, x, y, player, room):
+        super().__init__(x, y, player)
+        self.room = room
+        self.state = 'rise'
+        self.time = 0
+        self.facing = -1 if player.x < x else 1
+        self.sprites = {name: Strip(f'assets/monster/skeleton_{name}.png', SKELETON_FRAME_W) for name in ('walk', 'attack')}
+        game_world.add_object(Effect('maze-skeleton-rise', x, y, scale=1), game_world.LAYER_EFFECT)
+
+    def player_in_room(self):
+        return self.room[0] <= self.player.x <= self.room[1]
+
+    def enter(self, state):
+        self.state = state
+        self.time = 0
+        if state == 'strike':
+            self.strike()
+
+    def strike(self):
+        left = self.x if self.facing > 0 else self.x - config.SKELETON_REACH
+        box = (left, self.y, left + config.SKELETON_REACH, self.y + config.SKELETON_H)
+        p_left, p_bottom, p_right, p_top = self.player.get_bb()
+        if p_left < box[2] and p_right > box[0] and p_bottom < box[3] and p_top > box[1]:
+            self.player.take_damage()
+
+    def update(self, dt):
+        self.time += dt
+        if self.state == 'rise':
+            if self.time >= config.SKELETON_RISE_TIME:
+                for group in SKELETON_COLLISION_GROUPS:
+                    game_world.add_collision_pair(group, None, self)
+                self.enter('walk')
+        elif self.state == 'walk':
+            if not self.player_in_room():
+                return
+            gap = self.player.x - self.x
+            self.facing = 1 if gap > 0 else -1
+            if abs(gap) <= config.SKELETON_ATTACK_RANGE:
+                self.enter('windup')
+            else:
+                self.x += self.facing * config.SKELETON_SPEED * dt
+        elif self.time >= SKELETON_TIMES[self.state]:
+            self.enter(SKELETON_NEXT[self.state])
+
+    def draw(self, camera):
+        scale = config.SPRITE_SCALE
+        x = self.x - camera.x
+        if self.state == 'rise':
+            # 땅 위로 올라온 만큼(윗부분)만 그려 바닥에서 솟아나는 것처럼 보이게 한다.
+            image = self.sprites['walk'].image
+            h = int(image.h * min(1, self.time / config.SKELETON_RISE_TIME))
+            if h > 0:
+                image.clip_composite_draw(0, image.h - h, SKELETON_FRAME_W, h, 0, 'h' if self.facing > 0 else '',
+                                          x, self.y - SKELETON_FOOT_PAD * scale + h * scale / 2 - camera.y, SKELETON_FRAME_W * scale, h * scale)
+            return
+        if self.state == 'walk':
+            sprite = self.sprites['walk']
+            frame = int(self.time * SKELETON_FPS['walk']) % sprite.count if self.player_in_room() else 0
+        else:
+            sprite = self.sprites['attack']
+            frames = SKELETON_FRAMES[self.state]
+            frame = frames[min(len(frames) - 1, int(self.time / SKELETON_TIMES[self.state] * len(frames)))]
+        sprite.draw(frame, x, self.y + (SKELETON_FRAME_W / 2 - SKELETON_FOOT_PAD) * scale - camera.y, flip=self.facing > 0)
+
+    def make_death(self):
+        strip = Strip('assets/monster/skeleton_death.png', SKELETON_FRAME_W)
+        return OneShot(strip, SKELETON_FPS['death'], self.x, self.y + (SKELETON_FRAME_W / 2 - SKELETON_FOOT_PAD) * config.SPRITE_SCALE,
+                       flip=self.facing > 0)
+
+    def get_bb(self):
+        half_w = config.SKELETON_W / 2
+        return self.x - half_w, self.y, self.x + half_w, self.y + config.SKELETON_H
+
+    def dash_y(self):
+        return self.y
