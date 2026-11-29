@@ -180,7 +180,8 @@ class SanctuaryRoute:
                 self.state = 'aftermath'
         elif self.state == 'exit':
             if self.exit_portal is None and camera.base_x >= self.exit_x - 1:
-                self.exit_portal = RiftPortal(self.exit_door_x, camera, 'blood', grow_time=config.GROWING_PORTAL_TIME)
+                self.exit_portal = RiftPortal(self.exit_door_x, camera, 'blood', config.GROUND_TOP + config.SANCTUARY_EXIT_PORTAL_Y,
+                                              config.GROWING_PORTAL_TIME, config.SANCTUARY_EXIT_PORTAL_SCALE)
             if self.exit_portal:
                 self.exit_portal.update(dt)
         elif self.state == 'leave':

@@ -33,19 +33,20 @@ class RiftPortal:
     """마녀가 도망칠 때 바닥에 여는 포털. 작게 나타나 grow_time 동안 커지다가 터지며 열린다. 들어갈 차원의 계절 색이다.
     결계 미궁의 길 안내 포털과 스테이지 3 입구의 붉은 포털도 이것을 더 천천히 키워 쓴다. y는 포털이 선 바닥 높이다."""
 
-    def __init__(self, x, camera, season, y=config.GROUND_TOP, grow_time=config.RIFT_PORTAL_GROW_TIME):
+    def __init__(self, x, camera, season, y=config.GROUND_TOP, grow_time=config.RIFT_PORTAL_GROW_TIME, scale=config.SPRITE_SCALE):
         self.x = x
         self.y = y
         self.camera = camera
         self.season = season
         self.grow_time = grow_time
-        self.sizes = {size: Effect(f'rift-portal-{season}-{size}', x, self.y) for size in GROW_SIZES + BURST_SIZES}
+        self.scale = scale
+        self.sizes = {size: Effect(f'rift-portal-{season}-{size}', x, self.y, scale=scale) for size in GROW_SIZES + BURST_SIZES}
         self.age = 0
 
     def update(self, dt):
         before, self.age = self.age, self.age + dt
         if before < self.grow_time <= self.age:
-            game_world.add_object(Effect(f'rift-portal-burst-{self.season}', self.x, self.y), game_world.LAYER_EFFECT)
+            game_world.add_object(Effect(f'rift-portal-burst-{self.season}', self.x, self.y, scale=self.scale), game_world.LAYER_EFFECT)
             self.camera.shake(*config.RIFT_PORTAL_BURST_SHAKE)
 
     def size(self):

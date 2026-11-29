@@ -1534,7 +1534,10 @@ SANCTUARY_DROP_FADE_TIME = 0.55
 SANCTUARY_UNEASE_MARK_Y = 130
 SANCTUARY_UNEASE_MARK_TIME = (0.15, 2.6)
 # 입구 문과 무너진 회랑 돌문의 가운데(그림 왼쪽 끝에서, 화면 px). 플레이어가 이 거리(px) 안에서 F로 들어간다.
-SANCTUARY_EXIT_DOOR_X = 940
+SANCTUARY_EXIT_DOOR_X = 919
+# 무너진 회랑 돌문의 붉은 포털은 문틀 안(가로 148px, 문턱에서 높이 232px)을 채우게 키우고 문턱 위에 세운다.
+SANCTUARY_EXIT_PORTAL_SCALE = 2.4
+SANCTUARY_EXIT_PORTAL_Y = 3
 SANCTUARY_DOOR_REACH = 70
 SANCTUARY_PROMPT_Y = 230
 
