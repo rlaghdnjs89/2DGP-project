@@ -61,6 +61,7 @@ def build_pattern(pattern, stage):
             pits.append((offset, width))
         else:
             make, height = PATTERN_MONSTERS[kind]
+            width = config.MAGE_PLATFORM_HALF_W if kind == 'mage_high' else 40
             monsters.append((make, offset, config.GROUND_TOP + height))
             if kind == 'mage_high':
                 platforms.append((offset - config.MAGE_PLATFORM_HALF_W, offset + config.MAGE_PLATFORM_HALF_W, config.MAGE_PLATFORM_H))

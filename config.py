@@ -44,7 +44,7 @@ STAGES = (
     # spawn_monsters, spawn_boss가 False이면 해당 스테이지에서 일반 몬스터나 보스를 소환하지 않는다.
     # castle_route가 True이면 원석 뒤에 성문, 복도, 보스방이 차례로 나온다(castle_route.py).
     {'name': '무너지는 고성', 'gravity': 1.0, 'speed': 1.25, 'gold_rate': 1, 'manual_move': False,
-     'spawn_monsters': False, 'spawn_boss': False, 'castle_route': True,
+     'spawn_monsters': True, 'spawn_boss': False, 'castle_route': True,
      # 매복(AMBUSH_PROGRESS 0.5) 뒤에는 중반 조각에 후반 조각을 섞어 올리다가 0.75부터 후반 조각만 쓴다.
      'pattern_tiers': ((0, ('easy',)), (0.1, ('easy', 'castle')), (0.3, ('castle',)), (0.5, ('castle', 'castle_rush')), (0.75, ('castle_rush',))),
      'pattern_gap': (260, 340), 'cliff_run_up': None,
@@ -837,44 +837,50 @@ ISLAND_CHUNKS = {
 # axe는 축(x + 44)을 지나는 순간 슬라이딩 중이어야 하고, 점프하면 사슬에 걸린다. 앞뒤 120px 안에는 다른 장애물을 두지 않는다.
 # 슬라이딩은 최대 1초라 portcullis, axe를 400px 안에 둘을 이어 두면 한 번 일어섰다가 다시 슬라이딩해야 한다.
 PATTERNS = {
-    # 스테이지 1의 도입. 구덩이 없이 평지로 이어진다. 입력 둘, 1~1.5초 간격으로 조각마다 장애물 하나를 익힌다.
+    # 스테이지 1의 도입. 구덩이 없이 평지로 이어진다. 장애물과 몬스터를 1~1.5초 간격으로 섞어 조작과 골드 획득을 익힌다.
     'easy': (
-        (),
-        (('swordsman', 0),),
+        (('grunt', 160), ('grunt', 500)),
+        (('bat', 0), ('bat', 340)),
+        (('rock', 0), ('grunt', 520)),
+        (('rock', 0), ('bat', 420)),
+        (('pillar', 0), ('bat', 440)),
+        (('spikes', 0), ('grunt', 560)),
+        (('beam', 0), ('bat', 580)),
+        (('barricade', 100), ('bat', 680)),
+        (('rock', 0), ('goblin', 600)),
+        (('rock', 0), ('mage', 620)),
+        (('bat', 0), ('bat_high', 320), ('rock', 720)),
         (('rock', 0), ('rock', 400)),
-        (('pillar', 0), ('rock', 440)),
-        (('spikes', 0), ('rock', 460)),
-        (('beam', 0), ('rock', 620)),
-        (('barricade', 100), ('rock', 660)),
         (('rubble', 0), ('rubble', 440)),
         (('rock', 0), ('boulder', 700)),
-        (('portcullis', 0), ('rock', 480)),
+        (('portcullis', 0), ('bat', 460)),
         (('rock', 0), ('portcullis', 420)),
-        (('axe', 0), ('rock', 480)),
+        (('axe', 0), ('bat', 460)),
         (('rock', 0), ('axe', 440)),
     ),
-    # 스테이지 1의 중반(매복 전까지). 입력 셋에서 넷, 0.7~0.9초 간격으로 점프와 슬라이딩을 번갈아 요구한다.
+    # 스테이지 1의 중반(매복 전까지). 입력 셋에서 넷, 0.7~0.9초 간격으로 장애물과 몬스터를 번갈아 대응한다.
     'castle': (
-        (),
-        (('swordsman', 0),),
-        (('rock', 0), ('spikes', 360), ('rock', 720)),
-        (('rock', 0), ('pillar', 280), ('rock', 560), ('pillar', 820)),
-        (('portcullis', 0), ('rock', 320), ('axe', 660)),
+        (('rock', 0), ('spikes', 360), ('grunt', 900)),
+        (('rock', 0), ('pillar', 280), ('rock', 560), ('bat', 960)),
+        (('portcullis', 0), ('bat', 380), ('axe', 740)),
         (('axe', 0), ('spikes', 340), ('portcullis', 740)),
-        (('rubble', 0), ('pillar', 280), ('rock', 580)),
-        (('barricade', 100), ('axe', 620), ('rock', 960)),
-        (('beam', 0), ('rock', 440), ('portcullis', 760)),
-        (('spikes', 0), ('spikes', 310), ('pillar', 620), ('rock', 980)),
+        (('rubble', 0), ('pillar', 280), ('grunt', 780)),
+        (('barricade', 100), ('bat', 660), ('axe', 1000)),
+        (('beam', 0), ('rock', 440), ('goblin', 1020)),
+        (('spikes', 0), ('bat', 420), ('pillar', 760), ('bat', 1140)),
+        (('rock', 0), ('bat_high', 400), ('rock', 800), ('grunt', 1320)),
         (('rock', 0), ('rock', 280), ('boulder', 800)),
         (('portcullis', 0), ('portcullis', 300), ('rock', 620)),
-        (('axe', 0), ('axe', 340), ('rock', 700)),
-        (('rubble', 0), ('axe', 360), ('rubble', 700)),
+        (('axe', 0), ('axe', 340), ('bat', 720)),
+        (('rubble', 0), ('bat', 380), ('rubble', 740)),
+        (('bat', 0), ('grunt', 380), ('pillar', 680)),
+        (('rock', 0), ('mage', 620), ('rock', 980)),
+        (('grunt', 160), ('rock', 500), ('bat', 880)),
+        (('goblin', 260), ('bat', 540), ('pillar', 880)),
+        (('grunt', 160), ('bat_high', 440), ('goblin', 1020)),
     ),
     # 스테이지 1의 후반(매복 뒤). 입력 넷에서 다섯, 0.45~0.7초 간격으로 쉬지 않고 이어지고 2단 점프도 섞는다.
     'castle_rush': (
-        (),
-        (('swordsman', 0),),
-        (('swordsman', 0), ('swordsman', 460)),
         (('rock', 0), ('rock', 150), ('spikes', 500), ('portcullis', 860)),
         (('barricade', 100), ('pillar', 460), ('rock', 740), ('axe', 1060)),
         (('spikes', 0), ('rock', 270), ('beam', 500), ('rock', 930)),
