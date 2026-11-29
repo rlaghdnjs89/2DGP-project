@@ -777,20 +777,183 @@ WITCH_DEATH_FPS = 8
 WITCH_COLLISION_GROUPS = ('player:monster', 'sword:monster', 'shard:monster')
 
 
-# 검붉은 갑옷 사무라이 그림(tools/make_exec_art.py). 대검이 앞으로 길어 몸통이 가운데에 오도록 프레임을 넓게 잘랐다.
+# 검붉은 갑옷 사무라이 그림(tools/make_exec_art.py / tools/make_stage3_art.py).
+# 1페이즈(대검)와 2페이즈(검이 부서진 뒤 맨주먹 폭주) 모두 같은 캔버스(298x208, 발 위치 일치)를 쓴다.
 EXEC_FRAME_W = 298
 EXEC_SCALE = 1.5
 EXEC_CENTER_Y = 151
 EXEC_FPS = {'idle': 6, 'walk': 12, 'windup': 8, 'low': 8, 'high': 8, 'recover': 5, 'groggy': 3}
+EXEC_FIST_FPS = {'idle': 8, 'walk': 11, 'windup': 10, 'punch': 12, 'uppercut': 12, 'slam': 10, 'recover': 6, 'groggy': 4}
 EXEC_DEATH_FPS = 8
-EXEC_STATE_SPRITE = {'wait': 'idle', 'intro': 'idle', 'walk': 'walk', 'duel': 'windup', 'combo_windup': 'windup', 'recover': 'recover', 'groggy': 'groggy',
-                     'pillar_windup': 'windup', 'pillar_after': 'recover'}
-EXEC_COMBO = ('low', 'high', 'low')
-EXEC_PATTERN = ('combo', 'pillar')
+EXEC_PHASE1_SPRITE = {
+    'wait': 'idle', 'intro': 'idle', 'walk': 'walk', 'duel': 'windup',
+    'combo_windup': 'windup', 'recover': 'recover', 'groggy': 'groggy',
+    'pillar_windup': 'windup', 'pillar_slam': 'groggy', 'pillar_after': 'recover',
+    'wave_windup': 'windup', 'wave_gap': 'high', 'wave_recover': 'recover',
+    'lunge_windup': 'windup', 'lunge': 'low',
+    'shatter_build': 'groggy',
+}
+EXEC_PHASE2_SPRITE = {
+    'wait': 'idle', 'intro': 'idle', 'walk': 'walk', 'duel': 'windup',
+    'shatter_roar': 'slam', 'recover': 'recover', 'groggy': 'groggy',
+    'fist_windup': 'windup',
+    'dive_windup': 'slam', 'dive_rise': 'uppercut', 'dive_track': 'slam',
+    'dive_lock': 'slam', 'dive_fall': 'slam', 'dive_recover': 'slam',
+    'earth_windup_1': 'windup', 'earth_slam_1': 'slam',
+    'earth_windup_2': 'windup', 'earth_slam_2': 'slam',
+    'fist_wave_windup': 'windup', 'fist_wave_fire': 'punch',
+}
+EXEC_COMBO = ('low', 'high', 'cleave')
+EXEC_PHASE1_PATTERN = ('pillar_slam', 'sword_combo', 'blade_wave', 'lunge_cleave')
+EXEC_PHASE2_PATTERN = ('fist_rush', 'meteor_dive', 'fist_wave', 'earthshaker')
+EXEC_RECOVER_STATES = ('recover', 'pillar_after', 'wave_recover', 'dive_recover')
+EXEC_BANNER_GOLD = (255, 212, 96)
+EXEC_BANNER_CRIMSON = (255, 86, 86)
+EXEC_BANNER_SUB = (255, 224, 216)
+
+
+class AbyssFlamePillar:
+    """심연의 집행자가 대검이나 주먹으로 땅을 내리찍어 솟게 하는 붉은 불기둥."""
+
+    def __init__(self, boss, x, delay=0.0):
+        self.boss = boss
+        self.x = x
+        self.warning = config.EXEC_PILLAR_WARNING + delay
+        self.time = 0
+        self.fx_spawned = False
+        self.dead = False
+
+    def update(self, dt):
+        self.time += dt
+        if not self.fx_spawned and self.time >= max(0, self.warning - 0.52):
+            self.fx_spawned = True
+            game_world.add_object(Effect('abyss-flame-pillar', self.x, config.GROUND_TOP, speed=1.35), game_world.LAYER_EFFECT)
+        if self.time >= self.warning:
+            self.dead = True
+            self.boss.player.camera.shake(0.16, 6)
+            hw = config.EXEC_PILLAR_W / 2
+            self.boss.add_attack(AttackBox(self.x - hw, config.GROUND_TOP, self.x + hw,
+                                           config.GROUND_TOP + config.EXEC_PILLAR_H, config.EXEC_PILLAR_HIT_TIME))
+            game_world.remove_object(self)
+
+    def draw(self, camera):
+        hw = config.EXEC_PILLAR_W / 2
+        sx = self.x - camera.x
+        bottom = config.GROUND_TOP - 8 - camera.y
+        ratio = min(1, self.time / max(0.01, self.warning))
+        warn = get_image('assets/ui/warning.png')
+        warn.opacify(0.15 + 0.28 * ratio)
+        warn.draw_to_origin(sx - hw, config.GROUND_TOP - camera.y, config.EXEC_PILLAR_W, config.EXEC_PILLAR_H * 0.55)
+        warn.opacify(1)
+        draw_rectangle(sx - hw, bottom, sx + hw, bottom + 10, *EXEC_BANNER_CRIMSON, 255, True)
+
+
+class AbyssBossWave:
+    """심연의 집행자가 대검으로 날리는 붉은 검기 파동. 'low'는 점프(W), 'high'는 슬라이딩(S)으로 피한다."""
+
+    def __init__(self, x, direction, kind, camera):
+        self.x = x
+        self.direction = direction
+        self.camera = camera
+        self.time = 0
+        self.w, self.bottom, self.top = config.LORD_WAVE_LOW if kind == 'low' else config.LORD_WAVE_HIGH
+        self.strip = Strip('assets/monster/abyss_wave.png', 160, 1.45)
+        self.dead = False
+
+    def update(self, dt):
+        self.time += dt
+        self.x += self.direction * config.EXEC_WAVE_SPEED * dt
+        left = self.camera.base_x - self.w
+        if not left <= self.x <= left + config.SCREEN_W + 2 * self.w:
+            self.dead = True
+            game_world.remove_object(self)
+
+    def draw(self, camera):
+        y = config.GROUND_TOP + (self.bottom + self.top) / 2
+        self.strip.draw(int(self.time * 14) % self.strip.count, self.x - camera.x, y - camera.y, flip=self.direction < 0)
+
+    def get_bb(self):
+        return self.x - self.w / 2, config.GROUND_TOP + self.bottom, self.x + self.w / 2, config.GROUND_TOP + self.top
+
+    def handle_collision(self, group, other):
+        pass
+
+
+class FistWave:
+    """폭주한 집행자가 맨주먹으로 쏘아 보내는 압축 화염 파동권."""
+
+    def __init__(self, x, y, direction, speed, camera, w=config.EXEC_FIST_WAVE_W, h=config.EXEC_FIST_WAVE_H, scale=2.6):
+        self.x = x
+        self.y = y
+        self.direction = direction
+        self.speed = speed
+        self.camera = camera
+        self.w = w
+        self.h = h
+        self.fx = Effect('exec-fist-wave', x, y, scale=scale, flip=direction < 0, loop=True)
+        self.dead = False
+
+    def update(self, dt):
+        self.x += self.direction * self.speed * dt
+        self.fx.x, self.fx.y = self.x, self.y
+        self.fx.update(dt)
+        left = self.camera.base_x - self.w
+        if not left <= self.x <= left + config.SCREEN_W + 2 * self.w:
+            self.dead = True
+            game_world.remove_object(self)
+
+    def draw(self, camera):
+        self.fx.draw(camera)
+
+    def get_bb(self):
+        return self.x - self.w / 2, self.y - self.h / 2, self.x + self.w / 2, self.y + self.h / 2
+
+    def handle_collision(self, group, other):
+        pass
+
+
+class SwordShard:
+    """폭주 전환 시 부서진 대검 파편. 바닥에 튕기며 흩어진다."""
+
+    def __init__(self, x, y):
+        self.x = x + random.uniform(-24, 24)
+        self.y = y + random.uniform(-16, 48)
+        self.vx = random.uniform(-420, 420)
+        self.vy = random.uniform(220, 620)
+        self.w = random.randint(8, 22)
+        self.h = random.randint(5, 12)
+        self.life = random.uniform(0.9, 1.45)
+        self.color = random.choice(((235, 48, 54), (255, 138, 72), (62, 16, 22), (255, 220, 175)))
+
+    def update(self, dt):
+        self.life -= dt
+        if self.life <= 0:
+            game_world.remove_object(self)
+            return
+        self.x += self.vx * dt
+        self.y += self.vy * dt
+        self.vy -= 1350 * dt
+        if self.y < config.GROUND_TOP + 4:
+            self.y = config.GROUND_TOP + 4
+            self.vy = abs(self.vy) * 0.42
+            self.vx *= 0.72
+
+    def draw(self, camera):
+        sx, sy = self.x - camera.x, self.y - camera.y
+        draw_rectangle(sx - self.w / 2, sy - self.h / 2, sx + self.w / 2, sy + self.h / 2, *self.color, 255, True)
 
 
 class Executor(Boss):
-    TELEGRAPH_STATES = ('combo_windup', 'pillar_windup')
+    """스테이지 3 최종 보스 '심연의 집행자'.
+    1페이즈(100~50%): 대검으로 바닥을 내려찍어 불기둥을 생성하고, 대검 3연격·검기 파동·돌진 베기로 압박한다.
+    폭주 전환(50%): 심연의 힘에 대검이 산산조각 나고, 불타는 맨주먹 격투 페이즈로 돌입한다!
+    2페이즈(50~0%): 질풍 3연권(정권·훅·폭발 어퍼컷), 유성 강하권(도약 후 추적 낙하 충격파),
+                    대지 분쇄 연타(양방향 충격파 + 불기둥), 심연 파동권(일섬 파훼 가능!), 15% 최후의 일격(불릿 타임).
+    """
+    TELEGRAPH_STATES = (
+        'combo_windup', 'pillar_windup', 'wave_windup', 'lunge_windup',
+        'fist_windup', 'dive_windup', 'earth_windup_1', 'earth_windup_2', 'fist_wave_windup',
+    )
     NAME = '심연의 집행자'
     MAX_HP = config.EXEC_HP
     W = config.EXEC_W
@@ -800,23 +963,143 @@ class Executor(Boss):
         super().__init__(x, y, player, wall)
         self.pattern = 0
         self.combo_index = 0
+        self.berserk = False
         self.duel_done = False
+        self.rage_aura = None
+        self.lunge_start_x = x
+        self.lunge_end_x = x
+        self.lunge_box = None
+        self.fist_start_x = x
+        self.fist_end_x = x
+        self.dive_target_x = x
+        self.fist_wave_kind = 'low'
+        self.banner_text = ''
+        self.banner_sub = ''
+        self.banner_timer = 0
         self.sprites = {name: Strip(f'assets/monster/exec_{name}.png', EXEC_FRAME_W, EXEC_SCALE) for name in EXEC_FPS}
         self.flash_sprites = {name: Strip(f'assets/monster/exec_{name}_flash.png', EXEC_FRAME_W, EXEC_SCALE) for name in EXEC_FPS}
+        self.fist_sprites = {name: Strip(f'assets/monster/exec_fist_{name}.png', EXEC_FRAME_W, EXEC_SCALE) for name in EXEC_FIST_FPS}
+        self.fist_flash_sprites = {name: Strip(f'assets/monster/exec_fist_{name}_flash.png', EXEC_FRAME_W, EXEC_SCALE) for name in EXEC_FIST_FPS}
+
+    def clamp_x(self, x):
+        left = self.player.camera.base_x + self.W / 2 + 24
+        right = self.arena_right() - self.W / 2 - 24
+        return max(left, min(right, x))
+
+    def show_banner(self, title, sub, duration=2.0):
+        self.banner_text = title
+        self.banner_sub = sub
+        self.banner_timer = duration
+
+    def time_rate(self):
+        # 폭주 중에도 빈틈(recover, groggy)과 낙하 고정 예고(dive_lock)는 원래 길이를 보장해 공정한 회피·반격을 유지한다.
+        if self.berserk and self.state not in (*EXEC_RECOVER_STATES, 'groggy', 'dive_lock', 'shatter_build', 'shatter_roar'):
+            return super().time_rate() * config.EXEC_RAGE_SPEED
+        return super().time_rate()
 
     def damage_rate(self):
-        return 1 if self.state in ('recover', 'groggy') else config.EXEC_ARMOR_DAMAGE_RATE
+        if self.state == 'groggy':
+            return config.EXEC_GROGGY_DAMAGE_RATE
+        if self.state in EXEC_RECOVER_STATES:
+            return 1
+        return config.EXEC_ARMOR_DAMAGE_RATE
+
+    def in_shatter(self):
+        return self.state in ('shatter_build', 'shatter_roar')
+
+    def take_hit(self, damage, by_dash=False):
+        if self.in_shatter() or self.hidden:
+            return
+        super().take_hit(damage, by_dash)
+
+    def lose_hp(self, amount):
+        if self.in_shatter() or self.hidden:
+            return
+        super().lose_hp(amount)
+
+    def on_damaged(self):
+        if not self.berserk and self.hp <= self.MAX_HP * config.EXEC_RAGE_HP_RATIO:
+            self.begin_shatter()
+
+    def on_dash_hit(self):
+        # 폭주 파동권 준비 동작 중 일섬으로 꿰뚫으면 파훼 그로기가 터진다!
+        if self.state == 'fist_wave_windup':
+            self.player.camera.shake(0.3, 10)
+            self.player.freeze(0.1)
+            game_world.add_object(Effect('parry', self.x, self.y + self.H * 0.55, scale=2.4), game_world.LAYER_EFFECT)
+            self.show_banner('파동권 파훼!', '빈틈이 크게 열렸다!', 1.3)
+            self.enter('groggy', config.EXEC_COUNTER_GROGGY)
+        super().on_dash_hit()
+
+    def begin_shatter(self):
+        """HP 50%: 대검이 심연의 힘에 부서지며 맨주먹 폭주 페이즈로 전환한다."""
+        self.hp = self.MAX_HP * config.EXEC_RAGE_HP_RATIO
+        self.hidden = False
+        self.y = config.GROUND_TOP
+        self.lunge_box = None
+        for attack in self.attacks:
+            game_world.remove_object(attack)
+        self.attacks.clear()
+        self.face_player()
+        self.player.camera.shake(0.45, 9)
+        game_world.add_object(Effect('charge-up', 0, 0, self, scale=2.5), game_world.LAYER_EFFECT)
+        self.show_banner('심연 폭주!', '대검이 한계를 넘어 부서지고 있다...', 1.8)
+        self.enter('shatter_build', config.EXEC_SHATTER_BUILD_TIME)
+
+    def shatter_sword(self):
+        self.berserk = True
+        self.pattern = 0
+        self.combo_index = 0
+        camera = self.player.camera
+        camera.shake(0.55, 14)
+        self.player.freeze(0.14)
+        blade_x = self.x + self.facing * 80
+        blade_y = self.y + 80
+        game_world.add_object(Effect('abyss-explosion', blade_x, blade_y, scale=2.8), game_world.LAYER_EFFECT)
+        game_world.add_object(Effect('impact-frame', camera.base_x + config.SCREEN_W / 2, camera.y + config.SCREEN_H / 2,
+                                     speed=config.IMPACT_FRAME_SPEED, scale=config.IMPACT_FRAME_SCALE), game_world.LAYER_EFFECT)
+        for _ in range(14):
+            game_world.add_object(SwordShard(blade_x, blade_y), game_world.LAYER_EFFECT)
+        self.rage_aura = Effect('exec-rage-flames', 0, 0, self, scale=2.0, loop=True)
+        self.show_banner('폭주 · 대검 파쇄!', '검을 버리고 맨주먹으로 달려든다!', 2.2)
+        self.enter('shatter_roar', config.EXEC_SHATTER_ROAR_TIME)
+
+    def defeat(self, by_dash):
+        self.rage_aura = None
+        self.hidden = False
+        self.y = config.GROUND_TOP
+        super().defeat(by_dash)
+
+    def burst(self):
+        camera = self.player.camera
+        game_world.add_object(Effect('abyss-explosion', self.x, self.y + self.H / 2, scale=3.2), game_world.LAYER_EFFECT)
+        game_world.add_object(Effect('impact-frame', camera.base_x + config.SCREEN_W / 2, camera.y + config.SCREEN_H / 2,
+                                     speed=config.IMPACT_FRAME_SPEED, scale=config.IMPACT_FRAME_SCALE), game_world.LAYER_EFFECT)
 
     def think(self, dt):
+        self.banner_timer = max(0, self.banner_timer - dt)
+        self.attacks = [a for a in self.attacks if not getattr(a, 'dead', False) and getattr(a, 'timer', 1) > 0]
+        if self.rage_aura:
+            self.rage_aura.update(dt)
         if self.state == 'walk':
             self.walk(dt)
+        elif self.state == 'lunge':
+            self.update_lunge(dt)
+        elif self.state == 'fist_strike':
+            self.update_fist_strike(dt)
+        elif self.state == 'dive_rise':
+            self.update_dive_rise(dt)
+        elif self.state == 'dive_track':
+            self.update_dive_track(dt)
+        elif self.state == 'dive_fall':
+            self.update_dive_fall(dt)
         elif self.state != 'duel':
             self.timer -= dt
             if self.timer <= 0:
                 self.next_state()
 
     def start_duel(self):
-        """마지막 패턴. 불릿 타임에서 좌+우 동시 클릭으로 승부한다."""
+        """마지막 패턴(HP 15%). 불릿 타임에서 좌+우 동시 클릭으로 최후의 일격을 맞받아친다."""
         self.duel_done = True
         self.enter('duel')
         self.player.enter_bullet_time(self)
@@ -833,83 +1116,389 @@ class Executor(Boss):
         self.enter('walk')
 
     def walk(self, dt):
-        if not self.duel_done and self.hp <= self.MAX_HP * config.EXEC_DUEL_HP_RATIO:
+        if self.berserk and not self.duel_done and self.hp <= self.MAX_HP * config.EXEC_DUEL_HP_RATIO:
             self.start_duel()
             return
         self.face_player()
-        attack = EXEC_PATTERN[self.pattern]
-        if attack == 'combo' and abs(self.x - self.player.x) > config.EXEC_ATTACK_RANGE:
-            self.x += self.facing * config.EXEC_WALK_SPEED * dt
-            return
-        self.pattern = (self.pattern + 1) % len(EXEC_PATTERN)
-        if attack == 'combo':
-            self.combo_index = 0
-            self.begin_strike()
+        dist = abs(self.x - self.player.x)
+        if not self.berserk:
+            attack = EXEC_PHASE1_PATTERN[self.pattern % len(EXEC_PHASE1_PATTERN)]
+            # 너무 멀 때 근접 삼연격 대신 원거리 파동/돌진으로 전환해 지루한 걷기를 줄인다.
+            if attack == 'sword_combo' and dist > 560:
+                attack = 'blade_wave'
+            if attack == 'sword_combo' and dist > config.EXEC_ATTACK_RANGE:
+                self.x = self.clamp_x(self.x + self.facing * config.EXEC_WALK_SPEED * dt)
+                return
+            self.pattern = (self.pattern + 1) % len(EXEC_PHASE1_PATTERN)
+            if attack == 'pillar_slam':
+                self.enter('pillar_windup', config.EXEC_PILLAR_WINDUP)
+            elif attack == 'sword_combo':
+                self.combo_index = 0
+                self.begin_sword_strike()
+            elif attack == 'blade_wave':
+                self.enter('wave_windup', config.EXEC_WAVE_WINDUP)
+            else:
+                self.enter('lunge_windup', config.EXEC_LUNGE_WINDUP)
         else:
-            self.enter('pillar_windup', config.EXEC_PILLAR_WINDUP)
+            attack = EXEC_PHASE2_PATTERN[self.pattern % len(EXEC_PHASE2_PATTERN)]
+            if attack == 'fist_rush' and dist > config.EXEC_FIST_RANGE:
+                self.x = self.clamp_x(self.x + self.facing * config.EXEC_RAGE_WALK_SPEED * dt)
+                return
+            self.pattern = (self.pattern + 1) % len(EXEC_PHASE2_PATTERN)
+            if attack == 'fist_rush':
+                self.combo_index = 0
+                self.begin_fist_strike()
+            elif attack == 'meteor_dive':
+                self.enter('dive_windup', config.EXEC_DIVE_WINDUP)
+            elif attack == 'earthshaker':
+                self.enter('earth_windup_1', config.EXEC_EARTH_WINDUP_1)
+            else:
+                self.fist_wave_kind = random.choice(('low', 'high'))
+                game_world.add_object(Effect('charge-up', 0, 0, self, scale=1.8), game_world.LAYER_EFFECT)
+                self.enter('fist_wave_windup', config.EXEC_FIST_WAVE_WINDUP)
 
-    def strike_range(self, kind):
+    # ---- 1페이즈: 대검 스킬 ----
+
+    def sword_strike_range(self, kind):
         if kind == 'low':
             return self.y, self.y + config.EXEC_LOW_H
-        return self.y + config.EXEC_HIGH_BOTTOM, self.y + config.EXEC_HIGH_TOP
+        if kind == 'high':
+            return self.y + config.EXEC_HIGH_BOTTOM, self.y + config.EXEC_HIGH_TOP
+        return self.y, self.y + config.EXEC_CLEAVE_H
 
-    def begin_strike(self):
-        # 3연격은 한 번 벨 때마다 플레이어 쪽으로 돌아서므로 넘어가도 같은 순서로 피해야 한다.
+    def begin_sword_strike(self):
         self.face_player()
-        bottom, top = self.strike_range(EXEC_COMBO[self.combo_index])
-        left, right = self.front_span(config.EXEC_STRIKE_REACH)
-        self.add_hazard(StrikeWarning(left, bottom, right, top, config.EXEC_STRIKE_WINDUP))
-        self.enter('combo_windup', config.EXEC_STRIKE_WINDUP)
-
-    def strike(self):
         kind = EXEC_COMBO[self.combo_index]
-        bottom, top = self.strike_range(kind)
-        left, right = self.front_span(config.EXEC_STRIKE_REACH)
+        windup = (config.EXEC_STRIKE_WINDUP, config.EXEC_HIGH_WINDUP, config.EXEC_CLEAVE_WINDUP)[self.combo_index]
+        reach = config.EXEC_CLEAVE_REACH if kind == 'cleave' else config.EXEC_STRIKE_REACH
+        bottom, top = self.sword_strike_range(kind)
+        left, right = self.front_span(reach)
+        self.add_hazard(StrikeWarning(left, bottom, right, top, windup))
+        self.enter('combo_windup', windup)
+
+    def do_sword_strike(self):
+        kind = EXEC_COMBO[self.combo_index]
+        reach = config.EXEC_CLEAVE_REACH if kind == 'cleave' else config.EXEC_STRIKE_REACH
+        bottom, top = self.sword_strike_range(kind)
+        left, right = self.front_span(reach)
         self.add_attack(AttackBox(left, bottom, right, top))
-        effect = Effect('sword-slash-fire', self.x + self.facing * self.W / 2, (bottom + top) / 2, speed=config.EXEC_STRIKE_FX_SPEED,
-                        scale=config.EXEC_STRIKE_FX_SCALE, flip=self.facing < 0)
-        game_world.add_object(effect, game_world.LAYER_EFFECT)
+        if kind == 'cleave':
+            self.player.camera.shake(0.24, 9)
+            fx_x = self.x + self.facing * 90
+            game_world.add_object(Effect('exec-cleave', fx_x, self.y, speed=1.4, scale=2.6, flip=self.facing < 0), game_world.LAYER_EFFECT)
+            game_world.add_object(Effect('exec-ground-slam', self.x + self.facing * 170, self.y, speed=1.6, scale=1.5), game_world.LAYER_EFFECT)
+        else:
+            fx = Effect('sword-slash-fire', self.x + self.facing * self.W / 2, (bottom + top) / 2,
+                        speed=config.EXEC_STRIKE_FX_SPEED, scale=config.EXEC_STRIKE_FX_SCALE, flip=self.facing < 0)
+            game_world.add_object(fx, game_world.LAYER_EFFECT)
         self.enter('combo_swing', config.EXEC_SWING_TIME)
 
+    def slam_sword_pillars(self):
+        """대검을 바닥으로 내리찍어 근거리 충격과 함께 붉은 불기둥을 차례로 솟게 한다."""
+        self.player.camera.shake(0.28, 10)
+        slam_x = self.x + self.facing * 115
+        game_world.add_object(Effect('exec-cleave', self.x + self.facing * 65, self.y, speed=1.4, scale=2.6, flip=self.facing < 0),
+                              game_world.LAYER_EFFECT)
+        game_world.add_object(Effect('exec-ground-slam', slam_x, self.y, speed=1.5, scale=1.8), game_world.LAYER_EFFECT)
+        left, right = self.front_span(config.EXEC_PILLAR_SLAM_REACH)
+        self.add_attack(AttackBox(left, self.y, right, self.y + config.EXEC_PILLAR_SLAM_H, 0.14))
+        # 칼날 앞쪽에서 아레나 방향으로 불기둥 3개가 순차적으로 솟는다(사이사이에 피할 안전 틈 보장).
+        low = self.player.camera.base_x + config.EXEC_PILLAR_W / 2 + 24
+        high = self.arena_right() - config.EXEC_PILLAR_W / 2 - 24
+        base = self.x + self.facing * 230
+        placed = []
+        for i in range(config.EXEC_PILLAR_COUNT):
+            px = max(low, min(high, base + self.facing * i * config.EXEC_PILLAR_SPREAD))
+            # 벽에 몰려 이전 기둥과 겹치지 않게 거리가 너무 가까우면 건너뛴다.
+            if all(abs(px - prev) >= config.EXEC_PILLAR_W + 70 for prev in placed):
+                placed.append(px)
+                self.add_hazard(AbyssFlamePillar(self, px, delay=i * 0.11))
+        self.enter('pillar_slam', config.EXEC_PILLAR_SLAM_TIME)
+
+    def send_blade_wave(self, kind):
+        self.player.camera.shake(0.16, 6)
+        front = self.x + self.facing * 90
+        game_world.add_object(Effect('sword-slash-fire', front, self.y + 85, speed=2.0, scale=3.0, flip=self.facing < 0),
+                              game_world.LAYER_EFFECT)
+        self.add_attack(AbyssBossWave(front, self.facing, kind, self.player.camera))
+
+    def start_lunge(self):
+        self.lunge_start_x = self.x
+        self.lunge_end_x = self.clamp_x(self.x + self.facing * config.EXEC_LUNGE_DIST)
+        hw = config.EXEC_LUNGE_BOX_W / 2
+        self.lunge_box = AttackBox(self.x - hw, self.y, self.x + hw, self.y + config.EXEC_LUNGE_BOX_H, time=math.inf)
+        self.add_attack(self.lunge_box)
+        self.player.camera.shake(0.22, 8)
+        game_world.add_object(Effect('sword-slash-fire', self.x + self.facing * 60, self.y + 70,
+                                     speed=1.8, scale=3.6, flip=self.facing < 0), game_world.LAYER_EFFECT)
+        self.enter('lunge', config.EXEC_LUNGE_TIME)
+
+    def update_lunge(self, dt):
+        t = min(1, self.time / config.EXEC_LUNGE_TIME)
+        ease = 1 - (1 - t) ** 2
+        self.x = self.lunge_start_x + (self.lunge_end_x - self.lunge_start_x) * ease
+        if self.lunge_box:
+            hw = config.EXEC_LUNGE_BOX_W / 2
+            cx = self.x + self.facing * 40
+            self.lunge_box.left = cx - hw
+            self.lunge_box.right = cx + hw
+        if t >= 1:
+            if self.lunge_box:
+                self.lunge_box.timer = 0
+                self.lunge_box = None
+            game_world.add_object(Effect('exec-ground-slam', self.x + self.facing * 60, self.y, speed=1.8, scale=1.4),
+                                  game_world.LAYER_EFFECT)
+            self.enter('recover', config.EXEC_LUNGE_RECOVER)
+
+    # ---- 2페이즈: 폭주 맨주먹 격투 스킬 ----
+
+    def begin_fist_strike(self):
+        self.face_player()
+        windup = (config.EXEC_FIST_WINDUP_1, config.EXEC_FIST_WINDUP_2, config.EXEC_FIST_WINDUP_3)[self.combo_index]
+        step = (config.EXEC_FIST_STEP_1, config.EXEC_FIST_STEP_2, config.EXEC_FIST_STEP_3)[self.combo_index]
+        self.fist_start_x = self.x
+        self.fist_end_x = self.clamp_x(self.x + self.facing * step)
+        upper = self.combo_index == 2
+        reach = config.EXEC_UPPERCUT_REACH if upper else config.EXEC_FIST_REACH
+        h = config.EXEC_UPPERCUT_H if upper else config.EXEC_FIST_H
+        # 실제 전진 뒤 타격 범위 전체를 미리 경고 상자로 정확히 보여 준다.
+        left, right = front_span(self.fist_end_x, self.facing, self.W / 2, reach)
+        self.add_hazard(StrikeWarning(left, self.y, right, self.y + h, windup))
+        self.enter('fist_windup', windup)
+
+    def do_fist_strike(self):
+        upper = self.combo_index == 2
+        reach = config.EXEC_UPPERCUT_REACH if upper else config.EXEC_FIST_REACH
+        h = config.EXEC_UPPERCUT_H if upper else config.EXEC_FIST_H
+        left, right = front_span(self.fist_end_x, self.facing, self.W / 2, reach)
+        self.add_attack(AttackBox(left, self.y, right, self.y + h, config.EXEC_FIST_STRIKE_TIME))
+        if upper:
+            self.player.camera.shake(0.28, 11)
+            game_world.add_object(Effect('exec-uppercut', self.fist_end_x + self.facing * 65, self.y,
+                                         speed=1.4, scale=2.8, flip=self.facing < 0), game_world.LAYER_EFFECT)
+        else:
+            self.player.camera.shake(0.16, 6)
+            game_world.add_object(Effect('exec-blunt-hit', self.fist_end_x + self.facing * 95, self.y + 85,
+                                         speed=1.6, scale=2.2, flip=self.facing < 0), game_world.LAYER_EFFECT)
+        self.enter('fist_strike', config.EXEC_FIST_STRIKE_TIME)
+
+    def update_fist_strike(self, dt):
+        t = min(1, self.time / config.EXEC_FIST_STRIKE_TIME)
+        self.x = self.fist_start_x + (self.fist_end_x - self.fist_start_x) * t
+        self.timer -= dt
+        if self.timer <= 0:
+            self.combo_index += 1
+            if self.combo_index < 3:
+                self.begin_fist_strike()
+            else:
+                self.enter('recover', config.EXEC_FIST_RECOVER)
+
+    def clamp_dive_x(self, x):
+        # 구석에 몰아넣어 피할 틈이 사라지지 않도록 양쪽 벽에서 충분한 탈출 공간을 남긴다.
+        left = self.player.camera.base_x + 210
+        right = self.arena_right() - 210
+        return max(left, min(right, x))
+
+    def update_dive_rise(self, dt):
+        t = min(1, self.time / config.EXEC_DIVE_RISE_TIME)
+        self.y = config.GROUND_TOP + (config.SCREEN_H + 160) * (t * t)
+        if t >= 1:
+            self.hidden = True
+            self.dive_target_x = self.clamp_dive_x(self.player.x)
+            self.enter('dive_track', config.EXEC_DIVE_TRACK_TIME)
+
+    def update_dive_track(self, dt):
+        target = self.clamp_dive_x(self.player.x)
+        self.dive_target_x += (target - self.dive_target_x) * min(1, 7.5 * dt)
+        self.timer -= dt
+        if self.timer <= 0:
+            self.enter('dive_lock', config.EXEC_DIVE_LOCK_TIME)
+
+    def update_dive_fall(self, dt):
+        t = min(1, self.time / config.EXEC_DIVE_FALL_TIME)
+        self.y = (config.SCREEN_H + 140) * (1 - t * t) + config.GROUND_TOP * (t * t)
+        if t >= 1:
+            self.y = config.GROUND_TOP
+            self.land_meteor_dive()
+
+    def land_meteor_dive(self):
+        self.player.camera.shake(0.36, 13)
+        self.player.freeze(0.06)
+        game_world.add_object(Effect('exec-ground-slam', self.x, self.y, speed=1.4, scale=2.2), game_world.LAYER_EFFECT)
+        game_world.add_object(Effect('exec-fire-ring', self.x, self.y, speed=1.6, scale=2.4), game_world.LAYER_EFFECT)
+        hw = config.EXEC_DIVE_IMPACT_W / 2
+        self.add_attack(AttackBox(self.x - hw, self.y, self.x + hw, self.y + config.EXEC_DIVE_IMPACT_H, 0.16))
+        # 착지 지점에서 양쪽으로 퍼지는 저공 바닥 충격파 -> 점프로 회피!
+        for d in (-1, 1):
+            self.add_attack(FistWave(self.x + d * 75, config.GROUND_TOP + 34, d, config.EXEC_DIVE_SHOCK_SPEED,
+                                     self.player.camera, w=76, h=58, scale=1.7))
+        self.enter('dive_recover', config.EXEC_DIVE_RECOVER)
+
+    def earthshaker_slam_1(self):
+        self.player.camera.shake(0.26, 10)
+        game_world.add_object(Effect('exec-ground-slam', self.x + self.facing * 50, self.y, speed=1.5, scale=2.0), game_world.LAYER_EFFECT)
+        for d in (-1, 1):
+            self.add_attack(FistWave(self.x + d * 70, config.GROUND_TOP + 34, d, config.EXEC_DIVE_SHOCK_SPEED,
+                                     self.player.camera, w=76, h=58, scale=1.7))
+        self.enter('earth_slam_1', 0.18)
+
+    def earthshaker_slam_2(self):
+        self.player.camera.shake(0.32, 12)
+        game_world.add_object(Effect('exec-fire-ring', self.x, self.y, speed=1.6, scale=2.2), game_world.LAYER_EFFECT)
+        # 아레나 전역을 훑는 4개 불기둥 (플레이어 자리 포함, 기둥 사이 135px 안전 공간 확보)
+        left = self.player.camera.base_x + 120
+        right = self.arena_right() - 120
+        span = right - left
+        offset = random.choice((0, 75))
+        for i in range(config.EXEC_EARTH_PILLAR_COUNT):
+            px = left + offset + i * (span - 90) / max(1, config.EXEC_EARTH_PILLAR_COUNT - 1)
+            px = max(left, min(right, px))
+            self.add_hazard(AbyssFlamePillar(self, px, delay=i * 0.09))
+        self.enter('earth_slam_2', 0.22)
+
+    def fire_fist_wave(self):
+        self.player.camera.shake(0.24, 9)
+        y = config.GROUND_TOP + (34 if self.fist_wave_kind == 'low' else 104)
+        front = self.x + self.facing * 85
+        game_world.add_object(Effect('exec-blunt-hit', front, y, speed=1.6, scale=2.2, flip=self.facing < 0), game_world.LAYER_EFFECT)
+        self.add_attack(FistWave(front, y, self.facing, config.EXEC_FIST_WAVE_SPEED, self.player.camera, scale=2.2))
+        self.enter('fist_wave_fire', 0.16)
+
     def next_state(self):
-        if self.state == 'combo_windup':
-            self.strike()
-        elif self.state == 'combo_swing':
+        s = self.state
+        if s == 'shatter_build':
+            self.shatter_sword()
+        elif s == 'shatter_roar':
+            self.enter('walk')
+        elif s == 'combo_windup':
+            self.do_sword_strike()
+        elif s == 'combo_swing':
             self.combo_index += 1
             if self.combo_index < len(EXEC_COMBO):
-                self.begin_strike()
+                self.begin_sword_strike()
             else:
                 self.enter('recover', config.EXEC_RECOVER_TIME)
-        elif self.state == 'pillar_windup':
-            self.raise_pillars()
+        elif s == 'pillar_windup':
+            self.slam_sword_pillars()
+        elif s == 'pillar_slam':
             self.enter('pillar_after', config.EXEC_PILLAR_AFTER)
+        elif s == 'wave_windup':
+            self.send_blade_wave('low')
+            self.enter('wave_gap', config.EXEC_WAVE_GAP)
+        elif s == 'wave_gap':
+            self.send_blade_wave('high')
+            self.enter('wave_recover', config.EXEC_WAVE_RECOVER)
+        elif s == 'lunge_windup':
+            self.start_lunge()
+        elif s == 'fist_windup':
+            self.do_fist_strike()
+        elif s == 'dive_windup':
+            self.player.camera.shake(0.20, 7)
+            game_world.add_object(Effect('exec-ground-slam', self.x, self.y, speed=1.8, scale=1.6), game_world.LAYER_EFFECT)
+            self.enter('dive_rise', config.EXEC_DIVE_RISE_TIME)
+        elif s == 'dive_lock':
+            self.hidden = False
+            self.x = self.dive_target_x
+            self.y = config.SCREEN_H + 140
+            self.enter('dive_fall', config.EXEC_DIVE_FALL_TIME)
+        elif s == 'earth_windup_1':
+            self.earthshaker_slam_1()
+        elif s == 'earth_slam_1':
+            self.face_player()
+            self.enter('earth_windup_2', config.EXEC_EARTH_GAP)
+        elif s == 'earth_windup_2':
+            self.earthshaker_slam_2()
+        elif s == 'earth_slam_2':
+            self.enter('recover', config.EXEC_EARTH_RECOVER)
+        elif s == 'fist_wave_windup':
+            self.fire_fist_wave()
+        elif s == 'fist_wave_fire':
+            self.enter('recover', config.EXEC_FIST_WAVE_RECOVER)
         else:
             self.enter('walk')
 
-    def raise_pillars(self):
-        # 플레이어가 선 자리와 한쪽 옆, 그리고 더 먼 자리에 솟아 경고 없는 쪽으로 움직여야 한다.
-        # 기둥은 집행자를 사이에 두지 않고 플레이어가 있는 쪽에만 솟는다.
-        side = random.choice((-1, 1))
-        if self.player.x < self.x:
-            low, high = self.player.camera.base_x + config.EXEC_PILLAR_W / 2, self.x - self.W
-        else:
-            low, high = self.x + self.W, self.arena_right() - config.EXEC_PILLAR_W / 2
-        for offset in (0, side * config.EXEC_PILLAR_SPREAD, -side * config.EXEC_PILLAR_SPREAD * 2):
-            x = max(low, min(self.player.x + offset, high))
-            self.add_hazard(GroundHazard(self, x, config.EXEC_PILLAR_W, config.EXEC_PILLAR_H, config.EXEC_PILLAR_WARNING, config.EXEC_PILLAR_HIT_TIME))
-            game_world.add_object(Effect('flame-pillar', x, self.y), game_world.LAYER_EFFECT)
-
     def sprite_name(self):
+        if self.berserk:
+            if self.state == 'fist_strike':
+                return 'uppercut' if self.combo_index == 2 else 'punch'
+            return EXEC_PHASE2_SPRITE.get(self.state, 'idle')
         if self.state == 'combo_swing':
-            return EXEC_COMBO[self.combo_index]
-        return EXEC_STATE_SPRITE[self.state]
+            kind = EXEC_COMBO[self.combo_index]
+            return 'low' if kind == 'cleave' else kind
+        return EXEC_PHASE1_SPRITE.get(self.state, 'idle')
+
+    def draw_telegraphs(self, camera):
+        if self.state == 'pillar_windup':
+            left, right = self.front_span(config.EXEC_PILLAR_SLAM_REACH)
+            bottom = config.GROUND_TOP - 8 - camera.y
+            draw_rectangle(left - camera.x, bottom, right - camera.x, bottom + 10, *EXEC_BANNER_CRIMSON, 255, True)
+        elif self.state in ('wave_windup', 'wave_gap'):
+            kind = 'low' if self.state == 'wave_windup' else 'high'
+            _, b, t = config.LORD_WAVE_LOW if kind == 'low' else config.LORD_WAVE_HIGH
+            edge = camera.x + config.SCREEN_W if self.facing > 0 else camera.x
+            left, right = sorted((self.x, edge))
+            warn = get_image('assets/ui/warning.png')
+            warn.opacify(0.28)
+            warn.draw_to_origin(left - camera.x, config.GROUND_TOP + b - camera.y, right - left, t - b)
+            warn.opacify(1)
+        elif self.state == 'lunge_windup':
+            end_x = self.clamp_x(self.x + self.facing * config.EXEC_LUNGE_DIST)
+            left, right = sorted((self.x, end_x))
+            warn = get_image('assets/ui/warning.png')
+            warn.opacify(0.32)
+            warn.draw_to_origin(left - camera.x, self.y - camera.y, right - left, config.EXEC_LUNGE_BOX_H)
+            warn.opacify(1)
+            draw_rectangle(left - camera.x, self.y - camera.y, right - camera.x, self.y + config.EXEC_LUNGE_BOX_H - camera.y,
+                           *EXEC_BANNER_CRIMSON, 255, False)
+        elif self.state in ('dive_track', 'dive_lock', 'dive_fall'):
+            hw = config.EXEC_DIVE_IMPACT_W / 2
+            sx = self.dive_target_x - camera.x
+            locked = self.state != 'dive_track'
+            col = EXEC_BANNER_GOLD if locked else EXEC_BANNER_CRIMSON
+            warn = get_image('assets/ui/warning.png')
+            warn.opacify(0.36 if locked else 0.18)
+            warn.draw_to_origin(sx - hw, config.GROUND_TOP - camera.y, config.EXEC_DIVE_IMPACT_W, config.SCREEN_H - config.GROUND_TOP)
+            warn.opacify(1)
+            draw_rectangle(sx - hw, config.GROUND_TOP - 8 - camera.y, sx + hw, config.GROUND_TOP + 6 - camera.y, *col, 255, True)
+            if locked:
+                draw_text(22, sx, config.GROUND_TOP + 150 - camera.y, '▼ 강하!', EXEC_BANNER_GOLD, align=0.5)
+        elif self.state == 'fist_wave_windup':
+            y = config.GROUND_TOP + (34 if self.fist_wave_kind == 'low' else 104)
+            hh = config.EXEC_FIST_WAVE_H / 2
+            edge = camera.x + config.SCREEN_W if self.facing > 0 else camera.x
+            left, right = sorted((self.x, edge))
+            warn = get_image('assets/ui/warning.png')
+            warn.opacify(0.32)
+            warn.draw_to_origin(left - camera.x, y - hh - camera.y, right - left, config.EXEC_FIST_WAVE_H)
+            warn.opacify(1)
+            draw_text(20, self.x - camera.x, self.y + self.H + 28 - camera.y, 'SPACE 일섬으로 파훼!', EXEC_BANNER_GOLD, align=0.5)
 
     def draw(self, camera):
-        name = self.sprite_name()
-        self.draw_body(camera, self.sprites, name, EXEC_FPS[name], EXEC_CENTER_Y)
+        self.draw_telegraphs(camera)
+        if not self.hidden:
+            if self.rage_aura:
+                self.rage_aura.draw(camera)
+            name = self.sprite_name()
+            jitter = random.randint(-4, 4) if self.state == 'shatter_build' else 0
+            old_x = self.x
+            self.x += jitter
+            if self.berserk:
+                body = self.fist_sprites
+                old_flash = self.flash_sprites
+                self.flash_sprites = self.fist_flash_sprites
+                self.draw_body(camera, body, name, EXEC_FIST_FPS[name], EXEC_CENTER_Y)
+                self.flash_sprites = old_flash
+            else:
+                self.draw_body(camera, self.sprites, name, EXEC_FPS[name], EXEC_CENTER_Y)
+            self.x = old_x
+        if self.banner_timer > 0:
+            cx = config.SCREEN_W / 2
+            draw_text(44, cx, 495, self.banner_text, EXEC_BANNER_GOLD, align=0.5)
+            draw_text(22, cx, 452, self.banner_sub, EXEC_BANNER_SUB, align=0.5)
 
     def make_death(self):
-        return self.make_death_shot('assets/monster/exec_death.png', EXEC_FRAME_W, EXEC_DEATH_FPS, EXEC_CENTER_Y, EXEC_SCALE)
+        path = 'assets/monster/exec_fist_death.png' if self.berserk else 'assets/monster/exec_death.png'
+        return self.make_death_shot(path, EXEC_FRAME_W, EXEC_DEATH_FPS, EXEC_CENTER_Y, EXEC_SCALE)
 
 
 class Witch(Boss):
