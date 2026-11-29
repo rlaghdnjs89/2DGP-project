@@ -68,7 +68,7 @@ MISS_COLOR = (245, 241, 232)
 MISS_SHADOW_COLOR = (13, 10, 18)
 MISS_SHADOW = 2
 # 머리 위 베기 게이지(몸 위 48~60px)보다 위에 띄운다.
-MISS_Y = config.SWORDSMAN_H + 80
+MISS_ABOVE = 80
 MISS_RISE = 24
 
 
@@ -241,12 +241,52 @@ class Goblin(Monster):
         return self.y
 
 
-class Swordsman(Monster):
+class TimingGauge:
+    """머리 위 타이밍 게이지로만 벨 수 있는 적. 커서가 저절로 왕복하고, 커서가 초록 칸 안에 있을 때 벤 칼만 맞아 hp가 깎인다.
+    gauge_time(게이지가 흐른 시간), zone(초록 칸 왼쪽 끝), last_sword, hp가 있어야 한다."""
+    TIMING_GAUGE = True
+
+    def miss(self):
+        """빗나간 베기. MISS를 띄우고 초록 칸을 새 자리로 옮긴다."""
+        game_world.add_object(MissText(self.x, self.get_bb()[3] + MISS_ABOVE), game_world.LAYER_EFFECT)
+        self.zone = random_zone(self.zone_width())
+
+    def on_slash_out_of_reach(self):
+        self.miss()
+
+    def zone_width(self):
+        """타이밍 게이지 초록 칸의 폭(게이지 전체가 1)."""
+        return config.SWORDSMAN_GAUGE_ZONE
+
+    def gauge_cursor(self, time):
+        """타이밍 게이지 커서의 위치(0~1). 끝에 닿으면 되돌아온다."""
+        phase = time / config.SWORDSMAN_GAUGE_SWEEP_TIME % 2
+        return phase if phase < 1 else 2 - phase
+
+    def gauge_hit(self, sword):
+        """sword가 게이지에 맞춰 베었으면 hp를 1 깎고 True를 돌려준다. 빗나가면 MISS를 띄운다."""
+        # 칼은 SWORD_TIME 동안 매 프레임 닿으므로 한 번 휘두른 칼은 한 번만 판정한다.
+        if sword is self.last_sword:
+            return False
+        self.last_sword = sword
+        # 닿은 순간이 아니라 클릭한 순간의 커서로 판정한다. 칼이 나온 뒤 흐른 시간과, 눌러 둔 베기가 나오기까지 기다린 시간만큼 거슬러 올라간다.
+        cursor = self.gauge_cursor(self.gauge_time - (config.SWORD_TIME - sword.timer) - sword.click_age)
+        # 화면 표시와 손의 지연을 감안해 초록 칸 앞뒤로 GAUGE_GRACE초 동안 커서가 움직이는 만큼 더 봐준다.
+        grace = config.SWORDSMAN_GAUGE_GRACE / config.SWORDSMAN_GAUGE_SWEEP_TIME
+        if not self.zone - grace <= cursor <= self.zone + self.zone_width() + grace:
+            self.miss()
+            return False
+        self.hp -= 1
+        # 남은 HP에 따라 칸 폭이 바뀌는 검사도 있어 HP를 깎은 뒤에 새 칸을 고른다.
+        self.zone = random_zone(self.zone_width())
+        return True
+
+
+class Swordsman(TimingGauge, Monster):
     """다가와서 상단 내려베기나 가로베기 중 하나를 무작위로 휘두른다. 맞는 막기(R 또는 F)로 막으면 잠시 기절한다."""
     GOLD = config.SWORDSMAN_GOLD
     DASH_BONUS = 0
     AIRBORNE = False
-    TIMING_GAUGE = True
     CONTACT_DAMAGE = False
     BLEEDS = True
     # 칼끝이 닿는 거리. 다가오는 플레이어가 이 거리에 닿는 순간 칼이 떨어지게 휘두른다.
@@ -270,7 +310,6 @@ class Swordsman(Monster):
         self.finish = None
         self.gauge_time = 0
         self.zone = random_zone()
-        # 칼은 SWORD_TIME 동안 매 프레임 닿으므로 한 번 휘두른 칼은 한 번만 판정한다.
         self.last_sword = None
         self.sprites = {name: Strip(f'assets/monster/{self.ART}_{name}.png', SWORDSMAN_FRAME_W) for name in SWORDSMAN_SHEETS}
         self.stars = Strip('assets/monster/stun_stars.png', SWORDSMAN_STARS_W)
@@ -366,40 +405,12 @@ class Swordsman(Monster):
         self.push = target_x - self.x
         self.enter('stun')
 
-    def miss(self):
-        """빗나간 베기. MISS를 띄우고 초록 칸을 새 자리로 옮긴다."""
-        game_world.add_object(MissText(self.x, self.y + MISS_Y), game_world.LAYER_EFFECT)
-        self.zone = random_zone(self.zone_width())
-
-    def on_slash_out_of_reach(self):
-        self.miss()
-
-    def zone_width(self):
-        """타이밍 게이지 초록 칸의 폭(게이지 전체가 1)."""
-        return config.SWORDSMAN_GAUGE_ZONE
-
-    def gauge_cursor(self, time):
-        """타이밍 게이지 커서의 위치(0~1). 끝에 닿으면 되돌아온다."""
-        phase = time / config.SWORDSMAN_GAUGE_SWEEP_TIME % 2
-        return phase if phase < 1 else 2 - phase
-
     def handle_collision(self, group, other):
         if group != 'sword:monster':
             super().handle_collision(group, other)
             return
-        if other is self.last_sword:
+        if not self.gauge_hit(other):
             return
-        self.last_sword = other
-        # 닿은 순간이 아니라 클릭한 순간의 커서로 판정한다. 칼이 나온 뒤 흐른 시간과, 눌러 둔 베기가 나오기까지 기다린 시간만큼 거슬러 올라간다.
-        cursor = self.gauge_cursor(self.gauge_time - (config.SWORD_TIME - other.timer) - other.click_age)
-        # 화면 표시와 손의 지연을 감안해 초록 칸 앞뒤로 GAUGE_GRACE초 동안 커서가 움직이는 만큼 더 봐준다.
-        grace = config.SWORDSMAN_GAUGE_GRACE / config.SWORDSMAN_GAUGE_SWEEP_TIME
-        if not self.zone - grace <= cursor <= self.zone + self.zone_width() + grace:
-            self.miss()
-            return
-        self.hp -= 1
-        # 남은 HP에 따라 칸 폭이 바뀌는 검사도 있어 HP를 깎은 뒤에 새 칸을 고른다.
-        self.zone = random_zone(self.zone_width())
         if self.hp > 0:
             self.player.play_hit_feedback(self, False)
             return
@@ -743,9 +754,10 @@ SKELETON_FOOT_PAD = 1
 SKELETON_COLLISION_GROUPS = ('player:monster', 'sword:monster', 'shard:monster')
 
 
-class Skeleton(Monster):
+class Skeleton(TimingGauge, Monster):
     """결계 미궁의 방 바닥에서 흙먼지와 함께 솟아오르는 해골. 방 안에 플레이어가 있으면 다가와 녹슨 칼을 내려벤다.
-    몸에 닿아서는 다치지 않고 내려베는 칼끝에만 다친다. 솟는 동안은 칼에 맞지 않는다. room은 (왼쪽 x, 오른쪽 x)다."""
+    몸에 닿아서는 다치지 않고 내려베는 칼끝에만 다친다. 솟는 동안은 칼에 맞지 않는다. room은 (왼쪽 x, 오른쪽 x)다.
+    검사처럼 머리 위 타이밍 게이지의 초록 칸에 맞춰 SKELETON_HP번 베어야 쓰러진다."""
     GOLD = config.SKELETON_GOLD
     DASH_BONUS = 0
     AIRBORNE = False
@@ -756,6 +768,10 @@ class Skeleton(Monster):
         self.room = room
         self.state = 'rise'
         self.time = 0
+        self.hp = config.SKELETON_HP
+        self.gauge_time = 0
+        self.zone = random_zone()
+        self.last_sword = None
         self.facing = -1 if player.x < x else 1
         self.sprites = {name: Strip(f'assets/monster/skeleton_{name}.png', SKELETON_FRAME_W) for name in ('walk', 'attack')}
         game_world.add_object(Effect('maze-skeleton-rise', x, y, scale=1), game_world.LAYER_EFFECT)
@@ -778,6 +794,7 @@ class Skeleton(Monster):
 
     def update(self, dt):
         self.time += dt
+        self.gauge_time += dt
         if self.state == 'rise':
             if self.time >= config.SKELETON_RISE_TIME:
                 for group in SKELETON_COLLISION_GROUPS:
@@ -814,6 +831,17 @@ class Skeleton(Monster):
             frames = SKELETON_FRAMES[self.state]
             frame = frames[min(len(frames) - 1, int(self.time / SKELETON_TIMES[self.state] * len(frames)))]
         sprite.draw(frame, x, self.y + (SKELETON_FRAME_W / 2 - SKELETON_FOOT_PAD) * scale - camera.y, flip=self.facing > 0)
+
+    def handle_collision(self, group, other):
+        if group != 'sword:monster':
+            super().handle_collision(group, other)
+            return
+        if not self.gauge_hit(other):
+            return
+        if self.hp > 0:
+            self.player.play_hit_feedback(self, False)
+        else:
+            self.kill(perfect=other.perfect_target is self)
 
     def make_death(self):
         strip = Strip('assets/monster/skeleton_death.png', SKELETON_FRAME_W)

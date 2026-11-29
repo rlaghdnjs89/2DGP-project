@@ -1,13 +1,12 @@
 """스테이지 2 결계 미궁. 산정에서 결계 아래로 떨어진 검사가 신사 회랑에서 깨어나 균열의 방으로 가는 길을 찾는다.
 
 구역(config.MAZE_AREAS)은 화면 한 칸씩 이어 붙인 그림(tools/make_maze_map_art.py)이고, 문과 계단(config.MAZE_LINKS)으로 오간다.
-신사 회랑의 첫 번째 문(창고)과 내려가는 계단(지하 묘실), 깊은 회랑의 내려가는 계단(지하 묘실)은 막다른 방이다.
-막다른 방에는 보물상자(pickups/chest-open)가 있거나 바닥에서 해골(monster.Skeleton)이 솟는다.
+신사 회랑의 첫 번째 문(창고)과 두 계단(지하 묘실, 해골 납골당), 깊은 회랑의 내려가는 계단(지하 묘실)은 막다른 방이다.
+창고에는 보물상자(pickups/chest-open)가 있고, 지하 묘실과 해골 납골당에서는 바닥에서 해골(monster.Skeleton)이 솟는다.
+봉인의 방으로 가는 깊은 회랑에서도 해골이 솟아 길을 막는다. 해골이 다 쓰러질 때까지 그 구역의 문과 계단은 봉인된다.
 신사 회랑을 조금 걸으면 길 안내 정령(critters/wisp)이 나타나, 플레이어가 다가올 때마다 맞는 문으로 날아가 봉인의 방 제단까지 이끈다.
 정령이 제단 위에서 소멸하면 그 자리에 청록 포털이 작게 나타나 커지고, 그 포털로 균열의 방에 간다(sanctuary_route.SanctuaryRoute).
 """
-import random
-
 import config
 import dialogues
 import game_world
@@ -23,11 +22,14 @@ PROMPT_SHADOW = (13, 10, 18)
 HINT_SIZE = 22
 HINT_COLOR = (210, 205, 225)
 PASSAGE_LABELS = {'down': 'F 내려가기', 'up': 'F 올라가기'}
+SEALED_LABEL = '해골을 모두 쓰러뜨려야 열린다'
+SEALED_COLOR = (255, 150, 140)
+CHEST_APPEAR_FX_SPEED = 1.5
 
 
-def draw_prompt(x, y, text):
+def draw_prompt(x, y, text, color=PROMPT_COLOR):
     draw_text(PROMPT_SIZE, x + 2, y - 2, text, PROMPT_SHADOW, align=0.5)
-    draw_text(PROMPT_SIZE, x, y, text, PROMPT_COLOR, align=0.5)
+    draw_text(PROMPT_SIZE, x, y, text, color, align=0.5)
 
 
 class Area:
@@ -69,7 +71,8 @@ class Passage:
 class Chest:
     """막다른 방의 보물상자. F로 열면 뚜껑이 튀어 열리며 골드가 쏟아지고, 다 모이면 사라진다."""
 
-    def __init__(self, x, player):
+    def __init__(self, area, x, player):
+        self.area = area
         self.x = x
         self.player = player
         self.effect = Effect('maze-chest', x, config.GROUND_TOP, scale=config.MAZE_FX_SCALE)
@@ -99,32 +102,42 @@ class Chest:
             self.effect.draw(camera)
 
 
-class DeadEnd:
-    """잘못 고른 갈림길의 방. 'chest'면 보물상자가 있고, 'skeleton'이면 안쪽으로 들어오는 순간 바닥에서 해골이 차례로 솟는다."""
+class SkeletonRoom:
+    """들어와 trigger_x를 지나면 바닥에서 해골이 차례로 솟는 구역. 해골이 다 쓰러질 때까지 구역의 문과 계단이 봉인되고,
+    chest_x가 있으면 다 쓰러뜨린 자리에 보물상자가 나타난다. x는 구역 왼쪽 끝에서 잰다."""
 
-    def __init__(self, area, kind, player):
+    def __init__(self, maze, area, trigger_x, skeletons, chest_x):
+        self.maze = maze
         self.area = area
-        self.player = player
-        self.chest = Chest(area.left + config.MAZE_CHEST_X, player) if kind == 'chest' else None
-        # 아직 솟지 않은 해골의 (x, 솟는 시각). 방 안쪽에 들어선 뒤 지난 시간(rise_time)으로 센다.
-        self.waiting = [] if self.chest else list(config.MAZE_SKELETONS)
+        self.trigger_x = area.left + trigger_x
+        # 아직 솟지 않은 해골의 (x, 솟는 시각). 트리거를 지난 뒤 흐른 시간(rise_time)으로 센다.
+        self.waiting = [(area.left + x, at) for x, at in skeletons]
+        self.skeletons = []
+        self.chest_x = None if chest_x is None else area.left + chest_x
         self.rise_time = None
 
+    def sealed(self):
+        return self.rise_time is not None and (self.waiting or any(not skeleton.dead for skeleton in self.skeletons))
+
     def update(self, dt):
-        if self.chest:
-            self.chest.update(dt)
-            return
-        player = self.player
+        player = self.maze.player
         if self.rise_time is None:
-            if self.waiting and self.area.contains(player.x) and player.x >= self.area.left + config.MAZE_SKELETON_TRIGGER_X:
+            if self.area.contains(player.x) and player.x >= self.trigger_x:
                 self.rise_time = 0
-                player.line = dialogues.MAZE_SKELETON_LINE
+                # 봉인의 방으로 가는 길목을 막는 해골은 막다른 방과 다른 독백을 띄운다.
+                player.line = dialogues.MAZE_AMBUSH_LINE if self.area.name == 'passage' else dialogues.MAZE_SKELETON_LINE
             return
         self.rise_time += dt
         for x, at in [entry for entry in self.waiting if entry[1] <= self.rise_time]:
             self.waiting.remove((x, at))
-            skeleton = Skeleton(self.area.left + x, config.GROUND_TOP, player, (self.area.left, self.area.right))
+            skeleton = Skeleton(x, config.GROUND_TOP, player, (self.area.left, self.area.right))
+            self.skeletons.append(skeleton)
             game_world.add_object(skeleton, game_world.LAYER_MONSTER)
+        if self.chest_x is not None and not self.sealed():
+            self.maze.chests.append(Chest(self.area, self.chest_x, player))
+            game_world.add_object(Effect('blink-in', self.chest_x, config.GROUND_TOP, speed=CHEST_APPEAR_FX_SPEED), game_world.LAYER_EFFECT)
+            # 상자는 한 번만 나타난다.
+            self.chest_x = None
 
 
 class GuideSpirit:
@@ -220,10 +233,9 @@ class Maze:
             far = Passage(b, b.left + x_b, kind_b, False)
             near.other, far.other = far, near
             self.passages += [near, far]
-        # 막다른 방마다 상자나 해골을 고르되, 둘 다 한 번은 나오게 한다.
-        kinds = ['chest', 'skeleton'] + [random.choice(('chest', 'skeleton')) for _ in config.MAZE_DEAD_ENDS[2:]]
-        random.shuffle(kinds)
-        self.dead_ends = [DeadEnd(self.areas[name], kind, player) for name, kind in zip(config.MAZE_DEAD_ENDS, kinds)]
+        self.chests = [Chest(self.areas[name], self.areas[name].left + x, player) for name, x in config.MAZE_CHESTS]
+        self.rooms = [SkeletonRoom(self, self.areas[name], trigger_x, skeletons, chest_x)
+                      for name, trigger_x, skeletons, chest_x in config.MAZE_SKELETON_ROOMS]
         self.spirit = GuideSpirit(self)
         self.portal = None
         self.area = self.areas['upper']
@@ -251,10 +263,14 @@ class Maze:
                 return passage
         return None
 
+    def sealed(self):
+        """지금 구역에서 솟은 해골이 남아 문과 계단이 봉인되었는지."""
+        return any(room.area is self.area and room.sealed() for room in self.rooms)
+
     def chest_in_reach(self):
-        for dead_end in self.dead_ends:
-            if dead_end.chest and dead_end.area is self.area and dead_end.chest.in_reach():
-                return dead_end.chest
+        for chest in self.chests:
+            if chest.area is self.area and chest.in_reach():
+                return chest
         return None
 
     def portal_in_reach(self):
@@ -268,7 +284,8 @@ class Maze:
         return self.area.right - config.SCREEN_W
 
     def can_interact(self):
-        return self.state == 'explore' and (self.passage_in_reach() is not None or self.chest_in_reach() is not None)
+        passage = self.passage_in_reach() is not None and not self.sealed()
+        return self.state == 'explore' and (passage or self.chest_in_reach() is not None)
 
     def interact(self):
         chest = self.chest_in_reach()
@@ -310,16 +327,18 @@ class Maze:
             self.spirit.appear(upper, upper.left + config.SPIRIT_APPEAR_X)
             player.line = dialogues.MAZE_SPIRIT_LINE
         self.spirit.update(dt)
-        for dead_end in self.dead_ends:
-            dead_end.update(dt)
+        for room in self.rooms:
+            room.update(dt)
+        for chest in self.chests:
+            chest.update(dt)
         if self.portal:
             self.portal.update(dt)
 
     def draw_scenery(self, camera):
         self.area.draw(camera)
-        for dead_end in self.dead_ends:
-            if dead_end.chest and dead_end.area is self.area:
-                dead_end.chest.draw(camera)
+        for chest in self.chests:
+            if chest.area is self.area:
+                chest.draw(camera)
         if self.portal and self.sanctum() is self.area:
             self.portal.draw(camera)
         if self.spirit.area is self.area:
@@ -330,7 +349,10 @@ class Maze:
         passage = self.passage_in_reach()
         chest = self.chest_in_reach()
         if passage and not self.player.window:
-            draw_prompt(passage.x - camera.x, prompt_y, passage.label)
+            if self.sealed():
+                draw_prompt(passage.x - camera.x, prompt_y, SEALED_LABEL, SEALED_COLOR)
+            else:
+                draw_prompt(passage.x - camera.x, prompt_y, passage.label)
         elif chest and not self.player.window:
             draw_prompt(chest.x - camera.x, prompt_y, 'F 열기')
         elif self.portal_in_reach():

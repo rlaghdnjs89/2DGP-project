@@ -1545,9 +1545,10 @@ SANCTUARY_PROMPT_Y = 230
 MAZE_AREA_GAP = SCREEN_W
 # (이름, 화면 위 표시 이름, 칸마다 그림). 그림 이름 끝의 '~'는 좌우로 뒤집어 그린다.
 MAZE_AREAS = (
-    ('upper', '신사 회랑', ('witch_sanctuary_corridor', 'maze_corridor_door', 'maze_corridor_stairs', 'maze_corridor_door')),
+    ('upper', '신사 회랑', ('witch_sanctuary_corridor', 'maze_corridor_door', 'maze_corridor_stairs', 'maze_corridor_door', 'maze_corridor_stairs')),
     ('store', '먼지 쌓인 창고', ('maze_storeroom',)),
     ('crypt1', '지하 묘실', ('maze_crypt',)),
+    ('ossuary', '해골 납골당', ('maze_crypt', 'maze_crypt~')),
     ('passage', '깊은 회랑', ('maze_passage_door', 'maze_passage_stairs', 'maze_passage~', 'maze_passage_door')),
     ('crypt2', '지하 묘실', ('maze_crypt',)),
     ('sanctum', '봉인의 방', ('maze_sanctum',)),
@@ -1557,11 +1558,10 @@ MAZE_LINKS = (
     ('upper', SCREEN_W + 640, 'door', 'store', 280, 'door'),
     ('upper', 2 * SCREEN_W + 640, 'down', 'crypt1', 280, 'up'),
     ('upper', 3 * SCREEN_W + 640, 'door', 'passage', 396, 'door'),
+    ('upper', 4 * SCREEN_W + 640, 'down', 'ossuary', 280, 'up'),
     ('passage', SCREEN_W + 396, 'down', 'crypt2', 280, 'up'),
     ('passage', 3 * SCREEN_W + 396, 'door', 'sanctum', 290, 'door'),
 )
-# 잘못 고른 갈림길의 방. 방마다 보물상자나 땅에서 솟는 해골 중 하나가 나오고, 둘 다 한 번은 나온다.
-MAZE_DEAD_ENDS = ('store', 'crypt1', 'crypt2')
 # 회랑에서 깨어나는 자리(신사 회랑 왼쪽 끝에서)
 MAZE_WAKE_X = 360
 # 이만큼(px) 안에서 F로 문과 계단을 지난다. 문을 지나는 암전 시간(초)
@@ -1569,14 +1569,20 @@ MAZE_DOOR_REACH = 70
 MAZE_FADE_TIME = 0.3
 # 보물상자(pickups/chest-open)와 길 안내 정령(critters/wisp) 그림의 배율. 원래 크기가 작아 배경보다 크게 그린다.
 MAZE_FX_SCALE = 3
-# 보물상자의 자리(방 왼쪽 끝에서), F로 여는 거리, 주는 골드(스테이지 골드 배율을 곱한다), 뚜껑이 열려 동전이 튀는 시각(초)
-MAZE_CHEST_X = 900
+# 보물상자가 놓인 방과 자리(구역 왼쪽 끝에서), F로 여는 거리, 주는 골드(스테이지 골드 배율을 곱한다), 뚜껑이 열려 동전이 튀는 시각(초)
+MAZE_CHESTS = (('store', 900),)
 MAZE_CHEST_REACH = 110
 MAZE_CHEST_GOLD = 40
 MAZE_CHEST_COIN_AT = 0.85
-# 방에 들어와 이 x(방 왼쪽 끝에서)를 지나면 해골이 (x, 지난 뒤 솟는 시각) 자리에서 차례로 솟는다.
-MAZE_SKELETON_TRIGGER_X = 460
-MAZE_SKELETONS = ((780, 0.0), (1000, 0.35), (1180, 0.7))
+# 해골방: (구역, 들어와 이 x를 지나면 해골이 솟기 시작한다, 해골마다 (x, 지난 뒤 솟는 시각), 다 쓰러뜨리면 보물상자가 나타나는 x 또는 None).
+# x는 구역 왼쪽 끝에서 잰다. 해골이 다 쓰러질 때까지 그 구역의 문과 계단은 봉인된다.
+# 지하 묘실 둘과 해골 납골당은 잘못 고른 갈림길이고, 깊은 회랑은 봉인의 방으로 가는 길목이라 반드시 지난다.
+MAZE_SKELETON_ROOMS = (
+    ('crypt1', 460, ((780, 0.0), (1000, 0.35), (1180, 0.7)), None),
+    ('crypt2', 460, ((780, 0.0), (1000, 0.35), (1180, 0.7)), None),
+    ('ossuary', 520, ((820, 0.0), (1060, 0.3), (1300, 0.6), (1700, 1.5), (1950, 1.8)), 1500),
+    ('passage', 2 * SCREEN_W + 200, ((2 * SCREEN_W + 700, 0.0), (2 * SCREEN_W + 950, 0.4), (SCREEN_W + 1000, 0.8)), None),
+)
 # 길 안내 정령. 플레이어가 신사 회랑에서 이 x(구역 왼쪽 끝에서)를 지나면 그 앞(SPIRIT_APPEAR_X)에 나타난다.
 SPIRIT_TRIGGER_X = int(SCREEN_W * 1.5)
 SPIRIT_APPEAR_X = 2 * SCREEN_W + 200
@@ -1598,9 +1604,11 @@ MAZE_PORTAL_Y = 44
 # 길 안내 포털과 스테이지 3 입구의 붉은 포털이 작게 나타나 다 커질 때까지 걸리는 시간(초)
 GROWING_PORTAL_TIME = 1.6
 
-# 결계 미궁의 해골. 땅에서 솟아 다가와 녹슨 칼을 내려벤다. 베기 한 번에 쓰러진다.
+# 결계 미궁의 해골. 땅에서 솟아 다가와 녹슨 칼을 내려벤다.
 SKELETON_W = 54
 SKELETON_H = 100
+# 검사처럼 머리 위 타이밍 게이지의 초록 칸에 맞춰 이만큼 베어야 쓰러진다.
+SKELETON_HP = 2
 SKELETON_RISE_TIME = 0.8
 SKELETON_SPEED = 130
 SKELETON_ATTACK_RANGE = 120

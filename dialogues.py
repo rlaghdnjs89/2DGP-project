@@ -73,6 +73,7 @@ MAZE_UNEASE_LINE = '"...뭐지, 이 위화감은. 발밑에서 무언가가..."'
 MAZE_WAKE_LINE = '"...여긴 어디지. 결계 아래로 떨어진 건가."'
 MAZE_SPIRIT_LINE = '"푸른 불빛...? 따라오라는 건가."'
 MAZE_SKELETON_LINE = '"뼈만 남은 망령들인가. 길을 잘못 들었군."'
+MAZE_AMBUSH_LINE = '"길목을 지키는 망령들... 베고 지나갈 수밖에."'
 
 # 스테이지 1 검사 매복 — 포위 당한 직후 랜덤 독백
 AMBUSH_STANDOFF_LINES = (
