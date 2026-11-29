@@ -1,6 +1,7 @@
 """스테이지 3 · 폭주하는 심연의 기믹.
 
 심연 폭주(Rampage): 달리는 동안 적을 처치하면 폭주 게이지가 차고, 다 차면 잠깐 빨라지며 장애물과 적, 탄을 부수고 지나간다.
+폭주하는 동안 등 뒤에서 진홍 불길이 솟고 몸을 진홍 테두리가 감싸며 눈에서 빛이 흐른다(tools/make_skill_fx_art.py).
 심연의 눈 추격전(AbyssChase): 달리기 절반 지점에서 화면 왼쪽의 어둠이 깨어나 쫓아온다. 촉수 물결과 바닥 촉수를 피하다가,
 앞질러 와 다가오는 거대한 눈을 물리기 전에 베거나 일섬으로 꿰뚫는다. 세 번 맞히면 어둠이 물러난다.
 """
@@ -13,12 +14,19 @@ import config
 import game_world
 from memories import ShadowHands, draw_sheet
 from monster import Monster
-from sprite import Effect, Strip, get_image
+from sprite import Effect, Strip, get_image, load_fx_sheet
 from ui import draw_overlay, draw_text
 
 # 폭주 중에 부딪히면 부수는 것들. 공격 판정(player:strike)은 무적이라 그냥 지나간다.
 SMASH_GROUPS = ('player:obstacle', 'player:monster', 'player:bullet')
-RAMPAGE_FLAME_SCALE = 3
+# 등 뒤에서 솟는 불길(PixelLab aura_flames). 스테이지 3 그림과 같은 밀도라 늘리지 않고 그린다. 뒤의 몸이 비치도록 조금 옅게 그린다.
+FLAMES_FX = 'rampage-flames'
+FLAMES_OPACITY = 0.85
+# 몸 테두리가 숨 쉬듯 짙어졌다 옅어지는 범위와 빠르기
+AURA_OPACITY = (0.55, 1.0)
+AURA_PULSE_SPEED = 7
+# 폭주가 시작되면 불길과 테두리가 이 시간(초) 동안 짙어진다.
+RAGE_FADE_IN = 0.3
 GAUGE_X = 20
 GAUGE_Y = 62
 GAUGE_W = 180
@@ -54,6 +62,28 @@ CHASE_BAR_BG = (38, 12, 16)
 CHASE_WARN_COLOR = (255, 200, 96)
 
 
+def draw_raging(art, name, time, x, y, flip, duration=None, opacity=1, fx_time=0, rage=1):
+    """심연 폭주하는 모습을 발이 (x, y)에 닿게 그린다. 등 뒤의 불길, 몸을 감싸는 진홍 테두리, 몸, 눈에서 흐르는 빛 순서다.
+    time과 duration은 art.draw와 같고, fx_time은 불길이 일렁이는 시각, rage(0~1)는 불길과 테두리의 짙기다."""
+    image, data = load_fx_sheet(FLAMES_FX)
+    frames = data['frames']
+    r = frames[int(fx_time * 1000 / frames[0]['duration']) % len(frames)]['frame']
+    px, py = data['meta']['pixelfx']['pivot']
+    bottom = image.h - r['y'] - r['h']
+    center_y = y + py - r['h'] / 2
+    image.opacify(FLAMES_OPACITY * rage)
+    if flip:
+        image.clip_composite_draw(r['x'], bottom, r['w'], r['h'], 0, 'h', x - r['w'] / 2 + px, center_y, r['w'], r['h'])
+    else:
+        image.clip_draw(r['x'], bottom, r['w'], r['h'], x + r['w'] / 2 - px, center_y, r['w'], r['h'])
+    image.opacify(1)
+    low, high = AURA_OPACITY
+    pulse = low + (high - low) * (0.5 + 0.5 * math.sin(fx_time * AURA_PULSE_SPEED))
+    art.draw_rage('aura', name, time, x, y, pulse * rage * opacity, flip, duration)
+    art.draw(name, time, x, y, opacity, flip, duration)
+    art.draw_rage('eyes', name, time, x, y, opacity, flip, duration)
+
+
 class Rampage:
     """스테이지 3 달리기 구간의 심연 폭주. 처치할 때마다 게이지가 차고(일섬이나 게이지 처치는 두 칸), 다 차면 RAMPAGE_TIME 동안
     빨라지며 부딪힌 장애물과 적, 탄을 부수고 지나간다. 그동안 다치지 않지만 낭떠러지에 떨어지면 그대로 죽는다."""
@@ -63,7 +93,6 @@ class Rampage:
         self.gauge = 0
         self.timer = 0
         self.time = 0
-        self.flames = None
 
     def available(self):
         in_route = self.player.route is not None and self.player.route.indoors()
@@ -85,14 +114,13 @@ class Rampage:
         self.timer = config.RAMPAGE_TIME
         self.time = 0
         player.camera.shake(*config.RAMPAGE_START_SHAKE)
-        game_world.add_object(Effect('charge-up', 0, 0, player), game_world.LAYER_EFFECT)
-        self.flames = Effect('burning', 0, 0, player, scale=RAMPAGE_FLAME_SCALE, loop=True)
-        game_world.add_object(self.flames, game_world.LAYER_EFFECT)
+
+    def rage(self):
+        """불길과 테두리의 짙기(0~1). 폭주가 시작되면 RAGE_FADE_IN 동안 짙어진다."""
+        return min(1, self.time / RAGE_FADE_IN)
 
     def end(self):
         self.timer = 0
-        game_world.remove_object(self.flames)
-        self.flames = None
         # 부수던 장애물 속에서 끝나도 바로 맞지 않게 잠깐 무적을 남긴다.
         self.player.invincible_timer = max(self.player.invincible_timer, config.RAMPAGE_END_INVINCIBLE)
 

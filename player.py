@@ -9,7 +9,7 @@ import config
 import game_world
 import record
 import skills
-from abyss import SMASH_GROUPS, Rampage
+from abyss import SMASH_GROUPS, Rampage, draw_raging
 from coin import Coin
 from sprite import Effect, Strip, load_fx_sheet
 from ui import draw_overlay, mouse_pos
@@ -53,6 +53,8 @@ class PlayerArt:
         self.sprites, self.center_y, self.fps = {}, {}, {}
         # 몸이 빛날 때 겹쳐 그리는 금빛 실루엣. tools/make_player_glow.py가 만든 애니메이션에만 있다.
         self.glow = {}
+        # 심연 폭주 중 몸을 감싸는 테두리('aura')와 눈빛('eyes'). tools/make_skill_fx_art.py가 만든 스테이지 3 애니메이션에만 있다.
+        self.rage = {}
         # 반복하지 않고 마지막 프레임에 머무는 애니메이션
         self.hold = set()
         for name, fps in ANIMATION_FPS.items():
@@ -62,6 +64,8 @@ class PlayerArt:
             self.sprites[name] = Strip(f'{path}/{name}.png', meta['frame_w'], 1)
             if os.path.exists(f'{path}/{name}_glow.png'):
                 self.glow[name] = Strip(f'{path}/{name}_glow.png', meta['frame_w'], 1)
+            if os.path.exists(f'{path}/{name}_aura.png'):
+                self.rage[name] = {layer: Strip(f'{path}/{name}_{layer}.png', meta['frame_w'], 1) for layer in ('aura', 'eyes')}
             self.center_y[name] = meta['center_y']
             self.fps[name] = meta['fps'].get(name, fps)
             if name in meta['hold']:
@@ -87,6 +91,11 @@ class PlayerArt:
         """발이 (x, y)에 닿은 charge 뒤에 level단(0~3)의 푸른 기운을 그린다."""
         frame = self.frame('charge', time, None) * AURA_FLICKER + int(time * AURA_FPS) % AURA_FLICKER
         self.auras[level].draw(frame, x, y + self.center_y['charge'] + AURA_PAD / 2, flip=flip)
+
+    def draw_rage(self, layer, name, time, x, y, opacity, flip, duration):
+        """draw와 같은 자리에 심연 폭주의 테두리('aura')나 눈빛('eyes')을 그린다. 그림이 없는 동작이면 그리지 않는다."""
+        if name in self.rage:
+            self.rage[name][layer].draw(self.frame(name, time, duration), x, y + self.center_y[name], opacity, flip)
 
     def draw_glow(self, name, time, x, y, opacity, flip, duration):
         """draw와 같은 자리에 금빛 실루엣을 그린다. 실루엣이 없는 애니메이션이면 그리지 않는다."""
@@ -1426,6 +1435,10 @@ class Player:
         if self.state is self.gather_state and self.gather_state.ANIMATION == 'charge':
             level = sum(self.clash.results)
             self.art.draw_aura(level, self.animation_time, self.x - camera.x, self.y - camera.y, flip)
+        if self.rampage.active():
+            draw_raging(self.art, self.animation_name(), self.animation_time, self.x - camera.x, self.y - camera.y, flip, duration,
+                        opacity, self.rampage.time, self.rampage.rage())
+            return
         self.art.draw(self.animation_name(), self.animation_time, self.x - camera.x, self.y - camera.y,
                       opacity, flip, duration, flip_v, body_h)
 

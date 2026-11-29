@@ -2,7 +2,7 @@ from pico2d import SDL_KEYDOWN, SDLK_SPACE, draw_rectangle, get_time
 
 import config
 import game_world
-from sprite import load_fx_sheet
+from abyss import draw_raging
 from ui import draw_overlay, draw_text, get_font, text_width
 
 PANEL_W = 820
@@ -27,9 +27,6 @@ DIM = 0.72
 INPUT_DELAY = 0.6
 # 창이 펼쳐지는 시간(초)
 OPEN_TIME = 0.25
-FIGURE_FX = 'burning'
-# 심연 폭주 중 플레이어를 감싸는 불길(abyss.Rampage)과 같은 크기로 그린다.
-FIGURE_FLAME_SCALE = 3
 
 
 def wrap(size, text, width):
@@ -70,15 +67,8 @@ class SkillGainWindow:
         pass
 
     def draw_figure(self, x, y, time):
-        """폭주하는 모습처럼 불길에 휩싸인 스테이지 3 검사. 발이 (x, y)에 닿는다."""
-        image, data = load_fx_sheet(FIGURE_FX)
-        frames = data['frames']
-        r = frames[int(time * 1000 / frames[0]['duration']) % len(frames)]['frame']
-        px, py = data['meta']['pixelfx']['pivot']
-        scale = FIGURE_FLAME_SCALE
-        image.clip_draw(r['x'], image.h - r['y'] - r['h'], r['w'], r['h'],
-                        x + (r['w'] / 2 - px) * scale, y + (py - r['h'] / 2) * scale, r['w'] * scale, r['h'] * scale)
-        self.player.art.draw('idle', time, x, y)
+        """심연 폭주하는 스테이지 3 검사. 발이 (x, y)에 닿는다."""
+        draw_raging(self.player.art, 'idle', time, x, y, False, fx_time=time)
 
     def draw(self, camera):
         time = get_time() - self.opened
