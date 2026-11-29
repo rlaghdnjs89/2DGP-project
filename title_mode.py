@@ -25,9 +25,9 @@ DEV_COL_W = 270
 DEV_COL_BOTTOM = 156
 DEV_COL_TOP = 540
 DEV_BUTTON_W = 230
-DEV_BUTTON_H = 40
+DEV_BUTTON_H = 36
 DEV_ROW_TOP = 508
-DEV_ROW_STEP = 44
+DEV_ROW_STEP = 40
 DEV_RESET_W = 300
 DEV_BOTTOM_Y = 114
 DEV_COLUMNS = (
@@ -39,6 +39,7 @@ DEV_COLUMNS = (
         ('고성 성문', 'gate'),
         ('수문장 처형', 'boss_end'),
         ('보스 1', 'boss'),
+        ('스킬 수련장', 'training'),
     )),
     (1, (
         ('스테이지 2', 'run'),
@@ -48,6 +49,7 @@ DEV_COLUMNS = (
         ('자동 등반', 'run_climb'),
         ('보스 2', 'boss'),
         ('보스 2 처치', 'witch_end'),
+        ('스킬 수련장', 'training'),
     )),
     (2, (
         ('스테이지 3', 'run'),
@@ -58,6 +60,7 @@ DEV_COLUMNS = (
         ('전초 시련', 'abyss_trial'),
         ('보스 3', 'boss'),
         ('보스 3 폭주', 'boss_rage'),
+        ('스킬 수련장', 'training'),
     )),
     # 스테이지 2 보스가 도망쳐 들어가는 추억의 차원과, 보스 앞의 산정(결계 낙하)과 결계 미궁
     (1, (

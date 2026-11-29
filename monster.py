@@ -651,11 +651,13 @@ class SwordsmanAmbush(SwordsmanPack):
 
 
 class MissText:
-    """빗나간 베기 위로 잠깐 떠오르는 MISS 글자."""
+    """빗나간 베기 위로 잠깐 떠오르는 MISS 글자. 수련장 허수아비는 같은 모양으로 입은 피해를 띄운다."""
 
-    def __init__(self, x, y):
+    def __init__(self, x, y, text='MISS', color=MISS_COLOR):
         self.x = x
         self.y = y
+        self.text = text
+        self.color = color
         self.time = 0
 
     def update(self, dt):
@@ -666,8 +668,8 @@ class MissText:
     def draw(self, camera):
         y = self.y + MISS_RISE * self.time / config.SWORDSMAN_MISS_TIME
         x, y = self.x - camera.x, y - camera.y
-        draw_text(MISS_SIZE, x + MISS_SHADOW, y - MISS_SHADOW, 'MISS', MISS_SHADOW_COLOR, align=0.5)
-        draw_text(MISS_SIZE, x, y, 'MISS', MISS_COLOR, align=0.5)
+        draw_text(MISS_SIZE, x + MISS_SHADOW, y - MISS_SHADOW, self.text, MISS_SHADOW_COLOR, align=0.5)
+        draw_text(MISS_SIZE, x, y, self.text, self.color, align=0.5)
 
 
 class Familiar(Monster):

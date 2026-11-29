@@ -14,6 +14,7 @@ from sanctuary_route import SanctuaryRoute
 from midboss import BroomFlee, BroomWitch, draw_bolt
 from monster import Familiar, Goblin, Grunt, Mage, Swordsman, SwordsmanAmbush
 from sword_lord import SwordLord
+from training import TrainingGround
 from obstacle import (Boulder, Ceiling, CeilingFloatRock, CeilingPlatform, EvolutionAltar, FloatRock, Ground, Pendulum, PlasmaShot, Platform, Portcullis, Rubble,
                       StageGate, Wall, make_barricade, make_beam, make_ceiling_high_obstacle, make_ceiling_low_obstacle,
                       make_high_obstacle, make_low_obstacle, make_spikes)
@@ -496,7 +497,8 @@ class ChunkManager:
         'midboss'면 중간 보스, 'midboss_end'면 버틸 시간이 거의 끝난 중간 보스, 'climb'이면 중간 보스 뒤의 발판 등반,
         'run_climb'이면 발판 등반 뒤의 자동 달리기 등반, 'summit'이면 자동 달리기 등반 뒤 걷다가 결계 아래로 떨어지는 산정, 'maze'면 그 아래 결계 미궁의 회랑,
         'rampage'면 폭주 게이지가 한 칸 남은 스테이지 3 달리기, 'abyss'면 스테이지 3 심연의 눈 추격전, 'boss'면 보스 아레나, DIMENSION_GOALS면 균열의 방 입구에서 시작해 등장하자마자 그 추억의 차원으로 도망치는 스테이지 2 보스,
-        'witch_end'면 균열의 방 입구에서 시작해 차원을 모두 지나 HP가 거의 없는 스테이지 2 보스, 'boss_end'면 원석과 성문, 복도 없이 보스방 입구에서 HP가 거의 없는 스테이지 1 보스를 만나고, 'gate'면 스테이지 1 매복을 끝낸 빗속의 성문(그 뒤 복도와 보스방에 보스가 나온다)이다."""
+        'witch_end'면 균열의 방 입구에서 시작해 차원을 모두 지나 HP가 거의 없는 스테이지 2 보스, 'boss_end'면 원석과 성문, 복도 없이 보스방 입구에서 HP가 거의 없는 스테이지 1 보스를 만나고, 'gate'면 스테이지 1 매복을 끝낸 빗속의 성문(그 뒤 복도와 보스방에 보스가 나온다)이다.
+        'training'이면 원석 없이 허수아비가 선 한 화면짜리 스킬 수련장(training.TrainingGround)이다."""
         self.player = player
         self.dev_goal = dev_goal
         self.objects = []
@@ -534,6 +536,9 @@ class ChunkManager:
             # 시작 지점에서 반응할 시간을 주도록 첫 화면은 평지로 둔다.
             self.add_ground(0, config.SCREEN_W)
             self.end_x = config.SCREEN_W
+            return
+        if dev_goal == 'training':
+            game_world.add_object(TrainingGround(player, self), game_world.LAYER_WARNING)
             return
         if dev_goal == 'boss_end':
             self.run_time = config.STAGE_RUN_TIME
@@ -1041,7 +1046,7 @@ class ChunkManager:
         game_world.add_object(SwordLord(start_x, self.player), game_world.LAYER_MONSTER)
 
     def update(self, camera, dt):
-        if self.player.hideout and self.player.hideout.is_inside():
+        if (self.player.hideout and self.player.hideout.is_inside()) or self.dev_goal == 'training':
             return
         if self.ambush == 'active' and self.ambush_event.state == 'clear' and not self.player.ambush:
             # 매복의 검사를 모두 처치하면 조금 더 달린 뒤 우두머리 검귀가 나타난다.
