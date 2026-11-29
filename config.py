@@ -402,7 +402,8 @@ WITCH_REAPPEAR_IDLE_TIME = 2
 RIFT_PORTAL_GROW_TIME = 0.5
 RIFT_PORTAL_SETTLE_TIME = 0.3
 RIFT_PORTAL_BURST_SHAKE = (0.3, 8)
-RIFT_PORTAL_ENTER_W = 30
+# 포털이 다 열린 뒤 플레이어 중심이 포털 중심에서 이 거리(px) 안에 있으면 F로 들어간다.
+RIFT_PORTAL_REACH = 70
 # 포털을 아레나 양 끝에서 이만큼 안쪽에 연다. 장벽이나 화면 밖에 열려 들어가지 못하는 일이 없게 한다.
 RIFT_PORTAL_EDGE_GAP = 160
 # 추억의 차원 공간. 청크 관리자는 카메라 왼쪽 밖의 물체를 지우고 오른쪽 끝에 다음 구간을 이으므로, 아레나와 멀리 떨어진 왼쪽에 둔다.
@@ -410,7 +411,7 @@ DIMENSION_X = -30000
 DIMENSION_FADE_TIME = 0.5
 # 날씨 효과(320x180을 4배로 그림)의 바닥이 지면 높이에 오도록 올려 그리는 높이.
 DIMENSION_FLOOR_SHIFT = 88
-# dimension-tear(transitions/slash-wipe)는 14~32번 프레임에서 화면을 다 덮고, 33번 프레임부터 두 번째 칼날이 덮개를 가른다.
+# dimension-tear-{계절}(transitions/slash-wipe)는 14~32번 프레임에서 화면을 다 덮고, 33번 프레임부터 두 번째 칼날이 덮개를 가른다.
 DIMENSION_TEAR_SWAP_FRAME = 20
 DIMENSION_TEAR_SPLIT_FRAME = 33
 DIMENSION_TEAR_SHAKE = (0.3, 8)

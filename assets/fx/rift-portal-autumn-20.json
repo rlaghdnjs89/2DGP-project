@@ -1,0 +1,831 @@
+{
+ "frames": [
+  {
+   "filename": "rift-portal-autumn-20 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-autumn-20 1",
+   "frame": {
+    "x": 103,
+    "y": 0,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-autumn-20 2",
+   "frame": {
+    "x": 206,
+    "y": 0,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-autumn-20 3",
+   "frame": {
+    "x": 309,
+    "y": 0,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-autumn-20 4",
+   "frame": {
+    "x": 412,
+    "y": 0,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-autumn-20 5",
+   "frame": {
+    "x": 515,
+    "y": 0,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-autumn-20 6",
+   "frame": {
+    "x": 618,
+    "y": 0,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-autumn-20 7",
+   "frame": {
+    "x": 721,
+    "y": 0,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-autumn-20 8",
+   "frame": {
+    "x": 824,
+    "y": 0,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-autumn-20 9",
+   "frame": {
+    "x": 927,
+    "y": 0,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-autumn-20 10",
+   "frame": {
+    "x": 1030,
+    "y": 0,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-autumn-20 11",
+   "frame": {
+    "x": 1133,
+    "y": 0,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-autumn-20 12",
+   "frame": {
+    "x": 1236,
+    "y": 0,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-autumn-20 13",
+   "frame": {
+    "x": 1339,
+    "y": 0,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-autumn-20 14",
+   "frame": {
+    "x": 1442,
+    "y": 0,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-autumn-20 15",
+   "frame": {
+    "x": 1545,
+    "y": 0,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-autumn-20 16",
+   "frame": {
+    "x": 1648,
+    "y": 0,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-autumn-20 17",
+   "frame": {
+    "x": 1751,
+    "y": 0,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-autumn-20 18",
+   "frame": {
+    "x": 1854,
+    "y": 0,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-autumn-20 19",
+   "frame": {
+    "x": 0,
+    "y": 68,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-autumn-20 20",
+   "frame": {
+    "x": 103,
+    "y": 68,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-autumn-20 21",
+   "frame": {
+    "x": 206,
+    "y": 68,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-autumn-20 22",
+   "frame": {
+    "x": 309,
+    "y": 68,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-autumn-20 23",
+   "frame": {
+    "x": 412,
+    "y": 68,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-autumn-20 24",
+   "frame": {
+    "x": 515,
+    "y": 68,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-autumn-20 25",
+   "frame": {
+    "x": 618,
+    "y": 68,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-autumn-20 26",
+   "frame": {
+    "x": 721,
+    "y": 68,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-autumn-20 27",
+   "frame": {
+    "x": 824,
+    "y": 68,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-autumn-20 28",
+   "frame": {
+    "x": 927,
+    "y": 68,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-autumn-20 29",
+   "frame": {
+    "x": 1030,
+    "y": 68,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-autumn-20 30",
+   "frame": {
+    "x": 1133,
+    "y": 68,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-autumn-20 31",
+   "frame": {
+    "x": 1236,
+    "y": 68,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-autumn-20 32",
+   "frame": {
+    "x": 1339,
+    "y": 68,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-autumn-20 33",
+   "frame": {
+    "x": 1442,
+    "y": 68,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-autumn-20 34",
+   "frame": {
+    "x": 1545,
+    "y": 68,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  },
+  {
+   "filename": "rift-portal-autumn-20 35",
+   "frame": {
+    "x": 1648,
+    "y": 68,
+    "w": 103,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 67
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "rift-portal-autumn-20.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1957,
+   "h": 136
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "rift-portal-autumn-20",
+    "from": 0,
+    "to": 35,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "arcane/portal",
+   "name": "Portal",
+   "fps": 15,
+   "loop": true,
+   "frames": 36,
+   "frameSize": [
+    103,
+    68
+   ],
+   "pivot": [
+    51,
+    55
+   ],
+   "columns": 6
+  }
+ }
+}

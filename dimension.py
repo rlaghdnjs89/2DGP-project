@@ -4,39 +4,45 @@ from memories import AutumnLanterns, SpringDuel, SummerFireflies, WinterSpirits,
 from sprite import Effect, get_image, load_fx_sheet
 from ui import draw_overlay, draw_text
 
-# tools/make_castle_route_art.py가 만든 보라색 포털(back-portal-{크기%}) 중 커지는 동안 쓰는 크기와 터진 뒤 가라앉는 크기.
+# tools/make_season_fx_art.py가 만든 계절 색 포털(rift-portal-{계절}-{크기%}) 중 커지는 동안 쓰는 크기와 터진 뒤 가라앉는 크기.
 GROW_SIZES = (10, 15, 20, 25, 30, 35, 40, 45)
 BURST_SIZES = (115, 110, 105, 100)
 # 100% 포털 소용돌이의 가운데가 바닥에서 떠 있는 높이(px). 마녀가 이곳으로 날아 들어간다.
 PORTAL_CENTER_Y = 96
-# 계절 배경 그림, 그 위에 겹치는 날씨 효과(tools/render_dimension_fx.mjs), 그 차원의 기믹(memories.py). 마녀가 도망칠 때마다 이 순서로 나온다.
-SEASONS = (('assets/bg/bg_spring_blossom.png', 'dimension-spring', SpringDuel),
-           ('assets/bg/bg_summer_firefly.png', 'dimension-summer', SummerFireflies),
-           ('assets/bg/bg_autumn_leaves.png', 'dimension-autumn', AutumnLanterns),
-           ('assets/bg/bg_winter_snow.png', 'dimension-winter', WinterSpirits))
+# 계절 이름(포털과 균열, 차원 절단의 색), 계절 배경 그림, 그 위에 겹치는 날씨 효과(tools/render_dimension_fx.mjs), 그 차원의 기믹(memories.py).
+# 마녀가 도망칠 때마다 이 순서로 나온다. 봄은 벚꽃 분홍, 여름은 반딧불 연두, 가을은 단풍 주황, 겨울은 얼음 파랑이다.
+SEASONS = (('spring', 'assets/bg/bg_spring_blossom.png', 'dimension-spring', SpringDuel),
+           ('summer', 'assets/bg/bg_summer_firefly.png', 'dimension-summer', SummerFireflies),
+           ('autumn', 'assets/bg/bg_autumn_leaves.png', 'dimension-autumn', AutumnLanterns),
+           ('winter', 'assets/bg/bg_winter_snow.png', 'dimension-winter', WinterSpirits))
 # 계절 그림의 걷는 자리가 지면 높이보다 낮게 그려진 그림은 이만큼 올려 그린다. 봄은 꽃잎 융단과 풀이 만나는 줄에 발이 닿게 한다.
 BACKGROUND_RAISE = {'assets/bg/bg_spring_blossom.png': 18}
-TEAR_FX = 'dimension-tear'
-SEAM_FX = 'dimension-seam'
+# 계절마다 색이 다른 차원 절단 전환과 균열(tools/make_season_fx_art.py). 뒤에 계절 이름이 붙는다.
+TEAR_FX = 'dimension-tear-'
+SEAM_FX = 'dimension-seam-'
 PROMPT_SIZE = 26
 PROMPT_Y = 596
+PORTAL_PROMPT_SIZE = 24
+# 포털 바닥에서 F 안내 글자까지의 높이(px). 소용돌이 위에 뜬다.
+PORTAL_PROMPT_Y = 230
 PROMPT_COLOR = (255, 225, 140)
 
 
 class RiftPortal:
-    """마녀가 도망칠 때 바닥에 여는 포털. 작게 나타나 커지다가 터지며 열린다."""
+    """마녀가 도망칠 때 바닥에 여는 포털. 작게 나타나 커지다가 터지며 열린다. 들어갈 차원의 계절 색이다."""
 
-    def __init__(self, x, camera):
+    def __init__(self, x, camera, season):
         self.x = x
         self.y = config.GROUND_TOP
         self.camera = camera
-        self.sizes = {size: Effect(f'back-portal-{size}', x, self.y) for size in GROW_SIZES + BURST_SIZES}
+        self.season = season
+        self.sizes = {size: Effect(f'rift-portal-{season}-{size}', x, self.y) for size in GROW_SIZES + BURST_SIZES}
         self.age = 0
 
     def update(self, dt):
         before, self.age = self.age, self.age + dt
         if before < config.RIFT_PORTAL_GROW_TIME <= self.age:
-            game_world.add_object(Effect('back-portal-burst', self.x, self.y), game_world.LAYER_EFFECT)
+            game_world.add_object(Effect(f'rift-portal-burst-{self.season}', self.x, self.y), game_world.LAYER_EFFECT)
             self.camera.shake(*config.RIFT_PORTAL_BURST_SHAKE)
 
     def size(self):
@@ -51,8 +57,9 @@ class RiftPortal:
     def center_y(self):
         return self.y + PORTAL_CENTER_Y
 
-    def touches(self, player):
-        return abs(player.x - self.x) <= config.RIFT_PORTAL_ENTER_W and player.y <= self.y + PORTAL_CENTER_Y
+    def in_reach(self, player):
+        # 포털 위 떠다니는 돌에 서 있어도 발이 소용돌이 꼭대기보다 낮으면 들어갈 수 있다.
+        return abs(player.x - self.x) <= config.RIFT_PORTAL_REACH and player.y < self.y + 2 * PORTAL_CENTER_Y
 
     def draw(self, camera):
         portal = self.sizes[self.size()]
@@ -123,7 +130,7 @@ class Seam:
         self.time += dt
 
     def draw(self, camera):
-        draw_sheet(SEAM_FX, self.time, self.x - camera.x, self.y - camera.y)
+        draw_sheet(SEAM_FX + self.nightmare.season[0], self.time, self.x - camera.x, self.y - camera.y)
 
     def get_bb(self):
         half = config.DIMENSION_SEAM_W / 2
@@ -139,13 +146,13 @@ class Seam:
 
 
 class Nightmare:
-    """마녀가 포털로 도망친 뒤의 흐름. 플레이어가 포털에 닿으면 화면이 어두워지며 추억의 차원으로 옮겨 가고,
+    """마녀가 포털로 도망친 뒤의 흐름. 플레이어가 포털 앞에서 F를 누르면 화면이 어두워지며 추억의 차원으로 옮겨 가고,
     그 차원의 기믹을 풀어 열린 균열을 베면 차원이 찢어져 아레나의 포털 자리로 돌아오고 마녀가 다시 나타난다."""
 
     def __init__(self, witch, portal_x, season):
         self.witch = witch
         self.player = witch.player
-        self.portal = RiftPortal(portal_x, self.player.camera)
+        self.portal = RiftPortal(portal_x, self.player.camera, season[0])
         game_world.add_object(self.portal, game_world.LAYER_BACKGROUND)
         self.season = season
         self.x = config.DIMENSION_X
@@ -164,8 +171,6 @@ class Nightmare:
     def update(self, dt):
         if self.state == 'open' and self.witch.hidden:
             self.state = 'wait'
-        elif self.state == 'wait' and self.portal.touches(self.player):
-            self.state = 'enter'
         elif self.state == 'enter':
             self.fade = min(1, self.fade + dt / config.DIMENSION_FADE_TIME)
             if self.fade >= 1:
@@ -185,7 +190,7 @@ class Nightmare:
         player = self.player
         camera = player.camera
         self.arena_camera_x = camera.base_x
-        background, weather, memory = self.season
+        _, background, weather, memory = self.season
         self.scenery = DimensionScenery(background, weather)
         game_world.add_object(self.scenery, game_world.LAYER_BACKGROUND)
         # 여름 연못의 어둠처럼 배경 위, 플레이어 아래에 그리는 것이 있어 배경 다음에 넣는다.
@@ -209,6 +214,12 @@ class Nightmare:
         game_world.add_object(Effect('back-portal-burst', x, self.seam.y), game_world.LAYER_EFFECT)
         self.player.camera.shake(*config.RIFT_PORTAL_BURST_SHAKE)
 
+    def can_enter(self):
+        return self.state == 'wait' and self.portal.in_reach(self.player)
+
+    def enter(self):
+        self.state = 'enter'
+
     def inside(self):
         return self.state == 'inside' or (self.state == 'tear' and not self.returned)
 
@@ -228,13 +239,13 @@ class Nightmare:
         # 첫 칼날이 화면을 다 덮은 뒤에 아레나로 옮겨, 두 번째 칼날이 덮개를 가르면 아레나가 드러나게 한다.
         if not self.returned and frame >= config.DIMENSION_TEAR_SWAP_FRAME:
             self.go_back()
-        _, data = load_fx_sheet(TEAR_FX)
+        _, data = load_fx_sheet(TEAR_FX + self.season[0])
         if frame >= len(data['frames']):
             self.witch.end_nightmare()
             game_world.remove_object(self)
 
     def tear_frame(self):
-        _, data = load_fx_sheet(TEAR_FX)
+        _, data = load_fx_sheet(TEAR_FX + self.season[0])
         return int(self.tear_time * data['meta']['pixelfx']['fps'])
 
     def go_back(self):
@@ -256,7 +267,7 @@ class Nightmare:
 
     def draw(self, camera):
         if self.state == 'tear':
-            image, data = load_fx_sheet(TEAR_FX)
+            image, data = load_fx_sheet(TEAR_FX + self.season[0])
             frames = data['frames']
             r = frames[min(self.tear_frame(), len(frames) - 1)]['frame']
             image.clip_draw_to_origin(r['x'], image.h - r['y'] - r['h'], r['w'], r['h'], 0, 0, config.SCREEN_W, config.SCREEN_H)
@@ -265,6 +276,12 @@ class Nightmare:
             self.memory.draw_ui()
             if self.seam:
                 draw_text(PROMPT_SIZE, config.SCREEN_W / 2, PROMPT_Y, '균열을 베어 차원을 찢어라', PROMPT_COLOR, align=0.5)
+        elif self.state == 'wait':
+            portal = self.portal
+            if self.can_enter():
+                draw_text(PORTAL_PROMPT_SIZE, portal.x - camera.x, portal.y + PORTAL_PROMPT_Y - camera.y, 'F 입장', PROMPT_COLOR, align=0.5)
+            else:
+                draw_text(PORTAL_PROMPT_SIZE, config.SCREEN_W / 2, PROMPT_Y, '포털 앞에서 F를 눌러 마녀를 쫓아라', PROMPT_COLOR, align=0.5)
         if self.fade > 0:
             draw_overlay('assets/ui/black.png', self.fade)
 

@@ -1,7 +1,7 @@
 {
  "frames": [
   {
-   "filename": "dimension-tear 0",
+   "filename": "dimension-tear-summer 0",
    "frame": {
     "x": 0,
     "y": 0,
@@ -23,7 +23,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 1",
+   "filename": "dimension-tear-summer 1",
    "frame": {
     "x": 320,
     "y": 0,
@@ -45,7 +45,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 2",
+   "filename": "dimension-tear-summer 2",
    "frame": {
     "x": 640,
     "y": 0,
@@ -67,7 +67,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 3",
+   "filename": "dimension-tear-summer 3",
    "frame": {
     "x": 960,
     "y": 0,
@@ -89,7 +89,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 4",
+   "filename": "dimension-tear-summer 4",
    "frame": {
     "x": 1280,
     "y": 0,
@@ -111,7 +111,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 5",
+   "filename": "dimension-tear-summer 5",
    "frame": {
     "x": 1600,
     "y": 0,
@@ -133,7 +133,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 6",
+   "filename": "dimension-tear-summer 6",
    "frame": {
     "x": 0,
     "y": 180,
@@ -155,7 +155,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 7",
+   "filename": "dimension-tear-summer 7",
    "frame": {
     "x": 320,
     "y": 180,
@@ -177,7 +177,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 8",
+   "filename": "dimension-tear-summer 8",
    "frame": {
     "x": 640,
     "y": 180,
@@ -199,7 +199,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 9",
+   "filename": "dimension-tear-summer 9",
    "frame": {
     "x": 960,
     "y": 180,
@@ -221,7 +221,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 10",
+   "filename": "dimension-tear-summer 10",
    "frame": {
     "x": 1280,
     "y": 180,
@@ -243,7 +243,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 11",
+   "filename": "dimension-tear-summer 11",
    "frame": {
     "x": 1600,
     "y": 180,
@@ -265,7 +265,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 12",
+   "filename": "dimension-tear-summer 12",
    "frame": {
     "x": 0,
     "y": 360,
@@ -287,7 +287,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 13",
+   "filename": "dimension-tear-summer 13",
    "frame": {
     "x": 320,
     "y": 360,
@@ -309,7 +309,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 14",
+   "filename": "dimension-tear-summer 14",
    "frame": {
     "x": 640,
     "y": 360,
@@ -331,7 +331,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 15",
+   "filename": "dimension-tear-summer 15",
    "frame": {
     "x": 960,
     "y": 360,
@@ -353,7 +353,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 16",
+   "filename": "dimension-tear-summer 16",
    "frame": {
     "x": 1280,
     "y": 360,
@@ -375,7 +375,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 17",
+   "filename": "dimension-tear-summer 17",
    "frame": {
     "x": 1600,
     "y": 360,
@@ -397,7 +397,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 18",
+   "filename": "dimension-tear-summer 18",
    "frame": {
     "x": 0,
     "y": 540,
@@ -419,7 +419,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 19",
+   "filename": "dimension-tear-summer 19",
    "frame": {
     "x": 320,
     "y": 540,
@@ -441,7 +441,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 20",
+   "filename": "dimension-tear-summer 20",
    "frame": {
     "x": 640,
     "y": 540,
@@ -463,7 +463,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 21",
+   "filename": "dimension-tear-summer 21",
    "frame": {
     "x": 960,
     "y": 540,
@@ -485,7 +485,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 22",
+   "filename": "dimension-tear-summer 22",
    "frame": {
     "x": 1280,
     "y": 540,
@@ -507,7 +507,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 23",
+   "filename": "dimension-tear-summer 23",
    "frame": {
     "x": 1600,
     "y": 540,
@@ -529,7 +529,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 24",
+   "filename": "dimension-tear-summer 24",
    "frame": {
     "x": 0,
     "y": 720,
@@ -551,7 +551,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 25",
+   "filename": "dimension-tear-summer 25",
    "frame": {
     "x": 320,
     "y": 720,
@@ -573,7 +573,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 26",
+   "filename": "dimension-tear-summer 26",
    "frame": {
     "x": 640,
     "y": 720,
@@ -595,7 +595,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 27",
+   "filename": "dimension-tear-summer 27",
    "frame": {
     "x": 960,
     "y": 720,
@@ -617,7 +617,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 28",
+   "filename": "dimension-tear-summer 28",
    "frame": {
     "x": 1280,
     "y": 720,
@@ -639,7 +639,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 29",
+   "filename": "dimension-tear-summer 29",
    "frame": {
     "x": 1600,
     "y": 720,
@@ -661,7 +661,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 30",
+   "filename": "dimension-tear-summer 30",
    "frame": {
     "x": 0,
     "y": 900,
@@ -683,7 +683,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 31",
+   "filename": "dimension-tear-summer 31",
    "frame": {
     "x": 320,
     "y": 900,
@@ -705,7 +705,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 32",
+   "filename": "dimension-tear-summer 32",
    "frame": {
     "x": 640,
     "y": 900,
@@ -727,7 +727,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 33",
+   "filename": "dimension-tear-summer 33",
    "frame": {
     "x": 960,
     "y": 900,
@@ -749,7 +749,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 34",
+   "filename": "dimension-tear-summer 34",
    "frame": {
     "x": 1280,
     "y": 900,
@@ -771,7 +771,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 35",
+   "filename": "dimension-tear-summer 35",
    "frame": {
     "x": 1600,
     "y": 900,
@@ -793,7 +793,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 36",
+   "filename": "dimension-tear-summer 36",
    "frame": {
     "x": 0,
     "y": 1080,
@@ -815,7 +815,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 37",
+   "filename": "dimension-tear-summer 37",
    "frame": {
     "x": 320,
     "y": 1080,
@@ -837,7 +837,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 38",
+   "filename": "dimension-tear-summer 38",
    "frame": {
     "x": 640,
     "y": 1080,
@@ -859,7 +859,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 39",
+   "filename": "dimension-tear-summer 39",
    "frame": {
     "x": 960,
     "y": 1080,
@@ -881,7 +881,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 40",
+   "filename": "dimension-tear-summer 40",
    "frame": {
     "x": 1280,
     "y": 1080,
@@ -903,7 +903,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 41",
+   "filename": "dimension-tear-summer 41",
    "frame": {
     "x": 1600,
     "y": 1080,
@@ -925,7 +925,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 42",
+   "filename": "dimension-tear-summer 42",
    "frame": {
     "x": 0,
     "y": 1260,
@@ -947,7 +947,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 43",
+   "filename": "dimension-tear-summer 43",
    "frame": {
     "x": 320,
     "y": 1260,
@@ -969,7 +969,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 44",
+   "filename": "dimension-tear-summer 44",
    "frame": {
     "x": 640,
     "y": 1260,
@@ -991,7 +991,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 45",
+   "filename": "dimension-tear-summer 45",
    "frame": {
     "x": 960,
     "y": 1260,
@@ -1013,7 +1013,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 46",
+   "filename": "dimension-tear-summer 46",
    "frame": {
     "x": 1280,
     "y": 1260,
@@ -1035,7 +1035,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 47",
+   "filename": "dimension-tear-summer 47",
    "frame": {
     "x": 1600,
     "y": 1260,
@@ -1057,7 +1057,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 48",
+   "filename": "dimension-tear-summer 48",
    "frame": {
     "x": 0,
     "y": 1440,
@@ -1079,7 +1079,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 49",
+   "filename": "dimension-tear-summer 49",
    "frame": {
     "x": 320,
     "y": 1440,
@@ -1101,7 +1101,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 50",
+   "filename": "dimension-tear-summer 50",
    "frame": {
     "x": 640,
     "y": 1440,
@@ -1123,7 +1123,7 @@
    "duration": 33
   },
   {
-   "filename": "dimension-tear 51",
+   "filename": "dimension-tear-summer 51",
    "frame": {
     "x": 960,
     "y": 1440,
@@ -1148,7 +1148,7 @@
  "meta": {
   "app": "https://github.com/patch-gg/pixelfx",
   "version": "1",
-  "image": "dimension-tear.png",
+  "image": "dimension-tear-summer.png",
   "format": "RGBA8888",
   "size": {
    "w": 1920,
@@ -1157,7 +1157,7 @@
   "scale": "1",
   "frameTags": [
    {
-    "name": "dimension-tear",
+    "name": "dimension-tear-summer",
     "from": 0,
     "to": 51,
     "direction": "forward"

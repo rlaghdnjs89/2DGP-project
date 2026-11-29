@@ -1,7 +1,6 @@
 // 스테이지 2 보스(균열의 마녀)가 도망쳐 들어가는 추억의 차원 배경과, 그 차원을 찢고 나오는 전환을 assets/fx에 시트로 만든다.
 // 차원은 봄(벚꽃), 여름(반딧불), 가을(낙엽), 겨울(눈보라) 순서로 나온다. assets/bg/bg_*.png 계절 배경 위에 겹치므로 투명 배경으로 렌더링한다.
-// dimension-tear: 칼날이 화면을 덮고, 두 번째 칼날이 덮개를 갈라 연다(transitions/slash-wipe).
-// dimension-seam: 기믹을 풀면 나타나는, 베어서 차원을 찢는 균열(arcane/portal을 가늘고 길게).
+// 차원을 찢는 균열과 칼날 전환은 계절마다 색이 달라 tools/render_season_fx.mjs가 만든다.
 // memory-*: 차원마다 나오는 추억의 존재와 장치(memories.py). 여름의 그림자 손, 가을의 기억 등불 셋과 낙엽 귀신, 겨울의 눈보라 정령.
 //
 //   node tools/render_dimension_fx.mjs && python tools/make_dimension_art.py   (pixelfx 저장소가 C:/BladeShift/pixelfx에 있어야 한다)
@@ -26,8 +25,6 @@ const VARIANTS = [
   { id: "weather/fireflies", name: "dimension-summer" },
   { id: "weather/falling-leaves", name: "dimension-autumn" },
   { id: "weather/blizzard", name: "dimension-winter" },
-  { id: "transitions/slash-wipe", name: "dimension-tear" },
-  { id: "arcane/portal", name: "dimension-seam", options: { width: 10, height: 62 } },
   { id: "shadow/grasping-hands", name: "memory-shadow-hands", options: { palette: LEAF } },
   { id: "arcane/arcane-orb", name: "memory-orb-red", options: { palette: ORB_RED } },
   { id: "arcane/arcane-orb", name: "memory-orb-gold", options: { palette: ORB_GOLD } },

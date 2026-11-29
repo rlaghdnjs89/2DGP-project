@@ -1,1586 +1,1586 @@
 {
  "frames": [
   {
-   "filename": "dimension-seam 0",
+   "filename": "dimension-seam-summer 0",
    "frame": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 1",
+   "filename": "dimension-seam-summer 1",
    "frame": {
-    "x": 152,
+    "x": 228,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 2",
-   "frame": {
-    "x": 304,
-    "y": 0,
-    "w": 152,
-    "h": 116
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 152,
-    "h": 116
-   },
-   "sourceSize": {
-    "w": 152,
-    "h": 116
-   },
-   "duration": 33
-  },
-  {
-   "filename": "dimension-seam 3",
+   "filename": "dimension-seam-summer 2",
    "frame": {
     "x": 456,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 4",
+   "filename": "dimension-seam-summer 3",
    "frame": {
-    "x": 608,
+    "x": 684,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 5",
-   "frame": {
-    "x": 760,
-    "y": 0,
-    "w": 152,
-    "h": 116
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 152,
-    "h": 116
-   },
-   "sourceSize": {
-    "w": 152,
-    "h": 116
-   },
-   "duration": 33
-  },
-  {
-   "filename": "dimension-seam 6",
+   "filename": "dimension-seam-summer 4",
    "frame": {
     "x": 912,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 7",
+   "filename": "dimension-seam-summer 5",
    "frame": {
-    "x": 1064,
+    "x": 1140,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 8",
+   "filename": "dimension-seam-summer 6",
+   "frame": {
+    "x": 1368,
+    "y": 0,
+    "w": 228,
+    "h": 201
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 33
+  },
+  {
+   "filename": "dimension-seam-summer 7",
+   "frame": {
+    "x": 1596,
+    "y": 0,
+    "w": 228,
+    "h": 201
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 33
+  },
+  {
+   "filename": "dimension-seam-summer 8",
    "frame": {
     "x": 0,
-    "y": 116,
-    "w": 152,
-    "h": 116
+    "y": 201,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 9",
+   "filename": "dimension-seam-summer 9",
    "frame": {
-    "x": 152,
-    "y": 116,
-    "w": 152,
-    "h": 116
+    "x": 228,
+    "y": 201,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 10",
-   "frame": {
-    "x": 304,
-    "y": 116,
-    "w": 152,
-    "h": 116
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 152,
-    "h": 116
-   },
-   "sourceSize": {
-    "w": 152,
-    "h": 116
-   },
-   "duration": 33
-  },
-  {
-   "filename": "dimension-seam 11",
+   "filename": "dimension-seam-summer 10",
    "frame": {
     "x": 456,
-    "y": 116,
-    "w": 152,
-    "h": 116
+    "y": 201,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 12",
+   "filename": "dimension-seam-summer 11",
    "frame": {
-    "x": 608,
-    "y": 116,
-    "w": 152,
-    "h": 116
+    "x": 684,
+    "y": 201,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 13",
-   "frame": {
-    "x": 760,
-    "y": 116,
-    "w": 152,
-    "h": 116
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 152,
-    "h": 116
-   },
-   "sourceSize": {
-    "w": 152,
-    "h": 116
-   },
-   "duration": 33
-  },
-  {
-   "filename": "dimension-seam 14",
+   "filename": "dimension-seam-summer 12",
    "frame": {
     "x": 912,
-    "y": 116,
-    "w": 152,
-    "h": 116
+    "y": 201,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 15",
+   "filename": "dimension-seam-summer 13",
    "frame": {
-    "x": 1064,
-    "y": 116,
-    "w": 152,
-    "h": 116
+    "x": 1140,
+    "y": 201,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 16",
+   "filename": "dimension-seam-summer 14",
+   "frame": {
+    "x": 1368,
+    "y": 201,
+    "w": 228,
+    "h": 201
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 33
+  },
+  {
+   "filename": "dimension-seam-summer 15",
+   "frame": {
+    "x": 1596,
+    "y": 201,
+    "w": 228,
+    "h": 201
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 33
+  },
+  {
+   "filename": "dimension-seam-summer 16",
    "frame": {
     "x": 0,
-    "y": 232,
-    "w": 152,
-    "h": 116
+    "y": 402,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 17",
+   "filename": "dimension-seam-summer 17",
    "frame": {
-    "x": 152,
-    "y": 232,
-    "w": 152,
-    "h": 116
+    "x": 228,
+    "y": 402,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 18",
-   "frame": {
-    "x": 304,
-    "y": 232,
-    "w": 152,
-    "h": 116
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 152,
-    "h": 116
-   },
-   "sourceSize": {
-    "w": 152,
-    "h": 116
-   },
-   "duration": 33
-  },
-  {
-   "filename": "dimension-seam 19",
+   "filename": "dimension-seam-summer 18",
    "frame": {
     "x": 456,
-    "y": 232,
-    "w": 152,
-    "h": 116
+    "y": 402,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 20",
+   "filename": "dimension-seam-summer 19",
    "frame": {
-    "x": 608,
-    "y": 232,
-    "w": 152,
-    "h": 116
+    "x": 684,
+    "y": 402,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 21",
-   "frame": {
-    "x": 760,
-    "y": 232,
-    "w": 152,
-    "h": 116
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 152,
-    "h": 116
-   },
-   "sourceSize": {
-    "w": 152,
-    "h": 116
-   },
-   "duration": 33
-  },
-  {
-   "filename": "dimension-seam 22",
+   "filename": "dimension-seam-summer 20",
    "frame": {
     "x": 912,
-    "y": 232,
-    "w": 152,
-    "h": 116
+    "y": 402,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 23",
+   "filename": "dimension-seam-summer 21",
    "frame": {
-    "x": 1064,
-    "y": 232,
-    "w": 152,
-    "h": 116
+    "x": 1140,
+    "y": 402,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 24",
+   "filename": "dimension-seam-summer 22",
+   "frame": {
+    "x": 1368,
+    "y": 402,
+    "w": 228,
+    "h": 201
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 33
+  },
+  {
+   "filename": "dimension-seam-summer 23",
+   "frame": {
+    "x": 1596,
+    "y": 402,
+    "w": 228,
+    "h": 201
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 33
+  },
+  {
+   "filename": "dimension-seam-summer 24",
    "frame": {
     "x": 0,
-    "y": 348,
-    "w": 152,
-    "h": 116
+    "y": 603,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 25",
+   "filename": "dimension-seam-summer 25",
    "frame": {
-    "x": 152,
-    "y": 348,
-    "w": 152,
-    "h": 116
+    "x": 228,
+    "y": 603,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 26",
-   "frame": {
-    "x": 304,
-    "y": 348,
-    "w": 152,
-    "h": 116
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 152,
-    "h": 116
-   },
-   "sourceSize": {
-    "w": 152,
-    "h": 116
-   },
-   "duration": 33
-  },
-  {
-   "filename": "dimension-seam 27",
+   "filename": "dimension-seam-summer 26",
    "frame": {
     "x": 456,
-    "y": 348,
-    "w": 152,
-    "h": 116
+    "y": 603,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 28",
+   "filename": "dimension-seam-summer 27",
    "frame": {
-    "x": 608,
-    "y": 348,
-    "w": 152,
-    "h": 116
+    "x": 684,
+    "y": 603,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 29",
-   "frame": {
-    "x": 760,
-    "y": 348,
-    "w": 152,
-    "h": 116
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 152,
-    "h": 116
-   },
-   "sourceSize": {
-    "w": 152,
-    "h": 116
-   },
-   "duration": 33
-  },
-  {
-   "filename": "dimension-seam 30",
+   "filename": "dimension-seam-summer 28",
    "frame": {
     "x": 912,
-    "y": 348,
-    "w": 152,
-    "h": 116
+    "y": 603,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 31",
+   "filename": "dimension-seam-summer 29",
    "frame": {
-    "x": 1064,
-    "y": 348,
-    "w": 152,
-    "h": 116
+    "x": 1140,
+    "y": 603,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 32",
+   "filename": "dimension-seam-summer 30",
+   "frame": {
+    "x": 1368,
+    "y": 603,
+    "w": 228,
+    "h": 201
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 33
+  },
+  {
+   "filename": "dimension-seam-summer 31",
+   "frame": {
+    "x": 1596,
+    "y": 603,
+    "w": 228,
+    "h": 201
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 33
+  },
+  {
+   "filename": "dimension-seam-summer 32",
    "frame": {
     "x": 0,
-    "y": 464,
-    "w": 152,
-    "h": 116
+    "y": 804,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 33",
+   "filename": "dimension-seam-summer 33",
    "frame": {
-    "x": 152,
-    "y": 464,
-    "w": 152,
-    "h": 116
+    "x": 228,
+    "y": 804,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 34",
-   "frame": {
-    "x": 304,
-    "y": 464,
-    "w": 152,
-    "h": 116
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 152,
-    "h": 116
-   },
-   "sourceSize": {
-    "w": 152,
-    "h": 116
-   },
-   "duration": 33
-  },
-  {
-   "filename": "dimension-seam 35",
+   "filename": "dimension-seam-summer 34",
    "frame": {
     "x": 456,
-    "y": 464,
-    "w": 152,
-    "h": 116
+    "y": 804,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 36",
+   "filename": "dimension-seam-summer 35",
    "frame": {
-    "x": 608,
-    "y": 464,
-    "w": 152,
-    "h": 116
+    "x": 684,
+    "y": 804,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 37",
-   "frame": {
-    "x": 760,
-    "y": 464,
-    "w": 152,
-    "h": 116
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 152,
-    "h": 116
-   },
-   "sourceSize": {
-    "w": 152,
-    "h": 116
-   },
-   "duration": 33
-  },
-  {
-   "filename": "dimension-seam 38",
+   "filename": "dimension-seam-summer 36",
    "frame": {
     "x": 912,
-    "y": 464,
-    "w": 152,
-    "h": 116
+    "y": 804,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 39",
+   "filename": "dimension-seam-summer 37",
    "frame": {
-    "x": 1064,
-    "y": 464,
-    "w": 152,
-    "h": 116
+    "x": 1140,
+    "y": 804,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 40",
+   "filename": "dimension-seam-summer 38",
+   "frame": {
+    "x": 1368,
+    "y": 804,
+    "w": 228,
+    "h": 201
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 33
+  },
+  {
+   "filename": "dimension-seam-summer 39",
+   "frame": {
+    "x": 1596,
+    "y": 804,
+    "w": 228,
+    "h": 201
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 33
+  },
+  {
+   "filename": "dimension-seam-summer 40",
    "frame": {
     "x": 0,
-    "y": 580,
-    "w": 152,
-    "h": 116
+    "y": 1005,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 41",
+   "filename": "dimension-seam-summer 41",
    "frame": {
-    "x": 152,
-    "y": 580,
-    "w": 152,
-    "h": 116
+    "x": 228,
+    "y": 1005,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 42",
-   "frame": {
-    "x": 304,
-    "y": 580,
-    "w": 152,
-    "h": 116
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 152,
-    "h": 116
-   },
-   "sourceSize": {
-    "w": 152,
-    "h": 116
-   },
-   "duration": 33
-  },
-  {
-   "filename": "dimension-seam 43",
+   "filename": "dimension-seam-summer 42",
    "frame": {
     "x": 456,
-    "y": 580,
-    "w": 152,
-    "h": 116
+    "y": 1005,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 44",
+   "filename": "dimension-seam-summer 43",
    "frame": {
-    "x": 608,
-    "y": 580,
-    "w": 152,
-    "h": 116
+    "x": 684,
+    "y": 1005,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 45",
-   "frame": {
-    "x": 760,
-    "y": 580,
-    "w": 152,
-    "h": 116
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 152,
-    "h": 116
-   },
-   "sourceSize": {
-    "w": 152,
-    "h": 116
-   },
-   "duration": 33
-  },
-  {
-   "filename": "dimension-seam 46",
+   "filename": "dimension-seam-summer 44",
    "frame": {
     "x": 912,
-    "y": 580,
-    "w": 152,
-    "h": 116
+    "y": 1005,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 47",
+   "filename": "dimension-seam-summer 45",
    "frame": {
-    "x": 1064,
-    "y": 580,
-    "w": 152,
-    "h": 116
+    "x": 1140,
+    "y": 1005,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 48",
+   "filename": "dimension-seam-summer 46",
+   "frame": {
+    "x": 1368,
+    "y": 1005,
+    "w": 228,
+    "h": 201
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 33
+  },
+  {
+   "filename": "dimension-seam-summer 47",
+   "frame": {
+    "x": 1596,
+    "y": 1005,
+    "w": 228,
+    "h": 201
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 33
+  },
+  {
+   "filename": "dimension-seam-summer 48",
    "frame": {
     "x": 0,
-    "y": 696,
-    "w": 152,
-    "h": 116
+    "y": 1206,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 49",
+   "filename": "dimension-seam-summer 49",
    "frame": {
-    "x": 152,
-    "y": 696,
-    "w": 152,
-    "h": 116
+    "x": 228,
+    "y": 1206,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 50",
-   "frame": {
-    "x": 304,
-    "y": 696,
-    "w": 152,
-    "h": 116
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 152,
-    "h": 116
-   },
-   "sourceSize": {
-    "w": 152,
-    "h": 116
-   },
-   "duration": 33
-  },
-  {
-   "filename": "dimension-seam 51",
+   "filename": "dimension-seam-summer 50",
    "frame": {
     "x": 456,
-    "y": 696,
-    "w": 152,
-    "h": 116
+    "y": 1206,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 52",
+   "filename": "dimension-seam-summer 51",
    "frame": {
-    "x": 608,
-    "y": 696,
-    "w": 152,
-    "h": 116
+    "x": 684,
+    "y": 1206,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 53",
-   "frame": {
-    "x": 760,
-    "y": 696,
-    "w": 152,
-    "h": 116
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 152,
-    "h": 116
-   },
-   "sourceSize": {
-    "w": 152,
-    "h": 116
-   },
-   "duration": 33
-  },
-  {
-   "filename": "dimension-seam 54",
+   "filename": "dimension-seam-summer 52",
    "frame": {
     "x": 912,
-    "y": 696,
-    "w": 152,
-    "h": 116
+    "y": 1206,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 55",
+   "filename": "dimension-seam-summer 53",
    "frame": {
-    "x": 1064,
-    "y": 696,
-    "w": 152,
-    "h": 116
+    "x": 1140,
+    "y": 1206,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 56",
+   "filename": "dimension-seam-summer 54",
+   "frame": {
+    "x": 1368,
+    "y": 1206,
+    "w": 228,
+    "h": 201
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 33
+  },
+  {
+   "filename": "dimension-seam-summer 55",
+   "frame": {
+    "x": 1596,
+    "y": 1206,
+    "w": 228,
+    "h": 201
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 33
+  },
+  {
+   "filename": "dimension-seam-summer 56",
    "frame": {
     "x": 0,
-    "y": 812,
-    "w": 152,
-    "h": 116
+    "y": 1407,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 57",
+   "filename": "dimension-seam-summer 57",
    "frame": {
-    "x": 152,
-    "y": 812,
-    "w": 152,
-    "h": 116
+    "x": 228,
+    "y": 1407,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 58",
-   "frame": {
-    "x": 304,
-    "y": 812,
-    "w": 152,
-    "h": 116
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 152,
-    "h": 116
-   },
-   "sourceSize": {
-    "w": 152,
-    "h": 116
-   },
-   "duration": 33
-  },
-  {
-   "filename": "dimension-seam 59",
+   "filename": "dimension-seam-summer 58",
    "frame": {
     "x": 456,
-    "y": 812,
-    "w": 152,
-    "h": 116
+    "y": 1407,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 60",
+   "filename": "dimension-seam-summer 59",
    "frame": {
-    "x": 608,
-    "y": 812,
-    "w": 152,
-    "h": 116
+    "x": 684,
+    "y": 1407,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 61",
-   "frame": {
-    "x": 760,
-    "y": 812,
-    "w": 152,
-    "h": 116
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 152,
-    "h": 116
-   },
-   "sourceSize": {
-    "w": 152,
-    "h": 116
-   },
-   "duration": 33
-  },
-  {
-   "filename": "dimension-seam 62",
+   "filename": "dimension-seam-summer 60",
    "frame": {
     "x": 912,
-    "y": 812,
-    "w": 152,
-    "h": 116
+    "y": 1407,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 63",
+   "filename": "dimension-seam-summer 61",
    "frame": {
-    "x": 1064,
-    "y": 812,
-    "w": 152,
-    "h": 116
+    "x": 1140,
+    "y": 1407,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 64",
+   "filename": "dimension-seam-summer 62",
+   "frame": {
+    "x": 1368,
+    "y": 1407,
+    "w": 228,
+    "h": 201
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 33
+  },
+  {
+   "filename": "dimension-seam-summer 63",
+   "frame": {
+    "x": 1596,
+    "y": 1407,
+    "w": 228,
+    "h": 201
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 33
+  },
+  {
+   "filename": "dimension-seam-summer 64",
    "frame": {
     "x": 0,
-    "y": 928,
-    "w": 152,
-    "h": 116
+    "y": 1608,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 65",
+   "filename": "dimension-seam-summer 65",
    "frame": {
-    "x": 152,
-    "y": 928,
-    "w": 152,
-    "h": 116
+    "x": 228,
+    "y": 1608,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 66",
-   "frame": {
-    "x": 304,
-    "y": 928,
-    "w": 152,
-    "h": 116
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 152,
-    "h": 116
-   },
-   "sourceSize": {
-    "w": 152,
-    "h": 116
-   },
-   "duration": 33
-  },
-  {
-   "filename": "dimension-seam 67",
+   "filename": "dimension-seam-summer 66",
    "frame": {
     "x": 456,
-    "y": 928,
-    "w": 152,
-    "h": 116
+    "y": 1608,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 68",
+   "filename": "dimension-seam-summer 67",
    "frame": {
-    "x": 608,
-    "y": 928,
-    "w": 152,
-    "h": 116
+    "x": 684,
+    "y": 1608,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 69",
-   "frame": {
-    "x": 760,
-    "y": 928,
-    "w": 152,
-    "h": 116
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 152,
-    "h": 116
-   },
-   "sourceSize": {
-    "w": 152,
-    "h": 116
-   },
-   "duration": 33
-  },
-  {
-   "filename": "dimension-seam 70",
+   "filename": "dimension-seam-summer 68",
    "frame": {
     "x": 912,
-    "y": 928,
-    "w": 152,
-    "h": 116
+    "y": 1608,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   },
   {
-   "filename": "dimension-seam 71",
+   "filename": "dimension-seam-summer 69",
    "frame": {
-    "x": 1064,
-    "y": 928,
-    "w": 152,
-    "h": 116
+    "x": 1140,
+    "y": 1608,
+    "w": 228,
+    "h": 201
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
    },
    "sourceSize": {
-    "w": 152,
-    "h": 116
+    "w": 248,
+    "h": 212
+   },
+   "duration": 33
+  },
+  {
+   "filename": "dimension-seam-summer 70",
+   "frame": {
+    "x": 1368,
+    "y": 1608,
+    "w": 228,
+    "h": 201
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
+   },
+   "duration": 33
+  },
+  {
+   "filename": "dimension-seam-summer 71",
+   "frame": {
+    "x": 1596,
+    "y": 1608,
+    "w": 228,
+    "h": 201
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 212
    },
    "duration": 33
   }
@@ -1588,16 +1588,16 @@
  "meta": {
   "app": "https://github.com/patch-gg/pixelfx",
   "version": "1",
-  "image": "dimension-seam.png",
+  "image": "dimension-seam-summer.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1216,
-   "h": 1044
+   "w": 1824,
+   "h": 1809
   },
   "scale": "1",
   "frameTags": [
    {
-    "name": "dimension-seam",
+    "name": "dimension-seam-summer",
     "from": 0,
     "to": 71,
     "direction": "forward"
@@ -1610,12 +1610,12 @@
    "loop": true,
    "frames": 72,
    "frameSize": [
-    152,
-    116
+    228,
+    201
    ],
    "pivot": [
-    76,
-    106
+    114,
+    153
    ],
    "columns": 8
   }

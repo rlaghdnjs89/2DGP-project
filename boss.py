@@ -232,6 +232,10 @@ class Boss(Monster):
     def holds_player(self):
         return False
 
+    def can_interact(self):
+        """플레이어가 F로 상호작용할 것이 있는지. 마녀가 연 포털에 쓴다."""
+        return False
+
     def on_damaged(self):
         pass
 
@@ -1648,6 +1652,13 @@ class Witch(Boss):
 
     def end_nightmare(self):
         self.nightmare = None
+
+    def can_interact(self):
+        return self.nightmare is not None and self.nightmare.can_enter()
+
+    def interact(self):
+        """도망친 마녀를 쫓아 F로 포털에 들어간다."""
+        self.nightmare.enter()
 
     def holds_player(self):
         return self.nightmare is not None and self.nightmare.holds_player()
