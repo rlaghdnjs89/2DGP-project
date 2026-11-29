@@ -1525,7 +1525,7 @@ SANCTUARY_CORRIDOR_TILES = 2
 SANCTUARY_ALTAR_GAP = 900
 # 입구 문과 무너진 회랑 돌문의 가운데(그림 왼쪽 끝에서, 화면 px). 플레이어가 이 거리(px) 안에서 F로 들어간다.
 SANCTUARY_GATE_DOOR_X = 1058
-SANCTUARY_EXIT_DOOR_X = 900
+SANCTUARY_EXIT_DOOR_X = 940
 SANCTUARY_DOOR_REACH = 70
 SANCTUARY_PROMPT_Y = 230
 # 균열의 방 화로 위 여우불(그림 원본 px, 바닥선 위 높이)
