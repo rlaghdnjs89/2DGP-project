@@ -703,8 +703,11 @@ class Ascension:
     스테이지 1은 그 기세에 장벽이 무너져 차원 절단 없이 다음 스테이지로 간다. 장벽이 없는 스테이지 2는 바뀐 뒤 on_end를 부른다.
     start_time만큼 지난 채로 시작하면 빛이 그만큼 빨리 떠오른다."""
 
-    def __init__(self, player, x, y, wall, on_end=None, start_time=0):
+    def __init__(self, player, x, y, wall, on_end=None, start_time=0, end_time=config.ASCEND_END_TIME, flash=True):
         self.player = player
+        # 빛을 다 빨아들인 뒤 연출을 마칠 때까지의 시간(초)과, 모습이 바뀌는 순간 화면이 번쩍이는지
+        self.end_time = end_time
+        self.flash = flash
         self.x = x
         self.y = y
         self.wall = wall
@@ -762,11 +765,11 @@ class Ascension:
                 self.absorb()
             player.glow = self.glow()
             if reached(config.ASCEND_ABSORB_TIME + config.ASCEND_PILLAR_HIT):
-                player.evolve()
+                player.evolve(self.flash)
                 player.camera.shake(config.BOSS_DEATH_SHAKE_TIME, config.BOSS_DEATH_SHAKE_AMP)
                 if self.wall:
                     self.wall.shatter()
-            if reached(config.ASCEND_ABSORB_TIME + config.ASCEND_END_TIME):
+            if reached(config.ASCEND_ABSORB_TIME + self.end_time):
                 player.end_execution()
                 game_world.remove_object(self)
                 if self.on_end:
@@ -2050,9 +2053,8 @@ class Witch(Boss):
         player.freeze(config.BOSS_DEATH_HIT_STOP)
         player.camera.shake(config.BOSS_DEATH_SHAKE_TIME, config.BOSS_DEATH_SHAKE_AMP)
         player.slow_timer = config.WITCH_DEFEAT_SLOW_TIME
-        camera = player.camera
-        game_world.add_object(Effect('impact-frame', camera.base_x + config.SCREEN_W / 2, camera.y + config.SCREEN_H / 2,
-                                     speed=config.IMPACT_FRAME_SPEED, scale=config.IMPACT_FRAME_SCALE), game_world.LAYER_EFFECT)
+        # 마지막 일격은 번쩍이지 않고 흔들림과 느린 시간만으로 보여 준다.
+        self.flash = 0
         self.fall_from = self.y
         self.enter('defeat')
 
@@ -2064,7 +2066,8 @@ class Witch(Boss):
                 self.enter('dissolve')
                 route = self.player.route
                 ascension = Ascension(self.player, self.x, config.GROUND_TOP, None, on_end=lambda: SkillGainWindow(self.player, route.open_exit),
-                                      start_time=config.ASCEND_LIGHT_TIME - config.WITCH_LIGHT_DELAY)
+                                      start_time=config.ASCEND_LIGHT_TIME - config.WITCH_LIGHT_DELAY, end_time=config.WITCH_ASCEND_END_TIME,
+                                      flash=False)
                 game_world.add_object(ascension, game_world.LAYER_EFFECT)
         elif self.time * WITCH_DEATH_FPS >= self.death.count:
             game_world.remove_object(self)

@@ -475,6 +475,8 @@ WITCH_KNEEL_Y = 36
 WITCH_DEFEAT_SLOW_TIME = 0.8
 # 흩어지기 시작하고 이만큼(초) 뒤에 빛이 떠오른다.
 WITCH_LIGHT_DELAY = 0.5
+# 마녀에게서 얻은 빛을 빨아들인 뒤 스테이지 3 모습으로 바뀌고 스킬 창이 뜰 때까지의 시간(초). 수문장(ASCEND_END_TIME)보다 짧게 끊는다.
+WITCH_ASCEND_END_TIME = 1.9
 # 첫 등장: 여우불이 모여드는 시간, 나타난 뒤 손가락질까지의 시간, 하얀빛이 걷히는 시간(초), 화면 번쩍임 세기와 시간, 흔들림
 WITCH_APPEAR_GATHER = 1.3
 WITCH_APPEAR_HOLD = 1.3

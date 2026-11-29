@@ -6,7 +6,7 @@ from sprite import load_fx_sheet
 from ui import draw_overlay, draw_text, get_font, text_width
 
 PANEL_W = 820
-PANEL_H = 430
+PANEL_H = 360
 PANEL_COLOR = (20, 12, 30)
 BORDER_COLOR = (236, 120, 140)
 INNER_BORDER = (120, 40, 70)
@@ -54,10 +54,8 @@ class SkillGainWindow:
         self.on_close = on_close
         self.opened = get_time()
         self.lines = []
-        for paragraph in ('스테이지 3 달리기 구간에서 적을 처치할 때마다 폭주 게이지가 찬다. 일섬이나 베기 게이지로 처치하면 두 칸이 찬다.',
-                          f'게이지 {config.RAMPAGE_GOAL}칸이 가득 차면 {config.RAMPAGE_TIME:g}초 동안 폭주한다.',
-                          f'폭주하는 동안에는 {config.RAMPAGE_SPEED:g}배 빨리 달리며 부딪히는 장애물과 적, 탄을 모두 부수고 다치지 않는다.',
-                          '단, 낭떠러지에 떨어지면 그대로 쓰러진다.'):
+        for paragraph in ('적을 처치해 게이지를 채우면 폭주한다.',
+                          f'{config.RAMPAGE_TIME:g}초 동안 빠르게 달리며 부딪히는 모든 것을 부순다.'):
             self.lines += wrap(TEXT_SIZE, paragraph, TEXT_W)
         player.window = self
         game_world.add_object(self, game_world.LAYER_UI)

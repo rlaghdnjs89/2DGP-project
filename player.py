@@ -877,13 +877,15 @@ class Player:
         self.facing = 1
         self.change_state(self.run_state if self.on_ground else self.jump_state)
 
-    def evolve(self):
-        """스테이지 1 보스를 처형하고 힘을 흡수해 다음 스테이지 모습으로 바뀐다. 스테이지 자체는 성문을 지날 때 바뀐다."""
+    def evolve(self, flash=True):
+        """보스를 쓰러뜨리고 힘을 흡수해 다음 스테이지 모습으로 바뀐다. 스테이지 자체는 성문을 지날 때 바뀐다.
+        flash면 바뀌는 순간 화면이 하얗게 번쩍인다."""
         self.art = PlayerArt(self.stage + 1)
         # 바뀐 모습이 빛기둥에 가리지 않게 빛기둥 위로 다시 올린다.
         game_world.remove_object(self.execute_state.body)
         game_world.add_object(self.execute_state.body, game_world.LAYER_EFFECT)
-        game_world.add_object(Flash(config.ASCEND_FLASH_OPACITY, config.ASCEND_FLASH_TIME), game_world.LAYER_EFFECT)
+        if flash:
+            game_world.add_object(Flash(config.ASCEND_FLASH_OPACITY, config.ASCEND_FLASH_TIME), game_world.LAYER_EFFECT)
 
     def draw_shining(self, camera):
         """처형 중 맨 위에 다시 그리는 몸. 빛나는 동안에는 몸 뒤에 금빛 테두리를 두르고 몸 위에도 금빛을 겹친다."""
