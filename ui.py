@@ -37,6 +37,8 @@ SHIELD_ON_COLOR = (255, 236, 150)
 # 부활이 남았는지 하트 오른쪽에 띄운다.
 REVIVE_SIZE = 20
 REVIVE_COLOR = (255, 226, 140)
+GOD_MODE_SIZE = 20
+GOD_MODE_COLOR = (120, 235, 255)
 DASH_EMPTY_COLOR = (130, 130, 130)
 STAGE_SIZE = 24
 BOSS_BAR_W = 560
@@ -582,6 +584,8 @@ class HUD:
         if record.has_skill('revive') and not self.player.revived:
             draw_text(REVIVE_SIZE, MARGIN + self.player.max_hp * (HP_SIZE + HP_GAP) + 4, config.SCREEN_H - MARGIN - HP_SIZE / 2,
                       '부활', REVIVE_COLOR)
+        if self.player.god_mode:
+            draw_text(GOD_MODE_SIZE, MARGIN, config.SCREEN_H - MARGIN - HP_SIZE - 18, '무적 모드 (F2)', GOD_MODE_COLOR)
 
         # 강화 창이 상단 가운데를 가리므로 창을 연 동안은 그리지 않는다.
         if not self.player.window:

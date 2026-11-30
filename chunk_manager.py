@@ -306,7 +306,7 @@ class RiftClimb:
                 camera.shake(config.BOSS_BLOCK_SHAKE_TIME, config.BOSS_BLOCK_SHAKE_AMP)
         elif self.state == 'climb':
             self.electric_y += config.CLIMB_ELECTRIC_SPEED * dt
-            if player.y < self.electric_y and player.hp > 0:
+            if player.y < self.electric_y and player.hp > 0 and not player.god_mode:
                 player.hp = 0
                 camera.shake(config.HURT_SHAKE_TIME, config.HURT_SHAKE_AMP)
                 game_world.add_object(Effect('zap-hit', player.x, player.y + config.PLAYER_H / 2), game_world.LAYER_EFFECT)

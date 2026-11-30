@@ -550,6 +550,8 @@ class Player:
         self.max_hp = int(record.stat('hp'))
         self.hp = self.max_hp
         self.invincible_timer = 0
+        # 테스트용 무적 모드. F2 키로 켜고 끈다.
+        self.god_mode = False
         self.kills = 0
         self.run_time = 0
         self.run_gold = 0
@@ -1003,6 +1005,22 @@ class Player:
         self.line = dialogues.REVIVE_LINE
         return True
 
+    def rescue_from_fall(self, top_limit):
+        """무적 모드에서 화면 밖으로 떨어졌을 때 화면 안으로 솟구쳐 복귀한다."""
+        if self.get_bb()[3] < self.camera.base_y:
+            self.y = self.camera.base_y
+            self.vy = config.REVIVE_LAUNCH_SPEED
+        else:
+            self.y = top_limit - self.body_h()
+            self.vy = -config.REVIVE_LAUNCH_SPEED
+        self.prev_y = self.y
+        self.prev_top = self.y + self.body_h()
+        self.hang_timer = 0
+        self.air_jumps = self.max_air_jumps()
+        self.dash_charges = self.max_dash_charges()
+        if self.state not in (self.run_state, self.jump_state, self.slide_state):
+            self.change_state(self.jump_state)
+
     def start_finish(self, kind):
         """검사를 처치한 마무리 베기를 한다. kind는 'neck'(목) 또는 'torso'(허리)다."""
         self.finish_state.ANIMATION = f'finish_{kind}'
@@ -1277,6 +1295,9 @@ class Player:
         return self.slow_scale + (1 - self.slow_scale) * t * t
 
     def handle_event(self, event):
+        if event.type == SDL_KEYDOWN and event.key == SDLK_F2:
+            self.god_mode = not self.god_mode
+            return
         if event.type in (SDL_KEYDOWN, SDL_KEYUP) and event.key in MOVE_KEYS:
             # 보스전이 아닐 때 누른 키도 보스전에 들어가면 바로 움직이도록 항상 기록한다.
             if event.type == SDL_KEYDOWN:
@@ -1571,7 +1592,7 @@ class Player:
 
     def is_invincible(self):
         # 불릿 타임에는 장벽 외의 피해를 받지 않는다. 장벽에 닿으면 불릿 타임을 먼저 끝낸다.
-        return (self.invincible_timer > 0 or self.shield_timer > 0 or self.rampage.active() or self.bullet_target is not None or self.at_altar()
+        return (self.god_mode or self.invincible_timer > 0 or self.shield_timer > 0 or self.rampage.active() or self.bullet_target is not None or self.at_altar()
                 or self.in_ambush_cutscene() or self.midboss_intro or (self.boss is not None and self.boss.holds_player())
                 or (self.hideout is not None and self.hideout.is_inside())
                 or self.state in (self.dash_state, self.iai_state, self.cut_state, self.finish_state, self.execute_state, self.wakeup_state))
