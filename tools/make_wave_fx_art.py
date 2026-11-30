@@ -7,7 +7,6 @@
   fire 램프로 그렸으므로 스테이지마다 색을 바꿔 wave-fire-s<스테이지>-l<단>을 만든다. 기준점은 맨 앞 불꽃의 뿌리다.
 - aura_s<스테이지>/: 기를 모으는 동안 등 뒤에서 솟는 기운(aura_flames). 스테이지 1은 검게, 2는 검붉게, 3은 붉게 그렸다.
   스테이지 3은 몸에서 튀는 노란 불똥(part-sparks)이 따로 있다. 기준점은 발이다.
-- levelup_s<스테이지>.png/json: 단이 오를 때 몸에서 퍼지는 고리와 빛살. 기준점은 가운데다.
 """
 import json
 import os
@@ -102,9 +101,6 @@ def main():
     for stage in (1, 2, 3):
         frames, durations, pivot = manifest_clip(f'aura_s{stage}', 'part-aura_flames')
         write_sheet(f'wave-aura-s{stage}', frames, durations, pivot, True)
-        frames, durations = texture_packer_frames(f'levelup_s{stage}')
-        w, h = frames[0].size
-        write_sheet(f'wave-levelup-s{stage}', frames, durations, (w // 2, h // 2), False)
     frames, durations, pivot = manifest_clip('aura_s3', 'part-sparks')
     write_sheet('wave-sparks-s3', frames, durations, pivot, True)
 
