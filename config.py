@@ -889,8 +889,8 @@ SKILLS = {
               'desc': '기를 모으는 시간이 40% 줄고, 검기가 보스에게 주는 피해가 1.5배가 된다.'},
     'wave3': {'name': '참격 극의', 'branch': 'sword', 'tier': 3, 'slot': 0, 'cost': 900, 'requires': 'wave2',
               'desc': '3단 참격이 돌과 상자, 가시 같은 장애물까지 부수며 날아가고, 3단 검기의 보스 피해가 공격력의 4배에서 7배가 된다.'},
-    'iai': {'name': '초속발도 (E)', 'branch': 'iai', 'tier': 1, 'slot': 0, 'cost': 400, 'requires': None,
-            'desc': 'E로 앞 600px 안의 적에게 눈 깜짝할 새 파고들어 베고 적 뒤에 선다. 칼을 칼집에 넣는 순간 적이 쓰러지고, '
+    'iai': {'name': '초속발도 (L)', 'branch': 'iai', 'tier': 1, 'slot': 0, 'cost': 400, 'requires': None,
+            'desc': '적 코앞(160px 안)에서 L로 눈 깜짝할 새 파고들어 베고 적 뒤에 선다. 칼을 칼집에 넣는 순간 적이 쓰러지고, '
                     '보스는 공격력의 6배 피해를 입는다. 파고들고 칼을 넣는 동안은 무적이다. 쿨타임 10초.'},
     'insight': {'name': '심안', 'branch': 'iai', 'tier': 1, 'slot': 1, 'cost': 150, 'requires': None,
                 'desc': '검사와 해골, 꿈속 동료의 머리 위 타이밍 게이지에서 초록 칸이 1.5배 넓어져 베기를 맞히기 쉬워진다.'},
@@ -898,14 +898,14 @@ SKILLS = {
              'desc': '초속발도의 쿨타임이 10초에서 6초로 줄고, 파고드는 길에 있는 적도 모두 함께 벤다.'},
     'iai3': {'name': '잔영 발도', 'branch': 'iai', 'tier': 3, 'slot': 0, 'cost': 1000, 'requires': 'iai2',
              'desc': '칼을 넣은 뒤 벤 자리에 잔상이 남아 한 번 더 벤다. 남은 적을 쓰러뜨리고 보스에게 공격력의 4배 피해를 더 준다.'},
-    'shield': {'name': '방어막 (SHIFT)', 'branch': 'guard', 'tier': 1, 'slot': 0, 'cost': 300, 'requires': None,
-               'desc': 'SHIFT로 3초 동안 몸 둘레에 방어막을 둘러 모든 피해를 막는다. 방어막에 닿은 탄은 사라진다. 쿨타임 20초.'},
+    'shield': {'name': '방어막 (O)', 'branch': 'guard', 'tier': 1, 'slot': 0, 'cost': 300, 'requires': None,
+               'desc': 'O로 2초 동안 몸 둘레에 방어막을 둘러 모든 피해를 막는다. 방어막에 닿은 탄은 사라진다. 쿨타임 20초.'},
     'bloodlust': {'name': '피의 갈망', 'branch': 'guard', 'tier': 1, 'slot': 1, 'cost': 150, 'requires': None,
                   'desc': '적을 10명이 아니라 6명 처치할 때마다 HP를 1칸 회복한다.'},
     'revive': {'name': '부활', 'branch': 'guard', 'tier': 2, 'slot': 0, 'cost': 700, 'requires': None,
                'desc': 'HP가 다 떨어지거나 낭떠러지에 떨어져도 한 판에 한 번 최대 HP의 1/3로 되살아난다. 낭떠러지에서는 빛과 함께 솟아오른다.'},
     'shield2': {'name': '반격 방어막', 'branch': 'guard', 'tier': 3, 'slot': 0, 'cost': 900, 'requires': 'shield',
-                'desc': '방어막이 4.5초로 길어지고 쿨타임이 14초로 줄며, 방어막에 닿은 일반 적을 튕겨 쓰러뜨린다.'},
+                'desc': '방어막이 3초로 길어지고 쿨타임이 14초로 줄며, 방어막에 닿은 일반 적을 튕겨 쓰러뜨린다.'},
     'charge': {'name': '일섬 충전 +1', 'branch': 'move', 'tier': 1, 'slot': 0, 'cost': 250, 'requires': None,
                'desc': '일섬 최대 충전이 2회에서 3회로 늘어난다.'},
     'dive': {'name': '급강하', 'branch': 'move', 'tier': 1, 'slot': 1, 'cost': 200, 'requires': None,
@@ -935,8 +935,10 @@ WAVE_HIT_H = 48
 # 기를 모으는 빛 알갱이(skill-wave-charge)의 단마다 배율. 스테이지 3 그림과 같은 밀도라 1이 몸 크기다.
 WAVE_CHARGE_FX_SCALES = (1.0, 1.25, 1.55)
 
-# 초속발도. 앞 IAI_RANGE 안의 적에게 파고들어 적 몸 뒤로 IAI_BEHIND만큼 지나 선 뒤 칼을 넣는다(sheathe 동작).
-IAI_RANGE = 600
+# 초속발도. 보는 쪽 몸 앞에서 적 몸까지의 틈이 IAI_RANGE 안이고 높이 차가 IAI_RANGE_Y 안인 코앞의 적에게만 쓴다.
+# 파고들어 적 몸 뒤로 IAI_BEHIND만큼 지나 선 뒤 칼을 넣는다(sheathe 동작).
+IAI_RANGE = 160
+IAI_RANGE_Y = 140
 IAI_BEHIND = 50
 IAI_COOLDOWN = 10
 IAI_MASTERY_COOLDOWN = 6
@@ -955,9 +957,9 @@ IAI_ECHO_DAMAGE = 4
 IAI_ECHO_OPACITY = 0.55
 
 # 방어막과 반격 방어막. 방어막 그림(holy/divine-shield)은 기본 캐릭터(24×38) 기준이라 플레이어 몸집에 맞춰 키운다.
-SHIELD_TIME = 3
+SHIELD_TIME = 2
 SHIELD_COOLDOWN = 20
-SHIELD_COUNTER_TIME = 4.5
+SHIELD_COUNTER_TIME = 3
 SHIELD_COUNTER_COOLDOWN = 14
 SHIELD_FX_SCALE = 2.6
 SHIELD_BLOCK_FX_SCALE = 1.5

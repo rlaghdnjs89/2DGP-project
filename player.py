@@ -839,21 +839,22 @@ class Player:
         skills.SwordWave(self, level)
 
     def find_iai_target(self):
-        """초속발도로 벨 적. 몸통 가운데가 보는 쪽 IAI_RANGE 안에 있는 가장 가까운 적이고, 순간이동해 숨은 마녀는 고르지 않는다.
-        보스의 dash_x는 플레이어 쪽 몸 옆이라 바짝 붙으면 등 뒤가 되므로 몸통 가운데로 잰다."""
+        """초속발도로 벨 적. 몸통 가운데가 보는 쪽에 있고, 몸 앞에서 적 몸까지의 틈이 IAI_RANGE, 몸통 높이 차가 IAI_RANGE_Y 안인
+        코앞의 적 중 가장 가까운 적이다. 순간이동해 숨은 마녀는 고르지 않는다."""
         center_y = self.y + config.PLAYER_H / 2
+        front = self.x + self.facing * config.PLAYER_W / 2
 
-        def offset(monster):
+        def gap(monster):
+            left, _, right, _ = monster.get_bb()
+            return max(0, left - front if self.facing > 0 else front - right)
+
+        def in_reach(monster):
             left, bottom, right, top = monster.get_bb()
-            return (left + right) / 2 - self.x, (bottom + top) / 2 - center_y
+            return (((left + right) / 2 - self.x) * self.facing > 0 and gap(monster) <= config.IAI_RANGE
+                    and abs((bottom + top) / 2 - center_y) <= config.IAI_RANGE_Y and not (monster.IS_BOSS and monster.hidden))
 
-        def dist2(monster):
-            dx, dy = offset(monster)
-            return dx * dx + dy * dy
-
-        monsters = [m for m in game_world.collision_pairs['player:monster'][1]
-                    if offset(m)[0] * self.facing > 0 and dist2(m) <= config.IAI_RANGE ** 2 and not (m.IS_BOSS and m.hidden)]
-        return min(monsters, key=dist2, default=None)
+        monsters = [m for m in game_world.collision_pairs['player:monster'][1] if in_reach(m)]
+        return min(monsters, key=gap, default=None)
 
     def iai_end_x(self, target):
         """target 몸 뒤로 IAI_BEHIND만큼 지나 선 자리. 보스전에서는 아레나 안, 그 밖에서는 앞으로 나갈 수 있는 끝까지다."""
