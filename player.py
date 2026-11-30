@@ -610,8 +610,10 @@ class Player:
         self.bullet_target = None
         self.bullet_timer = 0
         self.cut_after_timer = 0
-        # 보스 처형에서 목을 벤 뒤의 슬로 모션이 남은 실제 시간
+        # 보스 처형에서 목을 벤 뒤의 슬로 모션이 남은 실제 시간. slow_total 동안 slow_scale에서 제 속도로 돌아온다.
         self.slow_timer = 0
+        self.slow_total = config.BOSS_EXEC_SLOW_TIME
+        self.slow_scale = config.BOSS_EXEC_SLOW_SCALE
         self.press_times = {}
         self.animation_time = 0
         self.hit_stop = 0
@@ -1263,11 +1265,16 @@ class Player:
         t = 1 - self.cut_after_timer / config.CUT_AFTER_TIME
         return config.CUT_AFTER_SCALE + (1 - config.CUT_AFTER_SCALE) * t * t
 
+    def slow_motion(self, time, scale):
+        """실제 시간 time초 동안 시간 배율 scale에서 시작해 점점 제 속도로 돌아오는 슬로 모션을 건다."""
+        self.slow_timer = self.slow_total = time
+        self.slow_scale = scale
+
     def tick_slow_motion(self, real_dt):
         """슬로 모션을 실제 시간으로 재고, 이번 프레임의 시간 배율을 돌려준다. 처음이 가장 느리고 점점 제 속도로 돌아온다."""
         self.slow_timer = max(0, self.slow_timer - real_dt)
-        t = 1 - self.slow_timer / config.BOSS_EXEC_SLOW_TIME
-        return config.BOSS_EXEC_SLOW_SCALE + (1 - config.BOSS_EXEC_SLOW_SCALE) * t * t
+        t = 1 - self.slow_timer / self.slow_total
+        return self.slow_scale + (1 - self.slow_scale) * t * t
 
     def handle_event(self, event):
         if event.type in (SDL_KEYDOWN, SDL_KEYUP) and event.key in MOVE_KEYS:

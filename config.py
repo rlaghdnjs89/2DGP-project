@@ -372,6 +372,54 @@ EXEC_FIST_WAVE_RECOVER = 0.90
 EXEC_COUNTER_GROGGY = 1.45
 # 최후의 일격(HP 15%): 불릿 타임 맞베기
 EXEC_DUEL_HP_RATIO = 0.15
+# 처치 연출(boss.Executor.fall). 보스는 화면 왼쪽에서 EXEC_FIN_BOSS_X에 서고, 플레이어는 오른쪽에서 주먹과 칼을 맞부딪힌다.
+EXEC_FIN_BOSS_X = 500
+EXEC_FIN_CLASH_TIME = 0.34
+EXEC_FIN_CLASH_HIT_STOP = 0.05
+EXEC_FIN_CLASH_SHAKE = (0.14, 7)
+# 보스가 왼쪽 위로 뛰어오르는 거리와 높이(px), 그동안 플레이어가 웅크리는 자리(보스에서 오른쪽으로 px)
+EXEC_FIN_LEAP_BACK = 90
+EXEC_FIN_LEAP_HEIGHT = 190
+EXEC_FIN_LEAP_TIME = 0.42
+EXEC_FIN_PLAYER_X = 230
+# 내리꽂는 주먹과 베어 올린 칼이 맞부딪히는 자리(플레이어 앞으로, 땅 위로 px)와 그때의 슬로 모션(실제 시간, 시간 배율)
+EXEC_FIN_IMPACT_X = 70
+EXEC_FIN_IMPACT_Y = 105
+EXEC_FIN_DIVE_TIME = 0.16
+EXEC_FIN_SLOW = (2.4, 0.1)
+EXEC_FIN_IMPACT_HIT_STOP = 0.15
+EXEC_FIN_IMPACT_SHAKE = (0.45, 14)
+EXEC_FIN_IMPACT_FLASH = (0.45, 0.15)
+# crit-hit은 기준점이 터지는 가운데보다 이만큼(그림 px) 아래에 있다.
+EXEC_FIN_CRIT_SCALE = 2.4
+EXEC_FIN_CRIT_PIVOT = 38
+# 잘린 팔과 날아가는 몸(px/s, 앞이 +, 위가 +), 도는 빠르기(rad/s), 중력, 핏방울 간격(초)
+EXEC_FIN_ARM_VELOCITY = (-70, 460)
+EXEC_FIN_ARM_SPIN = 9
+EXEC_FIN_FLY_VELOCITY = (-200, 260)
+EXEC_FIN_FLY_SPIN = 2.2
+EXEC_FIN_GRAVITY = 1400
+EXEC_FIN_BLOOD_INTERVAL = 0.05
+EXEC_FIN_LAND_SHAKE = (0.3, 10)
+EXEC_FIN_DOWN_TIME = 0.75
+EXEC_FIN_RISE_TIME = 0.4
+# 일어나 남은 팔로 달려드는 시간과 빠르기. 다 달려들기 전에 플레이어가 초속발도로 몸 뒤 EXEC_FIN_IAI_PASS까지 지나친다.
+EXEC_FIN_LUNGE_TIME = 0.42
+EXEC_FIN_LUNGE_SPEED = 380
+EXEC_FIN_IAI_PASS = 150
+# 몸통이 갈릴 때의 흔들림과 슬로 모션, 보스전이 끝나기까지의 시간
+EXEC_FIN_SPLIT_SHAKE = (0.4, 12)
+EXEC_FIN_SPLIT_SLOW = (1.8, 0.2)
+EXEC_FIN_SPLIT_TIME = 1.1
+# 윗몸이 베기선을 따라 미끄러지는 시간과 빠르기, 떨어지며 뒤로 밀리는 빠르기, 넘어가는 각도와 빠르기, 누웠을 때 베기선 높이
+EXEC_FIN_SLIDE_TIME = 0.3
+EXEC_FIN_SLIDE_SPEED = 90
+EXEC_FIN_TOPPLE_DRIFT = 40
+EXEC_FIN_TOPPLE_ANGLE = 1.45
+EXEC_FIN_TOPPLE_SPEED = 2.6
+EXEC_FIN_UPPER_REST = 16
+EXEC_FIN_LOWER_DELAY = 0.55
+EXEC_FIN_BLEED_TIME = 1.0
 EXEC_DUEL_DAMAGE_RATIO = 0.12
 
 WITCH_HP = 1000

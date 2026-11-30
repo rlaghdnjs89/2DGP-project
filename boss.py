@@ -10,7 +10,7 @@ from dimension import SEASONS, Nightmare
 from fox_magic import Foxfire, FoxSummon, SpiritFox, Talisman, TalismanSeal, draw_comet
 from midboss import (BROOM_FRAME_W, FLEE_ESCAPE_ANGLE, FLEE_FPS, FLEE_TRAIL_INTERVAL,
                      FLEE_TRAIL_OPACITY, FLEE_TRAIL_TIME, PANIC_IMAGE)
-from monster import Monster
+from monster import SWORDSMAN_BLOCK_FX_SCALE, SWORDSMAN_CLASH_H, Monster
 from player import Flash
 from skill_window import SkillGainWindow
 from sprite import Effect, OneShot, Strip, get_image, load_fx_sheet
@@ -763,6 +763,25 @@ EXEC_COMBO = ('low', 'high', 'cleave')
 EXEC_PHASE1_PATTERN = ('pillar_slam', 'sword_combo', 'blade_wave', 'lunge_cleave')
 EXEC_PHASE2_PATTERN = ('fist_rush', 'meteor_dive', 'fist_wave', 'earthshaker')
 EXEC_RECOVER_STATES = ('recover', 'pillar_after', 'wave_recover', 'dive_recover')
+# 처치 연출 그림(tools/make_exec_finale_art.py). 위로 솟는 망토가 들어가게 다른 그림보다 높은 298x256 칸이고 발은 아래에서 8칸 위다.
+EXEC_FIN_FRAME_H = 256
+EXEC_FIN_CENTER_Y = (EXEC_FIN_FRAME_H / 2 - 8) * EXEC_SCALE + 1
+EXEC_FIN_SPRITES = ('dive', 'divebody', 'fall', 'lunge')
+# 보스를 오른쪽으로 돌려 세웠을 때 주먹이 있는 자리(발에서 앞으로, 위로 px). 맞부딪히기는 이 자리에서 불꽃이 튄다.
+# 높은 주먹(punch)은 플레이어가 베어 올려(cut) 받고, 낮게 내려찍는 주먹(slam)은 가로로 베어(slash) 받는다.
+EXEC_FIN_CLASHES = (('punch', 'cut', (94, 139)), ('slam', 'slash', (38, 40)), ('punch', 'guard_high', (94, 139)), ('slam', 'slash', (38, 40)))
+# 맞부딪힐 때 플레이어가 주먹 앞에 서는 거리(px)
+EXEC_FIN_PLAYER_REACH = 62
+# 공중 자세(dive)의 주먹, 잘린 팔 가운데, 어깨 단면의 자리(발에서 앞으로, 위로 px)
+EXEC_FIN_DIVE_FIST = (102, 120)
+# 공중 자세에서 몸의 가장 낮은 곳이 발 기준점보다 높은 거리(px). 날아가던 몸이 이 높이로 땅에 닿으면 눕는다.
+EXEC_FIN_DIVE_BOTTOM = 112
+EXEC_FIN_ARM_CENTER = (94, 122)
+EXEC_FIN_STUMP = (58, 156)
+# 몸통을 가른 베기선 가운데의 높이(px)와, 윗몸이 베기선을 따라 미끄러지는 방향(앞이 +, 위가 +)
+EXEC_FIN_CUT_Y = 94
+EXEC_FIN_SLIDE = (-0.99, -0.1)
+EXEC_BLOOD_COLORS = ((196, 18, 30), (140, 10, 20), (232, 46, 46), (90, 6, 12))
 EXEC_BANNER_GOLD = (255, 212, 96)
 EXEC_BANNER_CRIMSON = (255, 86, 86)
 EXEC_BANNER_SUB = (255, 224, 216)
@@ -899,6 +918,112 @@ class SwordShard:
         draw_rectangle(sx - self.w / 2, sy - self.h / 2, sx + self.w / 2, sy + self.h / 2, *self.color, 255, True)
 
 
+class BloodDrop(SwordShard):
+    """처치 연출에서 튀는 핏방울. 부서진 대검 파편처럼 바닥에 튕기며 흩어진다."""
+
+    def __init__(self, x, y, vx=0, vy=0):
+        super().__init__(x, y)
+        self.vx = self.vx * 0.5 + vx
+        self.vy = self.vy * 0.6 + vy
+        self.w = self.h = random.randint(3, 7)
+        self.color = random.choice(EXEC_BLOOD_COLORS)
+
+
+def spill_blood(x, y, count, vx=0, vy=0):
+    for _ in range(count):
+        game_world.add_object(BloodDrop(x, y, vx, vy), game_world.LAYER_EFFECT)
+
+
+class SeveredArm:
+    """처치 연출에서 공중에서 잘려 피를 흩뿌리며 돌다가 바닥에 떨어져 놓이는 집행자의 팔."""
+
+    def __init__(self, x, y, vx, vy, flip):
+        self.strip = Strip('assets/monster/exec_fin_arm.png', get_image('assets/monster/exec_fin_arm.png').w, EXEC_SCALE)
+        self.x, self.y = x, y
+        self.vx, self.vy = vx, vy
+        self.flip = flip
+        self.angle = 0
+        self.spin = config.EXEC_FIN_ARM_SPIN * (1 if flip else -1)
+        self.landed = False
+        self.blood_timer = 0
+
+    def update(self, dt):
+        if self.landed:
+            return
+        self.x += self.vx * dt
+        self.y += self.vy * dt
+        self.vy -= config.EXEC_FIN_GRAVITY * dt
+        self.angle += self.spin * dt
+        self.blood_timer -= dt
+        if self.blood_timer <= 0:
+            self.blood_timer = config.EXEC_FIN_BLOOD_INTERVAL
+            spill_blood(self.x, self.y, 2)
+        floor = config.GROUND_TOP + self.strip.image.h * EXEC_SCALE / 3
+        if self.y <= floor:
+            self.y = floor
+            self.landed = True
+            spill_blood(self.x, floor, 8, vy=120)
+
+    def draw(self, camera):
+        self.strip.draw(0, self.x - camera.x, self.y - camera.y, flip=self.flip, angle=self.angle)
+
+
+class TorsoSplit:
+    """초속발도에 몸통이 갈린 집행자. 윗몸이 베기선을 따라 미끄러져 떨어지고, 아랫몸은 서 있다가 뒤로 넘어간다.
+    (x, y)는 발, facing은 보는 쪽이다."""
+
+    def __init__(self, x, y, facing):
+        self.upper = Strip('assets/monster/exec_fin_upper.png', EXEC_FRAME_W, EXEC_SCALE)
+        self.lower = Strip('assets/monster/exec_fin_lower.png', EXEC_FRAME_W, EXEC_SCALE)
+        self.x, self.y = x, y
+        self.facing = facing
+        self.time = 0
+        # 윗몸이 미끄러지고 떨어진 거리와 기운 각도(라디안)
+        self.upper_dx = self.upper_dy = 0
+        self.upper_vy = 0
+        self.upper_angle = 0
+        self.upper_landed = False
+        self.lower_angle = 0
+        self.blood_timer = 0
+
+    def update(self, dt):
+        self.time += dt
+        slide_x, slide_y = EXEC_FIN_SLIDE
+        if self.time < config.EXEC_FIN_SLIDE_TIME:
+            step = config.EXEC_FIN_SLIDE_SPEED * dt
+            self.upper_dx += slide_x * step * self.facing
+            self.upper_dy += slide_y * step
+        elif not self.upper_landed:
+            self.upper_vy -= config.EXEC_FIN_GRAVITY * dt
+            self.upper_dy += self.upper_vy * dt
+            self.upper_dx -= self.facing * config.EXEC_FIN_TOPPLE_DRIFT * dt
+            self.upper_angle = min(config.EXEC_FIN_TOPPLE_ANGLE, self.upper_angle + config.EXEC_FIN_TOPPLE_SPEED * dt)
+            if self.upper_dy <= -EXEC_FIN_CUT_Y + config.EXEC_FIN_UPPER_REST:
+                self.upper_landed = True
+                self.upper_dy = -EXEC_FIN_CUT_Y + config.EXEC_FIN_UPPER_REST
+                spill_blood(self.cut_x(), self.y + config.EXEC_FIN_UPPER_REST, 10, vy=100)
+        if self.time > config.EXEC_FIN_LOWER_DELAY:
+            self.lower_angle = min(config.EXEC_FIN_TOPPLE_ANGLE, self.lower_angle + config.EXEC_FIN_TOPPLE_SPEED * dt)
+        self.blood_timer -= dt
+        if self.time < config.EXEC_FIN_BLEED_TIME and self.blood_timer <= 0:
+            self.blood_timer = config.EXEC_FIN_BLOOD_INTERVAL
+            spill_blood(self.cut_x(), self.y + EXEC_FIN_CUT_Y + self.upper_dy, 3, vy=160)
+
+    def cut_x(self):
+        return self.x + self.upper_dx
+
+    def draw(self, camera):
+        flip = self.facing > 0
+        # 아랫몸은 발을 축으로 등 쪽(보는 반대쪽)으로 넘어간다.
+        lean = self.lower_angle * self.facing
+        cx = self.x - math.sin(lean) * EXEC_FIN_CENTER_Y
+        cy = self.y + math.cos(lean) * EXEC_FIN_CENTER_Y
+        self.lower.draw(0, cx - camera.x, cy - camera.y, flip=flip, angle=lean)
+        # 윗몸도 등 쪽으로 미끄러져 떨어지며 머리가 뒤로 넘어간다.
+        tilt = self.upper_angle * self.facing
+        self.upper.draw(0, self.x + self.upper_dx - camera.x, self.y + EXEC_FIN_CENTER_Y + self.upper_dy - camera.y, flip=flip, angle=tilt)
+
+
 class Executor(Boss):
     """스테이지 3 최종 보스 '심연의 집행자'.
     1페이즈(100~50%): 대검으로 바닥을 내려찍어 불기둥을 생성하고, 대검 3연격·검기 파동·돌진 베기로 압박한다.
@@ -936,6 +1061,16 @@ class Executor(Boss):
         self.flash_sprites = {name: Strip(f'assets/monster/exec_{name}_flash.png', EXEC_FRAME_W, EXEC_SCALE) for name in EXEC_FPS}
         self.fist_sprites = {name: Strip(f'assets/monster/exec_fist_{name}.png', EXEC_FRAME_W, EXEC_SCALE) for name in EXEC_FIST_FPS}
         self.fist_flash_sprites = {name: Strip(f'assets/monster/exec_fist_{name}_flash.png', EXEC_FRAME_W, EXEC_SCALE) for name in EXEC_FIST_FPS}
+        self.fin_sprites = {name: Strip(f'assets/monster/exec_fin_{name}.png', EXEC_FRAME_W, EXEC_SCALE) for name in EXEC_FIN_SPRITES}
+        # 처치 연출: 지금 맞부딪히는 차례, 보스가 날아가는 속도와 기운 각도, 연출 중에 그릴 그림('fist'면 주먹 격투 그림)과 프레임
+        self.fin_clash = 0
+        self.fin_vx = self.fin_vy = 0
+        self.fin_angle = 0
+        self.fin_from = (x, y)
+        self.fin_to = (x, y)
+        self.fin_sprite = None
+        self.fin_frame = 0
+        self.fin_name = 'idle'
 
     def clamp_x(self, x):
         left = self.player.camera.base_x + self.W / 2 + 24
@@ -1026,11 +1161,207 @@ class Executor(Boss):
         self.y = config.GROUND_TOP
         super().defeat(by_dash)
 
+    # ---- 처치 연출 ----
+    # HP를 다 깎으면 바로 쓰러지지 않는다. 주먹과 칼이 몇 번 맞부딪히고(fin_clash), 보스가 왼쪽 위로 뛰어올라(fin_leap)
+    # 주먹을 내리꽂으면 오른쪽 아래의 플레이어가 베어 올려 맞받는다(fin_dive, 슬로 모션). 공중에서 팔이 잘려 보스와 팔이 피를 뿌리며
+    # 떨어지고(fin_fly, fin_down), 보스가 일어나(fin_rise) 남은 팔로 달려들면(fin_lunge) 플레이어가 초속발도로 몸통을 가른다(fin_iai, fin_split).
+
+    def holds_player(self):
+        return self.dead
+
+    def fall(self, by_dash):
+        self.kill_by_dash = by_dash
+        self.berserk = True
+        self.banner_timer = 0
+        player = self.player
+        player.cancel_wave_charge()
+        player.freeze(config.BOSS_DEATH_HIT_STOP)
+        player.camera.shake(config.BOSS_DEATH_SHAKE_TIME, config.BOSS_DEATH_SHAKE_AMP)
+        # 왼쪽의 보스와 오른쪽의 플레이어가 마주 서게 한다.
+        self.x = player.camera.base_x + config.EXEC_FIN_BOSS_X
+        self.y = config.GROUND_TOP
+        self.facing = 1
+        self.fin_clash = 0
+        self.start_clash()
+
+    def finish_fall(self):
+        """몸통을 가른 뒤 갈린 몸이 쓰러질 때 보스전을 끝낸다. 갈린 몸(TorsoSplit)은 그대로 남는다.
+        플레이어는 보스를 등진 채 칼을 넣은 자세로 남는다(보스전이 끝나면 오른쪽을 보게 되므로 되돌린다)."""
+        super().fall(self.kill_by_dash)
+        self.player.facing = -1
+
+    def die(self):
+        game_world.remove_object(self)
+
     def burst(self):
-        camera = self.player.camera
-        game_world.add_object(Effect('abyss-explosion', self.x, self.y + self.H / 2, scale=3.2), game_world.LAYER_EFFECT)
+        pass
+
+    def fin_point(self, offset):
+        """보스의 발에서 보는 쪽으로 offset(앞, 위)만큼 떨어진 자리."""
+        return self.x + self.facing * offset[0], self.y + offset[1]
+
+    def start_clash(self):
+        name, animation, fist = EXEC_FIN_CLASHES[self.fin_clash]
+        self.fin_sprite, self.fin_name = 'fist', name
+        fist_x, fist_y = self.fin_point(fist)
+        # 주먹이 나가는 순간 플레이어가 잔상을 남기며 주먹 앞으로 파고들어 칼로 받는다.
+        self.player.play_execution(animation, fist_x + EXEC_FIN_PLAYER_REACH, config.GROUND_TOP, -1, config.EXEC_FIN_CLASH_TIME)
+        self.player.freeze(config.EXEC_FIN_CLASH_HIT_STOP)
+        self.player.camera.shake(*config.EXEC_FIN_CLASH_SHAKE)
+        game_world.add_object(Effect('parry-red', fist_x, fist_y - SWORDSMAN_CLASH_H * SWORDSMAN_BLOCK_FX_SCALE,
+                                     scale=SWORDSMAN_BLOCK_FX_SCALE, flip=True), game_world.LAYER_EFFECT)
+        game_world.add_object(Effect('hit-spark', fist_x, fist_y, speed=2), game_world.LAYER_EFFECT)
+        self.enter('fin_clash', config.EXEC_FIN_CLASH_TIME)
+
+    def start_leap(self):
+        player = self.player
+        self.fin_sprite, self.fin_name = 'fist', 'windup'
+        self.fin_from = (self.x, self.y)
+        self.fin_to = (self.x - config.EXEC_FIN_LEAP_BACK, self.y + config.EXEC_FIN_LEAP_HEIGHT)
+        # 플레이어는 오른쪽 아래에서 낮게 웅크려 칼자루를 잡는다.
+        player.play_execution('charge', self.x + config.EXEC_FIN_PLAYER_X, config.GROUND_TOP, -1, config.EXEC_FIN_LEAP_TIME)
+        game_world.add_object(Effect('exec-ground-slam', self.x, self.y, speed=1.6, scale=1.6), game_world.LAYER_EFFECT)
+        self.enter('fin_leap', config.EXEC_FIN_LEAP_TIME)
+
+    def start_dive(self):
+        player = self.player
+        self.fin_sprite, self.fin_name, self.fin_frame = 'dive', 'dive', 0
+        # 주먹 끝이 플레이어가 베어 올린 칼끝에 닿는 자리까지 내리꽂는다.
+        impact_x, impact_y = player.x - config.EXEC_FIN_IMPACT_X, config.GROUND_TOP + config.EXEC_FIN_IMPACT_Y
+        self.fin_from = (self.x, self.y)
+        self.fin_to = (impact_x - EXEC_FIN_DIVE_FIST[0], impact_y - EXEC_FIN_DIVE_FIST[1])
+        player.play_execution('cut', player.x, player.y, -1, config.EXEC_FIN_DIVE_TIME)
+        player.slow_motion(*config.EXEC_FIN_SLOW)
+        self.enter('fin_dive', config.EXEC_FIN_DIVE_TIME)
+
+    def sever_arm(self):
+        """공중에서 맞부딪힌 주먹째 팔이 잘린다. 팔은 위로 튀어 돌며 떨어지고, 보스는 피를 뿌리며 뒤로 날아간다."""
+        player = self.player
+        camera = player.camera
+        fist_x, fist_y = self.fin_point(EXEC_FIN_DIVE_FIST)
+        player.freeze(config.EXEC_FIN_IMPACT_HIT_STOP)
+        camera.shake(*config.EXEC_FIN_IMPACT_SHAKE)
+        game_world.add_object(Flash(*config.EXEC_FIN_IMPACT_FLASH), game_world.LAYER_EFFECT)
+        game_world.add_object(Effect('crit-hit', fist_x, fist_y - config.EXEC_FIN_CRIT_PIVOT * config.EXEC_FIN_CRIT_SCALE,
+                                     scale=config.EXEC_FIN_CRIT_SCALE, flip=True), game_world.LAYER_EFFECT)
         game_world.add_object(Effect('impact-frame', camera.base_x + config.SCREEN_W / 2, camera.y + config.SCREEN_H / 2,
                                      speed=config.IMPACT_FRAME_SPEED, scale=config.IMPACT_FRAME_SCALE), game_world.LAYER_EFFECT)
+        arm_x, arm_y = self.fin_point(EXEC_FIN_ARM_CENTER)
+        arm = SeveredArm(arm_x, arm_y, *config.EXEC_FIN_ARM_VELOCITY, flip=self.facing > 0)
+        game_world.add_object(arm, game_world.LAYER_MONSTER)
+        stump_x, stump_y = self.fin_point(EXEC_FIN_STUMP)
+        game_world.add_object(Effect('blood-spray', stump_x, stump_y, scale=2, flip=True), game_world.LAYER_EFFECT)
+        spill_blood(stump_x, stump_y, 14, vy=200)
+        self.fin_sprite, self.fin_name, self.fin_frame = 'divebody', 'divebody', 0
+        self.fin_vx, self.fin_vy = config.EXEC_FIN_FLY_VELOCITY
+        self.fin_angle = 0
+        self.enter('fin_fly')
+
+    def land_down(self):
+        self.y = config.GROUND_TOP
+        self.fin_angle = 0
+        self.fin_sprite, self.fin_name, self.fin_frame = 'fall', 'fall', 3
+        # 쓰러지는 그림은 왼쪽을 보고 뒤로 넘어가 머리가 왼쪽에 놓이므로, 플레이어 반대쪽으로 날아가 눕도록 뒤집지 않고 그린다.
+        # 일어나 달려들 때 다시 플레이어 쪽을 본다.
+        self.facing = -1
+        self.player.camera.shake(*config.EXEC_FIN_LAND_SHAKE)
+        game_world.add_object(Effect('heavy-landing', self.x, self.y, scale=1.6), game_world.LAYER_EFFECT)
+        stump_x, _ = self.fin_point(EXEC_FIN_STUMP)
+        game_world.add_object(Effect('blood-spray', stump_x, self.y + 30, scale=2, flip=True), game_world.LAYER_EFFECT)
+        spill_blood(stump_x, self.y + 30, 12, vy=150)
+        self.enter('fin_down', config.EXEC_FIN_DOWN_TIME)
+
+    def start_iai(self):
+        """남은 팔로 달려드는 보스를 플레이어가 초속발도로 지나치며 벤다. 보스는 그 자리에 굳고, 칼을 다 넣으면 몸통이 갈린다."""
+        player = self.player
+        cut_y = self.y + EXEC_FIN_CUT_Y
+        player.play_execution('sheathe', self.x - config.EXEC_FIN_IAI_PASS, config.GROUND_TOP, -1, config.IAI_SHEATHE_TIME)
+        player.freeze(config.IAI_HIT_STOP)
+        player.camera.shake(*config.IAI_CLICK_SHAKE)
+        game_world.add_object(Effect('skill-iai-cut', self.x, cut_y, scale=config.IAI_CUT_SCALE, flip=True), game_world.LAYER_EFFECT)
+        self.enter('fin_iai', config.IAI_SHEATHE_TIME)
+
+    def split_torso(self):
+        player = self.player
+        player.freeze(config.IAI_CLICK_HIT_STOP)
+        player.camera.shake(*config.EXEC_FIN_SPLIT_SHAKE)
+        game_world.add_object(Flash(*config.IAI_CLICK_FLASH), game_world.LAYER_EFFECT)
+        player.slow_motion(*config.EXEC_FIN_SPLIT_SLOW)
+        cut_y = self.y + EXEC_FIN_CUT_Y
+        for dx in (-30, 0, 30):
+            game_world.add_object(Effect('blood-spray', self.x + dx, cut_y, scale=2.2, flip=dx < 0), game_world.LAYER_EFFECT)
+        spill_blood(self.x, cut_y, 24, vy=240)
+        game_world.add_object(TorsoSplit(self.x, self.y, self.facing), game_world.LAYER_MONSTER)
+        self.hidden = True
+        self.enter('fin_split', config.EXEC_FIN_SPLIT_TIME)
+
+    def move_between(self, ease):
+        t = min(1, self.time / self.timer)
+        k = 1 - (1 - t) ** 2 if ease == 'out' else t * t
+        self.x = self.fin_from[0] + (self.fin_to[0] - self.fin_from[0]) * k
+        self.y = self.fin_from[1] + (self.fin_to[1] - self.fin_from[1]) * k
+        return t >= 1
+
+    def update(self, dt):
+        if not self.dead:
+            super().update(dt)
+            return
+        self.time += dt
+        self.flash = max(0, self.flash - dt)
+        state = self.state
+        if state == 'fin_leap':
+            if self.move_between('out'):
+                self.start_dive()
+        elif state == 'fin_dive':
+            if self.move_between('in'):
+                self.sever_arm()
+        elif state == 'fin_fly':
+            self.x += self.fin_vx * dt
+            self.y += self.fin_vy * dt
+            self.fin_vy -= config.EXEC_FIN_GRAVITY * dt
+            self.fin_angle += config.EXEC_FIN_FLY_SPIN * dt
+            if self.fin_vy < 0 and self.y + EXEC_FIN_DIVE_BOTTOM <= config.GROUND_TOP:
+                self.land_down()
+        elif state == 'fin_rise':
+            # 누운 자세(마지막 프레임)에서 거꾸로 재생해 일어선다.
+            self.fin_frame = 3 - min(3, int(self.time / config.EXEC_FIN_RISE_TIME * 4))
+            if self.time >= config.EXEC_FIN_RISE_TIME:
+                self.fin_sprite, self.fin_name, self.fin_frame = 'lunge', 'lunge', 0
+                self.facing = 1
+                self.enter('fin_lunge', config.EXEC_FIN_LUNGE_TIME)
+        elif state == 'fin_lunge':
+            self.x += config.EXEC_FIN_LUNGE_SPEED * dt
+            self.fin_frame = min(3, int(self.time / config.EXEC_FIN_LUNGE_TIME * 4))
+            if self.time >= config.EXEC_FIN_LUNGE_TIME:
+                self.start_iai()
+        else:
+            self.timer -= dt
+            if self.timer > 0:
+                return
+            if state == 'fin_clash':
+                self.fin_clash += 1
+                if self.fin_clash < len(EXEC_FIN_CLASHES):
+                    self.start_clash()
+                else:
+                    self.start_leap()
+            elif state == 'fin_down':
+                self.enter('fin_rise', config.EXEC_FIN_RISE_TIME)
+            elif state == 'fin_iai':
+                self.split_torso()
+            elif state == 'fin_split':
+                self.finish_fall()
+
+    def draw_finale(self, camera):
+        if self.hidden:
+            return
+        flip = self.facing > 0
+        if self.fin_sprite == 'fist':
+            sprite = self.fist_sprites[self.fin_name]
+            sprite.draw(min(int(self.time * EXEC_FIST_FPS[self.fin_name]), sprite.count - 1),
+                        self.x - camera.x, self.y + EXEC_CENTER_Y - camera.y, flip=flip)
+            return
+        angle = self.fin_angle * self.facing
+        self.fin_sprites[self.fin_name].draw(self.fin_frame, self.x - camera.x, self.y + EXEC_FIN_CENTER_Y - camera.y, flip=flip, angle=angle)
 
     def think(self, dt):
         self.banner_timer = max(0, self.banner_timer - dt)
@@ -1430,6 +1761,9 @@ class Executor(Boss):
             draw_text(20, self.x - camera.x, self.y + self.H + 28 - camera.y, 'SPACE 일섬으로 파훼!', EXEC_BANNER_GOLD, align=0.5)
 
     def draw(self, camera):
+        if self.dead:
+            self.draw_finale(camera)
+            return
         self.draw_telegraphs(camera)
         if not self.hidden:
             if self.rage_aura:
