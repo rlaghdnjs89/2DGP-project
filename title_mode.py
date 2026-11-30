@@ -1,16 +1,16 @@
 import math
 
-from pico2d import (SDL_BUTTON_LEFT, SDL_KEYDOWN, SDL_MOUSEBUTTONDOWN, SDL_MOUSEMOTION, SDLK_ESCAPE, SDLK_F1, SDLK_RETURN,
-                    SDLK_SPACE, SDLK_r, draw_rectangle)
+from pico2d import SDL_KEYDOWN, SDLK_ESCAPE, SDLK_F1, SDLK_r, draw_rectangle
 
 import config
 import game_framework
 import play_mode
 import prologue_mode
 import record
+import settings
 from camera import Camera
 from sprite import Effect, get_image
-from ui import Button, draw_overlay, draw_text, mouse_pos
+from ui import Button, draw_focus_border, draw_overlay, draw_text, is_select, nav_direction, next_focus
 
 TITLE_BG_IMAGE = 'assets/ui/title_screen_bg.png'
 SUNBURST_Y = 468
@@ -90,17 +90,45 @@ TEXT_COLOR = (245, 241, 232)
 ACCENT_COLOR = (255, 90, 110)
 GOLD_COLOR = (255, 214, 90)
 SUB_COLOR = (195, 190, 212)
-HELP = 'W 점프 (2단)   S 슬라이딩   SPACE 일섬   좌클릭 베기   A D 이동   F 강화   ESC 일시 정지'
+HELP = 'A D 이동   W 점프   S 슬라이딩   SPACE 일섬   J 베기   K L O 스킬   U I 막기   F 강화   ESC 일시 정지'
+MENU_HELP = 'W A S D 고르기   J · SPACE 결정'
+
+SETTINGS_OPACITY = 0.78
+SETTINGS_LEFT = 320
+SETTINGS_RIGHT = 960
+SETTINGS_BOTTOM = 100
+SETTINGS_TOP = 620
+SETTINGS_CONTROLS_LEFT = (
+    ('W / S', '점프(2단) · 슬라이딩'),
+    ('A / D', '보스전 좌우 이동'),
+    ('SPACE', '일섬 · 중력 반전'),
+    ('J', '베기 · 탄막 패링'),
+)
+SETTINGS_CONTROLS_RIGHT = (
+    ('K / L / O', '참격 · 발도 · 방어막'),
+    ('U / I', '상단 · 중단 막기'),
+    ('F', '강화 · 상호작용'),
+    ('F11 / ESC', '전체 화면 · 일시 정지'),
+)
 
 camera = None
 time = 0
 sunburst = None
 reset_armed = False
 dev_open = False
+settings_open = False
 start_button = None
 reset_button = None
+settings_button = None
 quit_button = None
 dev_button = None
+windowed_button = None
+fullscreen_button = None
+shake_on_button = None
+shake_off_button = None
+settings_close_button = None
+# 키보드로 고른 버튼. 열린 화면(메인 메뉴, 설정, 개발자 테스트)의 버튼 중 하나다.
+focus = None
 # (버튼, 시작 스테이지 번호, 원석 다음에 나올 것)
 dev_starts = []
 dev_reset_button = None
@@ -116,9 +144,9 @@ def draw_panel(left, bottom, right, top, opacity=PANEL_OPACITY, border=PANEL_BOR
 
 
 def draw_menu_button(button, fill, hover, border, text=None, size=INFO_SIZE, text_color=TEXT_COLOR):
-    color = hover if button.hover else fill
+    color = hover if button.focused else fill
     draw_rectangle(button.left, button.bottom, button.right, button.top, *color, 255, True)
-    draw_rectangle(button.left, button.bottom, button.right, button.top, *border, 255, False)
+    draw_focus_border(button.left, button.bottom, button.right, button.top, button.focused, border)
     draw_text(size, (button.left + button.right) / 2, (button.bottom + button.top) / 2, text or button.text, text_color, align=0.5)
 
 
@@ -128,18 +156,28 @@ def dev_col_x(col):
 
 
 def init():
-    global camera, time, sunburst, reset_armed, dev_open
-    global start_button, reset_button, quit_button, dev_button, dev_starts, dev_reset_button, dev_prologue_button
+    global camera, time, sunburst, reset_armed, dev_open, settings_open
+    global start_button, reset_button, settings_button, quit_button, dev_button
+    global windowed_button, fullscreen_button, shake_on_button, shake_off_button, settings_close_button
+    global dev_starts, dev_reset_button, dev_prologue_button
     # 개발자 테스트에서 돌아오면 진짜 기록을 다시 보여 준다.
     record.end_dev()
     reset_armed = False
     dev_open = False
+    settings_open = False
     center_x = config.SCREEN_W / 2
     menu_y = 66
-    start_button = Button(center_x, menu_y, 240, 44, '게임 시작 (SPACE)')
-    reset_button = Button(center_x - 245, menu_y, 200, 44, '기록 초기화 (R)')
-    quit_button = Button(center_x + 235, menu_y, 180, 44, '게임 종료 (ESC)')
+    reset_button = Button(center_x - 327, menu_y, 200, 44, '기록 초기화 (R)')
+    start_button = Button(center_x - 89, menu_y, 240, 44, '게임 시작 (SPACE)')
+    settings_button = Button(center_x + 139, menu_y, 180, 44, '설정')
+    quit_button = Button(center_x + 337, menu_y, 180, 44, '게임 종료 (ESC)')
     dev_button = Button(config.SCREEN_W - 112, config.SCREEN_H - 38, 184, 36, 'F1 개발자 테스트')
+
+    windowed_button = Button(716, 482, 116, 40, '창 모드')
+    fullscreen_button = Button(846, 482, 116, 40, '전체 화면')
+    shake_on_button = Button(716, 398, 116, 40, '켜짐')
+    shake_off_button = Button(846, 398, 116, 40, '꺼짐')
+    settings_close_button = Button(center_x, 144, 180, 42, '닫기 (ESC)')
 
     dev_starts = []
     for col, (stage, items) in enumerate(DEV_COLUMNS):
@@ -150,6 +188,7 @@ def init():
     dev_reset_button = Button(center_x, DEV_BOTTOM_Y, DEV_RESET_W, 46, '테스트 강화 초기화')
     # 스테이지 칸이 다 차서 왼쪽 스테이지 1 칸 아래에 둔다.
     dev_prologue_button = Button(dev_col_x(0), DEV_BOTTOM_Y, DEV_BUTTON_W, 46, '프롤로그')
+    set_focus(start_button)
     camera = Camera()
     time = 0
     sunburst = Effect('sunburst', center_x, SUNBURST_Y, scale=SUNBURST_SCALE, loop=True)
@@ -169,63 +208,126 @@ def toggle_reset():
     reset_armed = not reset_armed
 
 
-def handle_dev_event(event):
+def set_focus(button):
+    global focus
+    if focus:
+        focus.focused = False
+    focus = button
+    button.focused = True
+
+
+def menu_buttons():
+    return (reset_button, start_button, settings_button, quit_button, dev_button)
+
+
+def dev_buttons():
+    return [button for button, _, _ in dev_starts] + [dev_reset_button, dev_prologue_button]
+
+
+def open_dev():
+    global dev_open, reset_armed
+    dev_open = True
+    reset_armed = False
+    set_focus(dev_starts[0][0])
+
+
+def close_dev():
     global dev_open
+    dev_open = False
+    set_focus(dev_button)
+
+
+def handle_dev_event(event):
+    direction = nav_direction(event)
     if event.type == SDL_KEYDOWN and event.key in (SDLK_F1, SDLK_ESCAPE):
-        dev_open = False
-    elif event.type == SDL_MOUSEMOTION:
-        x, y = mouse_pos(event)
-        for button, _, _ in dev_starts:
-            button.hover = button.contains(x, y)
-        dev_reset_button.hover = dev_reset_button.contains(x, y)
-        dev_prologue_button.hover = dev_prologue_button.contains(x, y)
-    elif event.type == SDL_MOUSEBUTTONDOWN and event.button == SDL_BUTTON_LEFT:
-        x, y = mouse_pos(event)
-        if dev_reset_button.contains(x, y):
+        close_dev()
+    elif direction:
+        set_focus(next_focus(dev_buttons(), focus, direction))
+    elif is_select(event):
+        if focus is dev_reset_button:
             record.reset_dev()
             return
-        if dev_prologue_button.contains(x, y):
+        if focus is dev_prologue_button:
             # 이미 본 기록이어도 바로 프롤로그를 보고, 끝나면 테스트 기록으로 동굴에서 깨어난다.
             record.start_dev()
             play_mode.dev_start = None
             game_framework.change_mode(prologue_mode)
             return
         for button, stage, goal in dev_starts:
-            if button.contains(x, y):
+            if focus is button:
                 record.start_dev()
                 play_mode.dev_start = (stage, goal)
                 game_framework.change_mode(play_mode)
                 return
 
 
+def settings_buttons():
+    return (windowed_button, fullscreen_button, shake_on_button, shake_off_button, settings_close_button)
+
+
+def open_settings():
+    global settings_open
+    settings_open = True
+    set_focus(fullscreen_button if settings.data['fullscreen'] else windowed_button)
+
+
+def close_settings():
+    global settings_open
+    settings_open = False
+    set_focus(settings_button)
+
+
+def handle_settings_event(event):
+    direction = nav_direction(event)
+    if event.type == SDL_KEYDOWN and event.key == SDLK_ESCAPE:
+        close_settings()
+    elif direction:
+        set_focus(next_focus(settings_buttons(), focus, direction))
+    elif is_select(event):
+        if focus is windowed_button:
+            settings.set_fullscreen(False)
+        elif focus is fullscreen_button:
+            settings.set_fullscreen(True)
+        elif focus is shake_on_button:
+            settings.set_screen_shake(True)
+        elif focus is shake_off_button:
+            settings.set_screen_shake(False)
+        else:
+            close_settings()
+
+
+def press_menu(button):
+    if button is reset_button:
+        toggle_reset()
+    elif button is start_button:
+        start_game()
+    elif button is settings_button:
+        open_settings()
+    elif button is quit_button:
+        game_framework.quit()
+    else:
+        open_dev()
+
+
 def handle_event(event):
-    global reset_armed, dev_open
+    global reset_armed
+    direction = nav_direction(event)
     if dev_open:
         handle_dev_event(event)
-    elif event.type == SDL_MOUSEMOTION:
-        x, y = mouse_pos(event)
-        for button in (start_button, reset_button, quit_button, dev_button):
-            button.hover = button.contains(x, y)
+    elif settings_open:
+        handle_settings_event(event)
     elif event.type == SDL_KEYDOWN and event.key == SDLK_F1:
-        dev_open = True
+        open_dev()
     elif event.type == SDL_KEYDOWN and event.key == SDLK_ESCAPE:
         game_framework.quit()
     elif event.type == SDL_KEYDOWN and event.key == SDLK_r:
         toggle_reset()
-    elif event.type == SDL_KEYDOWN and event.key in (SDLK_SPACE, SDLK_RETURN):
-        start_game()
-    elif event.type == SDL_MOUSEBUTTONDOWN and event.button == SDL_BUTTON_LEFT:
-        x, y = mouse_pos(event)
-        if start_button.contains(x, y):
-            start_game()
-        elif reset_button.contains(x, y):
-            toggle_reset()
-        elif quit_button.contains(x, y):
-            game_framework.quit()
-        elif dev_button.contains(x, y):
-            dev_open = True
-        else:
-            reset_armed = False
+    elif direction:
+        set_focus(next_focus(menu_buttons(), focus, direction))
+        # 초기화 확인은 초기화 버튼을 고른 채로 한 번 더 눌러야 한다.
+        reset_armed = False
+    elif is_select(event):
+        press_menu(focus)
 
 
 def update(dt):
@@ -263,8 +365,53 @@ def draw():
         draw_menu_button(reset_button, ARMED_FILL, ARMED_HOVER, ACCENT_COLOR, text='초기화 확인 (R)')
     else:
         draw_menu_button(reset_button, MENU_FILL, MENU_HOVER, MENU_BORDER)
+    draw_menu_button(settings_button, MENU_FILL, MENU_HOVER, MENU_BORDER)
     draw_menu_button(quit_button, MENU_FILL, MENU_HOVER, MENU_BORDER)
     draw_text(HELP_SIZE, center_x, 22, HELP, SUB_COLOR, align=0.5)
+    if not reset_armed:
+        draw_text(16, center_x, BAR_H + 18, MENU_HELP, SUB_COLOR, align=0.5)
+
+    if settings_open:
+        draw_settings_panel(center_x)
+
+
+def draw_toggle_button(button, active):
+    if active:
+        draw_menu_button(button, START_FILL, START_HOVER, GOLD_COLOR, size=18, text_color=GOLD_COLOR)
+    else:
+        draw_menu_button(button, MENU_FILL, MENU_HOVER, MENU_BORDER, size=18, text_color=SUB_COLOR)
+
+
+def draw_settings_panel(center_x):
+    draw_overlay('assets/ui/black.png', SETTINGS_OPACITY)
+    draw_panel(SETTINGS_LEFT, SETTINGS_BOTTOM, SETTINGS_RIGHT, SETTINGS_TOP, opacity=0.92, border=MENU_BORDER)
+    draw_text(36, center_x, 576, '설정', GOLD_COLOR, align=0.5)
+    draw_rectangle(360, 542, 920, 543, *PANEL_BORDER_COLOR, 255, True)
+
+    draw_text(22, 376, 492, '화면 모드', TEXT_COLOR)
+    draw_text(15, 376, 466, '단축키 F11 또는 Alt+Enter', SUB_COLOR)
+    fullscreen = settings.data['fullscreen']
+    draw_toggle_button(windowed_button, not fullscreen)
+    draw_toggle_button(fullscreen_button, fullscreen)
+
+    draw_text(22, 376, 408, '화면 흔들림', TEXT_COLOR)
+    draw_text(15, 376, 382, '타격 및 보스 연출 시 화면 진동', SUB_COLOR)
+    shake = settings.data['screen_shake']
+    draw_toggle_button(shake_on_button, shake)
+    draw_toggle_button(shake_off_button, not shake)
+
+    draw_rectangle(360, 350, 920, 351, *PANEL_BORDER_COLOR, 255, True)
+    draw_text(18, 376, 322, '조작법', GOLD_COLOR)
+    for i, (key, desc) in enumerate(SETTINGS_CONTROLS_LEFT):
+        y = 290 - i * 28
+        draw_text(15, 376, y, key, GOLD_COLOR)
+        draw_text(15, 448, y, desc, SUB_COLOR)
+    for i, (key, desc) in enumerate(SETTINGS_CONTROLS_RIGHT):
+        y = 290 - i * 28
+        draw_text(15, 646, y, key, GOLD_COLOR)
+        draw_text(15, 762, y, desc, SUB_COLOR)
+
+    draw_menu_button(settings_close_button, MENU_FILL, MENU_HOVER, MENU_BORDER)
 
 
 def draw_dev_panel(center_x):
@@ -283,4 +430,4 @@ def draw_dev_panel(center_x):
     draw_menu_button(dev_reset_button, MENU_FILL, MENU_HOVER, ACCENT_COLOR, text_color=ACCENT_COLOR)
     draw_menu_button(dev_prologue_button, MENU_FILL, MENU_HOVER, MENU_BORDER)
     draw_text(18, center_x, 74, '고른 강화는 게임을 끄기 전까지 다음 테스트에도 남습니다', SUB_COLOR, align=0.5)
-    draw_text(18, center_x, 36, 'F1 또는 ESC 닫기', TEXT_COLOR, align=0.5)
+    draw_text(18, center_x, 36, 'W A S D 고르기   J · SPACE 시작   F1 또는 ESC 닫기', TEXT_COLOR, align=0.5)

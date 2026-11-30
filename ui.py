@@ -1,10 +1,12 @@
 import ctypes
+import math
 import random
 
 import pico2d
 from pico2d import (SDL_Color, SDL_CreateTextureFromSurface, SDL_DestroyTexture, SDL_FRect, SDL_FreeSurface,
                     SDL_RenderCopyF, SDL_ScaleModeLinear, SDL_SetTextureScaleMode, TTF_RenderUTF8_Blended,
-                    TTF_SizeUTF8, draw_rectangle, get_canvas_height, load_font)
+                    SDL_KEYDOWN, SDLK_DOWN, SDLK_LEFT, SDLK_RETURN, SDLK_RIGHT, SDLK_SPACE, SDLK_UP, SDLK_a, SDLK_d, SDLK_j,
+                    SDLK_s, SDLK_w, TTF_SizeUTF8, draw_rectangle, get_canvas_height, load_font)
 
 import config
 import record
@@ -56,6 +58,7 @@ BULLET_BAR_COLOR = (255, 214, 90)
 BUTTON_COLOR = (60, 44, 96)
 BUTTON_HOVER = (96, 72, 150)
 BUTTON_BORDER = (240, 240, 250)
+FOCUS_BORDER = (255, 214, 90)
 BUTTON_TEXT_SIZE = 24
 PROGRESS_BAR_W = 420
 PROGRESS_BAR_H = 8
@@ -78,7 +81,7 @@ BANNER_HOLD_TIME = 1.0
 BANNER_SHRINK_TIME = 0.5
 # 배너가 줄어들며 캐시할 글꼴 크기 단계
 BANNER_SIZES = (60, 52, 44, 36, 30, 24)
-AMBUSH_HELP = '우클릭 막기   W 점프   A D 이동'
+AMBUSH_HELP = 'U I 막기   J 베기   W 점프   A D 이동'
 # 화면 맨 아래 검은 띠 위에 프롤로그와 같은 배치로 대사를 그린다.
 DIALOGUE_BAR_H = 76
 DIALOGUE_ROW_GAP = 30
@@ -196,9 +199,46 @@ def draw_overlay(path, opacity):
     image.opacify(1)
 
 
-def mouse_pos(event):
-    # 마우스 이벤트의 y는 위에서 아래로 증가한다.
-    return event.x, get_canvas_height() - 1 - event.y
+# 메뉴와 창은 키보드로만 고른다. W, A, S, D나 화살표로 옮기고 J, SPACE, Enter로 누른다.
+NAV_KEYS = {SDLK_a: (-1, 0), SDLK_LEFT: (-1, 0), SDLK_d: (1, 0), SDLK_RIGHT: (1, 0),
+            SDLK_w: (0, 1), SDLK_UP: (0, 1), SDLK_s: (0, -1), SDLK_DOWN: (0, -1)}
+SELECT_KEYS = (SDLK_j, SDLK_SPACE, SDLK_RETURN)
+
+
+def nav_direction(event):
+    """메뉴를 옮기는 키를 눌렀으면 (가로, 세로) 방향을, 아니면 None을 돌려준다."""
+    return NAV_KEYS.get(event.key) if event.type == SDL_KEYDOWN else None
+
+
+def is_select(event):
+    return event.type == SDL_KEYDOWN and event.key in SELECT_KEYS
+
+
+def next_focus(items, current, direction):
+    """화면에서 current의 가운데로부터 direction 쪽에 있는 가장 가까운 항목. 그쪽에 없으면 current다.
+    항목은 center()로 화면 가운데 좌표를 알려 준다."""
+    dx, dy = direction
+    cx, cy = current.center()
+    best, best_score = current, math.inf
+    for item in items:
+        x, y = item.center()
+        along = (x - cx) * dx + (y - cy) * dy
+        if item is current or along <= 0:
+            continue
+        # 비스듬히 떨어진 항목보다 곧게 그쪽에 있는 항목을 먼저 고른다.
+        score = along + 2 * (abs((x - cx) * dy) + abs((y - cy) * dx))
+        if score < best_score:
+            best, best_score = item, score
+    return best
+
+
+def draw_focus_border(left, bottom, right, top, focused, color=BUTTON_BORDER):
+    """키보드로 고른 항목은 두꺼운 금빛 테두리로 보여 준다."""
+    if not focused:
+        draw_rectangle(left, bottom, right, top, *color, 255, False)
+        return
+    for inset in range(3):
+        draw_rectangle(left + inset, bottom + inset, right - inset, top - inset, *FOCUS_BORDER, 255, False)
 
 
 def fade_color(color, alpha):
@@ -224,15 +264,15 @@ class Button:
         self.right = x + w / 2
         self.top = y + h / 2
         self.text = text
-        self.hover = False
+        self.focused = False
 
-    def contains(self, x, y):
-        return self.left <= x <= self.right and self.bottom <= y <= self.top
+    def center(self):
+        return (self.left + self.right) / 2, (self.bottom + self.top) / 2
 
     def draw(self, selected=False):
-        fill = BUTTON_HOVER if self.hover or selected else BUTTON_COLOR
+        fill = BUTTON_HOVER if self.focused or selected else BUTTON_COLOR
         draw_rectangle(self.left, self.bottom, self.right, self.top, *fill, 255, True)
-        draw_rectangle(self.left, self.bottom, self.right, self.top, *BUTTON_BORDER, 255, False)
+        draw_focus_border(self.left, self.bottom, self.right, self.top, self.focused)
         draw_text(BUTTON_TEXT_SIZE, (self.left + self.right) / 2, (self.bottom + self.top) / 2, self.text, align=0.5)
 
 
@@ -378,16 +418,16 @@ class HUD:
         slots = []
         if record.has_skill('wave'):
             if player.wave_charge is not None:
-                slots.append((f'Q {player.wave_level()}단', 0, WAVE_CHARGE_COLOR))
+                slots.append((f'K {player.wave_level()}단', 0, WAVE_CHARGE_COLOR))
             else:
-                slots.append(('Q 참격', player.wave_cooldown, GOLD_COLOR))
+                slots.append(('K 참격', player.wave_cooldown, GOLD_COLOR))
         if record.has_skill('iai'):
-            slots.append(('E 발도', player.iai_cooldown, GOLD_COLOR))
+            slots.append(('L 발도', player.iai_cooldown, GOLD_COLOR))
         if record.has_skill('shield'):
             if player.shield_timer > 0:
                 slots.append((f'방어막 {player.shield_timer:.1f}', 0, SHIELD_ON_COLOR))
             else:
-                slots.append(('SHIFT 방어막', player.shield_cooldown, GOLD_COLOR))
+                slots.append(('O 방어막', player.shield_cooldown, GOLD_COLOR))
         x = SKILL_SLOT_X
         y = MARGIN + DASH_SIZE / 2
         for name, cooldown, color in slots:
@@ -484,7 +524,7 @@ class HUD:
     def draw_bullet_time(self):
         draw_overlay('assets/ui/black.png', BULLET_DIM)
         x = config.SCREEN_W / 2
-        draw_text(BULLET_TEXT_SIZE, x, config.SCREEN_H * 0.68, '좌 + 우 동시 클릭!', BULLET_BAR_COLOR, align=0.5, shadow=True)
+        draw_text(BULLET_TEXT_SIZE, x, config.SCREEN_H * 0.68, 'J + K 동시에!', BULLET_BAR_COLOR, align=0.5, shadow=True)
         left = x - BULLET_BAR_W / 2
         y = config.SCREEN_H * 0.6
         remain = self.player.bullet_timer / config.BULLET_TIME_MAX
@@ -565,7 +605,7 @@ class HUD:
             if boss.state != 'cutscene':
                 self.draw_boss(boss, boss.hp / boss.MAX_HP, 'A, D로 움직여 베어라')
         elif midboss:
-            self.draw_boss(midboss, midboss.remain / config.MIDBOSS_TIME, '마우스를 따라 날아 버티고, 반짝이는 탄은 베어 튕겨 내라')
+            self.draw_boss(midboss, midboss.remain / config.MIDBOSS_TIME, 'W, A, S, D로 날아 버티고, 반짝이는 탄은 베어 튕겨 내라')
             if midboss.state == 'counter':
                 self.draw_counter(midboss)
         elif ambush:
@@ -579,7 +619,7 @@ class HUD:
 
         if self.player.gravity_flip and self.flip_hint > 0 and not self.player.window and not self.player.climb:
             draw_text(BOSS_NAME_SIZE, config.SCREEN_W / 2, config.SCREEN_H * 0.72,
-                      '중력 반전! SPACE 반전 · W 점프 · S 슬라이딩 · 클릭 베기', GOLD_COLOR, align=0.5)
+                      '중력 반전! SPACE 반전 · W 점프 · S 슬라이딩 · J 베기', GOLD_COLOR, align=0.5)
 
         self.draw_dialogue()
 

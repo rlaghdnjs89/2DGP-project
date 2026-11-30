@@ -2,8 +2,8 @@ import json
 import math
 import os
 
-from pico2d import (SDL_BUTTON_LEFT, SDL_BUTTON_RIGHT, SDL_KEYDOWN, SDL_KEYUP, SDL_MOUSEBUTTONDOWN, SDL_MOUSEBUTTONUP, SDL_MOUSEMOTION,
-                    SDLK_LSHIFT, SDLK_RSHIFT, SDLK_SPACE, SDLK_a, SDLK_d, SDLK_e, SDLK_f, SDLK_q, SDLK_r, SDLK_s, SDLK_w, get_time)
+from pico2d import (SDL_KEYDOWN, SDL_KEYUP, SDLK_F2, SDLK_SPACE, SDLK_a, SDLK_d, SDLK_f, SDLK_i, SDLK_j, SDLK_k, SDLK_l, SDLK_o, SDLK_s,
+                    SDLK_u, SDLK_w, get_time)
 
 import config
 import dialogues
@@ -13,14 +13,20 @@ import skills
 from abyss import SMASH_GROUPS, Rampage, draw_raging
 from coin import Coin
 from sprite import Effect, Strip, load_fx_sheet
-from ui import draw_overlay, mouse_pos
+from ui import draw_overlay
 
 ANIMATION_FPS = {'run': 16, 'idle': 6, 'wakeup': 5, 'rise': 8, 'fall': 8, 'slide': 10, 'slash': 16, 'dash': 16, 'hit': 16, 'charge': 10, 'cut': 16,
                  'guard_high': 20, 'guard_mid': 20, 'finish_neck': 14, 'finish_torso': 12, 'sheathe': 12}
-OTHER_BUTTON = {SDL_BUTTON_LEFT: SDL_BUTTON_RIGHT, SDL_BUTTON_RIGHT: SDL_BUTTON_LEFT}
+# 키보드로만 한다. 왼손은 W, A, S, D와 SPACE, 오른손은 베기 J와 스킬 키 K, L, U, I, O를 맡는다.
 MOVE_KEYS = {SDLK_a: -1, SDLK_d: 1}
-GUARD_KEYS = {SDLK_r: 'high', SDLK_f: 'mid'}
-SHIELD_KEYS = (SDLK_LSHIFT, SDLK_RSHIFT)
+FLY_KEYS = {SDLK_s: -1, SDLK_w: 1}
+SLASH_KEY = SDLK_j
+WAVE_KEY = SDLK_k
+IAI_KEY = SDLK_l
+SHIELD_KEY = SDLK_o
+GUARD_KEYS = {SDLK_u: 'high', SDLK_i: 'mid'}
+# 불릿 타임에 함께 눌러 차원 절단을 하는 두 키
+CUT_KEYS = {SDLK_j: SDLK_k, SDLK_k: SDLK_j}
 # 연달아 벨 때 차례로 나오는 기본 베기 동작
 SLASH_COMBO = ('slash', 'charge', 'cut')
 CHARGE_FX = 'charge-up'
@@ -407,7 +413,7 @@ class Guard:
         self.player = player
         self.timer = 0
         self.kind = 'high'
-        # 검사 매복의 우클릭 막기는 위아래를 가리지 않고 막고, 막는 순간 검사의 공격에 맞춰 자세를 바꾼다.
+        # 검사 매복에서는 어느 막기 키로든 위아래를 가리지 않고 막고, 막는 순간 검사의 공격에 맞춰 자세를 바꾼다.
         self.auto = False
 
     @property
@@ -424,7 +430,7 @@ class Guard:
         if player.try_attack():
             return
         # 짧게 눌러도 GUARD_TIME 동안은 막고, 누르고 있으면 뗄 때까지 막는다.
-        if self.timer < config.GUARD_TIME or (player.guard_click_held if self.auto else self.kind in player.held_guard):
+        if self.timer < config.GUARD_TIME or (player.held_guard if self.auto else self.kind in player.held_guard):
             return
         if player.held_guard and not player.ambush:
             # 다른 쪽 막기 키를 아직 누르고 있으면 그 막기로 바꿔 든다.
@@ -594,9 +600,6 @@ class Player:
         self.held_move = set()
         # 누르고 있는 막기 키의 종류('high', 'mid')
         self.held_guard = set()
-        self.guard_click_held = False
-        # 마지막으로 본 마우스 커서의 화면 좌표. 아직 움직인 적이 없으면 None이다.
-        self.mouse = None
         self.bullet_target = None
         self.bullet_timer = 0
         self.cut_after_timer = 0
@@ -721,7 +724,7 @@ class Player:
     def gauge_target(self):
         """베기 게이지를 띄울 (몬스터, 몬스터까지 남은 거리, 베기 사거리)를 돌려준다.
         앞에 있고 베기 높이에 걸치는 몬스터 중 가장 가까운 것이다. 남은 거리가 사거리 이하면 지금 베어 맞힐 수 있다."""
-        # 막는 중에도 클릭하면 막기를 끊고 바로 베므로 게이지를 보여 준다.
+        # 막는 중에도 J를 누르면 막기를 끊고 바로 베므로 게이지를 보여 준다.
         if (self.bullet_target or self.in_ambush_cutscene() or self.midboss_intro
                 or (self.boss and self.boss.holds_player())
                 or not (self.can_use_skill_key() or self.state is self.guard_state)):
@@ -1115,6 +1118,8 @@ class Player:
 
     def end_midboss(self):
         self.midboss = None
+        self.jump_buffer = 0
+        self.slide_buffer = 0
         # 바닥 아래 트인 곳에서 끝나면 다시 깔리는 바닥 위로 올려 세운다. 그대로 두면 바닥 속에서 떨어져 죽는다.
         if self.y < config.GROUND_TOP:
             self.y = self.prev_y = config.GROUND_TOP
@@ -1200,16 +1205,14 @@ class Player:
             self.end_bullet_time()
             target.on_bullet_timeout()
 
-    def is_simultaneous_click(self, button):
-        if button not in OTHER_BUTTON:
-            return False
+    def is_simultaneous_press(self, key):
         # 불릿 타임으로 느려져도 판정 시간은 변하지 않도록 실제 시간을 쓴다 (CT-1).
         now = get_time()
-        other = OTHER_BUTTON[button]
+        other = CUT_KEYS[key]
         if other in self.press_times and now - self.press_times[other] <= config.SIMULTANEOUS_WINDOW:
             self.press_times.clear()
             return True
-        self.press_times[button] = now
+        self.press_times[key] = now
         return False
 
     def cut_target(self, target):
@@ -1246,21 +1249,22 @@ class Player:
             else:
                 self.held_move.discard(event.key)
             return
+        if event.type in (SDL_KEYDOWN, SDL_KEYUP) and event.key in FLY_KEYS:
+            # W, S는 비행 중에는 누르고 있는 동안 위아래로 움직이는 키다. 점프와 슬라이딩 입력으로도 아래에서 그대로 받는다.
+            if event.type == SDL_KEYDOWN:
+                self.held_move.add(event.key)
+            else:
+                self.held_move.discard(event.key)
         if event.type in (SDL_KEYDOWN, SDL_KEYUP) and event.key in GUARD_KEYS:
             # 원석이나 불릿 타임 중에 뗀 키도 눌린 채로 남지 않게 항상 기록한다.
             if event.type == SDL_KEYDOWN:
                 self.held_guard.add(GUARD_KEYS[event.key])
             else:
                 self.held_guard.discard(GUARD_KEYS[event.key])
-        if event.type in (SDL_MOUSEBUTTONDOWN, SDL_MOUSEBUTTONUP) and event.button == SDL_BUTTON_RIGHT:
-            self.guard_click_held = event.type == SDL_MOUSEBUTTONDOWN
-        if event.type == SDL_KEYUP and event.key == SDLK_q:
+        if event.type == SDL_KEYUP and event.key == WAVE_KEY:
             # 원석이나 컷신 중에 떼어도 모으던 기가 남지 않게 항상 받는다. 쓸 수 없는 때면 날리지 않고 버린다.
             self.release_wave()
             return
-        if event.type == SDL_MOUSEMOTION:
-            # 비행이 시작되는 순간부터 커서를 따라가도록 항상 기록한다. 원석의 버튼도 이 이벤트를 쓰므로 아래로 그대로 넘긴다.
-            self.mouse = mouse_pos(event)
         if self.at_altar():
             # 안전 구역에서는 원석 조작만 받는다.
             self.altar.handle_event(event)
@@ -1280,9 +1284,9 @@ class Player:
                 self.s_held = False
             return
         if self.bullet_target:
-            # 불릿 타임 중 마우스는 동시 클릭 판정에만 쓰고 다른 입력은 받지 않는다 (CT-2, Q3).
-            if event.type == SDL_MOUSEBUTTONDOWN:
-                if self.is_simultaneous_click(event.button):
+            # 불릿 타임 중에는 J, K 동시 입력만 받는다 (CT-2, Q3).
+            if event.type == SDL_KEYDOWN and event.key in CUT_KEYS:
+                if self.is_simultaneous_press(event.key):
                     self.change_state(self.cut_state)
             elif event.type == SDL_KEYUP and event.key == SDLK_s:
                 self.s_held = False
@@ -1295,8 +1299,11 @@ class Player:
             self.hideout.interact()
         elif event.type == SDL_KEYDOWN and event.key == SDLK_f and self.route and self.route.can_interact():
             self.route.interact()
-        elif event.type == SDL_KEYDOWN and event.key in GUARD_KEYS and not self.ambush:
-            self.use_guard(GUARD_KEYS[event.key])
+        elif event.type == SDL_KEYDOWN and event.key in GUARD_KEYS:
+            if self.ambush:
+                self.use_guard(self.guard_state.kind, auto=True)
+            else:
+                self.use_guard(GUARD_KEYS[event.key])
         elif event.type == SDL_KEYDOWN and event.key == SDLK_w:
             self.jump_buffer = config.INPUT_BUFFER
         elif event.type == SDL_KEYDOWN and event.key == SDLK_s:
@@ -1304,20 +1311,18 @@ class Player:
             self.slide_buffer = config.INPUT_BUFFER
         elif event.type == SDL_KEYUP and event.key == SDLK_s:
             self.s_held = False
-        elif event.type == SDL_MOUSEBUTTONDOWN and self.ambush and event.button == SDL_BUTTON_RIGHT:
-            self.use_guard(self.guard_state.kind, auto=True)
-        elif event.type == SDL_MOUSEBUTTONDOWN and event.button == SDL_BUTTON_LEFT:
+        elif event.type == SDL_KEYDOWN and event.key == SLASH_KEY:
             self.slash_buffer = config.INPUT_BUFFER
         elif event.type == SDL_KEYDOWN and event.key == SDLK_SPACE:
             if self.gravity_flip:
                 self.flip_buffer = config.INPUT_BUFFER
             else:
                 self.dash_buffer = config.INPUT_BUFFER
-        elif event.type == SDL_KEYDOWN and event.key == SDLK_q:
+        elif event.type == SDL_KEYDOWN and event.key == WAVE_KEY:
             self.start_wave_charge()
-        elif event.type == SDL_KEYDOWN and event.key == SDLK_e:
+        elif event.type == SDL_KEYDOWN and event.key == IAI_KEY:
             self.use_iai()
-        elif event.type == SDL_KEYDOWN and event.key in SHIELD_KEYS:
+        elif event.type == SDL_KEYDOWN and event.key == SHIELD_KEY:
             self.use_shield()
 
     def freeze(self, time):
@@ -1406,35 +1411,18 @@ class Player:
         return sum(direction for key, direction in keys.items() if key in self.held_move)
 
     def fly(self, dt):
-        """중력 없이 마우스 커서로 곧장 옮겨 화면 안을 떠다닌다. 지면 아래로는 내려가지 않아 떨어져 죽지 않는다."""
-        # 카메라는 이번 프레임 끝에 달리는 속도만큼 흘러가므로 그 뒤의 화면을 기준으로 삼는다.
+        """중력 없이 W, A, S, D로 화면 안을 떠다닌다. 대각선도 같은 속도로 움직인다."""
+        # 카메라는 이번 프레임 끝에 달리는 속도만큼 흘러가므로 그 뒤의 화면을 기준으로 가둔다.
         left = self.camera.base_x + self.speed() * dt
-        if self.mouse:
-            # 몸 가운데가 커서에 오도록 옮긴다.
-            self.fly_to(left + self.mouse[0], self.mouse[1] - config.PLAYER_H / 2, left)
-        self.x, self.y = self.fly_clamp(self.x, self.y, left)
+        dx = self.held_axis(MOVE_KEYS)
+        dy = self.held_axis(FLY_KEYS)
+        if dx or dy:
+            length = math.hypot(dx, dy)
+            self.x += dx / length * config.FLY_SPEED * dt
+            self.y += dy / length * config.FLY_SPEED * dt
+        self.x = max(left + config.PLAYER_W / 2, min(self.x, left + config.FLY_MAX_SCREEN_X))
+        self.y = max(config.MIDBOSS_FLOOR_Y, min(self.y, config.SCREEN_H - config.PLAYER_H))
         self.vy = 0
-
-    def fly_clamp(self, x, y, left):
-        x = max(left + config.PLAYER_W / 2, min(x, left + config.FLY_MAX_SCREEN_X))
-        y = max(config.MIDBOSS_FLOOR_Y, min(y, config.SCREEN_H - config.PLAYER_H))
-        return x, y
-
-    def fly_to(self, x, y, left):
-        """(x, y)로 곧장 옮긴다. 가는 길에 장벽이나 탄이 있으면 그 자리에서 멈춰 맞으므로 순간이동으로 건너뛰지 못한다."""
-        x, y = self.fly_clamp(x, y, left)
-        if self.is_invincible():
-            self.x, self.y = x, y
-            return
-        hazards = game_world.collision_pairs['player:strike'][1] + game_world.collision_pairs['player:bullet'][1]
-        start_x, start_y = self.x, self.y
-        # 판정 너비 간격으로 나눠 옮기면 장벽(판정과 같은 너비)이나 탄을 사이에 두고 건너뛰는 일이 없다.
-        count = max(1, math.ceil(math.hypot(x - start_x, y - start_y) / config.FLY_HITBOX_W))
-        for i in range(1, count + 1):
-            self.x = start_x + (x - start_x) * i / count
-            self.y = start_y + (y - start_y) * i / count
-            if any(game_world.collide(self, hazard) for hazard in hazards):
-                return
 
     def update_facing(self):
         """보스전이나 직접 이동 스테이지에서 보는 방향을 맞춘다. 돌진과 초속발도 중에는 처음 노린 쪽을 그대로 본다."""

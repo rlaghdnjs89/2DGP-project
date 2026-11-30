@@ -237,7 +237,7 @@ class Comrade(Swordsman):
 
 class SpringDuel(Memory, SwordsmanPack):
     TITLE = '봄 · 벚꽃 아래의 동료들'
-    HINT = '꿈에서 깨어나려면 함께했던 동료들을 베어야 한다   R 상단 막기 · F 중단 막기 · 게이지 초록 칸에서 베기'
+    HINT = '꿈에서 깨어나려면 함께했던 동료들을 베어야 한다   U 상단 막기 · I 중단 막기 · 게이지 초록 칸에서 J로 베기'
 
     def __init__(self, nightmare):
         super().__init__(nightmare)

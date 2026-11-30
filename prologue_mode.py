@@ -4,7 +4,7 @@
 import math
 import random
 
-from pico2d import SDL_BUTTON_LEFT, SDL_KEYDOWN, SDL_MOUSEBUTTONDOWN, SDLK_ESCAPE, SDLK_RETURN, SDLK_SPACE, draw_rectangle
+from pico2d import SDL_KEYDOWN, SDLK_ESCAPE, draw_rectangle
 
 import config
 import game_framework
@@ -15,7 +15,7 @@ from camera import Camera
 from dialogues import PROLOGUE_DIALOGUES
 from player import PlayerArt
 from sprite import Effect, Strip, get_image
-from ui import draw_overlay, draw_text, get_font, text_width
+from ui import draw_overlay, draw_text, get_font, is_select, text_width
 
 FOLDER = 'assets/prologue'
 # 배경 그림의 바닥 윗면(룬 띠 바로 뒤)에 발이 닿는 높이
@@ -686,8 +686,7 @@ def advance():
 def handle_event(event):
     if event.type == SDL_KEYDOWN and event.key == SDLK_ESCAPE:
         finish()
-    elif line and ((event.type == SDL_KEYDOWN and event.key in (SDLK_SPACE, SDLK_RETURN))
-                   or (event.type == SDL_MOUSEBUTTONDOWN and event.button == SDL_BUTTON_LEFT)):
+    elif line and is_select(event):
         line.confirm()
 
 

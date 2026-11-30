@@ -1,10 +1,10 @@
-from pico2d import SDL_BUTTON_LEFT, SDL_KEYDOWN, SDL_MOUSEBUTTONDOWN, SDL_MOUSEMOTION, SDLK_ESCAPE, SDLK_f, draw_rectangle
+from pico2d import SDL_KEYDOWN, SDLK_ESCAPE, SDLK_f, draw_rectangle
 
 import config
 import game_world
 import record
 from sprite import Effect, get_image
-from ui import Button, draw_text, get_font, mouse_pos, text_width
+from ui import Button, draw_focus_border, draw_text, get_font, is_select, nav_direction, next_focus, text_width
 
 # 왼쪽의 플레이어와 석상이 보이도록 오른쪽에 둔다.
 PANEL_LEFT = 540
@@ -75,8 +75,8 @@ class StatRow:
         self.top = LIST_TOP - index * (ROW_H + ROW_GAP)
         self.bottom = self.top - ROW_H
 
-    def contains(self, x, y):
-        return LIST_LEFT <= x <= LIST_RIGHT and self.bottom <= y <= self.top
+    def center(self):
+        return (LIST_LEFT + LIST_RIGHT) / 2, (self.bottom + self.top) / 2
 
     def value_text(self):
         now = self.info['format'].format(record.stat(self.name))
@@ -84,8 +84,10 @@ class StatRow:
             return now
         return f'{now} → {self.info["format"].format(record.stat(self.name) + self.info["step"])}'
 
-    def draw(self, hover):
-        draw_rectangle(LIST_LEFT, self.bottom, LIST_RIGHT, self.top, *(ROW_HOVER if hover else ROW_COLOR), 255, True)
+    def draw(self, focused):
+        draw_rectangle(LIST_LEFT, self.bottom, LIST_RIGHT, self.top, *(ROW_HOVER if focused else ROW_COLOR), 255, True)
+        if focused:
+            draw_focus_border(LIST_LEFT, self.bottom, LIST_RIGHT, self.top, True)
         x = LIST_LEFT + 12
         draw_text(BIG_SIZE, x, self.top - 24, self.info['name'])
         for i in range(len(self.info['costs'])):
@@ -125,10 +127,10 @@ class SkillNode:
         row = self.info['slot'] if self.info['tier'] == 1 else self.info['tier']
         self.top = TREE_TOP - row * (NODE_H + NODE_GAP_Y)
 
-    def contains(self, x, y):
-        return self.left <= x <= self.left + NODE_W and self.top - NODE_H <= y <= self.top
+    def center(self):
+        return self.left + NODE_W / 2, self.top - NODE_H / 2
 
-    def draw(self, hover):
+    def draw(self, focused):
         learned = record.has_skill(self.id)
         locked = record.skill_lock_reason(self.id)
         if learned:
@@ -136,10 +138,10 @@ class SkillNode:
         elif locked:
             fill, text_color = NODE_LOCKED, SUB_COLOR
         else:
-            fill, text_color = (ROW_HOVER if hover else ROW_COLOR), (250, 250, 250)
+            fill, text_color = (ROW_HOVER if focused else ROW_COLOR), (250, 250, 250)
         right, bottom = self.left + NODE_W, self.top - NODE_H
         draw_rectangle(self.left, bottom, right, self.top, *fill, 255, True)
-        draw_rectangle(self.left, bottom, right, self.top, *(BORDER_COLOR if hover else LINE_COLOR), 255, False)
+        draw_focus_border(self.left, bottom, right, self.top, focused, LINE_COLOR)
         center_x = self.left + NODE_W / 2
         draw_text(SMALL_SIZE, center_x, self.top - 20, self.info['name'], text_color, align=0.5)
         if learned:
@@ -178,7 +180,8 @@ class SkillNode:
 
 
 class UpgradeWindow:
-    """진화의 허수아비 앞에서 F로 여는 강화 창. 여는 동안 세계는 멈추고 이펙트만 움직인다."""
+    """진화의 허수아비 앞에서 F로 여는 강화 창. 여는 동안 세계는 멈추고 이펙트만 움직인다.
+    W, A, S, D나 화살표로 탭과 항목, 도전 버튼을 고르고 J, SPACE, Enter로 누른다."""
 
     def __init__(self, player, altar):
         self.player = player
@@ -187,8 +190,8 @@ class UpgradeWindow:
                      'skills': [SkillNode(skill_id) for skill_id in config.SKILLS]}
         self.tab_buttons = {'stats': Button(TAB_X[0], TAB_Y, TAB_W, TAB_H, '능력치'), 'skills': Button(TAB_X[1], TAB_Y, TAB_W, TAB_H, '스킬트리')}
         self.tab = 'stats'
-        self.hover = None
         self.button = Button(*CHALLENGE_BUTTON, '도전')
+        self.focus = self.tabs['stats'][0]
         self.effect = None
         game_world.add_object(self, game_world.LAYER_UI)
 
@@ -196,32 +199,30 @@ class UpgradeWindow:
         game_world.remove_object(self)
         self.player.window = None
 
-    def item_at(self, x, y):
-        return next((item for item in self.tabs[self.tab] if item.contains(x, y)), None)
+    def focusables(self):
+        return [*self.tab_buttons.values(), *self.tabs[self.tab], self.button]
+
+    def set_focus(self, item):
+        self.focus = item
+        for button in (*self.tab_buttons.values(), self.button):
+            button.focused = button is item
 
     def handle_event(self, event):
+        direction = nav_direction(event)
         if event.type == SDL_KEYDOWN and event.key in (SDLK_f, SDLK_ESCAPE):
             self.close()
-        elif event.type == SDL_MOUSEMOTION:
-            x, y = mouse_pos(event)
-            self.hover = self.item_at(x, y)
-            self.button.hover = self.button.contains(x, y)
-            for button in self.tab_buttons.values():
-                button.hover = button.contains(x, y)
-        elif event.type == SDL_MOUSEBUTTONDOWN and event.button == SDL_BUTTON_LEFT:
-            x, y = mouse_pos(event)
-            if self.button.contains(x, y):
+        elif direction:
+            self.set_focus(next_focus(self.focusables(), self.focus, direction))
+        elif is_select(event):
+            if self.focus is self.button:
                 self.close()
                 self.altar.start_challenge()
                 return
             for tab, button in self.tab_buttons.items():
-                if button.contains(x, y):
+                if self.focus is button:
                     self.tab = tab
-                    self.hover = None
                     return
-            item = self.item_at(x, y)
-            if item:
-                self.try_buy(item)
+            self.try_buy(self.focus)
 
     def try_buy(self, item):
         if not item.buy(self.player):
@@ -257,12 +258,13 @@ class UpgradeWindow:
         if self.tab == 'skills':
             self.draw_tree_lines()
         for item in self.tabs[self.tab]:
-            item.draw(item is self.hover)
+            item.draw(item is self.focus)
 
-        if self.hover:
-            self.hover.draw_detail(LIST_TOP - 16)
+        if self.focus in self.tabs[self.tab]:
+            self.focus.draw_detail(LIST_TOP - 16)
         else:
-            draw_wrapped(SMALL_SIZE, DETAIL_LEFT, LIST_TOP - 16, '항목에 마우스를 올리면 설명과 수치 변화가 나옵니다. 클릭하면 바로 구매합니다.', DETAIL_RIGHT - DETAIL_LEFT)
+            draw_wrapped(SMALL_SIZE, DETAIL_LEFT, LIST_TOP - 16, 'W, A, S, D로 항목을 고르면 설명과 수치 변화가 나옵니다. J나 SPACE로 바로 구매합니다.',
+                         DETAIL_RIGHT - DETAIL_LEFT)
 
         self.button.draw()
         draw_text(SMALL_SIZE, DETAIL_LEFT, 62, 'F 또는 ESC로 닫기', SUB_COLOR)

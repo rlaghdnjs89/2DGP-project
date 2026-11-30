@@ -618,7 +618,7 @@ PLASMA_SHOT_H = 34
 PLASMA_FX_SCALE = 1.5
 
 # 스테이지 2의 중간 보스 '빗자루 마녀'. 달리기 구간을 이 비율만큼 달리면 나타난다.
-# 버티는 동안에는 벨 수 없다. MIDBOSS_TIME초를 버티면 반격 단계가 열리고, 튕겨 낸 탄에 맞아 기절한 마녀를 불릿 타임에 좌+우 동시 클릭으로 베어 쓰러뜨린다.
+# 버티는 동안에는 벨 수 없다. MIDBOSS_TIME초를 버티면 반격 단계가 열리고, 튕겨 낸 탄에 맞아 기절한 마녀를 불릿 타임에 J+K 동시 입력으로 베어 쓰러뜨린다.
 # 놓치면 마녀는 달아난다. 버티는 시간은 달린 시간에 넣지 않는다.
 MIDBOSS_STAGE = 1
 MIDBOSS_PROGRESS = 0.5
@@ -644,7 +644,8 @@ MIDBOSS_SKY_FADE = 1.0
 # 마녀전에는 바닥을 걷어 내므로 플레이어는 화면 아래 끝(이 높이)까지 날 수 있고, 마녀의 공격도 여기까지 닿는다.
 MIDBOSS_FLOOR_Y = 0
 MIDBOSS_LEAVE_TIME = 1.2
-# 중간 보스전 동안은 중력이 사라져 마우스 커서로 곧장 옮겨 다닌다. 가는 길에 장벽이나 탄이 있으면 거기서 멈춰 맞는다.
+# 중간 보스전 동안은 중력이 사라져 W, A, S, D로 화면 안을 날아다닌다.
+FLY_SPEED = 480
 # 마녀 앞까지만 날 수 있다. 오른쪽에서 들어오는 장벽과 파편이 닿기 전에 볼 시간이 남는다.
 FLY_MAX_SCREEN_X = SCREEN_W - 290
 # 탄막 사이를 빠져나갈 수 있도록 비행 중에는 몸 가운데만 맞는다.
@@ -919,7 +920,7 @@ BRANCH_NAMES = {'sword': '검술', 'iai': '발도', 'guard': '수호', 'move': '
 SHATTER_FX_SPEED = 2.5
 SHATTER_FX_SCALE = 1
 
-# 참격. Q를 누른 시간이 단마다 이 시간을 넘으면 1~3단이 된다. 참격 숙련은 시간에 MASTERY_CHARGE_RATE를 곱한다.
+# 참격. K를 누른 시간이 단마다 이 시간을 넘으면 1~3단이 된다. 참격 숙련은 시간에 MASTERY_CHARGE_RATE를 곱한다.
 WAVE_CHARGE_TIMES = (0.35, 0.8, 1.3)
 WAVE_MASTERY_CHARGE_RATE = 0.6
 # 단마다 (검기 그림 배율, 보스 피해 배율(공격력에 곱한다), 날아가는 거리 px)
@@ -1108,7 +1109,7 @@ ISLAND_CHUNKS = {
 #   rock: 낮은 장애물, 점프           pillar: 높은 장애물, 슬라이딩
 #   pit: 1단 점프로 넘는 구덩이       pit_long: 2단 점프로 넘는 구덩이
 #   grunt: 달려와 베는 근접병         goblin: 웅크렸다가 달려드는 고블린
-#   swordsman: 상단·가로베기 검사, R 또는 F로 막는다
+#   swordsman: 상단·가로베기 검사, U 또는 I로 막는다
 #   mage: 지상 마법사                 mage_high: 발판 위 마법사
 #   bat: 서 있으면 부딪히는 사역마    bat_high: 점프하면 부딪히는 사역마
 #   spikes: 가시 바닥, 길게 점프      barricade: 방책, 2단 점프

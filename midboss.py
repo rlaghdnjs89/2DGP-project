@@ -755,7 +755,7 @@ class BroomFlee:
 class BroomWitch:
     """스테이지 2의 중간 보스. 빗자루를 타고 플레이어 앞을 날며 탄을 쏘고, 파편 무리와 전기 함정을 무작위 순서로 불러낸다.
     버틸 시간이 다 지나면 반격 단계에서 운석을 떨어뜨리며 반짝이는 탄만 쏜다. 튕겨 낸 탄에 BROOM_STUN_HITS번 맞으면 기절해 불릿 타임이 열리고,
-    그동안 좌+우 동시 클릭으로 벨 수 있다."""
+    그동안 J+K 동시 입력으로 벨 수 있다."""
     NAME = '빗자루 마녀'
 
     def __init__(self, start_x, player):
@@ -953,7 +953,7 @@ class BroomWitch:
             self.open_finish()
 
     def open_finish(self):
-        """기절한 마녀를 두고 운석과 탄을 걷은 뒤 불릿 타임을 연다. 좌+우 동시 클릭이 들어오면 on_cut, 놓치면 on_bullet_timeout으로 이어진다."""
+        """기절한 마녀를 두고 운석과 탄을 걷은 뒤 불릿 타임을 연다. J+K 동시 입력이 들어오면 on_cut, 놓치면 on_bullet_timeout으로 이어진다."""
         self.clear_hazards()
         self.state = 'finish'
         self.player.enter_bullet_time(self)

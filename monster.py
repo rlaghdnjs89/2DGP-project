@@ -286,7 +286,7 @@ class TimingGauge:
         if sword is self.last_sword:
             return False
         self.last_sword = sword
-        # 닿은 순간이 아니라 클릭한 순간의 커서로 판정한다. 칼이 나온 뒤 흐른 시간과, 눌러 둔 베기가 나오기까지 기다린 시간만큼 거슬러 올라간다.
+        # 닿은 순간이 아니라 J를 누른 순간의 커서로 판정한다. 칼이 나온 뒤 흐른 시간과, 눌러 둔 베기가 나오기까지 기다린 시간만큼 거슬러 올라간다.
         cursor = self.gauge_cursor(self.gauge_time - (config.SWORD_TIME - sword.timer) - sword.click_age)
         # 화면 표시와 손의 지연을 감안해 초록 칸 앞뒤로 GAUGE_GRACE초 동안 커서가 움직이는 만큼 더 봐준다.
         grace = config.SWORDSMAN_GAUGE_GRACE / config.SWORDSMAN_GAUGE_SWEEP_TIME
@@ -300,7 +300,7 @@ class TimingGauge:
 
 
 class Swordsman(TimingGauge, Monster):
-    """다가와서 상단 내려베기나 가로베기 중 하나를 무작위로 휘두른다. 맞는 막기(R 또는 F)로 막으면 잠시 기절한다."""
+    """다가와서 상단 내려베기나 가로베기 중 하나를 무작위로 휘두른다. 맞는 막기(U 또는 I)로 막으면 잠시 기절한다."""
     GOLD = config.SWORDSMAN_GOLD
     DASH_BONUS = 0
     AIRBORNE = False

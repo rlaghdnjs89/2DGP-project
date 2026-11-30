@@ -1055,7 +1055,7 @@ class Executor(Boss):
                 self.next_state()
 
     def start_duel(self):
-        """마지막 패턴(HP 15%). 불릿 타임에서 좌+우 동시 클릭으로 최후의 일격을 맞받아친다."""
+        """마지막 패턴(HP 15%). 불릿 타임에서 J+K 동시 입력으로 최후의 일격을 맞받아친다."""
         self.duel_done = True
         self.enter('duel')
         self.player.enter_bullet_time(self)

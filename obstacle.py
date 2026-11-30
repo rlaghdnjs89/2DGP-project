@@ -2,12 +2,12 @@ import json
 import math
 import random
 
-from pico2d import SDL_BUTTON_LEFT, SDL_KEYDOWN, SDL_MOUSEBUTTONDOWN, SDL_MOUSEMOTION, SDLK_f, draw_rectangle
+from pico2d import SDL_KEYDOWN, SDLK_f, draw_rectangle
 
 import config
 import game_world
 from sprite import Effect, OneShot, Strip, get_image
-from ui import Button, draw_text, mouse_pos
+from ui import Button, draw_text, is_select
 from upgrade_window import UpgradeWindow
 
 GATE_FRAME_W = 64
@@ -45,6 +45,8 @@ SPIRIT_ORBIT = (110, 22)
 SPIRIT_ORBIT_Y = 110
 SPIRIT_ORBIT_TIME = 3.6
 CHALLENGE_BUTTON = (config.SCREEN_W / 2, 150, 200, 56)
+# 달려오며 누르던 SPACE나 J로 강화를 보지 못하고 도전이 시작되지 않게, 멈춘 뒤 잠깐은 도전 키를 받지 않는다.
+CHALLENGE_INPUT_DELAY = 0.6
 COUNTDOWN_SIZE = 96
 PROMPT_SIZE = 24
 WARNING_SIZE = 24
@@ -451,7 +453,9 @@ class EvolutionAltar:
         self.timer = 0
         self.time = 0
         self.strip = Strip('assets/map/scarecrow.png', ALTAR_FRAME_W)
-        self.button = Button(*CHALLENGE_BUTTON, '도전')
+        self.button = Button(*CHALLENGE_BUTTON, '도전 (SPACE)')
+        self.button.focused = True
+        self.ready_time = 0
         self.spirits = [Effect('spirit-flame', x, config.GROUND_TOP, loop=True) for _ in range(SPIRIT_COUNT)]
         # 도깨비불들이 똑같이 일렁이지 않게 시작 프레임을 어긋나게 둔다.
         for i, spirit in enumerate(self.spirits):
@@ -482,6 +486,7 @@ class EvolutionAltar:
             if self.player.x >= self.stop_x():
                 self.player.x = self.stop_x()
                 self.state = 'ready'
+                self.ready_time = self.time
                 self.player.arrive_at_altar()
         elif self.state == 'countdown':
             self.timer -= dt
@@ -496,11 +501,8 @@ class EvolutionAltar:
         if self.state != 'ready':
             return
         if event.type == SDL_KEYDOWN and event.key == SDLK_f:
-            self.button.hover = False
             self.player.window = UpgradeWindow(self.player, self)
-        elif event.type == SDL_MOUSEMOTION:
-            self.button.hover = self.button.contains(*mouse_pos(event))
-        elif event.type == SDL_MOUSEBUTTONDOWN and event.button == SDL_BUTTON_LEFT and self.button.contains(*mouse_pos(event)):
+        elif is_select(event) and self.time - self.ready_time >= CHALLENGE_INPUT_DELAY:
             self.start_challenge()
 
     def start_challenge(self):
