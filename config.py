@@ -994,8 +994,7 @@ WAVE_RELEASE_TIME = 0.35
 # 불똥은 2단부터 튄다.
 WAVE_AURA_SCALES = (0.6, 0.8, 1.0)
 WAVE_SPARK_LEVEL = 2
-# 단이 오를 때 몸에서 퍼지는 고리(wave-levelup-s<스테이지>)의 단마다 배율과, 머리 위에 떠오르는 'n단' 글자
-WAVE_LEVELUP_SCALES = (1.0, 1.3, 1.6)
+# 단이 오를 때의 화면 흔들림과 머리 위에 떠오르는 'n단' 글자
 WAVE_LEVELUP_SHAKE = (0.08, 3)
 WAVE_LEVEL_TEXT_TIME = 0.6
 WAVE_LEVEL_TEXT_RISE = 30

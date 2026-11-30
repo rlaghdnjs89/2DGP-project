@@ -809,7 +809,7 @@ class Player:
         return sum(self.wave_charge >= time * rate for time in config.WAVE_CHARGE_TIMES)
 
     def tick_wave_charge(self, dt):
-        """기를 모으는 시간을 재고, 단이 오를 때마다 몸에서 고리가 퍼지며 등 뒤의 기운이 커진다. 쓸 수 없게 되면 모은 기를 버린다."""
+        """기를 모으는 시간을 재고, 단이 오를 때마다 등 뒤의 기운이 커진다. 쓸 수 없게 되면 모은 기를 버린다."""
         if self.wave_charge is None:
             return
         if not self.can_cast():
@@ -834,8 +834,6 @@ class Player:
             if self.wave_sparks is None:
                 self.wave_sparks = Effect('wave-sparks-s3', 0, 0, self, loop=True)
             self.wave_sparks.scale = config.WAVE_AURA_SCALES[level - 1]
-        burst = Effect(f'wave-levelup-s{stage + 1}', 0, config.PLAYER_H / 2, self, scale=config.WAVE_LEVELUP_SCALES[level - 1])
-        game_world.add_object(burst, game_world.LAYER_EFFECT)
         game_world.add_object(skills.WaveLevelText(self, level), game_world.LAYER_EFFECT)
         self.camera.shake(*config.WAVE_LEVELUP_SHAKE)
 
