@@ -394,7 +394,7 @@ class Line:
 
     def draw(self):
         mid = BOTTOM_BAR / 2
-        draw_text(TEXT_SIZE, NAME_X, mid, self.name, self.color)
+        draw_text(TEXT_SIZE, NAME_X, mid, self.name, self.color, bold=True)
         top = mid + ROW_GAP * (len(self.rows) - 1) / 2
         left = int(self.shown)
         for i, row in enumerate(self.rows):

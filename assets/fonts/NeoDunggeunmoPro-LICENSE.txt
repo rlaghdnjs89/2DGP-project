@@ -1,0 +1,7 @@
+NeoDunggeunmo Pro (Neo둥근모 Pro) License Notice
+
+Source: https://github.com/neodgm/neodgm-pro (v1.020)
+File: NeoDunggeunmoPro-Regular.ttf
+License: SIL Open Font License 1.1 (OFL-1.1)
+
+개인 및 상업적 용도로 자유롭게 사용할 수 있습니다.

@@ -1,17 +1,22 @@
 import json
 
-from pico2d import load_image
+from pico2d import SDL_ScaleModeLinear, SDL_SetTextureScaleMode, load_image
 
 import config
 import game_world
 
 images = {}
 sheets = {}
+SMOOTH_BG_PREFIXES = ('assets/bg/', 'assets/ui/', 'assets/prologue/')
 
 
 def get_image(path):
     if path not in images:
-        images[path] = load_image(path)
+        image = load_image(path)
+        # 720p 배경은 1080p 전체 화면에서 1.5배(비정수) 확대되므로 선형 필터로 계단 깨짐을 줄이고, 도트 스프라이트는 최근접을 유지한다.
+        if path.startswith(SMOOTH_BG_PREFIXES) and image.h >= config.SCREEN_H:
+            SDL_SetTextureScaleMode(image.texture, SDL_ScaleModeLinear)
+        images[path] = image
     return images[path]
 
 

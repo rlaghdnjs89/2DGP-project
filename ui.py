@@ -1,21 +1,31 @@
 import ctypes
 import random
 
-from pico2d import TTF_SizeUTF8, draw_rectangle, get_canvas_height, load_font
+import pico2d
+from pico2d import (SDL_Color, SDL_CreateTextureFromSurface, SDL_DestroyTexture, SDL_FRect, SDL_FreeSurface,
+                    SDL_RenderCopyF, SDL_ScaleModeLinear, SDL_SetTextureScaleMode, TTF_RenderUTF8_Blended,
+                    TTF_SizeUTF8, draw_rectangle, get_canvas_height, load_font)
 
 import config
 import record
+import settings
 from dialogues import AMBUSH_CLEAR_LINES, AMBUSH_STANDOFF_LINES, WAKEUP_CONTEXT_LINES, pick_line
 from sprite import get_image
 
 HP_SIZE = 32
 HP_GAP = 10
 MARGIN = 20
-FONT_PATH = 'assets/fonts/Galmuri11.ttf'
+FONT_PATH = 'assets/fonts/NeoDunggeunmoPro-Regular.ttf'
+TITLE_FONT_PATH = 'assets/fonts/ChosunCentennial.ttf'
+FALLBACK_FONT_PATH = 'assets/fonts/Galmuri11.ttf'
+# NeoDunggeunmo Pro에 없는 기호만 같은 픽셀 계열인 Galmuri11로 보완한다.
+FALLBACK_CHARS = frozenset('←→★')
+TITLE_FONT_MIN_SIZE = 32
+TEXT_SHADOW_COLOR = (14, 8, 22)
 TEXT_COLOR = (250, 250, 250)
 GOLD_SIZE = 24
 GOLD_COLOR = (255, 214, 90)
-COMBO_SIZE = 24
+COMBO_SIZE = 26
 DASH_SIZE = 24
 SKILL_SLOT_X = 230
 SKILL_SLOT_GAP = 170
@@ -66,8 +76,8 @@ HEAL_COLOR = (120, 240, 140)
 FLASH_TIME = 0.5
 BANNER_HOLD_TIME = 1.0
 BANNER_SHRINK_TIME = 0.5
-# 픽셀 폰트가 깨지지 않는 크기만 거쳐 줄어든다.
-BANNER_SIZES = (60, 48, 36, 24)
+# 배너가 줄어들며 캐시할 글꼴 크기 단계
+BANNER_SIZES = (60, 52, 44, 36, 30, 24)
 AMBUSH_HELP = '우클릭 막기   W 점프   A D 이동'
 # 화면 맨 아래 검은 띠 위에 프롤로그와 같은 배치로 대사를 그린다.
 DIALOGUE_BAR_H = 76
@@ -88,10 +98,19 @@ LORD_HINT = '참격은 점프와 슬라이딩으로 피하고, 필살 참격은 
 fonts = {}
 
 
-def get_font(size):
-    if size not in fonts:
-        fonts[size] = load_font(FONT_PATH, size)
-    return fonts[size]
+def get_font(size, bold=None):
+    use_bold = size >= TITLE_FONT_MIN_SIZE if bold is None else bold
+    key = (size, use_bold)
+    if key not in fonts:
+        fonts[key] = load_font(TITLE_FONT_PATH if use_bold else FONT_PATH, size)
+    return fonts[key]
+
+
+def get_fallback_font(size):
+    key = (size, 'fallback')
+    if key not in fonts:
+        fonts[key] = load_font(FALLBACK_FONT_PATH, size)
+    return fonts[key]
 
 
 def text_width(font, text):
@@ -101,10 +120,72 @@ def text_width(font, text):
     return w.value
 
 
-def draw_text(size, x, y, text, color=TEXT_COLOR, align=0):
+def _split_fallback_runs(text):
+    runs = []
+    cur = []
+    cur_fb = None
+    for ch in text:
+        fb = ch in FALLBACK_CHARS
+        if cur_fb is None or fb == cur_fb:
+            cur.append(ch)
+            cur_fb = fb
+        else:
+            runs.append((''.join(cur), cur_fb))
+            cur = [ch]
+            cur_fb = fb
+    if cur:
+        runs.append((''.join(cur), cur_fb))
+    return runs
+
+
+def _draw_scaled(font, x, y, text, color, scale):
+    sdl_color = SDL_Color(color[0], color[1], color[2])
+    surface = TTF_RenderUTF8_Blended(font.font, text.encode('utf-8'), sdl_color)
+    if not surface:
+        return 0
+    renderer = pico2d.pico2d.renderer
+    texture = SDL_CreateTextureFromSurface(renderer, surface)
+    w = surface.contents.w / scale
+    h = surface.contents.h / scale
+    SDL_FreeSurface(surface)
+    SDL_SetTextureScaleMode(texture, SDL_ScaleModeLinear)
+    rect = SDL_FRect(x, get_canvas_height() - y - h / 2, w, h)
+    SDL_RenderCopyF(renderer, texture, None, ctypes.byref(rect))
+    SDL_DestroyTexture(texture)
+    return w
+
+
+def draw_text(size, x, y, text, color=TEXT_COLOR, align=0, bold=None, shadow=False):
     """align은 x가 글자의 어디에 놓이는지 나타낸다. 0은 왼쪽 끝, 0.5는 가운데, 1은 오른쪽 끝이다."""
-    font = get_font(size)
-    font.draw(x - text_width(font, text) * align, y, text, color)
+    if not text:
+        return
+    if shadow:
+        offset = 3 if size >= 40 else 2
+        draw_text(size, x + offset, y - offset, text, TEXT_SHADOW_COLOR, align=align, bold=bold)
+    use_bold = size >= TITLE_FONT_MIN_SIZE if bold is None else bold
+    scale = settings.render_scale
+    if not use_bold and any(ch in FALLBACK_CHARS for ch in text):
+        runs = _split_fallback_runs(text)
+        render_size = size if scale <= 1.01 else max(1, round(size * scale))
+        parts = [(chunk, get_fallback_font(render_size) if fb else get_font(render_size, bold=False)) for chunk, fb in runs]
+        div = 1.0 if scale <= 1.01 else scale
+        total_w = sum(text_width(font, chunk) for chunk, font in parts) / div
+        cur_x = x - total_w * align
+        for chunk, font in parts:
+            if scale <= 1.01:
+                font.draw(cur_x, y, chunk, color)
+                cur_x += text_width(font, chunk)
+            else:
+                cur_x += _draw_scaled(font, cur_x, y, chunk, color, scale)
+        return
+    if scale <= 1.01:
+        font = get_font(size, bold=use_bold)
+        font.draw(x - text_width(font, text) * align, y, text, color)
+        return
+    # 전체 화면 등 확대 출력 시 실제 출력 배율 크기로 래스터화해 글자 계단 깨짐과 흐림을 없앤다.
+    font = get_font(max(1, round(size * scale)), bold=use_bold)
+    w = text_width(font, text) / scale
+    _draw_scaled(font, x - w * align, y, text, color, scale)
 
 
 def draw_overlay(path, opacity):
@@ -263,12 +344,12 @@ class HUD:
         top_y = config.SCREEN_H - MARGIN - STAGE_SIZE / 2
         t = (self.banner_time - BANNER_HOLD_TIME) / BANNER_SHRINK_TIME
         if t >= 1:
-            draw_text(STAGE_SIZE, center_x, top_y, self.stage_label(), align=0.5)
+            draw_text(STAGE_SIZE, center_x, top_y, self.stage_label(), align=0.5, bold=True, shadow=True)
             return
         t = max(0, t)
         size = BANNER_SIZES[min(len(BANNER_SIZES) - 1, int(t * len(BANNER_SIZES)))]
         y = config.SCREEN_H * 0.72 + (top_y - config.SCREEN_H * 0.72) * t
-        draw_text(size, center_x, y, self.stage_label(), align=0.5)
+        draw_text(size, center_x, y, self.stage_label(), align=0.5, bold=True, shadow=True)
 
     def draw_progress(self):
         left = config.SCREEN_W / 2 - PROGRESS_BAR_W / 2
@@ -320,13 +401,13 @@ class HUD:
         left = x - BOSS_BAR_W / 2
         right = left + BOSS_BAR_W
         bottom = config.SCREEN_H - BOSS_BAR_TOP
-        draw_text(BOSS_NAME_SIZE, x, bottom + BOSS_BAR_H + 16, boss.NAME, align=0.5)
+        draw_text(BOSS_NAME_SIZE, x, bottom + BOSS_BAR_H + 16, boss.NAME, align=0.5, bold=True, shadow=True)
         draw_rectangle(left, bottom, right, bottom + BOSS_BAR_H, *BOSS_BAR_BG, 255, True)
         draw_rectangle(left, bottom, left + BOSS_BAR_W * ratio, bottom + BOSS_BAR_H, *BOSS_BAR_COLOR, 255, True)
         draw_rectangle(left, bottom, right, bottom + BOSS_BAR_H, 240, 240, 250, 255, False)
         if boss.state == 'intro':
-            draw_text(BOSS_INTRO_SIZE, x, config.SCREEN_H * 0.66, f'{boss.NAME} 등장', BOSS_INTRO_COLOR, align=0.5)
-            draw_text(BOSS_NAME_SIZE, x, config.SCREEN_H * 0.58, hint, align=0.5)
+            draw_text(BOSS_INTRO_SIZE, x, config.SCREEN_H * 0.66, f'{boss.NAME} 등장', BOSS_INTRO_COLOR, align=0.5, shadow=True)
+            draw_text(BOSS_NAME_SIZE, x, config.SCREEN_H * 0.58, hint, align=0.5, shadow=True)
 
     def draw_letterbox(self, ratio, max_h=config.AMBUSH_LETTERBOX_H):
         bar_h = max_h * ratio
@@ -337,8 +418,8 @@ class HUD:
     def draw_ambush(self, ambush):
         x = config.SCREEN_W / 2
         if ambush.in_standoff():
-            draw_text(BOSS_INTRO_SIZE, x, config.SCREEN_H * 0.66, '포위당했다!', BOSS_INTRO_COLOR, align=0.5)
-            draw_text(BOSS_NAME_SIZE, x, config.SCREEN_H * 0.58, 'A, D로 움직이며 양옆의 검사를 모두 처치하라', align=0.5)
+            draw_text(BOSS_INTRO_SIZE, x, config.SCREEN_H * 0.66, '포위당했다!', BOSS_INTRO_COLOR, align=0.5, shadow=True)
+            draw_text(BOSS_NAME_SIZE, x, config.SCREEN_H * 0.58, 'A, D로 움직이며 양옆의 검사를 모두 처치하라', align=0.5, shadow=True)
         if ambush.state not in ('intro', 'fight'):
             return
         # 매복에서는 W/S가 점프·슬라이딩 대신 막기가 되므로 아래 검은 띠 오른쪽에 알려 준다.
@@ -350,7 +431,7 @@ class HUD:
         left = x - BOSS_BAR_W / 2
         right = left + BOSS_BAR_W
         bottom = config.SCREEN_H - BOSS_BAR_TOP
-        draw_text(BOSS_NAME_SIZE, x, bottom + BOSS_BAR_H + 16, f'{ambush.NAME}  ({alive}/{total})', align=0.5)
+        draw_text(BOSS_NAME_SIZE, x, bottom + BOSS_BAR_H + 16, f'{ambush.NAME}  ({alive}/{total})', align=0.5, bold=True)
         draw_rectangle(left, bottom, right, bottom + BOSS_BAR_H, *BOSS_BAR_BG, 255, True)
         draw_rectangle(left, bottom, left + BOSS_BAR_W * alive / total, bottom + BOSS_BAR_H, *BOSS_BAR_COLOR, 255, True)
         draw_rectangle(left, bottom, right, bottom + BOSS_BAR_H, 240, 240, 250, 255, False)
@@ -366,8 +447,8 @@ class HUD:
             draw_rectangle(left, bottom, left + COUNTER_PIP_SIZE, top, *(GOLD_COLOR if i < midboss.hits else BOSS_BAR_BG), 255, True)
             draw_rectangle(left, bottom, left + COUNTER_PIP_SIZE, top, *BUTTON_BORDER, 255, False)
         if midboss.timer > 0:
-            draw_text(BOSS_INTRO_SIZE, x, config.SCREEN_H * 0.66, '마녀의 반격', BOSS_INTRO_COLOR, align=0.5)
-            draw_text(BOSS_NAME_SIZE, x, config.SCREEN_H * 0.58, f'운석을 피하며 반짝이는 탄을 튕겨 마녀를 {count}번 맞혀라', align=0.5)
+            draw_text(BOSS_INTRO_SIZE, x, config.SCREEN_H * 0.66, '마녀의 반격', BOSS_INTRO_COLOR, align=0.5, shadow=True)
+            draw_text(BOSS_NAME_SIZE, x, config.SCREEN_H * 0.58, f'운석을 피하며 반짝이는 탄을 튕겨 마녀를 {count}번 맞혀라', align=0.5, shadow=True)
 
     def draw_slash_gauge(self, camera):
         """노리는 몬스터 머리 위의 베기 게이지. 다가갈수록 커서가 오른쪽으로 가고, 초록 칸 안에서 베면 맞는다.
@@ -403,7 +484,7 @@ class HUD:
     def draw_bullet_time(self):
         draw_overlay('assets/ui/black.png', BULLET_DIM)
         x = config.SCREEN_W / 2
-        draw_text(BULLET_TEXT_SIZE, x, config.SCREEN_H * 0.68, '좌 + 우 동시 클릭!', BULLET_BAR_COLOR, align=0.5)
+        draw_text(BULLET_TEXT_SIZE, x, config.SCREEN_H * 0.68, '좌 + 우 동시 클릭!', BULLET_BAR_COLOR, align=0.5, shadow=True)
         left = x - BULLET_BAR_W / 2
         y = config.SCREEN_H * 0.6
         remain = self.player.bullet_timer / config.BULLET_TIME_MAX
@@ -429,7 +510,7 @@ class HUD:
         speaker_color = fade_color(GOLD_COLOR, alpha)
         text_color = fade_color(DIALOGUE_TEXT_COLOR, alpha)
         mid = h / 2
-        draw_text(DIALOGUE_TEXT_SIZE, DIALOGUE_SPEAKER_X, mid, DIALOGUE_SPEAKER, speaker_color)
+        draw_text(DIALOGUE_TEXT_SIZE, DIALOGUE_SPEAKER_X, mid, DIALOGUE_SPEAKER, speaker_color, bold=True)
         top_row = mid + DIALOGUE_ROW_GAP * (len(self.dialogue_rows) - 1) / 2
         left = int(self.dialogue_shown)
         for i, row in enumerate(self.dialogue_rows):
@@ -471,7 +552,7 @@ class HUD:
         draw_text(GOLD_SIZE, right, top, f'골드 {record.data["gold"]:,}', GOLD_COLOR, align=1)
         draw_text(GOLD_SIZE, right, top - GOLD_SIZE - 6, f'이번 런 +{self.player.run_gold:,}', align=1)
         if self.player.combo > 0:
-            draw_text(COMBO_SIZE, right, config.SCREEN_H / 2, f'COMBO {self.player.combo}', align=1)
+            draw_text(COMBO_SIZE, right, config.SCREEN_H / 2, f'COMBO {self.player.combo}', GOLD_COLOR, align=1, bold=True, shadow=True)
         if self.heal_notice > 0:
             draw_text(COMBO_SIZE, right, config.SCREEN_H / 2 - COMBO_SIZE - 8, 'HP 회복', HEAL_COLOR, align=1)
 

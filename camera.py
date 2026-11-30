@@ -1,6 +1,7 @@
 import random
 
 import config
+import settings
 
 
 class Camera:
@@ -60,6 +61,8 @@ class Camera:
         self.y = self.base_y + self.offset_y
 
     def shake(self, time, amp):
+        if not settings.data['screen_shake']:
+            return
         # 약한 흔들림이 진행 중인 큰 흔들림을 덮어쓰지 않게 한다.
         if amp * time < self.shake_amp * self.shake_time:
             return

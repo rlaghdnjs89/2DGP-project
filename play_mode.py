@@ -156,4 +156,4 @@ def draw():
         draw_overlay('assets/ui/black.png', PAUSE_OPACITY)
         x = config.SCREEN_W / 2
         draw_text(PAUSE_TITLE_SIZE, x, config.SCREEN_H * 0.6, '일시 정지', align=0.5)
-        draw_text(PAUSE_MENU_SIZE, x, config.SCREEN_H * 0.45, 'ESC 계속     Q 타이틀', align=0.5)
+        draw_text(PAUSE_MENU_SIZE, x, config.SCREEN_H * 0.45, 'ESC 계속     F11 전체화면     Q 타이틀', align=0.5)
