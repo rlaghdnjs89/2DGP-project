@@ -1,0 +1,45 @@
+{
+ "app": "PixelLab VFX Creator",
+ "name": "Bladeshift wave aura stage2",
+ "fps": 12,
+ "frame_ms": 83,
+ "frames": 8,
+ "loop": true,
+ "canvas": {
+  "w": 108,
+  "h": 170
+ },
+ "anchor": {
+  "kind": "feet",
+  "x": 54,
+  "y": 147
+ },
+ "clips": [
+  {
+   "name": "part-aura_flames",
+   "title": "the aura flames part",
+   "part": "aura_flames",
+   "depth": "both",
+   "loop": true,
+   "start_frame": 0,
+   "frames": 8,
+   "frame": {
+    "w": 97,
+    "h": 163
+   },
+   "sheets": [
+    {
+     "file": "part-aura_flames.png",
+     "first_frame": 0,
+     "frames": 8,
+     "columns": 3,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -48,
+    "y": -144
+   }
+  }
+ ]
+}

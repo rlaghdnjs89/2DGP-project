@@ -24,6 +24,7 @@ FOOT_PAD = 2
 # 스테이지에 없는 애니메이션은 게임에서 스테이지 1 그림을 쓴다.
 # hold: 끝까지 재생한 뒤 마지막 프레임에 머문다.
 # frames: 시트에서 찾을 프레임 수. keep: 찾은 프레임 중 쓸 것. fps: 게임의 기본 재생 속도 대신 쓸 값.
+# own_cell: 칼을 길게 뻗어 넓은 동작이라 칸 너비를 따로 잡는다. 다른 동작의 칸(과 그 칸에 맞춰 만든 빛, 기운 그림)은 그대로다.
 SHEETS = {
     # 어둠에 잠식된 삿갓 검객
     'stage1': {
@@ -53,6 +54,11 @@ SHEETS = {
         'finish_torso': {'frames': 6, 'keep': (1, 2, 3, 4, 5), 'hold': True, 'fps': 12},
         # 초속발도로 적 뒤에 선 뒤 칼의 피를 털고 내리는 동작. 칼집이 없어 넣지 않고 내린 자세에 머문다.
         'sheathe': {'frames': 6, 'hold': True, 'fps': 12},
+        # 참격(stage1_player_pose.png): 칼자루를 쥔 손을 앞으로 내밀고 검은 칼날을 허리 뒤로 늘어뜨린 낮은 자세로 기를 모으고,
+        # 머리 위로 치켜들었다가 땅을 훑듯 낮게 베어 낸 자세에 머문다.
+        'wave_charge': {'frames': 4, 'hold': True, 'fps': 16, 'own_cell': True},
+        'wave_hold': {'frames': 4, 'fps': 8, 'own_cell': True},
+        'wave_release': {'frames': 4, 'hold': True, 'own_cell': True},
     },
     # 어둠에서 조금 풀려난 붉은 머리 검객. 왼팔에 아직 어둠이 남아 있다.
     'stage2': {
@@ -78,6 +84,10 @@ SHEETS = {
         'finish_torso': {'frames': 5, 'hold': True, 'fps': 12},
         # 초속발도로 적 뒤에 선 뒤 칼을 허리의 칼집에 밀어 넣는 동작. 칼집에 넣은 자세에 머문다.
         'sheathe': {'frames': 8, 'hold': True, 'fps': 14},
+        # 참격(stage2_player_pose.png): 앞 무릎에 손을 얹고 깊이 웅크려 칼을 머리 뒤로 높이 치켜든 자세로 기를 모으고, 땅까지 내리벤다.
+        'wave_charge': {'frames': 4, 'hold': True, 'fps': 16, 'own_cell': True},
+        'wave_hold': {'frames': 4, 'fps': 8, 'own_cell': True},
+        'wave_release': {'frames': 4, 'hold': True, 'own_cell': True},
     },
     # 어둠에서 완전히 풀려난 검객. 겉옷 없이 와인색 기모노와 회색 하카마, 눈가에 사선 흉터가 있다.
     'stage3': {
@@ -99,6 +109,11 @@ SHEETS = {
         'finish_neck': {'frames': 5, 'hold': True, 'fps': 14},
         'finish_torso': {'frames': 5, 'hold': True, 'fps': 12},
         'sheathe': {'frames': 7, 'hold': True, 'fps': 12},
+        # 참격(stage3_player_pose.png): 다리를 넓게 벌리고 두 손으로 쥔 칼을 얼굴 옆에 들어 칼끝을 앞 아래로 겨눈 자세로 기를 모으고,
+        # 앞으로 깊이 내디디며 칼끝이 땅에 닿을 듯 내리벤다.
+        'wave_charge': {'frames': 5, 'hold': True, 'fps': 16, 'own_cell': True},
+        'wave_hold': {'frames': 4, 'fps': 8, 'own_cell': True},
+        'wave_release': {'frames': 4, 'hold': True, 'own_cell': True},
     },
 }
 
@@ -200,18 +215,24 @@ def main(stage):
         placed[anim] = [frames[i] for i in spec.get('keep', range(len(frames)))]
 
     # 뒤집어 그려도 몸통이 같은 자리에 오도록 칸의 가운데를 몸통 중심에 맞춘다.
-    half_w = above = 0
-    for frames in placed.values():
-        for frame, center_x, feet_y in frames:
-            left, top, right, _ = frame.getbbox()
+    def cell_width(frames):
+        half_w = 0
+        for frame, center_x, _ in frames:
+            left, _, right, _ = frame.getbbox()
             half_w = max(half_w, center_x - left, right - center_x)
-            above = max(above, feet_y - top)
-    cell_w = int(half_w * 2) + 2
+        return int(half_w * 2) + 2
+
+    cell_w = cell_width([frame for anim, frames in placed.items() if not specs[anim].get('own_cell') for frame in frames])
+    above = max(feet_y - frame.getbbox()[1] for frames in placed.values() for frame, _, feet_y in frames)
     cell_h = int(above) + FOOT_PAD + 1
+    own_w = {}
     for anim, frames in placed.items():
-        strip = Image.new('RGBA', (cell_w * len(frames), cell_h), (0, 0, 0, 0))
+        w = cell_w
+        if specs[anim].get('own_cell'):
+            w = own_w[anim] = cell_width(frames)
+        strip = Image.new('RGBA', (w * len(frames), cell_h), (0, 0, 0, 0))
         for i, (frame, center_x, feet_y) in enumerate(frames):
-            dx = round(i * cell_w + cell_w / 2 - center_x)
+            dx = round(i * w + w / 2 - center_x)
             dy = round(cell_h - FOOT_PAD - feet_y)
             box = frame.getbbox()
             strip.alpha_composite(frame.crop(box), (box[0] + dx, box[1] + dy))
@@ -220,7 +241,7 @@ def main(stage):
     with open(os.path.join(out_dir, 'meta.json'), 'w', encoding='utf-8') as f:
         fps = {anim: spec['fps'] for anim, spec in specs.items() if 'fps' in spec}
         hold = [anim for anim, spec in specs.items() if spec.get('hold')]
-        json.dump({'frame_w': cell_w, 'center_y': cell_h / 2 - FOOT_PAD, 'fps': fps, 'hold': hold}, f)
+        json.dump({'frame_w': cell_w, 'frame_ws': own_w, 'center_y': cell_h / 2 - FOOT_PAD, 'fps': fps, 'hold': hold}, f)
     print('cell', cell_w, cell_h)
 
 

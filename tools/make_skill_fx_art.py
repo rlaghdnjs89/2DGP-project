@@ -2,12 +2,9 @@
 
 실행: python tools/make_skill_fx_art.py  (Pillow와 Node.js, 프로젝트 옆 C:/BladeShift/pixelfx 저장소가 필요하다. 게임 실행에는 필요 없다)
 
-- skill-wave: 참격의 검기. PixelLab VFX Creator의 wave_slash(tools/fx_src/skills/wave.*)에서 초승달이 다 자란 프레임만 골라
-  초승달 앞 끝을 한자리에 맞춘 반복 시트다. 날아가는 움직임은 게임이 준다.
 - skill-iai-cut: 초속발도의 베기선. PixelLab dash_slash(tools/fx_src/skills/iai.*). 기준점은 베기선 가운데다.
 - rampage-flames: 심연 폭주 중 등 뒤에서 솟는 불길. PixelLab aura_flames를 스테이지 3 달리기 그림에 맞춰 만든 것(tools/fx_src/skills/rampage_flames.*).
   기준점은 발이다.
-- skill-wave-charge: 참격의 기를 모으는 동안 몸 둘레를 도는 빛 알갱이. PixelLab orbit_motes(tools/fx_src/skills/wave_charge.*). 기준점은 발이다.
 - divine-shield, resurrection: 방어막과 부활. pixelfx holy/divine-shield, holy/resurrection.
 - assets/player/stage3/<동작>_aura.png, <동작>_eyes.png: 심연 폭주 중 몸을 감싸는 진홍 테두리와 눈에서 뒤로 흐르는 빛.
   눈은 프레임마다 머리 쪽의 푸르스름한 흰자 픽셀을 찾아 그 자리에 둔다.
@@ -28,12 +25,6 @@ FX = os.path.join(ROOT, 'assets', 'fx')
 STAGE3 = os.path.join(ROOT, 'assets', 'player', 'stage3')
 PIXELFX = 'C:/BladeShift/pixelfx'
 
-# wave_slash에서 초승달이 다 자라 날아가는 프레임(0부터)
-WAVE_FRAMES = range(4, 11)
-# 초승달 앞 끝을 맞출 x와 반복 시트의 폭. 초승달 뒤로 흩어지는 불티가 들어가게 넓다.
-WAVE_FRONT = 76
-WAVE_W = 82
-WAVE_MS = 60
 # 몸 둘레 테두리: 몸에 붙은 1px과 그 바깥 1px의 색
 AURA_INNER = (255, 86, 58, 215)
 AURA_OUTER = (176, 18, 40, 130)
@@ -97,21 +88,6 @@ def largest_component(img):
                 best = pixels
     xs, ys = [p[0] for p in best], [p[1] for p in best]
     return min(xs), min(ys), max(xs) + 1, max(ys) + 1
-
-
-def make_wave():
-    with open(os.path.join(SRC, 'wave.json'), encoding='utf-8') as f:
-        data = json.load(f)
-    frames = exported_frames('wave.png', data)
-    h = frames[0].height
-    out, crescent_w = [], 0
-    for i in WAVE_FRAMES:
-        left, _, right, _ = largest_component(frames[i])
-        crescent_w = max(crescent_w, right - left)
-        frame = Image.new('RGBA', (WAVE_W, h), (0, 0, 0, 0))
-        frame.paste(frames[i], (WAVE_FRONT - right, 0))
-        out.append(frame)
-    write_sheet('skill-wave', out, [WAVE_MS] * len(out), (WAVE_FRONT - crescent_w // 2, h // 2), True)
 
 
 def make_iai():
@@ -258,19 +234,18 @@ def make_rage(name, frame_w, fallback):
 
 
 def main():
-    make_wave()
     make_iai()
     make_part('rampage_flames', 'rampage-flames')
-    make_part('wave_charge', 'skill-wave-charge')
     copy_pixelfx()
     with open(os.path.join(STAGE3, 'meta.json'), encoding='utf-8') as f:
-        frame_w = json.load(f)['frame_w']
+        meta = json.load(f)
+    frame_w = meta['frame_w']
     names = [file[:-4] for file in sorted(os.listdir(STAGE3)) if file.endswith('.png') and not file[:-4].endswith(('_glow', '_aura', '_eyes'))]
     # 어느 동작에서도 흰자를 못 찾으면 달리기에서 잰 거리를 쓴다.
     run = Image.open(os.path.join(STAGE3, 'run.png')).convert('RGBA')
     fallback = eye_offsets([find_eye(run.crop((i * frame_w, 0, (i + 1) * frame_w, run.height))) for i in range(run.width // frame_w)])
     for name in names:
-        make_rage(name, frame_w, fallback)
+        make_rage(name, meta['frame_ws'].get(name, frame_w), fallback)
 
 
 if __name__ == '__main__':

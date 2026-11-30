@@ -70,7 +70,8 @@ def load_fx_sheet(name):
 
 
 class Effect:
-    """pixelfx 시트를 재생한다. anchor를 주면 anchor를 따라다니고, flip이면 왼쪽을 향하며, loop면 지울 때까지 되풀이한다."""
+    """pixelfx 시트를 재생한다. anchor를 주면 anchor를 따라다니고, flip이면 왼쪽을 향하며, loop면 지울 때까지 되풀이한다.
+    opacity로 반투명하게 그린다."""
 
     def __init__(self, name, x, y, anchor=None, speed=1, scale=config.SPRITE_SCALE, flip=False, loop=False):
         self.image, data = load_fx_sheet(name)
@@ -85,6 +86,7 @@ class Effect:
         self.scale = scale
         self.index = 0
         self.elapsed = 0
+        self.opacity = 1
 
     def update(self, dt):
         self.elapsed += dt * self.speed * 1000
@@ -109,9 +111,12 @@ class Effect:
         # JSON의 y는 위에서, pico2d의 bottom은 아래에서 센다.
         bottom = self.image.h - r['y'] - r['h']
         center_y = y - camera.y + (py - r['h'] / 2) * scale
+        self.image.opacify(self.opacity)
         if self.flip:
             self.image.clip_composite_draw(r['x'], bottom, r['w'], r['h'], 0, 'h',
                                            x - camera.x - (r['w'] / 2 - px) * scale, center_y, r['w'] * scale, r['h'] * scale)
         else:
             self.image.clip_draw(r['x'], bottom, r['w'], r['h'],
                                  x - camera.x + (r['w'] / 2 - px) * scale, center_y, r['w'] * scale, r['h'] * scale)
+        # opacify는 텍스처 자체를 바꾸므로 같은 시트를 쓰는 다른 이펙트에 남지 않게 되돌린다.
+        self.image.opacify(1)

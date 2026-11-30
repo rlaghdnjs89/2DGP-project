@@ -882,9 +882,10 @@ STATS = {
 # slot은 같은 단계에 노드가 둘일 때 위아래 자리다. 값은 1단계 150~400G(스테이지 1을 한두 판 달려 모으는 골드),
 # 2단계 400~700G(보스 1 첫 처치 200G와 스테이지 2의 1.5배 골드), 3단계 800~1000G(스테이지 3의 2배 골드와 보스 2 첫 처치 400G)로 잡았다.
 SKILLS = {
-    'wave': {'name': '참격 (Q)', 'branch': 'sword', 'tier': 1, 'slot': 0, 'cost': 250, 'requires': None,
-             'desc': 'Q를 누르고 있으면 기를 모아 1단(0.35초), 2단(0.8초), 3단(1.3초)이 되고, 떼면 검기를 날린다. 1단은 처음 닿은 적 하나를 베고, '
-                     '2단과 3단은 적을 꿰뚫으며 3단은 크고 멀리 날아가 탄까지 지운다. 보스에게 공격력의 1, 2, 4배 피해. 쿨타임 1.5초.'},
+    'wave': {'name': '참격 (K)', 'branch': 'sword', 'tier': 1, 'slot': 0, 'cost': 250, 'requires': None,
+             'desc': 'K를 누르고 있으면 자세를 잡고 기를 모아 1단(0.35초), 2단(0.8초), 3단(1.3초)이 되고, 떼면 땅을 기는 불길을 내보낸다. '
+                     '불길은 처음 닿은 적 하나만 쓰러뜨리고 그 뒤의 적은 기절시킨다. 단이 오를수록 불길이 크고 멀리 가며, 3단은 탄까지 지운다. '
+                     '보스에게 공격력의 1, 2, 4배 피해. 쿨타임 1.5초.'},
     'wave2': {'name': '참격 숙련', 'branch': 'sword', 'tier': 2, 'slot': 0, 'cost': 500, 'requires': 'wave',
               'desc': '기를 모으는 시간이 40% 줄고, 검기가 보스에게 주는 피해가 1.5배가 된다.'},
     'wave3': {'name': '참격 극의', 'branch': 'sword', 'tier': 3, 'slot': 0, 'cost': 900, 'requires': 'wave2',
@@ -923,17 +924,35 @@ SHATTER_FX_SCALE = 1
 # 참격. K를 누른 시간이 단마다 이 시간을 넘으면 1~3단이 된다. 참격 숙련은 시간에 MASTERY_CHARGE_RATE를 곱한다.
 WAVE_CHARGE_TIMES = (0.35, 0.8, 1.3)
 WAVE_MASTERY_CHARGE_RATE = 0.6
-# 단마다 (검기 그림 배율, 보스 피해 배율(공격력에 곱한다), 날아가는 거리 px)
-WAVE_LEVELS = ((1.6, 1, 520), (2.2, 2, 760), (3.0, 4, 1000))
+# 단마다 (보스 피해 배율(공격력에 곱한다), 기어가는 거리 px, 판정 너비와 높이 px, 뒤의 적이 기절하는 시간 초)
+WAVE_LEVELS = ((1, 460, 70, 52, 1.2), (2, 680, 96, 78, 1.6), (4, 920, 130, 104, 2.0))
 WAVE_MASTERY_DAMAGE = 1.5
 WAVE_FINAL_DAMAGE = 7
-WAVE_SPEED = 1100
+WAVE_SPEED = 900
 WAVE_COOLDOWN = 1.5
-# 검기 그림(skill-wave) 초승달의 크기(그림 px). 판정은 이 크기에 단의 배율을 곱한다.
-WAVE_HIT_W = 22
-WAVE_HIT_H = 48
-# 기를 모으는 빛 알갱이(skill-wave-charge)의 단마다 배율. 스테이지 3 그림과 같은 밀도라 1이 몸 크기다.
-WAVE_CHARGE_FX_SCALES = (1.0, 1.25, 1.55)
+# 불길 그림(wave-fire-s<스테이지>-l<단>)의 배율과, 지나간 자리에 남아 사그라드는 불길의 간격(px), 남는 시간(초), 배율
+WAVE_FIRE_SCALE = 2
+WAVE_START_GAP = 40
+# 잔불은 불길이 이만큼(px) 나아간 뒤부터 남긴다. 그 전에 남기면 시전한 플레이어를 덮는다.
+WAVE_TRAIL_START = 150
+WAVE_TRAIL_GAP = 56
+WAVE_TRAIL_TIMES = (0.18, 0.32, 0.55)
+WAVE_TRAIL_SCALE = 1.3
+# 3단 불길이 기어가는 동안 땅이 울리는 세기
+WAVE_FINAL_RUMBLE = (0.05, 3)
+# K를 떼고 땅을 내리베는 동작(wave_release)의 길이(초)
+WAVE_RELEASE_TIME = 0.35
+# 기를 모으는 동안 등 뒤의 기운(wave-aura-s<스테이지>)과 스테이지 3의 노란 불똥(wave-sparks-s3)의 단마다 배율.
+# 불똥은 2단부터 튄다.
+WAVE_AURA_SCALES = (0.6, 0.8, 1.0)
+WAVE_SPARK_LEVEL = 2
+# 단이 오를 때 몸에서 퍼지는 고리(wave-levelup-s<스테이지>)의 단마다 배율과, 머리 위에 떠오르는 'n단' 글자
+WAVE_LEVELUP_SCALES = (1.0, 1.3, 1.6)
+WAVE_LEVELUP_SHAKE = (0.08, 3)
+WAVE_LEVEL_TEXT_TIME = 0.6
+WAVE_LEVEL_TEXT_RISE = 30
+WAVE_LEVEL_TEXT_SIZE = 26
+WAVE_LEVEL_COLORS = ((200, 150, 220), (255, 96, 96), (255, 214, 90))
 
 # 초속발도. 보는 쪽 몸 앞에서 적 몸까지의 틈이 IAI_RANGE 안이고 높이 차가 IAI_RANGE_Y 안인 코앞의 적에게만 쓴다.
 # 파고들어 적 몸 뒤로 IAI_BEHIND만큼 지나 선 뒤 칼을 넣는다(sheathe 동작).

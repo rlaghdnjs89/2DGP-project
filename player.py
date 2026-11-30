@@ -16,7 +16,8 @@ from sprite import Effect, Strip, load_fx_sheet
 from ui import draw_overlay
 
 ANIMATION_FPS = {'run': 16, 'idle': 6, 'wakeup': 5, 'rise': 8, 'fall': 8, 'slide': 10, 'slash': 16, 'dash': 16, 'hit': 16, 'charge': 10, 'cut': 16,
-                 'guard_high': 20, 'guard_mid': 20, 'finish_neck': 14, 'finish_torso': 12, 'sheathe': 12}
+                 'guard_high': 20, 'guard_mid': 20, 'finish_neck': 14, 'finish_torso': 12, 'sheathe': 12,
+                 'wave_charge': 16, 'wave_hold': 8, 'wave_release': 16}
 # 키보드로만 한다. 왼손은 W, A, S, D와 SPACE, 오른손은 베기 J와 스킬 키 K, L, U, I, O를 맡는다.
 MOVE_KEYS = {SDLK_a: -1, SDLK_d: 1}
 FLY_KEYS = {SDLK_s: -1, SDLK_w: 1}
@@ -53,6 +54,8 @@ class PlayerArt:
         folder = f'assets/player/stage{stage + 1}'
         if not os.path.exists(f'{folder}/meta.json'):
             folder = base
+        # 그림의 스테이지(0~2). 진화하면 스테이지가 바뀌기 전에 그림이 먼저 바뀐다.
+        self.stage = stage
         metas = {}
         for path in {base, folder}:
             with open(f'{path}/meta.json', encoding='utf-8') as f:
@@ -67,8 +70,8 @@ class PlayerArt:
         for name, fps in ANIMATION_FPS.items():
             path = folder if os.path.exists(f'{folder}/{name}.png') else base
             meta = metas[path]
-            # 원본 해상도에 맞춰 줄인 그림이라 늘리지 않고 그린다.
-            self.sprites[name] = Strip(f'{path}/{name}.png', meta['frame_w'], 1)
+            # 원본 해상도에 맞춰 줄인 그림이라 늘리지 않고 그린다. 칼을 길게 뻗는 참격 동작은 칸 너비가 따로 있다.
+            self.sprites[name] = Strip(f'{path}/{name}.png', meta['frame_ws'].get(name, meta['frame_w']), 1)
             if os.path.exists(f'{path}/{name}_glow.png'):
                 self.glow[name] = Strip(f'{path}/{name}_glow.png', meta['frame_w'], 1)
             if os.path.exists(f'{path}/{name}_aura.png'):
@@ -224,6 +227,8 @@ class Slash:
         self.timer = 0
         self.prev_state = None
         self.ANIMATION = SLASH_COMBO[0]
+        # 이 베기가 이어지는 시간. 기본 베기는 공격 속도, 참격을 내보내는 베기는 WAVE_RELEASE_TIME이다.
+        self.duration = 0
 
     def enter(self):
         self.timer = 0
@@ -233,7 +238,7 @@ class Slash:
         self.timer += dt
         # 왼손과 오른손 조작을 분리하므로 베는 중에도 점프와 슬라이딩은 그대로 받는다.
         self.prev_state.update(dt)
-        if player.state is self and self.timer >= record.stat('attack_speed'):
+        if player.state is self and self.timer >= self.duration:
             player.change_state(self.prev_state)
 
 
@@ -578,9 +583,11 @@ class Player:
         self.relic = None
         # 빛을 흡수해 몸이 빛나는 세기(0~1). boss.Ascension이 정한다.
         self.glow = 0
-        # 참격의 기를 모은 시간. 모으지 않을 때는 None이다. 모으는 동안 몸 둘레를 도는 빛 알갱이가 charge_fx다.
+        # 참격의 기를 모은 시간. 모으지 않을 때는 None이다. 1단부터 등 뒤에 기운(wave_aura)이 솟고,
+        # 스테이지 3 모습이면 2단부터 몸에서 노란 불똥(wave_sparks)이 튄다.
         self.wave_charge = None
-        self.charge_fx = None
+        self.wave_aura = None
+        self.wave_sparks = None
         self.wave_cooldown = 0
         self.iai_cooldown = 0
         # 방어막이 남은 시간과 그 그림
@@ -707,6 +714,7 @@ class Player:
         self.slash_step = (self.slash_step + 1) % len(SLASH_COMBO) if self.slash_combo_timer > 0 else 0
         self.slash_combo_timer = config.SLASH_COMBO_WINDOW
         self.slash_state.ANIMATION = SLASH_COMBO[self.slash_step]
+        self.slash_state.duration = record.stat('attack_speed')
         self.slash_state.prev_state = self.state
         self.change_state(self.slash_state)
         self.sword = Sword(self, perfect_target, click_age)
@@ -797,7 +805,7 @@ class Player:
         return sum(self.wave_charge >= time * rate for time in config.WAVE_CHARGE_TIMES)
 
     def tick_wave_charge(self, dt):
-        """기를 모으는 시간을 재고, 단이 오를 때마다 몸 둘레의 빛 알갱이를 키운다. 쓸 수 없게 되면 모은 기를 버린다."""
+        """기를 모으는 시간을 재고, 단이 오를 때마다 몸에서 고리가 퍼지며 등 뒤의 기운이 커진다. 쓸 수 없게 되면 모은 기를 버린다."""
         if self.wave_charge is None:
             return
         if not self.can_cast():
@@ -806,24 +814,43 @@ class Player:
         before = self.wave_level()
         self.wave_charge += dt
         level = self.wave_level()
+        if self.wave_aura:
+            self.wave_aura.update(dt)
+        if self.wave_sparks:
+            self.wave_sparks.update(dt)
         if level > before:
-            if self.charge_fx is None:
-                self.charge_fx = Effect('skill-wave-charge', 0, 0, self, loop=True)
-                game_world.add_object(self.charge_fx, game_world.LAYER_EFFECT)
-            self.charge_fx.scale = config.WAVE_CHARGE_FX_SCALES[level - 1]
-            if level == len(config.WAVE_CHARGE_TIMES):
-                # 다 모으면 칼끝에 빛이 한 번 번쩍여 놓아도 된다고 알린다.
-                game_world.add_object(Effect('hit-spark', self.x + self.facing * config.PLAYER_W / 2, self.y + config.PLAYER_H * 0.55,
-                                             speed=KILL_FX_SPEED), game_world.LAYER_EFFECT)
+            self.raise_wave_level(level)
+
+    def raise_wave_level(self, level):
+        stage = self.art.stage
+        if self.wave_aura is None:
+            self.wave_aura = Effect(f'wave-aura-s{stage + 1}', 0, 0, self, loop=True)
+        self.wave_aura.scale = config.WAVE_AURA_SCALES[level - 1]
+        if stage == 2 and level >= config.WAVE_SPARK_LEVEL:
+            if self.wave_sparks is None:
+                self.wave_sparks = Effect('wave-sparks-s3', 0, 0, self, loop=True)
+            self.wave_sparks.scale = config.WAVE_AURA_SCALES[level - 1]
+        burst = Effect(f'wave-levelup-s{stage + 1}', 0, config.PLAYER_H / 2, self, scale=config.WAVE_LEVELUP_SCALES[level - 1])
+        game_world.add_object(burst, game_world.LAYER_EFFECT)
+        game_world.add_object(skills.WaveLevelText(self, level), game_world.LAYER_EFFECT)
+        self.camera.shake(*config.WAVE_LEVELUP_SHAKE)
 
     def cancel_wave_charge(self):
         self.wave_charge = None
-        if self.charge_fx:
-            game_world.remove_object(self.charge_fx)
-            self.charge_fx = None
+        self.wave_aura = None
+        self.wave_sparks = None
+
+    def wave_pose(self):
+        """기를 모으며 땅에 서 있으면 참격 자세 동작('wave_charge'로 자세를 잡고 'wave_hold'로 버틴다)과 그 재생 시간을, 아니면 None을 돌려준다."""
+        if self.wave_charge is None or self.state is not self.run_state:
+            return None
+        enter = self.art.sprites['wave_charge'].count / self.art.fps['wave_charge']
+        if self.wave_charge < enter:
+            return 'wave_charge', self.wave_charge
+        return 'wave_hold', self.wave_charge - enter
 
     def release_wave(self):
-        """Q를 떼면 모은 단만큼의 검기를 날린다. 1단에 못 미쳤으면 쿨타임 없이 그냥 그친다."""
+        """K를 떼면 땅을 내리베어 모은 단만큼의 불길을 내보낸다. 1단에 못 미쳤으면 쿨타임 없이 그냥 그친다."""
         if self.wave_charge is None:
             return
         level = self.wave_level()
@@ -831,8 +858,8 @@ class Player:
         if level == 0 or not self.can_cast():
             return
         self.wave_cooldown = config.WAVE_COOLDOWN
-        # 크게 모은 3단은 웅크렸다 베어 올리는 동작, 1·2단은 발도 베기 동작으로 날린다.
-        self.slash_state.ANIMATION = 'cut' if level == len(config.WAVE_CHARGE_TIMES) else 'slash'
+        self.slash_state.ANIMATION = 'wave_release'
+        self.slash_state.duration = config.WAVE_RELEASE_TIME
         if self.state is not self.slash_state:
             self.slash_state.prev_state = self.state
         self.change_state(self.slash_state)
@@ -1501,7 +1528,7 @@ class Player:
         opacity = config.BLINK_OPACITY if blink else 1
         # 베기는 공격 속도 강화로 짧아져도 휘두르는 끝 동작까지 보이게 상태 길이에 맞춰 재생한다.
         if self.state is self.slash_state:
-            duration = record.stat('attack_speed')
+            duration = self.slash_state.duration
         elif self.state is self.wakeup_state:
             duration = config.WAKEUP_RISE_TIME
         elif self.state is self.iai_state:
@@ -1511,12 +1538,20 @@ class Player:
         if self.state is self.gather_state and self.gather_state.ANIMATION == 'charge':
             level = sum(self.clash.results)
             self.art.draw_aura(level, self.animation_time, self.x - camera.x, self.y - camera.y, flip)
+        name, time = self.wave_pose() or (self.animation_name(), self.animation_time)
+        # 참격의 기운은 등 뒤에서 솟고, 노란 불똥은 몸 위로 튄다.
+        for effect in (self.wave_aura, self.wave_sparks):
+            if effect:
+                effect.flip = flip
+        if self.wave_aura:
+            self.wave_aura.draw(camera)
         if self.rampage.active():
-            draw_raging(self.art, self.animation_name(), self.animation_time, self.x - camera.x, self.y - camera.y, flip, duration,
+            draw_raging(self.art, name, time, self.x - camera.x, self.y - camera.y, flip, duration,
                         opacity, self.rampage.time, self.rampage.rage())
-            return
-        self.art.draw(self.animation_name(), self.animation_time, self.x - camera.x, self.y - camera.y,
-                      opacity, flip, duration, flip_v, body_h)
+        else:
+            self.art.draw(name, time, self.x - camera.x, self.y - camera.y, opacity, flip, duration, flip_v, body_h)
+        if self.wave_sparks:
+            self.wave_sparks.draw(camera)
 
     def get_bb(self):
         if self.midboss:

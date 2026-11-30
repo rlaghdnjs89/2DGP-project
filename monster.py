@@ -62,6 +62,8 @@ SWORDSMAN_STAGGER_FPS = 8
 SWORDSMAN_STARS_W = 56
 SWORDSMAN_STARS_FPS = 10
 SWORDSMAN_STARS_Y = config.SWORDSMAN_H + 12
+# 참격의 불길에 기절한 적은 몸 위 이만큼에 별이 돈다.
+STUN_STARS_ABOVE = 12
 MISS_SIZE = 28
 MISS_COLOR = (245, 241, 232)
 # 밝은 안개 배경에서도 읽히도록 글자 아래에 어두운 그림자를 깐다.
@@ -140,8 +142,30 @@ class Monster:
         self.kill()
 
     def on_wave_hit(self, wave):
-        """참격의 검기에 베였다."""
+        """참격의 불길이 처음 닿은 적이다."""
         self.kill()
+
+    def on_wave_stun(self, time):
+        """참격의 불길이 다른 적을 쓰러뜨린 뒤 닿았다. time초 동안 기절해 움직이지도 공격하지도 못한다.
+        몬스터마다 update가 달라 인스턴스의 update와 draw를 기절용으로 잠시 덮어쓰고, 다 풀리면 지워 클래스의 것으로 돌린다."""
+        self.stun_time = time
+        if 'update' not in self.__dict__:
+            self.stun_frame = 0
+            self.stun_stars = Strip('assets/monster/stun_stars.png', SWORDSMAN_STARS_W)
+            self.update = self.update_stunned
+            self.draw = self.draw_stunned
+
+    def update_stunned(self, dt):
+        self.stun_time -= dt
+        self.stun_frame += dt * SWORDSMAN_STARS_FPS
+        if self.stun_time <= 0:
+            del self.update
+            del self.draw
+
+    def draw_stunned(self, camera):
+        type(self).draw(self, camera)
+        stars = self.stun_stars
+        stars.draw(int(self.stun_frame) % stars.count, self.x - camera.x, self.get_bb()[3] + STUN_STARS_ABOVE - camera.y)
 
     def on_iai_hit(self):
         """초속발도로 베였다. 칼을 칼집에 넣는 순간 쓰러진다."""
@@ -408,6 +432,9 @@ class Swordsman(TimingGauge, Monster):
         # 막힌 칼에 밀려 물러서므로, 달려오던 플레이어가 기절한 몸에 바로 부딪히지 않는다.
         self.x -= self.facing * config.SWORDSMAN_BLOCK_PUSH
         self.clamp_to_ambush()
+        self.enter('stun')
+
+    def on_wave_stun(self, time):
         self.enter('stun')
 
     def on_dash_hit(self):
