@@ -404,22 +404,22 @@ EXEC_FIN_LAND_SHAKE = (0.3, 10)
 EXEC_FIN_DOWN_TIME = 0.75
 EXEC_FIN_RISE_TIME = 0.4
 # 일어나 남은 팔로 달려드는 시간과 빠르기. 다 달려들기 전에 플레이어가 초속발도로 몸 뒤 EXEC_FIN_IAI_PASS까지 지나친다.
+# 뒤로 떨어져 눕는 윗몸과 겹치지 않을 만큼 멀리 지나친다.
 EXEC_FIN_LUNGE_TIME = 0.42
 EXEC_FIN_LUNGE_SPEED = 380
-EXEC_FIN_IAI_PASS = 150
+EXEC_FIN_IAI_PASS = 230
 # 몸통이 갈릴 때의 흔들림과 슬로 모션, 보스전이 끝나기까지의 시간
 EXEC_FIN_SPLIT_SHAKE = (0.4, 12)
 EXEC_FIN_SPLIT_SLOW = (1.8, 0.2)
 EXEC_FIN_SPLIT_TIME = 1.1
-# 윗몸이 베기선을 따라 미끄러지는 시간과 빠르기, 떨어지며 뒤로 밀리는 빠르기, 넘어가는 각도와 빠르기, 누웠을 때 베기선 높이
-EXEC_FIN_SLIDE_TIME = 0.3
-EXEC_FIN_SLIDE_SPEED = 90
-EXEC_FIN_TOPPLE_DRIFT = 40
-EXEC_FIN_TOPPLE_ANGLE = 1.45
-EXEC_FIN_TOPPLE_SPEED = 2.6
-EXEC_FIN_UPPER_REST = 16
-EXEC_FIN_LOWER_DELAY = 0.55
-EXEC_FIN_BLEED_TIME = 1.0
+# 갈린 몸이 떨어지는 그림(exec_fin_upper_fall, exec_fin_lower_fall)의 프레임마다 머무는 시간. 다 재생하면 마지막 프레임(누운 몸)에 머문다.
+# 윗몸은 첫 프레임에서 베기선을 따라 미끄러지고, 아랫몸은 첫 프레임에서 잠시 버티다 무릎이 꺾인다.
+EXEC_FIN_UPPER_FALL = (0.3, 0.07, 0.07, 0.1, 0.08, 0.08)
+EXEC_FIN_LOWER_FALL = (0.55, 0.07, 0.07, 0.08, 0.08, 0.08, 0.08)
+# 바닥에 닿는 프레임
+EXEC_FIN_UPPER_LAND_FRAME = 4
+EXEC_FIN_LOWER_LAND_FRAME = 5
+EXEC_FIN_LAND_DUST_SCALE = 1.1
 EXEC_DUEL_DAMAGE_RATIO = 0.12
 
 WITCH_HP = 1000

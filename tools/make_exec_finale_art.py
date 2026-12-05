@@ -9,7 +9,10 @@
 - raw/lunge2_*.png: 팔 없는 펀치 자세에서 남은 팔을 앞으로 내지르며 낮게 달려드는 pixminimax 동작.
 
 다른 집행자 그림(298x208)보다 위로 솟는 망토가 잘리지 않게 298x256 칸에 그린다. 원본 x에 21을 더하면 칸의 x다.
-몸통 가르기는 달려드는 마지막 프레임을 비스듬한 베기선 위아래로 나눠 exec_fin_upper/lower로 쓴다.
+몸통 가르기는 달려드는 마지막 프레임을 비스듬한 베기선 위아래로 나눠 split/upper_cut, lower_cut에 둔다.
+split/prep.py가 그 두 조각을 오른쪽을 보게 뒤집어 pixminimax의 첫 프레임으로, 쓰러진 몸(fall_8)을 허리에서 나눈 두 조각을 끝 프레임으로 만든다.
+- split/raw/upper_*.png: 윗몸이 뒤로 미끄러져 떨어져 바닥에 눕는 동작. split/raw/lower_*.png: 다리가 꺾여 뒤로 넘어가 눕는 동작.
+  피가 터지는 프레임(윗몸 1~2, 아랫몸 3)은 빼고, 몸에서 떨어진 핏방울은 지운다. 이 두 줄은 오른쪽을 보는 256x256 칸이다.
 """
 import os
 
@@ -28,6 +31,13 @@ CUT_LINE = ((60, 176), (250, 196))
 # 갈린 면의 피 색(면에서 안쪽으로 한 줄씩)
 CUT_BLOOD = ((220, 34, 38), (150, 14, 24))
 CUT_EDGE = len(CUT_BLOOD)
+SPLIT = os.path.join(SRC, 'split')
+UPPER_FALL_FRAMES = (0, 3, 4, 5, 6, 7, 8)
+LOWER_FALL_FRAMES = (0, 1, 2, 4, 5, 6, 7, 8)
+# 핏방울로 보고 지우는 덩어리: 몸과 떨어져 있고, 대부분이 밝은 빨강이거나 아주 작다.
+BLOOD_MIN_RED = 140
+BLOOD_MAX_GB = 80
+SPECK_SIZE = 12
 
 
 def place(image):
@@ -64,6 +74,51 @@ def split_by_line(frame):
     return upper, lower
 
 
+def is_blood(color):
+    r, g, b, _ = color
+    return r >= BLOOD_MIN_RED and g < BLOOD_MAX_GB and b < BLOOD_MAX_GB
+
+
+def drop_blood(frame):
+    """가장 큰 덩어리(몸)에 붙지 않은 핏방울과 작은 점을 지운다."""
+    w, h = frame.size
+    px = frame.load()
+    seen = set()
+    parts = []
+    for sy in range(h):
+        for sx in range(w):
+            if (sx, sy) in seen or px[sx, sy][3] == 0:
+                continue
+            part, stack = [], [(sx, sy)]
+            seen.add((sx, sy))
+            while stack:
+                x, y = stack.pop()
+                part.append((x, y))
+                for nx in (x - 1, x, x + 1):
+                    for ny in (y - 1, y, y + 1):
+                        if 0 <= nx < w and 0 <= ny < h and (nx, ny) not in seen and px[nx, ny][3]:
+                            seen.add((nx, ny))
+                            stack.append((nx, ny))
+            parts.append(part)
+    body = max(parts, key=len)
+    for part in parts:
+        if part is body:
+            continue
+        red = sum(is_blood(px[x, y]) for x, y in part)
+        if len(part) < SPECK_SIZE or red * 2 > len(part):
+            for x, y in part:
+                px[x, y] = (0, 0, 0, 0)
+    return frame
+
+
+def save_fall(name, frames):
+    strip = Image.new('RGBA', (256 * len(frames), 256), (0, 0, 0, 0))
+    for i, index in enumerate(frames):
+        strip.alpha_composite(drop_blood(Image.open(os.path.join(SPLIT, 'raw', f'{name}_{index}.png')).convert('RGBA')), (i * 256, 0))
+    strip.save(os.path.join(OUT, f'exec_fin_{name}_fall.png'))
+    print(f'exec_fin_{name}_fall', len(frames), 'frames')
+
+
 def main():
     save_strip('exec_fin_dive', [place(Image.open(os.path.join(SRC, 'dive256.png')))])
     save_strip('exec_fin_divebody', [place(Image.open(os.path.join(SRC, 'dive_body.png')))])
@@ -76,9 +131,10 @@ def main():
     lunge = [place(Image.open(os.path.join(SRC, 'raw', f'lunge2_{i}.png'))) for i in LUNGE_FRAMES]
     save_strip('exec_fin_lunge', lunge)
     upper, lower = split_by_line(lunge[-1])
-    upper.save(os.path.join(OUT, 'exec_fin_upper.png'))
-    lower.save(os.path.join(OUT, 'exec_fin_lower.png'))
-    print('upper', upper.getbbox(), 'lower', lower.getbbox())
+    upper.save(os.path.join(SPLIT, 'upper_cut.png'))
+    lower.save(os.path.join(SPLIT, 'lower_cut.png'))
+    save_fall('upper', UPPER_FALL_FRAMES)
+    save_fall('lower', LOWER_FALL_FRAMES)
 
 
 if __name__ == '__main__':

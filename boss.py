@@ -778,9 +778,14 @@ EXEC_FIN_DIVE_FIST = (102, 120)
 EXEC_FIN_DIVE_BOTTOM = 112
 EXEC_FIN_ARM_CENTER = (94, 122)
 EXEC_FIN_STUMP = (58, 156)
-# 몸통을 가른 베기선 가운데의 높이(px)와, 윗몸이 베기선을 따라 미끄러지는 방향(앞이 +, 위가 +)
+# 몸통을 가른 베기선 가운데의 높이(px)
 EXEC_FIN_CUT_Y = 94
-EXEC_FIN_SLIDE = (-0.99, -0.1)
+# 갈린 몸이 떨어지는 그림의 칸 너비. 윗몸 첫 프레임이 베기선을 따라 미끄러진 거리(앞이 +, 위가 +, px)와,
+# 바닥에 누운 윗몸과 다리의 갈린 면이 발에서 등 쪽으로 떨어진 거리(px)
+EXEC_FIN_FALL_FRAME_W = 256
+EXEC_FIN_SLIDE = (27, 3)
+EXEC_FIN_UPPER_REST_X = 41
+EXEC_FIN_LOWER_REST_X = 22
 EXEC_BLOOD_COLORS = ((196, 18, 30), (140, 10, 20), (232, 46, 46), (90, 6, 12))
 EXEC_BANNER_GOLD = (255, 212, 96)
 EXEC_BANNER_CRIMSON = (255, 86, 86)
@@ -969,59 +974,63 @@ class SeveredArm:
 
 
 class TorsoSplit:
-    """초속발도에 몸통이 갈린 집행자. 윗몸이 베기선을 따라 미끄러져 떨어지고, 아랫몸은 서 있다가 뒤로 넘어간다.
-    (x, y)는 발, facing은 보는 쪽이다."""
+    """초속발도에 몸통이 갈린 집행자. 윗몸은 베기선을 따라 뒤로 미끄러지다 떨어져 바닥에 눕고,
+    아랫몸은 잠시 버티다 무릎이 꺾여 뒤로 넘어가 눕는다. (x, y)는 발이다.
+    두 그림은 오른쪽을 보는 256 칸이고, 발은 아래에서 8칸 위, 보스의 발은 칸 가운데다."""
 
-    def __init__(self, x, y, facing):
-        self.upper = Strip('assets/monster/exec_fin_upper.png', EXEC_FRAME_W, EXEC_SCALE)
-        self.lower = Strip('assets/monster/exec_fin_lower.png', EXEC_FRAME_W, EXEC_SCALE)
+    def __init__(self, x, y, facing, camera):
+        self.upper = Strip('assets/monster/exec_fin_upper_fall.png', EXEC_FIN_FALL_FRAME_W, EXEC_SCALE)
+        self.lower = Strip('assets/monster/exec_fin_lower_fall.png', EXEC_FIN_FALL_FRAME_W, EXEC_SCALE)
         self.x, self.y = x, y
         self.facing = facing
         self.time = 0
-        # 윗몸이 미끄러지고 떨어진 거리와 기운 각도(라디안)
-        self.upper_dx = self.upper_dy = 0
-        self.upper_vy = 0
-        self.upper_angle = 0
-        self.upper_landed = False
-        self.lower_angle = 0
+        self.camera = camera
+        self.upper_landed = self.lower_landed = False
         self.blood_timer = 0
+
+    def frame(self, durations):
+        t = self.time
+        for i, duration in enumerate(durations):
+            if t < duration:
+                return i
+            t -= duration
+        return len(durations)
+
+    def back_x(self, offset):
+        """발에서 등 쪽으로 offset만큼 떨어진 x."""
+        return self.x - self.facing * offset
+
+    def land(self, offset):
+        x = self.back_x(offset)
+        game_world.add_object(Effect('heavy-landing', x, self.y, scale=config.EXEC_FIN_LAND_DUST_SCALE), game_world.LAYER_EFFECT)
+        spill_blood(x, self.y + 12, 10, vy=110)
+        self.camera.shake(*config.EXEC_FIN_LAND_SHAKE)
 
     def update(self, dt):
         self.time += dt
-        slide_x, slide_y = EXEC_FIN_SLIDE
-        if self.time < config.EXEC_FIN_SLIDE_TIME:
-            step = config.EXEC_FIN_SLIDE_SPEED * dt
-            self.upper_dx += slide_x * step * self.facing
-            self.upper_dy += slide_y * step
-        elif not self.upper_landed:
-            self.upper_vy -= config.EXEC_FIN_GRAVITY * dt
-            self.upper_dy += self.upper_vy * dt
-            self.upper_dx -= self.facing * config.EXEC_FIN_TOPPLE_DRIFT * dt
-            self.upper_angle = min(config.EXEC_FIN_TOPPLE_ANGLE, self.upper_angle + config.EXEC_FIN_TOPPLE_SPEED * dt)
-            if self.upper_dy <= -EXEC_FIN_CUT_Y + config.EXEC_FIN_UPPER_REST:
-                self.upper_landed = True
-                self.upper_dy = -EXEC_FIN_CUT_Y + config.EXEC_FIN_UPPER_REST
-                spill_blood(self.cut_x(), self.y + config.EXEC_FIN_UPPER_REST, 10, vy=100)
-        if self.time > config.EXEC_FIN_LOWER_DELAY:
-            self.lower_angle = min(config.EXEC_FIN_TOPPLE_ANGLE, self.lower_angle + config.EXEC_FIN_TOPPLE_SPEED * dt)
+        if not self.upper_landed and self.frame(config.EXEC_FIN_UPPER_FALL) >= config.EXEC_FIN_UPPER_LAND_FRAME:
+            self.upper_landed = True
+            self.land(EXEC_FIN_UPPER_REST_X)
+        if not self.lower_landed and self.frame(config.EXEC_FIN_LOWER_FALL) >= config.EXEC_FIN_LOWER_LAND_FRAME:
+            self.lower_landed = True
+            self.land(EXEC_FIN_LOWER_REST_X)
+        # 윗몸이 미끄러지는 동안 베기선에서 피가 쏟아진다.
         self.blood_timer -= dt
-        if self.time < config.EXEC_FIN_BLEED_TIME and self.blood_timer <= 0:
+        if self.time < config.EXEC_FIN_UPPER_FALL[0] and self.blood_timer <= 0:
             self.blood_timer = config.EXEC_FIN_BLOOD_INTERVAL
-            spill_blood(self.cut_x(), self.y + EXEC_FIN_CUT_Y + self.upper_dy, 3, vy=160)
+            spill_blood(self.x, self.y + EXEC_FIN_CUT_Y, 3, vy=160)
 
-    def cut_x(self):
-        return self.x + self.upper_dx
+    def slide_offset(self):
+        """윗몸 첫 프레임은 다 미끄러진 자리에 그려져 있다. 미끄러지기 전에는 베기선 자리로 되돌려 그린다."""
+        rest = max(0, 1 - self.time / config.EXEC_FIN_UPPER_FALL[0])
+        return self.facing * EXEC_FIN_SLIDE[0] * rest, EXEC_FIN_SLIDE[1] * rest
 
     def draw(self, camera):
-        flip = self.facing > 0
-        # 아랫몸은 발을 축으로 등 쪽(보는 반대쪽)으로 넘어간다.
-        lean = self.lower_angle * self.facing
-        cx = self.x - math.sin(lean) * EXEC_FIN_CENTER_Y
-        cy = self.y + math.cos(lean) * EXEC_FIN_CENTER_Y
-        self.lower.draw(0, cx - camera.x, cy - camera.y, flip=flip, angle=lean)
-        # 윗몸도 등 쪽으로 미끄러져 떨어지며 머리가 뒤로 넘어간다.
-        tilt = self.upper_angle * self.facing
-        self.upper.draw(0, self.x + self.upper_dx - camera.x, self.y + EXEC_FIN_CENTER_Y + self.upper_dy - camera.y, flip=flip, angle=tilt)
+        flip = self.facing < 0
+        x, y = self.x - camera.x, self.y + EXEC_FIN_CENTER_Y - camera.y
+        self.lower.draw(self.frame(config.EXEC_FIN_LOWER_FALL), x, y, flip=flip)
+        dx, dy = self.slide_offset()
+        self.upper.draw(self.frame(config.EXEC_FIN_UPPER_FALL), x + dx, y + dy, flip=flip)
 
 
 class Executor(Boss):
@@ -1291,7 +1300,7 @@ class Executor(Boss):
         for dx in (-30, 0, 30):
             game_world.add_object(Effect('blood-spray', self.x + dx, cut_y, scale=2.2, flip=dx < 0), game_world.LAYER_EFFECT)
         spill_blood(self.x, cut_y, 24, vy=240)
-        game_world.add_object(TorsoSplit(self.x, self.y, self.facing), game_world.LAYER_MONSTER)
+        game_world.add_object(TorsoSplit(self.x, self.y, self.facing, player.camera), game_world.LAYER_MONSTER)
         self.hidden = True
         self.enter('fin_split', config.EXEC_FIN_SPLIT_TIME)
 
