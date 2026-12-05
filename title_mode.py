@@ -20,11 +20,11 @@ INFO_SIZE = 20
 HELP_SIZE = 18
 DEV_OPACITY = 0.82
 DEV_TITLE_SIZE = 44
-DEV_COL_GAP = 300
-DEV_COL_W = 270
+DEV_COL_GAP = 250
+DEV_COL_W = 240
 DEV_COL_BOTTOM = 156
 DEV_COL_TOP = 540
-DEV_BUTTON_W = 230
+DEV_BUTTON_W = 220
 DEV_BUTTON_H = 36
 DEV_ROW_TOP = 508
 DEV_ROW_STEP = 40
@@ -61,6 +61,14 @@ DEV_COLUMNS = (
         ('보스 3', 'boss'),
         ('보스 3 폭주', 'boss_rage'),
         ('스킬 수련장', 'training'),
+    )),
+    # 스테이지 3 보스를 쓰러뜨린 뒤의 최종 보스
+    (2, (
+        ('보스 3 처치', 'exec_end'),
+        ('최종 보스 등장', 'final_intro'),
+        ('최종 보스', 'final'),
+        ('잔상 섬광전', 'final_duel'),
+        ('최후의 일격', 'final_end'),
     )),
     # 스테이지 2 보스가 도망쳐 들어가는 추억의 차원과, 보스 앞의 산정(결계 낙하)과 결계 미궁
     (1, (

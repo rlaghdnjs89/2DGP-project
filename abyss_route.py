@@ -904,6 +904,11 @@ class AbyssRoute:
     def skip_to_boss(self):
         self.enter_boss_room()
 
+    def skip_to_final(self):
+        """집행자 없이 보스방에 들어선다. 최종 보스는 개발자 테스트가 따로 부른다."""
+        self.boss_spawned = True
+        self.enter_boss_room()
+
     def update(self, dt):
         for fx in self.gate_braziers + self.corridor_torches + self.boss_flames:
             fx.update(dt)

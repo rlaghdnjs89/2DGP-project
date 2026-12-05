@@ -92,6 +92,8 @@ def build_island(name):
 
 # 스테이지 순서다.
 BOSSES = (Warden, Witch, Executor)
+# 최종 보스 개발자 테스트: 등장 연출부터, 전투부터, 곧바로 잔상 섬광전, 한 번 베면 처치 연출
+FINAL_GOALS = ('final_intro', 'final', 'final_duel', 'final_end')
 # 개발자 테스트에서 스테이지 2 보스가 등장하자마자 도망쳐 들어가는 추억의 차원(봄, 여름, 가을, 겨울 순)
 DIMENSION_GOALS = ('dim_spring', 'dim_summer', 'dim_autumn', 'dim_winter')
 CLIMB_HINT_SIZE = 28
@@ -498,6 +500,7 @@ class ChunkManager:
         'midboss'면 중간 보스, 'midboss_end'면 버틸 시간이 거의 끝난 중간 보스, 'climb'이면 중간 보스 뒤의 발판 등반,
         'run_climb'이면 발판 등반 뒤의 자동 달리기 등반, 'summit'이면 자동 달리기 등반 뒤 걷다가 결계 아래로 떨어지는 산정, 'maze'면 그 아래 결계 미궁의 회랑,
         'rampage'면 폭주 게이지가 한 칸 남은 스테이지 3 달리기, 'abyss'면 스테이지 3 심연의 눈 추격전, 'boss'면 보스 아레나, DIMENSION_GOALS면 균열의 방 입구에서 시작해 등장하자마자 그 추억의 차원으로 도망치는 스테이지 2 보스,
+        'exec_end'면 보스방에 들어서자마자 쓰러지는 스테이지 3 보스(처치 연출 뒤 최종 보스가 나온다), FINAL_GOALS면 집행자 없이 최종 보스부터다.
         'witch_end'면 균열의 방 입구에서 시작해 차원을 모두 지나 HP가 거의 없는 스테이지 2 보스, 'boss_end'면 원석과 성문, 복도 없이 보스방 입구에서 HP가 거의 없는 스테이지 1 보스를 만나고, 'gate'면 스테이지 1 매복을 끝낸 빗속의 성문(그 뒤 복도와 보스방에 보스가 나온다)이다.
         'training'이면 원석 없이 허수아비가 선 한 화면짜리 스킬 수련장(training.TrainingGround)이다."""
         self.player = player
@@ -553,11 +556,11 @@ class ChunkManager:
             self.spawn_arena()
             return
         self.spawn_altar()
-        if dev_goal in ('boss', 'boss_rage', 'gate', 'abyss_gate', 'abyss_trial'):
+        if dev_goal in ('boss', 'boss_rage', 'gate', 'abyss_gate', 'abyss_trial', 'exec_end') or dev_goal in FINAL_GOALS:
             self.run_time = config.STAGE_RUN_TIME
             if dev_goal == 'gate':
                 self.ambush = 'done'
-            if dev_goal in ('boss', 'boss_rage', 'abyss_gate', 'abyss_trial'):
+            if dev_goal in ('boss', 'boss_rage', 'abyss_gate', 'abyss_trial', 'exec_end') or dev_goal in FINAL_GOALS:
                 self.abyss = 'done'
                 self.eclipse = 'done'
         else:
@@ -698,6 +701,9 @@ class ChunkManager:
             if self.dev_goal == 'boss_rage':
                 boss.hp = boss.MAX_HP * (config.EXEC_RAGE_HP_RATIO + 0.03)
             self.add_monster(boss)
+            if self.dev_goal == 'exec_end':
+                self.player.enter_boss_fight(boss)
+                boss.defeat(False)
             return boss
 
         def make_final_boss(remains):
@@ -712,8 +718,18 @@ class ChunkManager:
         self.altar_placed = False
         if self.dev_goal == 'abyss_trial':
             route.skip_to_trial()
-        elif self.dev_goal in ('boss', 'boss_rage'):
+        elif self.dev_goal in ('boss', 'boss_rage', 'exec_end'):
             route.skip_to_boss()
+        elif self.dev_goal in FINAL_GOALS:
+            route.skip_to_final()
+            boss = make_final_boss(())
+            if self.dev_goal != 'final_intro':
+                boss.skip_intro()
+            if self.dev_goal == 'final_duel':
+                boss.duel_pending = True
+            elif self.dev_goal == 'final_end':
+                boss.duels = len(config.FINAL_DUEL_HP)
+                boss.hp = boss.MAX_HP * 0.01
         return route
 
     def spawn_sanctuary_route(self, summit_ground=None):

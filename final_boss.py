@@ -944,6 +944,17 @@ class FinalBoss(Boss):
         self.player.end_execution()
         self.enter('intro', config.BOSS_INTRO_TIME)
 
+    def skip_intro(self):
+        """개발자 테스트: 등장 연출을 건너뛰고 결전장에서 싸울 자리로 간다."""
+        route, player = self.route, self.player
+        route.domain, route.final, route.flame_opacity, route.flame_scale = 1, True, 1, 1
+        self.x, self.y, self.facing = self.spawn_x, config.GROUND_TOP, -1
+        self.body_opacity = 1
+        self.pose('idle')
+        player.x, player.y = route.boss_x + config.ABYSS_BOSS_PLAYER_X, config.GROUND_TOP
+        player.facing = 1
+        self.start_fight()
+
     # ---- 처치 연출 ----
     def fall(self, by_dash):
         self.kill_by_dash = by_dash
