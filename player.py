@@ -1327,6 +1327,8 @@ class Player:
             return
         if (self.in_ambush_cutscene() or self.midboss_intro or self.state is self.wakeup_state
                 or (self.boss and self.boss.holds_player())):
+            if self.boss:
+                self.boss.handle_event(event)
             if event.type == SDL_KEYUP and event.key == SDLK_s:
                 self.s_held = False
             return
@@ -1479,8 +1481,8 @@ class Player:
         self.vy = 0
 
     def update_facing(self):
-        """보스전이나 직접 이동 스테이지에서 보는 방향을 맞춘다. 돌진과 초속발도 중에는 처음 노린 쪽을 그대로 본다."""
-        if self.state in (self.dash_state, self.iai_state):
+        """보스전이나 직접 이동 스테이지에서 보는 방향을 맞춘다. 돌진과 초속발도 중에는 처음 노린 쪽을, 처형 연출 중에는 play_execution이 정한 쪽을 그대로 본다."""
+        if self.state in (self.dash_state, self.iai_state, self.execute_state):
             return
         if self.boss:
             move = self.speed()
@@ -1543,6 +1545,8 @@ class Player:
         return self.state.ANIMATION
 
     def draw(self, camera):
+        if self.boss and self.boss.hides_player():
+            return
         flip = self.facing < 0
         flip_v = self.gravity_dir < 0
         body_h = self.body_h()

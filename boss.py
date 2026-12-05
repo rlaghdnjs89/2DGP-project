@@ -207,6 +207,14 @@ class Boss(Monster):
     def holds_player(self):
         return False
 
+    def hides_player(self):
+        """플레이어를 그리지 않는지. 최종 보스의 잔상 섬광전에서 두 검사가 잔상만 남기고 사라질 때 쓴다."""
+        return False
+
+    def handle_event(self, event):
+        """holds_player 동안 플레이어 대신 키 입력을 받는다."""
+        pass
+
     def can_interact(self):
         """플레이어가 F로 상호작용할 것이 있는지. 마녀가 연 포털에 쓴다."""
         return False
@@ -249,10 +257,13 @@ class Boss(Monster):
         if self.wall:
             self.wall.unseal()
         else:
-            self.player.cleared = True
+            self.clear_stage()
         self.player.freeze(config.BOSS_DEATH_HIT_STOP)
         self.player.camera.shake(config.BOSS_DEATH_SHAKE_TIME, config.BOSS_DEATH_SHAKE_AMP)
         self.burst()
+
+    def clear_stage(self):
+        self.player.cleared = True
 
     def burst(self):
         center_y = self.y + self.H / 2
@@ -1080,6 +1091,8 @@ class Executor(Boss):
         self.fin_sprite = None
         self.fin_frame = 0
         self.fin_name = 'idle'
+        # 처치 연출이 바닥에 남긴 잘린 팔과 갈린 몸. 최종 보스가 등장하며 화면이 어두워질 때 치운다.
+        self.remains = []
 
     def clamp_x(self, x):
         left = self.player.camera.base_x + self.W / 2 + 24
@@ -1202,6 +1215,10 @@ class Executor(Boss):
     def die(self):
         game_world.remove_object(self)
 
+    def clear_stage(self):
+        # 집행자 뒤에는 최종 보스가 기다린다.
+        self.player.route.start_final(self.remains)
+
     def burst(self):
         pass
 
@@ -1258,6 +1275,7 @@ class Executor(Boss):
         arm_x, arm_y = self.fin_point(EXEC_FIN_ARM_CENTER)
         arm = SeveredArm(arm_x, arm_y, *config.EXEC_FIN_ARM_VELOCITY, flip=self.facing > 0)
         game_world.add_object(arm, game_world.LAYER_MONSTER)
+        self.remains.append(arm)
         stump_x, stump_y = self.fin_point(EXEC_FIN_STUMP)
         game_world.add_object(Effect('blood-spray', stump_x, stump_y, scale=2, flip=True), game_world.LAYER_EFFECT)
         spill_blood(stump_x, stump_y, 14, vy=200)
@@ -1300,7 +1318,9 @@ class Executor(Boss):
         for dx in (-30, 0, 30):
             game_world.add_object(Effect('blood-spray', self.x + dx, cut_y, scale=2.2, flip=dx < 0), game_world.LAYER_EFFECT)
         spill_blood(self.x, cut_y, 24, vy=240)
-        game_world.add_object(TorsoSplit(self.x, self.y, self.facing, player.camera), game_world.LAYER_MONSTER)
+        torso = TorsoSplit(self.x, self.y, self.facing, player.camera)
+        game_world.add_object(torso, game_world.LAYER_MONSTER)
+        self.remains.append(torso)
         self.hidden = True
         self.enter('fin_split', config.EXEC_FIN_SPLIT_TIME)
 

@@ -10,6 +10,7 @@ from abyss import AbyssChase, BloodEclipse
 from abyss_route import AbyssRoute
 from boss import Executor, Warden, Witch
 from castle_route import CastleRoute
+from final_boss import FinalBoss
 from sanctuary_route import SanctuaryRoute
 from midboss import BroomFlee, BroomWitch, draw_bolt
 from monster import Familiar, Goblin, Grunt, Mage, Swordsman, SwordsmanAmbush
@@ -699,7 +700,12 @@ class ChunkManager:
             self.add_monster(boss)
             return boss
 
-        route = AbyssRoute(gate_x, self.player, make_boss)
+        def make_final_boss(remains):
+            boss = FinalBoss(route, self.player, remains)
+            self.add_monster(boss)
+            return boss
+
+        route = AbyssRoute(gate_x, self.player, make_boss, make_final_boss)
         game_world.add_object(route, game_world.LAYER_WARNING)
         self.end_x = route.boss_end + config.SCREEN_W
         self.last_chunk = None

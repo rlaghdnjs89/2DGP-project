@@ -4,7 +4,8 @@
 맵 2 — 심연의 회랑(abyss_corridor.png): 왼쪽 홀에 진화의 허수아비(자유 강화)가 있고, 오른쪽 시련의 회랑에 들어서면
        마지막 스테이지에 걸맞은 3악장 이벤트 「심연의 시련 · 붉은 진혼곡」(전투 + 리듬 회피 + 공명 파쇄 + 수호자 결전)이 펼쳐진다.
        시련을 클리어하면 치유의 성화와 보스방 포털이 열린다.
-맵 3 — 심연의 옥좌(abyss_boss.png): 최종 보스 '심연의 집행자'와 결투를 벌이는 왕좌 결투장.
+맵 3 — 심연의 옥좌(abyss_boss.png): 보스 '심연의 집행자'와 결투를 벌이는 왕좌 결투장. 집행자를 쓰러뜨리면 옥좌에 최종 보스가 나타나고,
+       칼을 내리꽂는 순간 배경이 최후의 결전장(abyss_boss_domain.png)으로 바뀐다.
 """
 import math
 import random
@@ -24,6 +25,8 @@ from upgrade_window import UpgradeWindow
 GATE_IMAGE = 'assets/bg/abyss_gate.png'
 CORRIDOR_IMAGE = 'assets/bg/abyss_corridor.png'
 BOSS_IMAGE = 'assets/bg/abyss_boss.png'
+DOMAIN_IMAGE = 'assets/bg/abyss_boss_domain.png'
+BOSS_FLAME_SCALE = 1.35
 SCARECROW_IMAGE = 'assets/map/scarecrow.png'
 
 HINT_SIZE = 24
@@ -702,13 +705,15 @@ class AbyssRoute:
     3) 맵 3 (심연의 옥좌, abyss_boss.png): 최종 보스 '심연의 집행자'와 결투하는 왕좌 결투장.
     """
 
-    def __init__(self, gate_x, player, boss_factory):
+    def __init__(self, gate_x, player, boss_factory, final_factory):
         scale = config.SPRITE_SCALE
         self.player = player
         self.boss_factory = boss_factory
+        self.final_factory = final_factory
         self.gate_img = get_image(GATE_IMAGE)
         self.corridor_img = get_image(CORRIDOR_IMAGE)
         self.boss_img = get_image(BOSS_IMAGE)
+        self.domain_img = get_image(DOMAIN_IMAGE)
 
         self.gate_x = gate_x
         self.corridor_x = gate_x + config.SCREEN_W * 2
@@ -746,8 +751,13 @@ class AbyssRoute:
                                          config.GROUND_TOP + 8, player.camera, flip=True)
 
         # 맵 3 심연의 옥좌 좌우 화로 불꽃
-        self.boss_flames = [Effect('exec-rage-flames', self.boss_x + x * scale, config.GROUND_TOP + y * scale, scale=1.35, loop=True)
+        self.boss_flames = [Effect('exec-rage-flames', self.boss_x + x * scale, config.GROUND_TOP + y * scale, scale=BOSS_FLAME_SCALE, loop=True)
                             for x, y in config.ABYSS_BOSS_BRAZIERS]
+        # 최종 보스가 정한다: 옥좌 화로 불의 밝기와 크기 배율, 결전장 배경이 겹쳐 보이는 정도, 결전이 시작됐는지
+        self.flame_opacity = 1
+        self.flame_scale = 1
+        self.domain = 0
+        self.final = False
 
         for i, fx in enumerate(self.gate_braziers + self.corridor_torches + self.boss_flames):
             fx.index = i * TORCH_PHASE_STEP % len(fx.frames)
@@ -771,6 +781,8 @@ class AbyssRoute:
             'enter_boss': 'STAGE 3 · 심연의 옥좌',
             'boss': 'STAGE 3 · 심연의 옥좌',
         }
+        if self.final:
+            return 'STAGE 3 · 최후의 결전'
         return names.get(self.state, 'STAGE 3 · 폭주하는 심연')
 
     def manual(self):
@@ -869,6 +881,10 @@ class AbyssRoute:
             self.boss_spawned = True
             self.boss_factory(self.boss_x + config.ABYSS_BOSS_SPAWN_X)
 
+    def start_final(self, remains):
+        """집행자를 쓰러뜨리면 옥좌에 최종 보스를 부른다. remains는 화면이 어두워질 때 치울 집행자의 잘린 몸이다."""
+        self.final_factory(remains)
+
     # 개발자 테스트용 빠른 이동 메서드들
     def skip_to_gate(self):
         player, camera = self.player, self.player.camera
@@ -961,7 +977,13 @@ class AbyssRoute:
                 self.boss_portal.draw(camera)
         elif self.state == 'boss':
             self.draw_full_room(self.boss_img, self.boss_x, camera)
+            if self.domain > 0:
+                self.domain_img.opacify(self.domain)
+                self.draw_full_room(self.domain_img, self.boss_x, camera)
+                self.domain_img.opacify(1)
             for f in self.boss_flames:
+                f.opacity = self.flame_opacity
+                f.scale = BOSS_FLAME_SCALE * self.flame_scale
                 f.draw(camera)
 
     def draw(self, camera):

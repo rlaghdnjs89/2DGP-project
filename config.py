@@ -422,6 +422,128 @@ EXEC_FIN_LOWER_LAND_FRAME = 5
 EXEC_FIN_LAND_DUST_SCALE = 1.1
 EXEC_DUEL_DAMAGE_RATIO = 0.12
 
+# 최종 보스(final_boss.FinalBoss): 프롤로그의 그림자 검사. 스테이지 3 보스를 쓰러뜨리면 심연의 옥좌에 나타난다.
+# 그림은 256 칸을 1배로 그리며 발은 칸 아래에서 8칸 위다.
+FINAL_HP = 1800
+FINAL_W = 60
+FINAL_H = 150
+# 옥좌에 앉은 발의 자리(보스방 왼쪽 끝에서 x, 높이 y)
+FINAL_THRONE = (640, 196)
+# --- 등장 연출(초) ---
+# 갈린 몸이 쓰러진 뒤 독백이 나오기까지, 독백, 그림자가 옥좌에 서서히 생겨나는 시간, 그림자가 본모습으로 바뀌는 시간, 바라보는 시간
+FINAL_MONOLOGUE_DELAY = 0.6
+FINAL_MONOLOGUE_TIME = 3.4
+FINAL_MANIFEST_TIME = 2.6
+FINAL_REVEAL_TIME = 0.7
+FINAL_GAZE_TIME = 1.6
+# 화면이 어두워졌다 밝아지는 시간과, 밝아진 뒤 고요한 시간
+FINAL_FADE_TIME = 0.5
+FINAL_STILL_TIME = 0.8
+# 옥좌에서 일어나는 시간, 싸울 자리로 잔상을 남기며 내려서는 시간, 내려선 뒤 숨 고르는 시간(합쳐 1.4초)
+FINAL_STAND_TIME = 0.85
+FINAL_STEP_TIME = 0.2
+FINAL_LAND_TIME = 0.35
+# 칼을 바닥에 내리꽂는 시간과 꽂히는 순간, 화로가 붙고 배경이 바뀌는 시간
+FINAL_SLAM_TIME = 0.8
+FINAL_SLAM_HIT = 0.45
+FINAL_IGNITE_TIME = 0.6
+FINAL_IGNITE_SHAKE = (0.6, 16)
+FINAL_IGNITE_FLASH = (0.75, 0.5)
+FINAL_BANNER_TIME = 2.6
+# 꺼진 화로의 불 밝기와 크기 배율
+FINAL_DIM_FLAMES = 0.18
+FINAL_DIM_FLAME_SCALE = 0.55
+# 그림자가 생겨날 때 옥좌로 모여드는 보랏빛 연기(초당)
+FINAL_SMOKE_RATE = 40
+# --- 전투 ---
+FINAL_RAGE_RATIO = 0.5
+FINAL_RAGE_SPEED = 1.2
+# 빈틈(recover, groggy)이 아닐 때 받는 피해 배율. 가만히 선 채(idle) 맞으면 칼로 막는다.
+FINAL_ARMOR_RATE = 0.5
+FINAL_IDLE_TIME = 0.55
+FINAL_RECOVER_TIME = 0.8
+FINAL_PATTERN = ('slash', 'wave', 'slash', 'iai', 'shield')
+# 잔상을 남기며 순식간에 옮겨 가는 시간과 잔상이 남는 시간
+FINAL_STEP_DASH = 0.12
+FINAL_GHOST_TIME = 0.25
+# 베기 연격: 플레이어 앞 FINAL_SLASH_GAP에 내려서서 예고 뒤 FINAL_SLASH_COUNT번 벤다. (닿는 거리, 높이)
+FINAL_SLASH_GAP = 120
+FINAL_SLASH_COUNT = 2
+FINAL_SLASH_WINDUP = 0.42
+FINAL_SLASH_STRIKE = 0.14
+FINAL_SLASH_FOLLOW = 0.22
+FINAL_SLASH_REACH = 170
+FINAL_SLASH_H = 130
+# 참격: 기를 모으는 시간, 보랏빛 불길이 땅을 기어가는 빠르기와 판정(폭, 높이). 폭주하면 두 번 날린다.
+FINAL_WAVE_CHARGE = 0.95
+FINAL_WAVE_RELEASE = 0.45
+FINAL_WAVE_GAP = 0.5
+FINAL_WAVE_SPEED = 620
+FINAL_WAVE_W = 90
+FINAL_WAVE_H = 60
+FINAL_WAVE_SCALE = 2
+# 초속발도: 사라진 뒤 플레이어 둘레에 베기선을 예고하고, 반대쪽에 나타나며 그 선을 벤다. (예고 시간, 베기선 반 폭, 높이)
+FINAL_IAI_VANISH = 0.18
+FINAL_IAI_MARK = 0.62
+FINAL_IAI_HALF_W = 230
+FINAL_IAI_H = 70
+FINAL_IAI_PASS = 150
+FINAL_IAI_CUT = 0.3
+# 방어막: 켜져 있는 동안 베기를 튕겨 낸다.
+FINAL_SHIELD_TIME = 2.0
+FINAL_SHIELD_SCALE = 3.6
+FINAL_GROGGY_TIME = 2.4
+FINAL_GROGGY_DAMAGE_RATE = 1.4
+# --- 잔상 섬광전(final_boss.FlashDuel) ---
+# 두 검사가 잔상만 남기고 사라지면, 보스가 나타날 자리에 잔상이 비친다. W A S D로 조준선을 옮겨 제한 시간 안에 J로 맞받아친다.
+# SPACE를 누르는 동안 조준선이 빨라진다. 회차가 지날수록 제한 시간이 줄고 잔상이 멀리 나타난다.
+# 섬광전이 시작되는 HP 비율과, 차례마다 회차별 (제한 시간, 조준선에서 잔상까지 가장 짧은 거리, 가장 먼 거리)
+FINAL_DUEL_HP = (0.72, 0.38)
+FINAL_DUEL_ROUNDS = (
+    ((1.9, 240, 400), (1.7, 280, 480), (1.5, 320, 560), (1.35, 360, 620), (1.25, 380, 660)),
+    ((1.5, 300, 480), (1.38, 330, 540), (1.26, 350, 590), (1.16, 370, 620), (1.1, 390, 640), (1.04, 400, 660)),
+)
+FINAL_CURSOR_SPEED = 520
+FINAL_CURSOR_BOOST = 1250
+# 조준선이 잔상 가운데에서 이만큼 안에 있으면 맞받아친다.
+FINAL_DUEL_RADIUS = 62
+# 잔상 가운데가 나타날 수 있는 화면 안 영역(왼쪽, 아래, 오른쪽, 위)
+FINAL_DUEL_AREA = (110, 190, 1170, 540)
+# 빗나가게 베면 조준선이 이만큼 굳는다(초). J를 마구 누르지 못하게 한다.
+FINAL_DUEL_WHIFF = 0.25
+FINAL_DUEL_ENTER = 0.9
+FINAL_DUEL_EXIT = 0.6
+FINAL_DUEL_CLASH_TIME = 0.42
+FINAL_DUEL_MISS_TIME = 0.5
+# 이만큼 놓치면 섬광전이 끝나고 보스가 다시 싸운다. 맞받아칠 때마다 보스 HP를 이 비율만큼 깎고, 다 맞받아치면 그로기에 빠진다.
+FINAL_DUEL_MAX_MISS = 2
+FINAL_DUEL_HIT_DAMAGE = 0.02
+FINAL_DUEL_DIM = 0.55
+# 배경에 스치는 잔상 빛줄기 간격(초)
+FINAL_DUEL_STREAK_GAP = 0.07
+# --- 최후의 일격(초) ---
+# 두 검사가 화면 양 끝(화로 안쪽)으로 물러나 서는 자리(보스방 왼쪽 끝에서 x)
+FINAL_FIN_LEFT = 250
+FINAL_FIN_RIGHT = 1030
+FINAL_FIN_PART_TIME = 0.4
+FINAL_FIN_CHARGE_TIME = 1.8
+FINAL_FIN_RELEASE_TIME = 0.32
+# 두 참격이 가운데에서 부딪히기까지의 시간
+FINAL_FIN_WAVE_TIME = 0.42
+FINAL_FIN_BURST_SHAKE = (0.7, 20)
+FINAL_FIN_BURST_FLASH = (0.95, 0.6)
+# 터지자마자 서로를 향해 질주해 지나치는 시간과, 지나쳐 멈추는 자리(보스방 왼쪽 끝에서 x)
+FINAL_FIN_RUSH_TIME = 0.26
+FINAL_FIN_PLAYER_END = 1000
+FINAL_FIN_BOSS_END = 280
+FINAL_FIN_CROSS_SLOW = (1.4, 0.12)
+FINAL_FIN_HOLD_TIME = 1.4
+FINAL_FIN_BLEED_TIME = 1.0
+FINAL_FIN_DEATH_TIME = 1.2
+FINAL_FIN_FADE_TIME = 2.2
+FINAL_FIN_LINE_TIME = 3.6
+FINAL_FIN_MOTE_RATE = 60
+
 WITCH_HP = 1000
 WITCH_W = 90
 WITCH_H = 170
