@@ -15,7 +15,7 @@ from camera import Camera
 from dialogues import PROLOGUE_DIALOGUES
 from player import PlayerArt
 from sprite import Effect, Strip, get_image
-from ui import draw_overlay, draw_text, get_font, is_select, text_width
+from ui import Line, draw_overlay, draw_text, is_select
 
 FOLDER = 'assets/prologue'
 # 배경 그림의 바닥 윗면(룬 띠 바로 뒤)에 발이 닿는 높이
@@ -56,19 +56,9 @@ CAPTION_Y = 430
 CAPTION_COLOR = (236, 226, 240)
 SHADOW_COLOR = (14, 8, 18)
 
-NAME_X = 56
-TEXT_X = 190
-TEXT_W = config.SCREEN_W - TEXT_X - 60
-TEXT_SIZE = 24
-ROW_GAP = 30
-TYPE_TIME = 0.04
 SLOW_TYPE_TIME = 0.085
-# 최종보스는 아직 정하지 않아 이름을 가린다.
-SPEAKERS = {'최종보스': ('???', (196, 150, 255)), '주인공': ('검사', (255, 214, 90))}
-TEXT_COLOR = (245, 241, 232)
 HINT_COLOR = (150, 140, 170)
 HINT_SIZE = 18
-NEXT_MARK_BLINK = 3
 
 # 대시 한 번의 시간과 잔상이 남아 있는 시간, 잔상의 처음 불투명도
 DASH_TIME = 0.13
@@ -359,53 +349,6 @@ class Mote:
         self.image.opacify(1)
 
 
-def wrap(text):
-    font = get_font(TEXT_SIZE)
-    rows = ['']
-    for word in text.split(' '):
-        joined = f'{rows[-1]} {word}' if rows[-1] else word
-        if text_width(font, joined) <= TEXT_W:
-            rows[-1] = joined
-        else:
-            rows.append(word)
-    return rows
-
-
-class Line:
-    """아래 띠에 한 글자씩 나타나는 대사 한 줄. 다 나온 뒤 넘기면 done이 된다."""
-
-    def __init__(self, index, type_time=TYPE_TIME):
-        data = PROLOGUE_DIALOGUES[index]
-        self.name, self.color = SPEAKERS[data['speaker']]
-        self.rows = wrap(data['text'])
-        self.length = sum(len(row) for row in self.rows)
-        self.type_time = type_time
-        self.shown = 0
-        self.done = False
-
-    def update(self, dt):
-        self.shown = min(self.length, self.shown + dt / self.type_time)
-
-    def confirm(self):
-        if self.shown < self.length:
-            self.shown = self.length
-        else:
-            self.done = True
-
-    def draw(self):
-        mid = BOTTOM_BAR / 2
-        draw_text(TEXT_SIZE, NAME_X, mid, self.name, self.color, bold=True)
-        top = mid + ROW_GAP * (len(self.rows) - 1) / 2
-        left = int(self.shown)
-        for i, row in enumerate(self.rows):
-            if left <= 0:
-                break
-            draw_text(TEXT_SIZE, TEXT_X, top - i * ROW_GAP, row[:left], TEXT_COLOR)
-            left -= len(row)
-        if self.shown >= self.length and int(time * NEXT_MARK_BLINK) % 2 == 0:
-            draw_text(TEXT_SIZE, config.SCREEN_W - 40, mid - ROW_GAP / 2, '▼', HINT_COLOR, align=0.5)
-
-
 def add_effect(name, x, y, center=False, **kwargs):
     effect = Effect(name, x, y, **kwargs)
     if center:
@@ -602,28 +545,28 @@ def script():
     """프롤로그 순서. 숫자는 그만큼 기다리고, Line은 대사를 넘길 때까지 기다린다."""
     yield CAPTION_TIME
     # 대치
-    yield Line(0)
-    yield Line(1)
-    yield Line(2)
+    yield Line(PROLOGUE_DIALOGUES[0])
+    yield Line(PROLOGUE_DIALOGUES[1])
+    yield Line(PROLOGUE_DIALOGUES[2])
     burst_smoke(boss.x, 20, 160)
     camera.shake(0.5, 8)
     yield 0.5
     # 전투와 함정
     yield from fight()
     yield from trap()
-    yield Line(3)
+    yield Line(PROLOGUE_DIALOGUES[3])
     boss.play('walk')
     boss.move(hero.x + 190, 2.6, then='idle', ease='linear')
-    yield Line(4)
+    yield Line(PROLOGUE_DIALOGUES[4])
     # 힘을 빼앗겨 그림자로 추락한다.
     yield from drain()
-    yield Line(5)
+    yield Line(PROLOGUE_DIALOGUES[5])
     boss.play('idle')
     hero.play('collapse')
     yield 0.4
     camera.shake(0.3, 6)
     yield 1.0
-    yield Line(6, SLOW_TYPE_TIME)
+    yield Line(PROLOGUE_DIALOGUES[6], SLOW_TYPE_TIME)
     # 보스가 등을 돌려 떠나고 화면이 어두워진다.
     boss.flip = True
     boss.play('walk')

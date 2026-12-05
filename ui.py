@@ -98,6 +98,11 @@ DIALOGUE_TYPE_TIME = 0.035
 DIALOGUE_HOLD_TIME = 2.4
 DIALOGUE_FADE_OUT = 0.35
 DIALOGUE_CLOSE_RATIO = 0.45
+# 컷신(프롤로그, 최종 보스 등장)에서 아래 검은 띠에 쓰는 두 사람의 대사. 화자 이름표와 색이다.
+SPEAKERS = {'최종보스': ('???', (196, 150, 255)), '주인공': ('검사', (255, 214, 90))}
+CUTSCENE_TYPE_TIME = 0.04
+CUTSCENE_HINT_COLOR = (150, 140, 170)
+CUTSCENE_MARK_BLINK = 3
 LORD_HINT = '참격은 점프와 슬라이딩으로 피하고, 필살 참격은 SPACE로 맞받아쳐라'
 
 fonts = {}
@@ -257,6 +262,42 @@ def wrap_dialogue(text):
         else:
             rows.append(word)
     return rows
+
+
+class Line:
+    """컷신 아래 띠에 한 글자씩 나타나는 대사 한 줄. data는 {'speaker', 'text'}다. 다 나온 뒤 넘기면 done이 된다."""
+
+    def __init__(self, data, type_time=CUTSCENE_TYPE_TIME):
+        self.name, self.color = SPEAKERS[data['speaker']]
+        self.rows = wrap_dialogue(data['text'])
+        self.length = sum(len(row) for row in self.rows)
+        self.type_time = type_time
+        self.shown = 0
+        self.time = 0
+        self.done = False
+
+    def update(self, dt):
+        self.time += dt
+        self.shown = min(self.length, self.shown + dt / self.type_time)
+
+    def confirm(self):
+        if self.shown < self.length:
+            self.shown = self.length
+        else:
+            self.done = True
+
+    def draw(self):
+        mid = DIALOGUE_BAR_H / 2
+        draw_text(DIALOGUE_TEXT_SIZE, DIALOGUE_SPEAKER_X, mid, self.name, self.color, bold=True)
+        top = mid + DIALOGUE_ROW_GAP * (len(self.rows) - 1) / 2
+        left = int(self.shown)
+        for i, row in enumerate(self.rows):
+            if left <= 0:
+                break
+            draw_text(DIALOGUE_TEXT_SIZE, DIALOGUE_TEXT_X, top - i * DIALOGUE_ROW_GAP, row[:left], DIALOGUE_TEXT_COLOR)
+            left -= len(row)
+        if self.shown >= self.length and int(self.time * CUTSCENE_MARK_BLINK) % 2 == 0:
+            draw_text(DIALOGUE_TEXT_SIZE, config.SCREEN_W - 40, mid - DIALOGUE_ROW_GAP / 2, '▼', CUTSCENE_HINT_COLOR, align=0.5)
 
 
 class Button:
