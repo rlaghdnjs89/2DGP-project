@@ -142,6 +142,9 @@ class TrainingGround:
     def location_name(self):
         return '스킬 수련장'
 
+    def music(self):
+        return 'calm'
+
     def manual(self):
         return True
 

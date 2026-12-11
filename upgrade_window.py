@@ -3,6 +3,7 @@ from pico2d import SDL_KEYDOWN, SDLK_ESCAPE, SDLK_f, draw_rectangle
 import config
 import game_world
 import record
+import sound
 from sprite import Effect, get_image
 from ui import Button, draw_focus_border, draw_text, get_font, is_select, nav_direction, next_focus, text_width
 
@@ -194,6 +195,7 @@ class UpgradeWindow:
         self.focus = self.tabs['stats'][0]
         self.effect = None
         game_world.add_object(self, game_world.LAYER_UI)
+        sound.play('ui_select')
 
     def close(self):
         game_world.remove_object(self)
@@ -211,8 +213,10 @@ class UpgradeWindow:
         direction = nav_direction(event)
         if event.type == SDL_KEYDOWN and event.key in (SDLK_f, SDLK_ESCAPE):
             self.close()
+            sound.play('ui_back')
         elif direction:
             self.set_focus(next_focus(self.focusables(), self.focus, direction))
+            sound.play('ui_move')
         elif is_select(event):
             if self.focus is self.button:
                 self.close()
@@ -221,12 +225,15 @@ class UpgradeWindow:
             for tab, button in self.tab_buttons.items():
                 if self.focus is button:
                     self.tab = tab
+                    sound.play('ui_select')
                     return
             self.try_buy(self.focus)
 
     def try_buy(self, item):
         if not item.buy(self.player):
+            sound.play('ui_deny')
             return
+        sound.play('skill_learn' if isinstance(item, SkillNode) else 'upgrade')
         self.player.upgraded = True
         self.player.just_upgraded = True
         # 연달아 사도 빛이 겹겹이 쌓이지 않게 새 연출로 바꾼다.

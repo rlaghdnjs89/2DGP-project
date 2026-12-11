@@ -14,6 +14,7 @@ from pico2d import draw_rectangle
 
 import config
 import game_world
+import sound
 from castle_route import GrowingPortal
 from memories import draw_sheet
 from monster import FAMILIAR_FPS, FAMILIAR_FRAME_W, GRUNT_FRAME_W, Monster, Swordsman, SwordsmanPack, monster_strip
@@ -158,6 +159,7 @@ class TrialVanguard(Monster):
             if self.timer <= 0:
                 self.state = 'attack'
                 self.timer = 0.16
+                sound.play_at('enemy_swing', self.x, self.player.camera)
                 self.x = max(self.left_bound, min(self.right_bound, self.x + self.facing * 45))
         elif self.state == 'attack':
             self.timer -= dt
@@ -192,6 +194,7 @@ class TrialVanguard(Monster):
 
 class TrialPhantom(Monster):
     """시련 1악장의 공중 심연 사역마. 점프나 일섬으로 쳐내며 싸운다."""
+    KILL_SOUND = 'kill_spirit'
     GOLD = 8
     DASH_BONUS = 4
     AIRBORNE = True
@@ -281,6 +284,7 @@ class TrialWaveTelegraph:
             game_world.remove_object(self)
             start_x = self.trial.left + 20 if self.side < 0 else self.trial.right - 20
             wave = TrialWave(start_x, -self.side, self.kind, self.trial.left, self.trial.right)
+            sound.play_at('shockwave', start_x, self.trial.player.camera, 0.7)
             self.trial.spawn_hazard(wave, game_world.LAYER_EFFECT, ('player:strike',))
 
     def draw(self, camera):
@@ -317,6 +321,7 @@ class TrialPillar:
                 self.state = 'hit'
                 self.time = 0
                 self.player.camera.shake(0.14, 5)
+                sound.play_at('fire_burst', self.x, self.player.camera, 0.7)
                 game_world.add_collision_pair('player:strike', None, self)
         else:
             if self.time >= config.TRIAL_PILLAR_HIT_TIME:
@@ -349,6 +354,7 @@ class TrialPillar:
 class ResonanceCore(Monster):
     """리듬 2악장의 심연 공명핵. 줄어드는 황금-붉은 리듬 링이 핵에 닿기 전에 베거나 일섬으로 파괴한다!
     파괴하면 일섬이 충전되고 화려한 패링 폭발이 터지며, 놓치면 피할 수 있는 바닥 파동이 퍼진다."""
+    KILL_SOUND = 'kill_spirit'
     GOLD = 0
     DASH_BONUS = 0
     AIRBORNE = True
@@ -366,6 +372,7 @@ class ResonanceCore(Monster):
             self.dead = True
             game_world.remove_object(self)
             # 놓치면 즉사가 아니라 피할 수 있는 하단 파동으로 퍼진다.
+            sound.play_at('magic_burst', self.x, self.player.camera)
             for d in (-1, 1):
                 wave = TrialWave(self.x, d, 'low', self.trial.left, self.trial.right)
                 self.trial.spawn_hazard(wave, game_world.LAYER_EFFECT, ('player:strike',))
@@ -498,10 +505,12 @@ class AbyssTrial(SwordsmanPack):
             self.clear_hazards()
             self.cores_broken = 0
             self.player.camera.shake(0.35, 8)
+            sound.play('rage')
             self.set_banner('제2악장 · 붉은 진혼곡', '박자에 맞춰 점프(W) · 슬라이딩(S) · 이동(A D) · 공명핵 베기!', 3.0)
         elif act == 3:
             self.clear_hazards()
             self.player.camera.shake(0.35, 8)
+            sound.play('rage')
             self.set_banner('제3악장 · 옥좌의 수호자', '양옆의 심연 근위 검사를 처치해 옥좌의 봉인을 풀어라!', 2.8)
             self.spawn_act3_guards()
 
@@ -558,6 +567,13 @@ class AbyssTrial(SwordsmanPack):
                 self.finish()
 
     def on_beat(self, beat):
+        # 배경음 대신 북이 박자를 친다. 마디 첫 박은 세게, 둘째 박은 약하게, 나머지는 북테를 친다.
+        if beat % 4 == 0:
+            sound.play('beat_don')
+        elif beat % 2 == 0:
+            sound.play('beat_don', volume=0.55)
+        else:
+            sound.play('beat_ka', volume=0.6)
         lead = self.beat_len() * 1.4
         if self.act == 1:
             if beat >= 4 and beat % 5 == 0:
@@ -609,6 +625,7 @@ class AbyssTrial(SwordsmanPack):
             game_world.remove_object(e)
         self.enemies.clear()
         self.player.camera.shake(0.55, 12)
+        sound.play('explosion')
         game_world.add_object(Effect('abyss-explosion', self.left + config.SCREEN_W / 2, config.GROUND_TOP + 180, scale=3.0),
                               game_world.LAYER_EFFECT)
         self.player.gain_gold(config.TRIAL_CLEAR_GOLD, self.player.x, self.player.y + 120)
@@ -837,12 +854,23 @@ class AbyssRoute:
             self.altar.open_upgrade()
         elif self.gate_portal_in_reach():
             self.state = 'enter_corridor'
+            sound.play('portal_enter')
         elif self.heal_in_reach():
             self.healed = True
             self.player.hp = self.player.max_hp
+            sound.play('heal')
             game_world.add_object(Effect('holy-pillar', self.player.x, self.player.y, speed=1.4), game_world.LAYER_EFFECT)
         elif self.boss_portal_in_reach():
             self.state = 'enter_boss'
+            sound.play('portal_enter')
+
+    def music(self):
+        if self.state == 'approach':
+            return 'run3'
+        if self.state in ('gate', 'enter_corridor', 'corridor', 'trial_clear'):
+            return 'abyss_route'
+        # 시련에서는 박자 북이 배경음을 대신하고, 옥좌에서는 보스가 나타날 때까지 조용하다.
+        return None
 
     def enter_corridor(self):
         player, camera = self.player, self.player.camera
@@ -922,11 +950,13 @@ class AbyssRoute:
             if camera.base_x >= self.gate_x:
                 self.state = 'gate'
                 self.time = 0
+                sound.play('gate_open')
         elif self.state == 'gate':
             self.time += dt
             self.gate_portal.advance(self.time)
             if self.gate_portal.ready() and abs(self.player.x - self.gate_portal_x) <= config.ABYSS_GATE_PORTAL_ENTER_W:
                 self.state = 'enter_corridor'
+                sound.play('portal_enter')
         elif self.state == 'enter_corridor':
             self.time += dt
             self.gate_portal.advance(self.time)
@@ -947,6 +977,7 @@ class AbyssRoute:
             self.boss_portal.advance(self.time)
             if self.boss_portal.ready() and abs(self.player.x - self.boss_portal_x) <= config.ABYSS_GATE_PORTAL_ENTER_W:
                 self.state = 'enter_boss'
+                sound.play('portal_enter')
         elif self.state == 'enter_boss':
             self.time += dt
             self.boss_portal.advance(self.time)

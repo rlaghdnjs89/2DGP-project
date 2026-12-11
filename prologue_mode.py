@@ -11,6 +11,7 @@ import game_framework
 import game_world
 import play_mode
 import record
+import sound
 from camera import Camera
 from dialogues import PROLOGUE_DIALOGUES
 from player import PlayerArt
@@ -73,6 +74,7 @@ AIR_FALL_TIME = 0.45
 AIR_CROSS_TIME = 0.1
 # clash의 단계마다 (흰 번쩍임, 멈춤 시간, 흔들림 시간, 흔들림 폭)
 CLASH_LEVELS = ((0.3, 0.06, 0.25, 7), (0.55, 0.1, 0.4, 12), (0.85, 0.2, 0.7, 18))
+CLASH_SOUNDS = ('parry', 'duel_clash', 'clash_hit_4')
 
 EMBER_RATE = 10
 SMOKE_RATE = 16
@@ -371,6 +373,7 @@ def hit_stop(duration):
 def clash(x, y, level=0):
     """두 칼이 맞부딪힌다. level 0은 짧은 주고받기, 1은 대시끼리의 충돌, 2는 화면 전체에 집중선이 터지는 결정타다."""
     brightness, stop, shake_time, shake_amp = CLASH_LEVELS[level]
+    sound.play(CLASH_SOUNDS[level], x)
     add_effect('parry', x, y, center=True)
     if level >= 1:
         add_effect('crit-hit', x, y, center=True)
@@ -386,6 +389,7 @@ def dash(actor, x, anim, y=None, duration=None, ease='out', y_ease=None):
     actor.play(anim)
     actor.move(x, duration or DASH_TIME, y=y, ease=ease, y_ease=y_ease)
     actor.dashing = True
+    sound.play('dash', x)
     game_world.add_object(Streak(actor), game_world.LAYER_BACKGROUND)
 
 
@@ -405,6 +409,7 @@ def fight():
     # 두 사람이 한꺼번에 달려든다. 주인공은 칼을 뒤로 끌며 달리다 맞닿기 직전에 앞으로 뽑아 벤다.
     hero.play('dash')
     hero.move(585, 0.3)
+    sound.play('dash')
     boss.play('lunge')
     boss.move(745, 0.3)
     yield 0.22
@@ -436,6 +441,7 @@ def fight():
     # 주인공이 낮게 웅크려 빛을 모았다가 단숨에 발도해 벤다. 보스가 칼을 가로로 세워 받아 낸다.
     hero.play('charge')
     hero.glow = True
+    sound.play('cut_charge')
     yield 1.2
     hero.play('cut')
     hero.glow = False
@@ -499,6 +505,7 @@ def dash_clashes():
     boss.flip = False
     yield AIR_FALL_TIME - AIR_CROSS_TIME
     camera.shake(0.25, 6)
+    sound.play('land')
     hero.play('guard_mid')
     yield 0.7
 
@@ -506,6 +513,7 @@ def dash_clashes():
 def trap():
     # 보스가 손을 뻗자 주인공 발밑에 숨겨 둔 진이 열린다.
     boss.play('cast')
+    sound.play('summon')
     yield 0.6
     seal.x = hero.x
     seal.target = 1
@@ -514,6 +522,7 @@ def trap():
     add_effect('back-portal-burst', hero.x, FLOOR_Y + 20)
     burst_smoke(hero.x, 18, 90)
     camera.shake(0.8, 12)
+    sound.play('seal_strike')
     hit_stop(0.12)
     hero.play('kneel')
     hero.tremble = True
@@ -526,6 +535,7 @@ def drain():
     yield 0.5
     drain_time = 0
     camera.shake(DRAIN_TIME, 4)
+    sound.play('abyss_rise')
     yield DRAIN_TIME
     drain_time = None
     hero.shadow = 1
@@ -536,6 +546,7 @@ def drain():
     add_effect('implosion', x, y)
     burst_smoke(boss.x, 24, 160)
     camera.shake(0.7, 16)
+    sound.play('explosion')
     hit_stop(0.15)
     boss.play('laugh')
     yield 0.6
@@ -550,6 +561,7 @@ def script():
     yield Line(PROLOGUE_DIALOGUES[2])
     burst_smoke(boss.x, 20, 160)
     camera.shake(0.5, 8)
+    sound.play('rage')
     yield 0.5
     # 전투와 함정
     yield from fight()
@@ -565,6 +577,7 @@ def script():
     hero.play('collapse')
     yield 0.4
     camera.shake(0.3, 6)
+    sound.play('land_heavy')
     yield 1.0
     yield Line(PROLOGUE_DIALOGUES[6], SLOW_TYPE_TIME)
     # 보스가 등을 돌려 떠나고 화면이 어두워진다.
@@ -584,6 +597,7 @@ def init():
     global camera, hero, boss, seal, steps, wait, line, time, freeze, flash, flash_opacity, fade, fade_speed, drain_time
     global ember_timer, smoke_timer, mote_timer
     game_world.clear()
+    sound.play_music('prologue')
     camera = Camera()
     hero = Hero()
     boss = Boss()

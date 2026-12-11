@@ -10,6 +10,7 @@
 import config
 import dialogues
 import game_world
+import sound
 from dimension import RiftPortal
 from monster import Skeleton
 from sprite import Effect, get_image
@@ -85,6 +86,7 @@ class Chest:
 
     def open(self):
         self.state = 'open'
+        sound.play_at('chest_open', self.x, self.player.camera)
 
     def update(self, dt):
         if self.state != 'open':
@@ -132,10 +134,12 @@ class SkeletonRoom:
             self.waiting.remove((x, at))
             skeleton = Skeleton(x, config.GROUND_TOP, player, (self.area.left, self.area.right))
             self.skeletons.append(skeleton)
+            sound.play_at('skeleton_rise', x, player.camera)
             game_world.add_object(skeleton, game_world.LAYER_MONSTER)
         if self.chest_x is not None and not self.sealed():
             self.maze.chests.append(Chest(self.area, self.chest_x, player))
             game_world.add_object(Effect('blink-in', self.chest_x, config.GROUND_TOP, speed=CHEST_APPEAR_FX_SPEED), game_world.LAYER_EFFECT)
+            sound.play_at('blink', self.chest_x, player.camera)
             # 상자는 한 번만 나타난다.
             self.chest_x = None
 
@@ -158,6 +162,7 @@ class GuideSpirit:
         self.x = x
         self.alpha = 0
         self.state = 'appear'
+        sound.play_at('spirit_chime', x, self.maze.player.camera)
 
     def target_x(self):
         name, x = config.SPIRIT_ROUTE[self.stop]

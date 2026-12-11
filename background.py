@@ -1,6 +1,7 @@
 import random
 
 import config
+import sound
 from sprite import Strip, get_image, load_fx_sheet
 
 # 스테이지 2 중간 보스전과 수직 등반 구간 원경 효과(tools/render_midboss_fx.mjs).
@@ -59,6 +60,7 @@ class Lightning:
             # 창이 열려 카메라가 멈춘 동안에는 흔들림이 쌓이지 않게 한다.
             if before < config.LIGHTNING_THUNDER_DELAY <= self.time and not self.player.window:
                 self.player.camera.shake(*config.LIGHTNING_THUNDER_SHAKE)
+                sound.play('thunder')
             if self.time >= self.end_time():
                 self.time = None
         route = self.player.route
@@ -166,6 +168,8 @@ class Rain:
         raining = self.chunks.ambush != 'ahead' and self.player.stage == config.AMBUSH_STAGE
         step = dt / config.RAIN_FADE_TIME
         self.amount = min(1, self.amount + step) if raining else max(0, self.amount - step)
+        # 지붕 아래에서는 빗소리가 먹먹하게 줄어든다.
+        sound.set_rain(self.amount * (config.RAIN_INDOOR_VOLUME if self.indoors() else 1))
         camera = self.player.camera
         camera_dx = camera.base_x - self.last_camera_x
         self.last_camera_x = camera.base_x

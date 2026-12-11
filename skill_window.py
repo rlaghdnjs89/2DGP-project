@@ -2,6 +2,7 @@ from pico2d import SDL_KEYDOWN, SDLK_SPACE, draw_rectangle, get_time
 
 import config
 import game_world
+import sound
 from abyss import draw_raging
 from ui import draw_overlay, draw_text, get_font, text_width
 
@@ -56,11 +57,13 @@ class SkillGainWindow:
             self.lines += wrap(TEXT_SIZE, paragraph, TEXT_W)
         player.window = self
         game_world.add_object(self, game_world.LAYER_UI)
+        sound.play('skill_learn')
 
     def handle_event(self, event):
         if event.type == SDL_KEYDOWN and event.key == SDLK_SPACE and get_time() - self.opened >= INPUT_DELAY:
             self.player.window = None
             game_world.remove_object(self)
+            sound.play('ui_select')
             self.on_close()
 
     def update(self, dt):

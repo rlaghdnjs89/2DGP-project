@@ -11,6 +11,7 @@ import math
 import config
 import dialogues
 import game_world
+import sound
 from dimension import DimensionFloor, RiftPortal
 from maze_route import Maze
 from sprite import Effect, get_image
@@ -131,14 +132,26 @@ class SanctuaryRoute:
     def interact(self):
         if self.state != 'maze':
             self.state = 'leave'
+            sound.play('portal_enter')
         elif self.maze.portal_in_reach():
             self.state = 'to_hall'
+            sound.play('portal_enter')
         else:
             self.maze.interact()
 
     def open_exit(self):
         """마녀를 쓰러뜨리고 얻은 스킬 창을 닫으면 무너진 회랑으로 걸어갈 수 있다."""
         self.state = 'exit'
+
+    def music(self):
+        if self.state == 'summit':
+            return 'run2'
+        if self.state in ('maze', 'to_hall'):
+            return 'maze'
+        if self.state in ('aftermath', 'exit', 'leave'):
+            return 'calm'
+        # 위화감에 멈춰 떨어지는 동안, 마녀가 나타나기를 기다리며 걷는 동안, 다음 스테이지로 넘어가는 동안
+        return None
 
     def update(self, dt):
         self.time += dt
@@ -206,11 +219,13 @@ class SanctuaryRoute:
             player.facing = -1
         if t >= config.SANCTUARY_CIRCLE_AT and self.circle is None:
             self.circle = Effect('maze-barrier-circle', player.x, config.GROUND_TOP, scale=CIRCLE_SCALE, loop=True)
+            sound.play('summon')
         if self.circle:
             self.circle.update(dt)
         if t >= config.SANCTUARY_RIFT_AT:
             game_world.add_object(Effect('maze-barrier-rift', player.x, config.GROUND_TOP, scale=RIFT_SCALE), game_world.LAYER_EFFECT)
             player.camera.shake(*config.RIFT_PORTAL_BURST_SHAKE)
+            sound.play('barrier_drop')
             # 발밑 바닥 판정을 걷어 결계 속으로 떨어지게 한다. 바닥 그림은 남아 떨어지는 몸을 가린다.
             for ground in self.grounds:
                 game_world.remove_collision('player:ground', ground)

@@ -2,6 +2,7 @@ import math
 
 import config
 import game_world
+import sound
 from obstacle import ALTAR_FPS, ALTAR_FRAME_W, SPIRIT_COUNT, SPIRIT_ORBIT, SPIRIT_ORBIT_TIME, SPIRIT_ORBIT_Y
 from sprite import Effect, Strip, get_image
 from ui import draw_overlay, draw_text
@@ -196,6 +197,7 @@ class Hideout:
     def start_stage1(self):
         if self.state in ('cave', 'front'):
             self.state = 'to_stage1'
+            sound.play('gate_open')
 
     def enter_front(self):
         player, camera = self.player, self.player.camera
@@ -247,7 +249,7 @@ class Hideout:
         elif self.state == 'front':
             self.fade = max(0, self.fade - dt / config.HIDEOUT_FADE_TIME)
             if self.player.x >= self.front_end - config.HIDEOUT_STAGE_EXIT_MARGIN:
-                self.state = 'to_stage1'
+                self.start_stage1()
         elif self.state == 'to_cave':
             self.fade = min(1, self.fade + dt / config.HIDEOUT_FADE_TIME)
             if self.fade >= 1:

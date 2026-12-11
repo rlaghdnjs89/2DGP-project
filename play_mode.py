@@ -6,6 +6,7 @@ import game_framework
 import game_world
 import record
 import result_mode
+import sound
 import title_mode
 from background import Background, Rain
 from camera import Camera
@@ -17,6 +18,8 @@ from ui import HUD, draw_overlay, draw_text
 PAUSE_OPACITY = 0.6
 PAUSE_TITLE_SIZE = 60
 PAUSE_MENU_SIZE = 24
+# 스테이지별 달리기 구간의 배경음
+RUN_MUSIC = ('run1', 'run2', 'run3')
 
 player = None
 camera = None
@@ -79,10 +82,13 @@ def handle_event(event):
             player.handle_event(event)
     elif event.type == SDL_KEYDOWN and event.key == SDLK_ESCAPE and game_over_timer is None:
         paused = not paused
+        sound.set_paused(paused)
+        sound.play('ui_select' if paused else 'ui_back')
     elif paused:
         if event.type == SDL_KEYDOWN and event.key == SDLK_q:
             record.save()
             game_framework.change_mode(title_mode)
+            sound.play('ui_back')
         # 멈춘 동안 S를 떼어도 슬라이딩 입력이 눌린 채로 남지 않게 한다.
         elif event.type == SDL_KEYUP:
             player.handle_event(event)
@@ -90,10 +96,33 @@ def handle_event(event):
         player.handle_event(event)
 
 
+def choose_music():
+    """지금 장면에 맞는 배경음 이름. None이면 음악을 끄고 연출의 효과음만 들린다. 보스와 길목은 스스로 정한다."""
+    if game_over_timer is not None or player.midboss_intro:
+        return None
+    if player.boss:
+        return player.boss.music()
+    if player.midboss:
+        return 'midboss'
+    if player.ambush:
+        # 매복한 검사들과 마주 서는 동안은 빗소리와 천둥만 들린다.
+        return 'lord' if player.ambush.state == 'fight' else None
+    if player.lord:
+        return 'lord'
+    if player.abyss or player.eclipse:
+        return 'abyss'
+    if player.route:
+        return player.route.music()
+    if player.hideout and player.hideout.is_inside():
+        return 'hideout'
+    return RUN_MUSIC[player.stage]
+
+
 def update(dt):
     global game_over_timer, last_run, death_streak
     if paused:
         return
+    sound.play_music(choose_music())
     if player.window:
         game_world.update_layer(game_world.LAYER_EFFECT, dt)
         return
@@ -137,6 +166,7 @@ def update(dt):
             return
         if player.cleared or player.hp <= 0 or fell:
             game_over_timer = config.CLEAR_TIME if player.cleared else config.GAME_OVER_TIME
+            sound.play('victory' if player.cleared else 'game_over')
             if dev_start is None:
                 death_streak = 0 if player.cleared else death_streak + 1
                 last_run = {
@@ -149,6 +179,9 @@ def update(dt):
                     'run_time': player.run_time,
                     'death_streak': death_streak,
                 }
+        elif player.hp == 1:
+            # 마지막 한 칸이 남으면 심장이 뛴다. 박동 간격은 sound.VOLUMES의 최소 간격이다.
+            sound.play('heartbeat')
 
 
 def draw():

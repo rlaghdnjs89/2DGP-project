@@ -2,6 +2,7 @@ import math
 
 import config
 import game_world
+import sound
 from sprite import Effect, Strip, get_image
 from ui import draw_overlay, draw_text
 
@@ -57,6 +58,8 @@ class GrowingPortal:
             self.burst_started = True
             burst = Effect(self.burst, self.x, self.y + config.CASTLE_BURST_Y * config.SPRITE_SCALE)
             game_world.add_object(burst, game_world.LAYER_EFFECT)
+        if before < config.CASTLE_PORTAL_BURST_AT - config.PORTAL_OPEN_SOUND_LEAD <= age:
+            sound.play('portal_open')
         if before < config.CASTLE_PORTAL_BURST_AT <= age:
             self.camera.shake(*config.CASTLE_BURST_SHAKE)
 
@@ -171,8 +174,10 @@ class CastleRoute:
         if self.fountain_in_reach():
             self.fountain_used = True
             self.player.hp = min(self.player.max_hp, self.player.hp + config.CASTLE_FOUNTAIN_HEAL)
+            sound.play('fountain')
         else:
             self.state = 'exit'
+            sound.play('portal_enter')
 
     def right_limit(self):
         return self.camera_limit() + config.SCREEN_W - config.PLAYER_W / 2
@@ -184,11 +189,13 @@ class CastleRoute:
         if self.state == 'approach':
             if camera.base_x >= self.gate_x:
                 self.state = 'gate'
+                sound.play('gate_open')
         elif self.state == 'gate':
             self.time += dt
             self.gate_portal.advance(self.portal_age())
             if self.gate_portal.ready() and abs(self.player.x - self.portal_x) <= config.CASTLE_PORTAL_ENTER_W:
                 self.state = 'enter'
+                sound.play('portal_enter')
         elif self.state == 'enter':
             self.time += dt
             self.gate_portal.advance(self.portal_age())
@@ -226,6 +233,16 @@ class CastleRoute:
             if self.fade <= 0:
                 self.player.route = None
                 game_world.remove_object(self)
+
+    def music(self):
+        if self.state == 'approach':
+            return 'run1'
+        if self.state in ('gate', 'enter', 'corridor'):
+            return 'castle'
+        if self.state in ('back', 'exit'):
+            return 'calm'
+        # 보스를 쓰러뜨린 뒤 빛을 얻는 동안과 다음 스테이지로 넘어가는 동안
+        return None
 
     def enter_corridor(self, left):
         """화면 왼쪽 끝이 left인 곳으로 들어간다. 포털로 들어가면 복도 입구다."""

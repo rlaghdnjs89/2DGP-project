@@ -1482,6 +1482,8 @@ AMBUSH_SPAWN_MARGIN = 100
 # 매복이 다가오면 비가 내리기 시작해 스테이지 1이 끝날 때까지 이어진다. 배경은 흐린 그림으로 서서히 바뀐다.
 RAIN_BACKGROUND = ('assets/bg/phase1_far_rain.png', 'assets/bg/phase1_near_rain.png')
 RAIN_FADE_TIME = 3
+# 성 안처럼 지붕 아래에서 들리는 빗소리 크기 배율
+RAIN_INDOOR_VOLUME = 0.3
 # (그림, 빗줄기 수, 낙하 속도 범위(px/초), 불투명도, 카메라를 따라 흐르는 비율). 원경은 배경 뒤, 근경은 캐릭터 앞에 그린다.
 RAIN_FAR = ('assets/bg/rain_far.png', 160, (650, 850), 0.45, 0.35)
 RAIN_NEAR = ('assets/bg/rain_near.png', 70, (1300, 1600), 0.6, 1.0)
@@ -1714,6 +1716,8 @@ CASTLE_PORTAL_BURST_AT = CASTLE_PORTAL_APPEAR + CASTLE_PORTAL_STRUGGLE
 CASTLE_PORTAL_SETTLE = 0.35
 # portal-burst(pixelfx arcane/mana-burst) 시트에서 하얗게 터지는 7번째 프레임의 시각(30fps)
 CASTLE_BURST_FLASH = 7 / 30
+# portal_open 소리가 시작해 '펑' 하고 뚫리기까지의 시간(초). 포털이 터지는 순간에 맞춘다.
+PORTAL_OPEN_SOUND_LEAD = 1.55
 CASTLE_BURST_Y = 8
 CASTLE_BURST_SHAKE = (0.3, 10)
 # 포털이 다 열린 뒤 플레이어 중심이 포털 중심에서 이 거리(px) 안에 들어오면 들어간다.

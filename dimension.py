@@ -1,5 +1,6 @@
 import config
 import game_world
+import sound
 from memories import AutumnLanterns, SpringDuel, SummerFireflies, WinterSpirits, draw_sheet
 from sprite import Effect, get_image, load_fx_sheet
 from ui import draw_overlay, draw_text
@@ -45,6 +46,9 @@ class RiftPortal:
 
     def update(self, dt):
         before, self.age = self.age, self.age + dt
+        # 마녀가 도망칠 때 여는 포털은 이 소리보다 빨리 터지므로 boss.py가 다른 소리를 낸다.
+        if before < self.grow_time - config.PORTAL_OPEN_SOUND_LEAD <= self.age:
+            sound.play_at('portal_open', self.x, self.camera)
         if before < self.grow_time <= self.age:
             game_world.add_object(Effect(f'rift-portal-burst-{self.season}', self.x, self.y, scale=self.scale), game_world.LAYER_EFFECT)
             self.camera.shake(*config.RIFT_PORTAL_BURST_SHAKE)
@@ -217,12 +221,14 @@ class Nightmare:
         game_world.add_collision_pair('sword:monster', None, self.seam)
         game_world.add_object(Effect('back-portal-burst', x, self.seam.y), game_world.LAYER_EFFECT)
         self.player.camera.shake(*config.RIFT_PORTAL_BURST_SHAKE)
+        sound.play_at('tear', x, self.player.camera)
 
     def can_enter(self):
         return self.state == 'wait' and self.portal.in_reach(self.player)
 
     def enter(self):
         self.state = 'enter'
+        sound.play('portal_enter')
 
     def inside(self):
         return self.state == 'inside' or (self.state == 'tear' and not self.returned)
@@ -232,6 +238,7 @@ class Nightmare:
 
     def tear(self):
         self.state = 'tear'
+        sound.play('cut_boom')
         self.tear_time = 0
 
     def update_tear(self, dt):
