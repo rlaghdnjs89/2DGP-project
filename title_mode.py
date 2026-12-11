@@ -8,6 +8,7 @@ import play_mode
 import prologue_mode
 import record
 import settings
+import sound
 from camera import Camera
 from sprite import Effect, get_image
 from ui import Button, draw_focus_border, draw_overlay, draw_text, is_select, nav_direction, next_focus
@@ -104,8 +105,14 @@ MENU_HELP = 'W A S D 고르기   J · SPACE 결정'
 SETTINGS_OPACITY = 0.78
 SETTINGS_LEFT = 320
 SETTINGS_RIGHT = 960
-SETTINGS_BOTTOM = 100
-SETTINGS_TOP = 620
+SETTINGS_BOTTOM = 40
+SETTINGS_TOP = 690
+# 설정 줄의 세로 위치(화면 모드, 흔들림, 배경음, 효과음)
+SETTINGS_ROWS = (566, 494, 422, 350)
+VOLUME_BUTTON_X = 781
+VOLUME_BUTTON_W = 246
+VOLUME_ON = (255, 214, 90)
+VOLUME_OFF = (70, 62, 90)
 SETTINGS_CONTROLS_LEFT = (
     ('W / S', '점프(2단) · 슬라이딩'),
     ('A / D', '보스전 좌우 이동'),
@@ -134,6 +141,8 @@ windowed_button = None
 fullscreen_button = None
 shake_on_button = None
 shake_off_button = None
+music_button = None
+sfx_button = None
 settings_close_button = None
 # 키보드로 고른 버튼. 열린 화면(메인 메뉴, 설정, 개발자 테스트)의 버튼 중 하나다.
 focus = None
@@ -166,7 +175,7 @@ def dev_col_x(col):
 def init():
     global camera, time, sunburst, reset_armed, dev_open, settings_open
     global start_button, reset_button, settings_button, quit_button, dev_button
-    global windowed_button, fullscreen_button, shake_on_button, shake_off_button, settings_close_button
+    global windowed_button, fullscreen_button, shake_on_button, shake_off_button, music_button, sfx_button, settings_close_button
     global dev_starts, dev_reset_button, dev_prologue_button
     # 개발자 테스트에서 돌아오면 진짜 기록을 다시 보여 준다.
     record.end_dev()
@@ -181,11 +190,14 @@ def init():
     quit_button = Button(center_x + 337, menu_y, 180, 44, '게임 종료 (ESC)')
     dev_button = Button(config.SCREEN_W - 112, config.SCREEN_H - 38, 184, 36, 'F1 개발자 테스트')
 
-    windowed_button = Button(716, 482, 116, 40, '창 모드')
-    fullscreen_button = Button(846, 482, 116, 40, '전체 화면')
-    shake_on_button = Button(716, 398, 116, 40, '켜짐')
-    shake_off_button = Button(846, 398, 116, 40, '꺼짐')
-    settings_close_button = Button(center_x, 144, 180, 42, '닫기 (ESC)')
+    screen_y, shake_y, music_y, sfx_y = SETTINGS_ROWS
+    windowed_button = Button(716, screen_y, 116, 40, '창 모드')
+    fullscreen_button = Button(846, screen_y, 116, 40, '전체 화면')
+    shake_on_button = Button(716, shake_y, 116, 40, '켜짐')
+    shake_off_button = Button(846, shake_y, 116, 40, '꺼짐')
+    music_button = Button(VOLUME_BUTTON_X, music_y, VOLUME_BUTTON_W, 40, '')
+    sfx_button = Button(VOLUME_BUTTON_X, sfx_y, VOLUME_BUTTON_W, 40, '')
+    settings_close_button = Button(center_x, 92, 180, 42, '닫기 (ESC)')
 
     dev_starts = []
     for col, (stage, items) in enumerate(DEV_COLUMNS):
@@ -200,9 +212,11 @@ def init():
     camera = Camera()
     time = 0
     sunburst = Effect('sunburst', center_x, SUNBURST_Y, scale=SUNBURST_SCALE, loop=True)
+    sound.play_music('title')
 
 
 def start_game():
+    sound.play('ui_start')
     play_mode.dev_start = None
     # 프롤로그는 처음 한 번만 보여 준다. 끝나거나 건너뛰면 play_mode로 넘어가 동굴에서 깨어난다.
     game_framework.change_mode(play_mode if record.data['prologue_seen'] else prologue_mode)
@@ -213,6 +227,7 @@ def toggle_reset():
     # 실수로 지우지 않도록 한 번 더 눌러야 초기화한다.
     if reset_armed:
         record.reset()
+    sound.play('ui_select' if reset_armed else 'ui_deny')
     reset_armed = not reset_armed
 
 
@@ -222,6 +237,13 @@ def set_focus(button):
         focus.focused = False
     focus = button
     button.focused = True
+
+
+def move_focus(buttons, direction):
+    button = next_focus(buttons, focus, direction)
+    if button is not focus:
+        sound.play('ui_move')
+        set_focus(button)
 
 
 def menu_buttons():
@@ -234,6 +256,7 @@ def dev_buttons():
 
 def open_dev():
     global dev_open, reset_armed
+    sound.play('ui_select')
     dev_open = True
     reset_armed = False
     set_focus(dev_starts[0][0])
@@ -241,6 +264,7 @@ def open_dev():
 
 def close_dev():
     global dev_open
+    sound.play('ui_back')
     dev_open = False
     set_focus(dev_button)
 
@@ -250,11 +274,13 @@ def handle_dev_event(event):
     if event.type == SDL_KEYDOWN and event.key in (SDLK_F1, SDLK_ESCAPE):
         close_dev()
     elif direction:
-        set_focus(next_focus(dev_buttons(), focus, direction))
+        move_focus(dev_buttons(), direction)
     elif is_select(event):
         if focus is dev_reset_button:
+            sound.play('ui_select')
             record.reset_dev()
             return
+        sound.play('ui_start')
         if focus is dev_prologue_button:
             # 이미 본 기록이어도 바로 프롤로그를 보고, 끝나면 테스트 기록으로 동굴에서 깨어난다.
             record.start_dev()
@@ -270,17 +296,24 @@ def handle_dev_event(event):
 
 
 def settings_buttons():
-    return (windowed_button, fullscreen_button, shake_on_button, shake_off_button, settings_close_button)
+    return (windowed_button, fullscreen_button, shake_on_button, shake_off_button, music_button, sfx_button, settings_close_button)
+
+
+def volume_key(button):
+    """소리 크기 줄의 버튼이면 그 설정 이름을, 아니면 None을 돌려준다."""
+    return {music_button: 'music_volume', sfx_button: 'sfx_volume'}.get(button)
 
 
 def open_settings():
     global settings_open
+    sound.play('ui_select')
     settings_open = True
     set_focus(fullscreen_button if settings.data['fullscreen'] else windowed_button)
 
 
 def close_settings():
     global settings_open
+    sound.play('ui_back')
     settings_open = False
     set_focus(settings_button)
 
@@ -289,9 +322,15 @@ def handle_settings_event(event):
     direction = nav_direction(event)
     if event.type == SDL_KEYDOWN and event.key == SDLK_ESCAPE:
         close_settings()
+    elif direction and direction[0] and volume_key(focus):
+        # 소리 크기 줄에서는 A, D가 옆 버튼으로 옮기지 않고 크기를 바꾼다. 바뀐 효과음 크기를 바로 들려준다.
+        sound.set_volume(volume_key(focus), settings.data[volume_key(focus)] + direction[0])
+        sound.play('ui_move')
     elif direction:
-        set_focus(next_focus(settings_buttons(), focus, direction))
-    elif is_select(event):
+        move_focus(settings_buttons(), direction)
+    elif is_select(event) and not volume_key(focus):
+        if focus is not settings_close_button:
+            sound.play('ui_select')
         if focus is windowed_button:
             settings.set_fullscreen(False)
         elif focus is fullscreen_button:
@@ -331,7 +370,7 @@ def handle_event(event):
     elif event.type == SDL_KEYDOWN and event.key == SDLK_r:
         toggle_reset()
     elif direction:
-        set_focus(next_focus(menu_buttons(), focus, direction))
+        move_focus(menu_buttons(), direction)
         # 초기화 확인은 초기화 버튼을 고른 채로 한 번 더 눌러야 한다.
         reset_armed = False
     elif is_select(event):
@@ -393,33 +432,52 @@ def draw_toggle_button(button, active):
 def draw_settings_panel(center_x):
     draw_overlay('assets/ui/black.png', SETTINGS_OPACITY)
     draw_panel(SETTINGS_LEFT, SETTINGS_BOTTOM, SETTINGS_RIGHT, SETTINGS_TOP, opacity=0.92, border=MENU_BORDER)
-    draw_text(36, center_x, 576, '설정', GOLD_COLOR, align=0.5)
-    draw_rectangle(360, 542, 920, 543, *PANEL_BORDER_COLOR, 255, True)
+    draw_text(36, center_x, 650, '설정', GOLD_COLOR, align=0.5)
+    draw_rectangle(360, 618, 920, 619, *PANEL_BORDER_COLOR, 255, True)
 
-    draw_text(22, 376, 492, '화면 모드', TEXT_COLOR)
-    draw_text(15, 376, 466, '단축키 F11 또는 Alt+Enter', SUB_COLOR)
+    labels = (('화면 모드', '단축키 F11 또는 Alt+Enter'), ('화면 흔들림', '타격 및 보스 연출 시 화면 진동'),
+              ('배경음', '음악 크기 · A D로 조절'), ('효과음', '칼, 스킬, 메뉴 소리 크기 · A D로 조절'))
+    for y, (title, sub) in zip(SETTINGS_ROWS, labels):
+        draw_text(22, 376, y + 10, title, TEXT_COLOR)
+        draw_text(15, 376, y - 16, sub, SUB_COLOR)
     fullscreen = settings.data['fullscreen']
     draw_toggle_button(windowed_button, not fullscreen)
     draw_toggle_button(fullscreen_button, fullscreen)
-
-    draw_text(22, 376, 408, '화면 흔들림', TEXT_COLOR)
-    draw_text(15, 376, 382, '타격 및 보스 연출 시 화면 진동', SUB_COLOR)
     shake = settings.data['screen_shake']
     draw_toggle_button(shake_on_button, shake)
     draw_toggle_button(shake_off_button, not shake)
+    draw_volume_button(music_button)
+    draw_volume_button(sfx_button)
 
-    draw_rectangle(360, 350, 920, 351, *PANEL_BORDER_COLOR, 255, True)
-    draw_text(18, 376, 322, '조작법', GOLD_COLOR)
+    draw_rectangle(360, 306, 920, 307, *PANEL_BORDER_COLOR, 255, True)
+    draw_text(18, 376, 280, '조작법', GOLD_COLOR)
     for i, (key, desc) in enumerate(SETTINGS_CONTROLS_LEFT):
-        y = 290 - i * 28
+        y = 248 - i * 28
         draw_text(15, 376, y, key, GOLD_COLOR)
         draw_text(15, 448, y, desc, SUB_COLOR)
     for i, (key, desc) in enumerate(SETTINGS_CONTROLS_RIGHT):
-        y = 290 - i * 28
+        y = 248 - i * 28
         draw_text(15, 646, y, key, GOLD_COLOR)
         draw_text(15, 762, y, desc, SUB_COLOR)
 
     draw_menu_button(settings_close_button, MENU_FILL, MENU_HOVER, MENU_BORDER)
+
+
+def draw_volume_button(button):
+    """소리 크기를 칸으로 보여 준다. 양 끝의 화살표는 A, D로 줄이고 키운다는 표시다."""
+    fill = MENU_HOVER if button.focused else MENU_FILL
+    draw_rectangle(button.left, button.bottom, button.right, button.top, *fill, 255, True)
+    draw_focus_border(button.left, button.bottom, button.right, button.top, button.focused, MENU_BORDER)
+    color = TEXT_COLOR if button.focused else SUB_COLOR
+    y = (button.bottom + button.top) / 2
+    draw_text(18, button.left + 16, y, '<', color, align=0.5)
+    draw_text(18, button.right - 16, y, '>', color, align=0.5)
+    steps = sound.VOLUME_STEPS
+    width = (button.right - button.left - 64) / steps
+    for i in range(steps):
+        left = button.left + 32 + i * width
+        fill = VOLUME_ON if i < settings.data[volume_key(button)] else VOLUME_OFF
+        draw_rectangle(left + 2, y - 8, left + width - 2, y + 8, *fill, 255, True)
 
 
 def draw_dev_panel(center_x):

@@ -12,7 +12,8 @@ PATH = 'settings.json'
 
 
 def default_data():
-    return {'fullscreen': False, 'screen_shake': True}
+    # 소리 크기는 0~sound.VOLUME_STEPS 단계다.
+    return {'fullscreen': False, 'screen_shake': True, 'music_volume': 6, 'sfx_volume': 8}
 
 
 data = default_data()
@@ -35,8 +36,8 @@ def load():
     try:
         with open(PATH, encoding='utf-8') as f:
             loaded = json.load(f)
-        for key in data:
-            if isinstance(loaded.get(key), bool):
+        for key, default in data.items():
+            if type(loaded.get(key)) is type(default):
                 data[key] = loaded[key]
     except (OSError, ValueError, TypeError, AttributeError):
         pass

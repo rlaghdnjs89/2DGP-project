@@ -6,6 +6,7 @@ import config
 import game_framework
 import record
 import settings
+import sound
 import title_mode
 
 # 에셋과 기록 파일을 상대 경로로 읽으므로 어디서 실행해도 프로젝트 폴더를 기준으로 삼는다.
@@ -15,6 +16,7 @@ open_canvas(config.SCREEN_W, config.SCREEN_H, sync=True)
 hide_lattice()
 settings.load()
 settings.apply_display()
+sound.load()
 record.load()
 game_framework.run(title_mode)
 # 런 도중에 창을 닫아도 모은 골드를 잃지 않게 한다.

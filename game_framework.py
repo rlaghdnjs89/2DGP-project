@@ -4,6 +4,7 @@ from pico2d import (KMOD_ALT, SDL_GetModState, SDL_KEYDOWN, SDL_QUIT, SDL_Render
 
 import config
 import settings
+import sound
 
 
 current_mode = None
@@ -12,6 +13,7 @@ running = True
 
 def change_mode(mode):
     global current_mode
+    sound.end_mode()
     current_mode = mode
     mode.init()
 
@@ -42,6 +44,7 @@ def run(mode):
                 current_mode.handle_event(event)
 
         current_mode.update(dt)
+        sound.update()
         # 전체 화면에서 16:9가 아닌 모니터의 여백(레터박스)이 검은색으로 채워지게 한다.
         SDL_SetRenderDrawColor(pico2d.pico2d.renderer, 0, 0, 0, 255)
         SDL_RenderClear(pico2d.pico2d.renderer)

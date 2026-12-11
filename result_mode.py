@@ -6,6 +6,7 @@ import config
 import game_framework
 import play_mode
 import record
+import sound
 import title_mode
 from background import draw_background
 from camera import Camera
@@ -50,14 +51,17 @@ def init():
             record.data['best_clear_time'] = clear_time
     record.save()
     camera = Camera()
+    sound.play_music('clear' if cleared else 'calm')
 
 
 def handle_event(event):
     if event.type != SDL_KEYDOWN:
         return
     if event.key == SDLK_r:
+        sound.play('ui_start')
         game_framework.change_mode(play_mode)
     elif event.key == SDLK_ESCAPE:
+        sound.play('ui_back')
         game_framework.change_mode(title_mode)
 
 
