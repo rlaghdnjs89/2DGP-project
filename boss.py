@@ -6,6 +6,7 @@ from pico2d import draw_rectangle
 import config
 import game_world
 import record
+import sound
 from dimension import SEASONS, Nightmare
 from fox_magic import Foxfire, FoxSummon, SpiritFox, Talisman, TalismanSeal, draw_comet
 from midboss import (BROOM_FRAME_W, FLEE_ESCAPE_ANGLE, FLEE_FPS, FLEE_TRAIL_INTERVAL,
@@ -170,9 +171,14 @@ class Boss(Monster):
 
     def on_engage(self):
         self.enter('intro', config.BOSS_INTRO_TIME)
+        sound.play(f'boss_intro_{self.player.stage + 1}')
 
     def letterbox(self):
         return 0
+
+    def music(self):
+        """보스전 배경음. 등장 연출 동안에는 등장음이 들리게 끈다."""
+        return None if self.state in ('intro', 'cutscene') else self.MUSIC
 
     def face_player(self):
         self.facing = 1 if self.player.x > self.x else -1
@@ -260,6 +266,7 @@ class Boss(Monster):
             self.clear_stage()
         self.player.freeze(config.BOSS_DEATH_HIT_STOP)
         self.player.camera.shake(config.BOSS_DEATH_SHAKE_TIME, config.BOSS_DEATH_SHAKE_AMP)
+        sound.play('boss_death')
         self.burst()
 
     def clear_stage(self):
@@ -287,6 +294,7 @@ class Boss(Monster):
         self.player.freeze(config.BOSS_BLOCK_HIT_STOP)
         self.player.camera.shake(config.BOSS_BLOCK_SHAKE_TIME, config.BOSS_BLOCK_SHAKE_AMP)
         effect = Effect('shield-block', x, y, scale=config.BOSS_BLOCK_FX_SCALE, flip=self.player.x < self.x)
+        sound.play_at('boss_block', x, self.player.camera)
         game_world.add_object(effect, game_world.LAYER_EFFECT)
 
     def on_dash_hit(self):
@@ -361,6 +369,7 @@ WARDEN_RAGE_PATTERN = ('charge', 'slam', 'quake', 'wave', 'charge', 'slam', 'gua
 class Warden(Boss):
     TELEGRAPH_STATES = ('windup', 'strike', 'wave_windup', 'charge_windup', 'quake_windup')
     NAME = '봉인의 수문장'
+    MUSIC = 'boss1'
     MAX_HP = config.BOSS_HP
     W = config.BOSS_W
     H = config.BOSS_H
@@ -385,6 +394,10 @@ class Warden(Boss):
         self.flash = max(0, self.flash - dt)
         self.execute(dt)
 
+    def music(self):
+        # 처형하는 동안은 음악을 끄고 칼과 방패 소리만 들려준다.
+        return None if self.dead else super().music()
+
     def fall(self, by_dash):
         """HP가 다 닳으면 바로 쓰러지지 않고 처형 연출을 한다. 분노는 꺼진다."""
         self.kill_by_dash = by_dash
@@ -408,6 +421,7 @@ class Warden(Boss):
         if self.state == 'exec_kneel' and self.timer <= config.BOSS_EXEC_SWING_TIME < self.timer + dt:
             # 무릎을 다 꿇는 순간 칼이 방패에 닿게 내려치기 시작한다.
             player.play_execution('cut', player.x, player.y, facing)
+            sound.play('heavy_swing')
         if self.timer > 0:
             return
         if self.state == 'exec_start':
@@ -430,6 +444,7 @@ class Warden(Boss):
     def split_shield(self):
         self.player.freeze(config.BOSS_EXEC_BREAK_HIT_STOP)
         self.player.camera.shake(config.BOSS_DEATH_SHAKE_TIME, config.BOSS_EXEC_BREAK_SHAKE_AMP)
+        sound.play('sword_shatter')
         x = self.x + self.facing * config.BOSS_EXEC_SHIELD_X
         effect = Effect('crit-hit', x, self.y + config.BOSS_H / 2, speed=config.BOSS_EXEC_FX_SPEED, scale=config.BOSS_EXEC_FX_SCALE,
                         flip=self.facing > 0)
@@ -485,6 +500,7 @@ class Warden(Boss):
         return left, bottom, right, top
 
     def start_charge(self):
+        sound.play_at('charge_rush', self.x, self.player.camera)
         self.charge_box = AttackBox(*self.charge_bb(), time=math.inf)
         self.add_attack(self.charge_box)
         self.dust_timer = 0
@@ -519,6 +535,7 @@ class Warden(Boss):
         # 멈추는 자리의 흙먼지는 발밑에 작게 터뜨린다. 앞에 크게 터뜨리면 방금 맞은 플레이어가 먼지에 가려 보이지 않는다.
         self.burst_dust(self.x, config.BOSS_CHARGE_DUST_SCALE)
         self.player.camera.shake(config.BOSS_DEATH_SHAKE_TIME, config.BOSS_CHARGE_STOP_SHAKE_AMP)
+        sound.play_at('land_heavy', self.x, self.player.camera)
         self.charge_box = None
         self.enter('charge_recover', config.BOSS_CHARGE_RECOVER)
 
@@ -530,6 +547,7 @@ class Warden(Boss):
         if self.state == 'windup':
             # 이펙트의 망치가 그림의 망치가 바닥에 닿는 자리에 떨어지게 앞으로 옮긴다. 분노나 둔화에도 타격 시점이 맞게 같은 빠르기로 재생한다.
             fx_x = self.x + self.facing * config.BOSS_SMASH_FX_X
+            sound.play_at('heavy_swing', self.x, self.player.camera)
             effect = Effect(WARDEN_ATTACK_FX, fx_x, self.y, speed=self.time_rate(), scale=config.BOSS_FX_SCALE, flip=self.facing < 0)
             game_world.add_object(effect, game_world.LAYER_EFFECT)
             self.enter('strike', self.smash['hits'][0]['t'])
@@ -557,12 +575,14 @@ class Warden(Boss):
         scale = config.BOSS_THORN_SCALE
         origin = self.x + self.facing * config.BOSS_THORN_ORIGIN
         game_world.add_object(Effect(WARDEN_THORN_FX, origin, self.y, scale=scale, flip=self.facing < 0), game_world.LAYER_EFFECT)
+        sound.play_at('quake', origin, self.player.camera)
         for x, w, h, t in config.BOSS_THORNS:
             self.add_hazard(GroundHazard(self, origin + self.facing * x * scale, w * scale, h * scale, t))
 
     def quake(self):
         """방패로 땅을 찍어 플레이어가 선 자리와 양옆에서 바위가 솟게 한다. 바닥이 빛나며 갈라지는 동안 옆으로 비키거나 뛰어넘는다."""
         self.player.camera.shake(config.BOSS_QUAKE_SHAKE_TIME, config.BOSS_QUAKE_SHAKE_AMP)
+        sound.play('quake')
         # earth-spike는 시작 뒤 (RAM - STOMP)초에 바위가 솟으므로, 경고가 더 길면 그만큼 늦게 시작한다.
         # 늦추는 동안은 첫 프레임(아무것도 없는 바닥)에 머문다.
         delay = config.BOSS_QUAKE_WARNING - (config.BOSS_QUAKE_RAM - config.BOSS_QUAKE_STOMP)
@@ -576,6 +596,7 @@ class Warden(Boss):
     def send_wave(self):
         self.player.camera.shake(config.BOSS_BLOCK_SHAKE_TIME, config.BOSS_BLOCK_SHAKE_AMP)
         front = self.x + self.facing * config.BOSS_W / 2
+        sound.play_at('shockwave', front, self.player.camera)
         effect = Effect('ground-slam', front, self.y, speed=config.BOSS_WAVE_FX_SPEED)
         game_world.add_object(effect, game_world.LAYER_EFFECT)
         self.add_attack(FloorWave(front, self.y, config.BOSS_WAVE_SPEED * self.time_rate(), self.facing, self.player.camera))
@@ -586,6 +607,7 @@ class Warden(Boss):
         self.player.camera.shake(hit['shake'], hit['amp'] * config.SPRITE_SCALE)
         left, right = self.front_span(config.BOSS_STRIKE_REACH)
         self.add_attack(AttackBox(left, self.y, right, self.y + config.BOSS_STRIKE_H))
+        sound.play_at('slam', self.x, self.player.camera)
 
     def time_rate(self):
         return super().time_rate() * (config.BOSS_RAGE_SPEED if self.raging else 1)
@@ -598,6 +620,7 @@ class Warden(Boss):
     def on_damaged(self):
         if not self.raging and self.hp <= self.MAX_HP * config.BOSS_RAGE_HP_RATIO:
             self.raging = True
+            sound.play('rage')
             self.pattern = 0
             self.player.camera.shake(config.BOSS_DEATH_SHAKE_TIME, config.BOSS_DEATH_SHAKE_AMP)
 
@@ -664,6 +687,7 @@ class Ascension:
         player.relic = None
         # 빛을 빨아들이고 빛줄기가 내리꽂힐 때까지 칼을 머리 위로 들어 올린다.
         player.play_execution('charge', player.x, player.y, player.facing, duration=config.ASCEND_ABSORB_TIME + config.ASCEND_PILLAR_HIT)
+        sound.play('relic')
         self.state = 'rise'
         self.time = 0
 
@@ -692,6 +716,7 @@ class Ascension:
         if self.state == 'fall':
             if reached(config.ASCEND_LIGHT_TIME):
                 self.light = Effect('sunburst', self.x, self.y + config.ASCEND_LIGHT_Y, scale=config.ASCEND_LIGHT_SCALE, loop=True)
+                sound.play('spirit_chime')
                 game_world.add_object(self.light, game_world.LAYER_EFFECT)
                 player.relic = self
             if reached(config.ASCEND_FREE_TIME):
@@ -819,6 +844,7 @@ class AbyssFlamePillar:
         if not self.fx_spawned and self.time >= max(0, self.warning - 0.52):
             self.fx_spawned = True
             game_world.add_object(Effect('abyss-flame-pillar', self.x, config.GROUND_TOP, speed=1.35), game_world.LAYER_EFFECT)
+            sound.play_at('fire_burst', self.x, self.boss.player.camera)
         if self.time >= self.warning:
             self.dead = True
             self.boss.player.camera.shake(0.16, 6)
@@ -1014,6 +1040,7 @@ class TorsoSplit:
     def land(self, offset):
         x = self.back_x(offset)
         game_world.add_object(Effect('heavy-landing', x, self.y, scale=config.EXEC_FIN_LAND_DUST_SCALE), game_world.LAYER_EFFECT)
+        sound.play_at('land_heavy', x, self.camera)
         spill_blood(x, self.y + 12, 10, vy=110)
         self.camera.shake(*config.EXEC_FIN_LAND_SHAKE)
 
@@ -1056,6 +1083,7 @@ class Executor(Boss):
         'fist_windup', 'dive_windup', 'earth_windup_1', 'earth_windup_2', 'fist_wave_windup',
     )
     NAME = '심연의 집행자'
+    MUSIC = 'boss3'
     MAX_HP = config.EXEC_HP
     W = config.EXEC_W
     H = config.EXEC_H
@@ -1141,6 +1169,7 @@ class Executor(Boss):
             self.player.freeze(0.1)
             game_world.add_object(Effect('parry', self.x, self.y + self.H * 0.55, scale=2.4), game_world.LAYER_EFFECT)
             self.show_banner('파동권 파훼!', '빈틈이 크게 열렸다!', 1.3)
+            sound.play_at('parry', self.x, self.player.camera)
             self.enter('groggy', config.EXEC_COUNTER_GROGGY)
         super().on_dash_hit()
 
@@ -1157,6 +1186,7 @@ class Executor(Boss):
         self.player.camera.shake(0.45, 9)
         game_world.add_object(Effect('charge-up', 0, 0, self, scale=2.5), game_world.LAYER_EFFECT)
         self.show_banner('심연 폭주!', '대검이 한계를 넘어 부서지고 있다...', 1.8)
+        sound.play('rage')
         self.enter('shatter_build', config.EXEC_SHATTER_BUILD_TIME)
 
     def shatter_sword(self):
@@ -1165,6 +1195,7 @@ class Executor(Boss):
         self.combo_index = 0
         camera = self.player.camera
         camera.shake(0.55, 14)
+        sound.play('sword_shatter')
         self.player.freeze(0.14)
         blade_x = self.x + self.facing * 80
         blade_y = self.y + 80
@@ -1234,6 +1265,7 @@ class Executor(Boss):
         self.player.play_execution(animation, fist_x + EXEC_FIN_PLAYER_REACH, config.GROUND_TOP, -1, config.EXEC_FIN_CLASH_TIME)
         self.player.freeze(config.EXEC_FIN_CLASH_HIT_STOP)
         self.player.camera.shake(*config.EXEC_FIN_CLASH_SHAKE)
+        sound.play('duel_clash')
         game_world.add_object(Effect('parry-red', fist_x, fist_y - SWORDSMAN_CLASH_H * SWORDSMAN_BLOCK_FX_SCALE,
                                      scale=SWORDSMAN_BLOCK_FX_SCALE, flip=True), game_world.LAYER_EFFECT)
         game_world.add_object(Effect('hit-spark', fist_x, fist_y, speed=2), game_world.LAYER_EFFECT)
@@ -1247,6 +1279,7 @@ class Executor(Boss):
         # 플레이어는 오른쪽 아래에서 낮게 웅크려 칼자루를 잡는다.
         player.play_execution('charge', self.x + config.EXEC_FIN_PLAYER_X, config.GROUND_TOP, -1, config.EXEC_FIN_LEAP_TIME)
         game_world.add_object(Effect('exec-ground-slam', self.x, self.y, speed=1.6, scale=1.6), game_world.LAYER_EFFECT)
+        sound.play_at('slam', self.x, self.player.camera)
         self.enter('fin_leap', config.EXEC_FIN_LEAP_TIME)
 
     def start_dive(self):
@@ -1267,6 +1300,7 @@ class Executor(Boss):
         fist_x, fist_y = self.fin_point(EXEC_FIN_DIVE_FIST)
         player.freeze(config.EXEC_FIN_IMPACT_HIT_STOP)
         camera.shake(*config.EXEC_FIN_IMPACT_SHAKE)
+        sound.play('kill_perfect')
         game_world.add_object(Flash(*config.EXEC_FIN_IMPACT_FLASH), game_world.LAYER_EFFECT)
         game_world.add_object(Effect('crit-hit', fist_x, fist_y - config.EXEC_FIN_CRIT_PIVOT * config.EXEC_FIN_CRIT_SCALE,
                                      scale=config.EXEC_FIN_CRIT_SCALE, flip=True), game_world.LAYER_EFFECT)
@@ -1293,6 +1327,7 @@ class Executor(Boss):
         self.facing = -1
         self.player.camera.shake(*config.EXEC_FIN_LAND_SHAKE)
         game_world.add_object(Effect('heavy-landing', self.x, self.y, scale=1.6), game_world.LAYER_EFFECT)
+        sound.play_at('land_heavy', self.x, self.player.camera)
         stump_x, _ = self.fin_point(EXEC_FIN_STUMP)
         game_world.add_object(Effect('blood-spray', stump_x, self.y + 30, scale=2, flip=True), game_world.LAYER_EFFECT)
         spill_blood(stump_x, self.y + 30, 12, vy=150)
@@ -1306,12 +1341,14 @@ class Executor(Boss):
         player.freeze(config.IAI_HIT_STOP)
         player.camera.shake(*config.IAI_CLICK_SHAKE)
         game_world.add_object(Effect('skill-iai-cut', self.x, cut_y, scale=config.IAI_CUT_SCALE, flip=True), game_world.LAYER_EFFECT)
+        sound.play('iai_draw')
         self.enter('fin_iai', config.IAI_SHEATHE_TIME)
 
     def split_torso(self):
         player = self.player
         player.freeze(config.IAI_CLICK_HIT_STOP)
         player.camera.shake(*config.EXEC_FIN_SPLIT_SHAKE)
+        sound.play('iai_slice')
         game_world.add_object(Flash(*config.IAI_CLICK_FLASH), game_world.LAYER_EFFECT)
         player.slow_motion(*config.EXEC_FIN_SPLIT_SLOW)
         cut_y = self.y + EXEC_FIN_CUT_Y
@@ -1501,6 +1538,7 @@ class Executor(Boss):
         if kind == 'cleave':
             self.player.camera.shake(0.24, 9)
             fx_x = self.x + self.facing * 90
+            sound.play_at('slam', self.x, self.player.camera)
             game_world.add_object(Effect('exec-cleave', fx_x, self.y, speed=1.4, scale=2.6, flip=self.facing < 0), game_world.LAYER_EFFECT)
             game_world.add_object(Effect('exec-ground-slam', self.x + self.facing * 170, self.y, speed=1.6, scale=1.5), game_world.LAYER_EFFECT)
         else:
@@ -1512,6 +1550,7 @@ class Executor(Boss):
     def slam_sword_pillars(self):
         """대검을 바닥으로 내리찍어 근거리 충격과 함께 붉은 불기둥을 차례로 솟게 한다."""
         self.player.camera.shake(0.28, 10)
+        sound.play_at('slam', self.x, self.player.camera)
         slam_x = self.x + self.facing * 115
         game_world.add_object(Effect('exec-cleave', self.x + self.facing * 65, self.y, speed=1.4, scale=2.6, flip=self.facing < 0),
                               game_world.LAYER_EFFECT)
@@ -1534,6 +1573,7 @@ class Executor(Boss):
     def send_blade_wave(self, kind):
         self.player.camera.shake(0.16, 6)
         front = self.x + self.facing * 90
+        sound.play_at('heavy_swing', front, self.player.camera)
         game_world.add_object(Effect('sword-slash-fire', front, self.y + 85, speed=2.0, scale=3.0, flip=self.facing < 0),
                               game_world.LAYER_EFFECT)
         self.add_attack(AbyssBossWave(front, self.facing, kind, self.player.camera))
@@ -1544,6 +1584,7 @@ class Executor(Boss):
         hw = config.EXEC_LUNGE_BOX_W / 2
         self.lunge_box = AttackBox(self.x - hw, self.y, self.x + hw, self.y + config.EXEC_LUNGE_BOX_H, time=math.inf)
         self.add_attack(self.lunge_box)
+        sound.play_at('dash', self.x, self.player.camera)
         self.player.camera.shake(0.22, 8)
         game_world.add_object(Effect('sword-slash-fire', self.x + self.facing * 60, self.y + 70,
                                      speed=1.8, scale=3.6, flip=self.facing < 0), game_world.LAYER_EFFECT)
@@ -1590,6 +1631,7 @@ class Executor(Boss):
         self.add_attack(AttackBox(left, self.y, right, self.y + h, config.EXEC_FIST_STRIKE_TIME))
         if upper:
             self.player.camera.shake(0.28, 11)
+            sound.play_at('punch', self.x, self.player.camera)
             game_world.add_object(Effect('exec-uppercut', self.fist_end_x + self.facing * 65, self.y,
                                          speed=1.4, scale=2.8, flip=self.facing < 0), game_world.LAYER_EFFECT)
         else:
@@ -1639,6 +1681,7 @@ class Executor(Boss):
 
     def land_meteor_dive(self):
         self.player.camera.shake(0.36, 13)
+        sound.play_at('explosion', self.x, self.player.camera)
         self.player.freeze(0.06)
         game_world.add_object(Effect('exec-ground-slam', self.x, self.y, speed=1.4, scale=2.2), game_world.LAYER_EFFECT)
         game_world.add_object(Effect('exec-fire-ring', self.x, self.y, speed=1.6, scale=2.4), game_world.LAYER_EFFECT)
@@ -1652,6 +1695,7 @@ class Executor(Boss):
 
     def earthshaker_slam_1(self):
         self.player.camera.shake(0.26, 10)
+        sound.play_at('slam', self.x, self.player.camera)
         game_world.add_object(Effect('exec-ground-slam', self.x + self.facing * 50, self.y, speed=1.5, scale=2.0), game_world.LAYER_EFFECT)
         for d in (-1, 1):
             self.add_attack(FistWave(self.x + d * 70, config.GROUND_TOP + 34, d, config.EXEC_DIVE_SHOCK_SPEED,
@@ -1660,6 +1704,7 @@ class Executor(Boss):
 
     def earthshaker_slam_2(self):
         self.player.camera.shake(0.32, 12)
+        sound.play_at('quake', self.x, self.player.camera)
         game_world.add_object(Effect('exec-fire-ring', self.x, self.y, speed=1.6, scale=2.2), game_world.LAYER_EFFECT)
         # 아레나 전역을 훑는 4개 불기둥 (플레이어 자리 포함, 기둥 사이 135px 안전 공간 확보)
         left = self.player.camera.base_x + 120
@@ -1676,6 +1721,7 @@ class Executor(Boss):
         self.player.camera.shake(0.24, 9)
         y = config.GROUND_TOP + (34 if self.fist_wave_kind == 'low' else 104)
         front = self.x + self.facing * 85
+        sound.play_at('punch', front, self.player.camera)
         game_world.add_object(Effect('exec-blunt-hit', front, y, speed=1.6, scale=2.2, flip=self.facing < 0), game_world.LAYER_EFFECT)
         self.add_attack(FistWave(front, y, self.facing, config.EXEC_FIST_WAVE_SPEED, self.player.camera, scale=2.2))
         self.enter('fist_wave_fire', 0.16)
@@ -1710,6 +1756,7 @@ class Executor(Boss):
             self.do_fist_strike()
         elif s == 'dive_windup':
             self.player.camera.shake(0.20, 7)
+            sound.play_at('land_heavy', self.x, self.player.camera)
             game_world.add_object(Effect('exec-ground-slam', self.x, self.y, speed=1.8, scale=1.6), game_world.LAYER_EFFECT)
             self.enter('dive_rise', config.EXEC_DIVE_RISE_TIME)
         elif s == 'dive_lock':
@@ -1916,6 +1963,7 @@ class WitchIntro:
             if t >= 1:
                 self.x, self.y = self.target_x, self.target_y
                 self.state = 'plead'
+                sound.play_at('blink', self.x, self.player.camera)
                 self.time = 0
                 self.player.camera.shake(0.12, 4)
                 game_world.add_object(Effect('blink-in', self.x, self.y, speed=config.BLINK_FX_SPEED), game_world.LAYER_EFFECT)
@@ -1928,6 +1976,8 @@ class WitchIntro:
                 self.spawn_tears(1)
             if self.time >= config.WITCH_INTRO_PLEAD_TIME:
                 self.state = 'summon'
+                # 등장음의 북과 징이 여우불이 모여 터지는 순간(WITCH_APPEAR_GATHER 뒤)에 울린다.
+                sound.play('boss_intro_2')
                 self.time = 0
             return
 
@@ -2096,6 +2146,7 @@ class Witch(Boss):
     # 떠 있는 마녀는 점프 베기로 쳐야 하므로 몸에 닿아도 다치지 않고, 부적과 여우불, 여우, 결계, 강림에만 다친다.
     CONTACT_DAMAGE = False
     NAME = '균열의 마녀'
+    MUSIC = 'boss2'
     MAX_HP = config.WITCH_HP
     W = config.WITCH_W
     H = config.WITCH_H
@@ -2126,6 +2177,7 @@ class Witch(Boss):
         if self.skip_intro:
             self.hidden = False
             self.enter('intro', config.BOSS_INTRO_TIME)
+            sound.play('boss_intro_2')
             return
         self.intro_scene = WitchIntro(self)
         game_world.add_object(self.intro_scene, game_world.LAYER_WARNING)
@@ -2252,6 +2304,7 @@ class Witch(Boss):
         """부채를 휘둘러 플레이어 쪽으로 부적을 부챗살처럼 날린다. 가운데 부적이 플레이어를 노린다."""
         x, y = self.hand()
         aim = math.atan2(self.player.y + config.PLAYER_H / 2 - y, self.player.x - x)
+        sound.play_at('talisman', x, self.player.camera)
         count = self.phase()['talismans']
         for i in range(count):
             angle = aim + (i - (count - 1) / 2) * config.WITCH_TALISMAN_SPREAD
@@ -2260,6 +2313,7 @@ class Witch(Boss):
 
     def cast_foxfire(self):
         count = self.phase()['foxfire']
+        sound.play_at('foxfire', self.x, self.player.camera)
         for i in range(count):
             launch = config.WITCH_FOXFIRE_ORBIT_TIME + i * config.WITCH_FOXFIRE_INTERVAL
             self.add_minion(Foxfire(self, i, count, launch))
@@ -2269,6 +2323,7 @@ class Witch(Boss):
     def summon_foxes(self):
         """플레이어 양옆 바닥에 소환진을 그린다. 진은 아레나 안, 플레이어와 조금 떨어진 곳에 놓인다."""
         left = self.player.camera.base_x + config.WITCH_SUMMON_EDGE
+        sound.play('summon')
         right = self.arena_right() - config.WITCH_SUMMON_EDGE
         count = self.phase()['foxes']
         sides = (-1, 1) if count > 1 else (random.choice((-1, 1)),)
@@ -2284,6 +2339,7 @@ class Witch(Boss):
     def place_seals(self):
         """플레이어가 선 자리와 그 양옆 바닥에 부적을 붙인다. 깜빡이다가 여우불 기둥이 솟는다."""
         left = self.player.camera.base_x + config.WITCH_SEAL_W / 2
+        sound.play('talisman')
         right = self.arena_right() - config.WITCH_SEAL_W / 2
         side = random.choice((-1, 1))
         offsets = [0] + [side * (1 if i % 2 == 0 else -1) * config.WITCH_SEAL_SPREAD * (1 + i // 2) for i in range(self.phase()['seals'] - 1)]
@@ -2293,6 +2349,7 @@ class Witch(Boss):
     def seal_strike(self, x):
         half = config.WITCH_SEAL_W / 2
         self.add_attack(AttackBox(x - half, config.GROUND_TOP, x + half, config.GROUND_TOP + config.WITCH_SEAL_H, config.WITCH_SEAL_HIT_TIME))
+        sound.play_at('seal_strike', x, self.player.camera)
         self.player.camera.shake(config.BOSS_BLOCK_SHAKE_TIME, config.BOSS_BLOCK_SHAKE_AMP)
 
     def track_player(self, dt):
@@ -2307,6 +2364,7 @@ class Witch(Boss):
     def land(self):
         left, right = self.descent_span()
         self.add_attack(AttackBox(left, config.GROUND_TOP, right, config.GROUND_TOP + config.WITCH_DESCENT_H))
+        sound.play_at('slam', self.x, self.player.camera)
         self.player.camera.shake(config.WITCH_DESCENT_SHAKE_TIME, config.WITCH_DESCENT_SHAKE_AMP)
         game_world.add_object(Effect('ground-slam', self.x, self.y), game_world.LAYER_EFFECT)
         self.enter('descent_land', config.WITCH_DESCENT_LAND_TIME)
@@ -2344,6 +2402,7 @@ class Witch(Boss):
         player.freeze(config.BOSS_DEATH_HIT_STOP)
         player.camera.shake(config.BOSS_DEATH_SHAKE_TIME, config.BOSS_DEATH_SHAKE_AMP)
         player.slow_timer = config.WITCH_DEFEAT_SLOW_TIME
+        sound.play('boss_death')
         # 마지막 일격은 번쩍이지 않고 흔들림과 느린 시간만으로 보여 준다.
         self.flash = 0
         self.fall_from = self.y
@@ -2396,6 +2455,7 @@ class Witch(Boss):
             if low < x < high:
                 x = low if (x - low < high - x and low >= left) or high > right else high
         self.nightmare = Nightmare(self, x, season)
+        sound.play_at('tear', x, self.player.camera)
         game_world.add_object(self.nightmare, game_world.LAYER_UI)
         self.enter('flee_open')
 
@@ -2410,6 +2470,7 @@ class Witch(Boss):
             return
         self.x += dx
         self.y += dy
+        sound.play_at('blink', self.x, self.player.camera)
         game_world.add_object(Effect('blink-out', self.x, self.y, speed=config.BLINK_FX_SPEED, scale=config.WITCH_BLINK_FX_SCALE),
                               game_world.LAYER_EFFECT)
         self.hidden = True
@@ -2418,6 +2479,7 @@ class Witch(Boss):
     def reappear(self):
         self.hidden = False
         self.x, self.y = self.start_x, config.GROUND_TOP + config.WITCH_FLOAT_Y
+        sound.play_at('blink', self.x, self.player.camera)
         game_world.add_object(Effect('blink-in', self.x, self.y, speed=config.BLINK_FX_SPEED, scale=config.WITCH_BLINK_FX_SCALE),
                               game_world.LAYER_EFFECT)
         for group in WITCH_COLLISION_GROUPS:
@@ -2427,6 +2489,11 @@ class Witch(Boss):
 
     def end_nightmare(self):
         self.nightmare = None
+
+    def music(self):
+        if self.nightmare and self.nightmare.inside():
+            return 'memory'
+        return super().music()
 
     def can_interact(self):
         return self.nightmare is not None and self.nightmare.can_enter()

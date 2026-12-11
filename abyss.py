@@ -12,6 +12,7 @@ from pico2d import draw_rectangle
 
 import config
 import game_world
+import sound
 from memories import ShadowHands, draw_sheet
 from monster import Monster
 from sprite import Effect, Strip, get_image, load_fx_sheet
@@ -114,6 +115,7 @@ class Rampage:
         self.timer = config.RAMPAGE_TIME
         self.time = 0
         player.camera.shake(*config.RAMPAGE_START_SHAKE)
+        sound.play('rage')
 
     def rage(self):
         """불길과 테두리의 짙기(0~1). 폭주가 시작되면 RAGE_FADE_IN 동안 짙어진다."""
@@ -140,6 +142,7 @@ class Rampage:
             game_world.remove_object(other)
             game_world.add_object(Effect('dirt-explosion', (left + right) / 2, bottom), game_world.LAYER_EFFECT)
             self.player.camera.shake(*config.RAMPAGE_SMASH_SHAKE)
+            sound.play_at('rock_fall', (left + right) / 2, self.player.camera)
 
     def draw(self, camera):
         if not self.available():
@@ -199,6 +202,7 @@ class AbyssTendrils(ShadowHands):
 
 class AbyssEye(Monster):
     """앞질러 와 다가오는 심연의 눈. 베기, 일섬, 각인 효과에 맞으면 처치되는 대신 추격전에 알린다."""
+    KILL_SOUND = 'kill_spirit'
     GOLD = 0
     DASH_BONUS = 0
     AIRBORNE = True
@@ -271,6 +275,7 @@ class AbyssChase:
         if self.state == 'wait':
             if camera.base_x >= self.start_x:
                 camera.shake(*config.ABYSS_RISE_SHAKE)
+                sound.play('abyss_rise')
                 self.enter('rise')
         elif self.state == 'rise':
             self.advance = min(1, self.time / config.ABYSS_RISE_TIME)
@@ -291,6 +296,7 @@ class AbyssChase:
                 wave = AbyssWave(camera.x + config.ABYSS_WAVE_START_X, self.attack, player)
                 game_world.add_object(wave, game_world.LAYER_EFFECT)
                 game_world.add_collision_pair('player:strike', None, wave)
+                sound.play('shockwave', config.ABYSS_WAVE_START_X)
                 self.enter('ready')
         elif self.state == 'tendrils':
             if self.time >= config.ABYSS_TENDRIL_STATE_TIME:
@@ -329,6 +335,7 @@ class AbyssChase:
             game_world.add_collision_pair(group, None, self.eye)
         game_world.add_object(Effect('abyss-blink-in', self.eye.x, self.eye.y - config.PLAYER_H / 2, speed=config.BLINK_FX_SPEED),
                               game_world.LAYER_EFFECT)
+        sound.play_at('blink', self.eye.x, camera)
         self.enter('eye')
 
     def eye_hit(self, eye, by_dash, perfect):
@@ -352,6 +359,7 @@ class AbyssChase:
     def defeat(self, eye):
         player = self.player
         player.camera.shake(*config.ABYSS_DEFEAT_SHAKE)
+        sound.play('explosion')
         game_world.add_object(Effect('abyss-explosion', eye.x, eye.y), game_world.LAYER_EFFECT)
         player.gain_gold(config.ABYSS_GOLD, eye.x, eye.y)
         self.enter('retreat')
@@ -401,6 +409,7 @@ ECLIPSE_BAR_GOLD = (255, 198, 92)
 class BloodSigil(Monster):
     """혈월 강림 중 공중과 지상에 나타나는 붉은 혈인 구체.
     베거나 일섬으로 깨뜨리면 일섬이 1회 즉시 충전되고, 폭주 게이지가 오르며, 낙하 중인 붉은 운석을 모두 쳐낸다."""
+    KILL_SOUND = 'kill_spirit'
     GOLD = 0
     DASH_BONUS = 0
     AIRBORNE = True
@@ -457,6 +466,7 @@ class EclipseMeteor:
         self.dead = True
         game_world.remove_object(self)
         game_world.add_object(Effect('crit-hit', self.x, config.GROUND_TOP + 160, scale=2.5), game_world.LAYER_EFFECT)
+        sound.play_at('magic_burst', self.x, self.player.camera)
 
     def update(self, dt):
         self.time += dt
@@ -519,6 +529,7 @@ class EclipseGeyser:
                 self.state = 'hit'
                 self.time = 0
                 self.player.camera.shake(0.16, 5)
+                sound.play_at('fire_burst', self.x, self.player.camera, 0.7)
                 game_world.add_collision_pair('player:strike', None, self)
         else:
             if self.time >= config.ECLIPSE_GEYSER_HIT_TIME:
@@ -582,6 +593,7 @@ class BloodEclipse:
         if self.state == 'wait':
             if camera.base_x >= self.start_x:
                 camera.shake(0.6, 8)
+                sound.play('abyss_rise')
                 self.enter('rise')
         elif self.state == 'rise':
             if self.time >= config.ECLIPSE_RISE_TIME:
@@ -623,6 +635,8 @@ class BloodEclipse:
     def spawn_meteor(self):
         target_x = self.player.x + self.player.run_speed() * config.ECLIPSE_METEOR_LEAD
         meteor = EclipseMeteor(target_x, self.player)
+        # 경고 시간이 소리의 '쾅'까지보다 조금 짧아 낼 수 있는 가장 이른 때인 지금 낸다.
+        sound.play_at('meteor', target_x, self.player.camera, 0.8)
         self.meteors.append(meteor)
         game_world.add_object(meteor, game_world.LAYER_WARNING)
 
@@ -656,6 +670,7 @@ class BloodEclipse:
         player = self.player
         camera = player.camera
         camera.shake(0.65, 14)
+        sound.play('explosion')
         game_world.add_object(Effect('abyss-explosion', camera.base_x + ECLIPSE_SCREEN_X, ECLIPSE_SCREEN_Y, scale=3.2),
                               game_world.LAYER_EFFECT)
         player.gain_gold(config.ECLIPSE_GOLD, player.x + 80, player.y + 120)

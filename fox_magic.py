@@ -7,6 +7,7 @@ from pico2d import draw_rectangle
 
 import config
 import game_world
+import sound
 from monster import Monster
 from sprite import Effect, OneShot, Strip, load_fx_sheet
 
@@ -80,6 +81,7 @@ class Talisman:
         if group == 'sword:bullet':
             game_world.remove_object(self)
             game_world.add_object(Effect('hit-spark', self.x, self.y, scale=1.5), game_world.LAYER_EFFECT)
+            sound.play_at('hit', self.x, self.player.camera, 0.6)
 
 
 class Foxfire:
@@ -122,6 +124,7 @@ class Foxfire:
                 self.vy = (ty - self.y) / length * config.WITCH_FOXFIRE_SPEED
                 self.home_timer = config.WITCH_FOXFIRE_HOMING
                 self.state = 'fly'
+                sound.play_at('plasma_shot', self.x, self.player.camera, 0.6)
             return
         if self.home_timer > 0:
             self.home_timer -= dt
@@ -142,6 +145,7 @@ class Foxfire:
     def burst(self):
         game_world.remove_object(self)
         game_world.add_object(Effect('foxfire-burst', self.x, self.y - 20, speed=2, scale=1), game_world.LAYER_EFFECT)
+        sound.play_at('magic_burst', self.x, self.player.camera, 0.6)
 
     def draw(self, camera):
         # 도는 동안은 도는 쪽으로, 날아가는 동안은 날아가는 쪽으로 꼬리를 끈다.
@@ -182,6 +186,7 @@ class FoxSummon:
 class SpiritFox(Monster):
     """마녀가 불러낸 여우 정령. 소환진에서 피어올라 플레이어에게 달려가고, 가까워지면 웅크렸다가 덮친다.
     한 번 베면 흩어지고, 오래 버티면 저절로 사라진다."""
+    KILL_SOUND = 'kill_spirit'
     GOLD = config.SPIRIT_FOX_GOLD
     DASH_BONUS = 0
     AIRBORNE = False
@@ -234,6 +239,7 @@ class SpiritFox(Monster):
         elif self.state == 'crouch':
             if self.timer <= 0:
                 self.vx = self.facing * config.SPIRIT_FOX_LEAP_SPEED
+                sound.play_at('fox_pounce', self.x, self.player.camera)
                 self.enter('leap', config.SPIRIT_FOX_LEAP_TIME)
         elif self.state == 'leap':
             self.x += self.vx * dt

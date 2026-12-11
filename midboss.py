@@ -3,6 +3,7 @@ import random
 
 import config
 import game_world
+import sound
 from sprite import Effect, Strip, get_image, load_fx_sheet
 from ui import draw_text
 
@@ -105,6 +106,8 @@ LAUGH_TIMES = (0.45, 0.07, 0.07, 0.07, 0.35, 0.12, 0.14, 0.07, 0.07) + (LAUGH_LO
 LAUGH_STARTS = [sum(LAUGH_TIMES[:i]) for i in range(len(LAUGH_TIMES))]
 LAUGH_WINK_TIME = LAUGH_STARTS[4]
 LAUGH_BURST_TIME = LAUGH_STARTS[7]
+# midboss_intro 소리에서 북이 울리는 시각(초). 폭소가 터지는 순간에 북이 울리게 앞당겨 튼다.
+INTRO_SOUND_DRUM = 1.0
 LAUGH_TEXT_COLOR = (230, 160, 255)
 # (시각, 얼굴 떨림, 대사). 폭소한 뒤에는 웃음이 한 바퀴 돌 때마다 다시 들썩인다.
 LAUGH_BEATS = ((0.2, 0, ('후훗...', FACE_SHOCK_TEXT_SIZE, FACE_TEXT_COLOR)),
@@ -127,6 +130,8 @@ METEOR_PATH_OPACITY = 0.35
 # METEOR_SCALE배로 그리면 화면 아래 끝에서 770px쯤, 화면 위 밖에서 떠난다.
 METEOR_FROM = (-112 * 1.8, -142 * 1.8)
 METEOR_HIT = 0.62 * 1.8
+# meteor 소리에서 '쾅' 터지는 시각(초). 바위가 화면 아래 끝을 지나는 순간에 맞춘다.
+METEOR_SOUND_HIT = 0.95
 METEOR_WARNING_IMAGE = 'assets/ui/warning.png'
 BOLT_IMAGE = 'assets/monster/bolt.png'
 BOLT_FRAME_W = 32
@@ -268,6 +273,7 @@ class SparkShot(Plasma):
             game_world.add_object(Effect('parry', shot.x, shot.y, scale=PARRY_FX_SCALE), game_world.LAYER_EFFECT)
         self.player.camera.shake(config.BOSS_BLOCK_SHAKE_TIME, config.BOSS_BLOCK_SHAKE_AMP)
         game_world.add_object(Effect('plasma-explosion', self.x, self.y, speed=BURST_FX_SPEED), game_world.LAYER_EFFECT)
+        sound.play_at('magic_burst', self.x, self.player.camera)
 
     def handle_collision(self, group, other):
         if group == 'sword:bullet':
@@ -312,6 +318,8 @@ class Meteor:
         self.x += self.player.speed() * dt
         if before < 0 <= self.time:
             self.witch.add_hazard(MeteorRock(self), 'player:bullet')
+        if before < METEOR_HIT - METEOR_SOUND_HIT <= self.time:
+            sound.play_at('meteor', self.x, self.player.camera)
         if self.time >= self.length:
             game_world.remove_object(self)
 
@@ -389,6 +397,7 @@ class StarFall:
             # 깜빡임이 끝나는 순간 마녀가 손가락으로 찔러 마법을 쏜다.
             self.witch.recover = config.BROOM_CAST_RECOVER
             self.camera.shake(config.BOSS_BLOCK_SHAKE_TIME, config.BOSS_BLOCK_SHAKE_AMP)
+            sound.play('magic_burst', self.screen_x)
         while self.pending and t >= self.pending[0][0]:
             _, dx, flip, delay, star = self.pending.pop(0)
             self.witch.add_hazard(FallingStar(self, dx, flip, delay, star), 'player:bullet')
@@ -637,12 +646,14 @@ class BroomFlee:
     def start_cast(self):
         self.state = 'cast'
         self.time = 0
+        sound.play_at('zap', self.x, self.player.camera)
         self.player.camera.shake(config.BOSS_BLOCK_SHAKE_TIME, config.BOSS_BLOCK_SHAKE_AMP)
 
     def start_escape(self):
         self.state = 'escape'
         self.time = 0
         game_world.add_object(Effect('blink-out', self.x, self.y, speed=config.BLINK_FX_SPEED), game_world.LAYER_EFFECT)
+        sound.play_at('blink', self.x, self.player.camera)
 
     def update(self, dt):
         self.time += dt
@@ -835,6 +846,8 @@ class BroomWitch:
         elif self.state == 'laugh':
             before = self.timer
             self.timer += dt
+            if before < LAUGH_BURST_TIME - INTRO_SOUND_DRUM <= self.timer:
+                sound.play('midboss_intro')
             if before < LAUGH_BURST_TIME <= self.timer:
                 self.player.camera.shake(config.BOSS_BLOCK_SHAKE_TIME, config.BOSS_BLOCK_SHAKE_AMP)
             if self.laugh.done(self.timer):
@@ -859,6 +872,7 @@ class BroomWitch:
         if before < windup <= self.timer:
             # 화면에 붙어 있도록 카메라를 따라다니게 한다. 시트의 기준점은 화면 왼쪽 위다.
             dissolve = Effect(DISSOLVE_FX, 0, config.SCREEN_H, anchor=self.player.camera, scale=DISSOLVE_SCALE)
+            sound.play('magic_burst')
             game_world.add_object(dissolve, game_world.LAYER_WARNING)
             self.spell_end = windup + sum(frame['duration'] for frame in dissolve.frames) / 1000
         if before < windup + config.MIDBOSS_DISSOLVE_COVER <= self.timer:
@@ -902,6 +916,7 @@ class BroomWitch:
         self.meteor_timer = config.COUNTER_START_DELAY
         self.star_timer = config.STAR_FALL_FIRST_DELAY
         game_world.add_collision_pair('reflected:witch', None, self)
+        sound.play('rage')
 
     def counter(self, dt):
         self.timer -= dt
@@ -909,6 +924,7 @@ class BroomWitch:
         if self.shot_timer <= 0:
             x, y = self.hand()
             self.add_shot(x, y, self.aim_at_player(x, y), config.BROOM_SHOT_SPEED, True)
+            sound.play('plasma_shot', self.screen_x)
             self.recover = config.BROOM_CAST_RECOVER
             self.shot_timer = random.uniform(*config.COUNTER_SHOT_INTERVAL)
         self.meteor_timer -= dt
@@ -946,6 +962,7 @@ class BroomWitch:
         game_world.remove_object(other)
         self.hits += 1
         self.flash = config.BOSS_FLASH_TIME
+        sound.play('boss_hit', self.screen_x)
         self.player.camera.shake(config.BOSS_BLOCK_SHAKE_TIME, config.BOSS_BLOCK_SHAKE_AMP)
         game_world.add_object(Effect('crit-hit', other.x, other.y, speed=HIT_FX_SPEED), game_world.LAYER_EFFECT)
         if self.hits >= config.BROOM_STUN_HITS:
@@ -1003,6 +1020,7 @@ class BroomWitch:
 
     def fire(self):
         x, y = self.hand()
+        sound.play('plasma_shot', self.screen_x)
         aim = self.aim_at_player(x, y)
         kind = random.choice(SHOTS)
         # 어느 묶음이든 반짝이는 탄이 하나 섞인다.
@@ -1042,10 +1060,13 @@ class BroomWitch:
         self.wave = random.choice([wave for wave in WAVES if wave != self.wave])
         if self.wave == 'swarm':
             length = self.start_swarm()
+            sound.play('summon')
         elif self.wave == 'fences':
             length = self.start_fences()
+            sound.play('zap')
         else:
             length = self.start_press()
+            sound.play('summon')
         self.wave_timer = length + config.MIDBOSS_WAVE_REST[self.rage()]
 
     def start_swarm(self):

@@ -6,6 +6,7 @@ from pico2d import SDL_KEYDOWN, SDLK_f, draw_rectangle
 
 import config
 import game_world
+import sound
 from sprite import Effect, OneShot, Strip, get_image
 from ui import Button, draw_text, is_select
 from upgrade_window import UpgradeWindow
@@ -140,6 +141,8 @@ class PlasmaShot:
         self.fx.update(dt)
         if self.warning > 0:
             self.warning -= dt
+            if self.warning <= 0:
+                sound.play('plasma_shot', config.SCREEN_W)
             self.x = self.player.camera.base_x + config.SCREEN_W + config.PLASMA_SHOT_W / 2
             self.fx.x, self.fx.y = self.x, self.y
             return
@@ -208,11 +211,15 @@ class Boulder(Obstacle):
         super().__init__(left, config.GROUND_TOP, config.BOULDER_SIZE, config.BOULDER_SIZE, BOULDER_IMAGE)
         self.camera = player.camera
         self.angle = 0
+        self.rolling = False
 
     def update(self, dt):
         # 화면 밖에서부터 굴러오면 조각에 적어 둔 자리와 상관없는 곳에서 만나게 된다.
         if self.left - self.camera.base_x > config.SCREEN_W:
             return
+        if not self.rolling:
+            self.rolling = True
+            sound.play('boulder', config.SCREEN_W)
         step = config.BOULDER_SPEED * dt
         self.left -= step
         self.right -= step
@@ -246,6 +253,7 @@ class Rubble(Obstacle):
         self.top = self.bottom + config.RUBBLE_H
         if self.landed():
             self.player.camera.shake(config.RUBBLE_SHAKE_TIME, config.RUBBLE_SHAKE_AMP)
+            sound.play_at('rock_fall', self.left, self.player.camera)
 
     def draw(self, camera):
         if not self.landed():
@@ -270,6 +278,7 @@ class Portcullis(Obstacle):
             if self.left - self.player.x > self.player.run_speed() * config.PORTCULLIS_TRIGGER_TIME:
                 return
             self.time = 0
+            sound.play_at('portcullis', self.left, self.player.camera)
         if self.time >= end:
             return
         self.time = min(end, self.time + dt)
@@ -294,6 +303,7 @@ class Pendulum:
         self.player = player
         self.image = get_image(PENDULUM_IMAGE)
         self.angle = 0
+        self.swing = None
 
     def blade_center(self):
         return (self.pivot_x + config.PENDULUM_LENGTH * math.sin(self.angle),
@@ -304,6 +314,11 @@ class Pendulum:
         # 남은 시간이 양수일 때 날은 오른쪽에 있다가 플레이어 쪽으로 휘둘러 온다.
         remain = (self.pivot_x - self.player.x) / self.player.run_speed()
         self.angle = math.radians(config.PENDULUM_SWING_DEG) * math.sin(2 * math.pi * remain / config.PENDULUM_PERIOD)
+        # 날이 끝에 다다라 되돌아 내려오기 시작할 때마다 바람을 가르는 소리를 낸다.
+        swing = math.floor(2 * remain / config.PENDULUM_PERIOD - 0.5)
+        if swing != self.swing and 0 <= self.pivot_x - self.player.camera.x <= config.SCREEN_W:
+            sound.play_at('pendulum', self.pivot_x, self.player.camera, 0.7)
+        self.swing = swing
         if self.hits(self.player.get_bb()):
             self.player.take_damage()
 
@@ -385,6 +400,7 @@ class Wall:
         center_y = (config.GROUND_TOP + config.SCREEN_H) / 2
         effect = Effect('plasma-explosion', self.x + config.WALL_W / 2, center_y, scale=SEAL_BREAK_FX_SCALE)
         game_world.add_object(effect, game_world.LAYER_EFFECT)
+        sound.play_at('seal_break', self.x, self.player.camera)
 
     def draw(self, camera):
         scale = config.SPRITE_SCALE
@@ -443,6 +459,7 @@ class Wall:
         strip = Strip(WALL_BREAK_IMAGE, WALL_BREAK_FRAME_W)
         center = (self.x + config.WALL_W / 2, config.GROUND_TOP + strip.image.h * config.SPRITE_SCALE / 2)
         game_world.add_object(OneShot(strip, WALL_BREAK_FPS, *center), game_world.LAYER_EFFECT)
+        sound.play_at('rock_fall', self.x, self.player.camera)
 
 
 class EvolutionAltar:
@@ -489,7 +506,11 @@ class EvolutionAltar:
                 self.ready_time = self.time
                 self.player.arrive_at_altar()
         elif self.state == 'countdown':
+            before = self.timer
             self.timer -= dt
+            # 셈이 바뀔 때마다 북테를 치고, 0이 되면 북을 친다.
+            if math.ceil(self.timer) < math.ceil(before):
+                sound.play('beat_don' if self.timer <= 0 else 'beat_ka')
             if self.timer <= 0:
                 self.state = 'done'
                 self.player.altar = None
@@ -508,6 +529,7 @@ class EvolutionAltar:
     def start_challenge(self):
         self.state = 'countdown'
         self.timer = config.ALTAR_COUNTDOWN
+        sound.play('ui_start')
 
     def draw(self, camera):
         frame = int(self.time * ALTAR_FPS) % self.strip.count

@@ -5,6 +5,7 @@ from pico2d import draw_rectangle
 
 import config
 import game_world
+import sound
 from midboss import FACE_PANIC_SHAKE, FACE_PANIC_TEXT_SIZE, FACE_SHOCK_SHAKE, FACE_SHOCK_TEXT_SIZE, FACE_TEXT_COLOR, FaceCloseup
 from monster import Footman
 from sprite import Effect, Strip
@@ -69,6 +70,7 @@ SPECIAL_Y = 64
 # 플레이어 참격 그림 가운데에서 앞(오른쪽) 끝까지의 거리(그림 px)와, 맞받아치기 결과마다 그리는 배율
 PLAYER_SLASH_FRONT = 86
 PLAYER_SLASH_SCALES = {'counter': 2, 'block': 1.5, 'lost': 1}
+PLAYER_SLASH_SOUNDS = {'counter': 'wave_release_3', 'block': 'wave_release_2', 'lost': 'wave_release_1'}
 # 2단으로 막을 때 두 참격이 맞닿아 밀어붙이는 동안 겹치는 폭과 함께 떠는 폭(화면 px), 초당 떠는 횟수, 사라지며 커지는 비율
 GRIND_OVERLAP = 24
 GRIND_JITTER = 6
@@ -192,6 +194,7 @@ class SwordLord:
             self.jump_y = 4 * config.LORD_ENTER_HEIGHT * t * (1 - t)
             if t >= 1:
                 camera.shake(*LORD_LAND_SHAKE)
+                sound.play('lord_intro')
                 game_world.add_object(Effect('heavy-landing', self.x, self.y), game_world.LAYER_EFFECT)
                 self.enter('glare')
         elif self.state == 'glare':
@@ -202,6 +205,7 @@ class SwordLord:
                 camera.shake(*FACE_FURY_SHAKE)
             if self.face.done(self.time):
                 camera.shake(*ROAR_SHAKE)
+                sound.play('rage')
                 self.enter('intro')
         elif self.state == 'intro':
             if self.time >= config.LORD_ROAR_TIME:
@@ -267,6 +271,7 @@ class SwordLord:
         return HOP_STEPS[-1][0], dx, lift
 
     def slash(self):
+        sound.play('heavy_swing', self.screen_x)
         wave = LordWave(self.x - config.LORD_WAVE_START, self.attack, self.player)
         game_world.add_object(wave, game_world.LAYER_EFFECT)
         game_world.add_collision_pair('player:bullet', None, wave)
@@ -289,14 +294,18 @@ class SwordLord:
             if isinstance(obj, LordWave):
                 game_world.remove_object(obj)
         self.enter('special')
+        sound.play('heavy_swing', self.screen_x)
+        sound.play('bullet_time')
         game_world.add_object(Clash(self, self.player), game_world.LAYER_WARNING)
 
     def on_clash_hit(self):
         self.hits += 1
         game_world.add_object(Effect('blood-spray', self.x, self.y + config.SWORDSMAN_H / 2, scale=3), game_world.LAYER_EFFECT)
         if self.hits < config.LORD_HP:
+            sound.play('boss_hit', self.screen_x)
             self.enter('hit')
             return
+        sound.play('kill_perfect', self.screen_x)
         self.world_x = self.x
         self.enter('death')
         self.player.lord = None
@@ -460,8 +469,10 @@ class Clash:
         if ok:
             self.player.camera.shake(*config.CLASH_SHAKES[self.round])
             self.popup = (f'{self.round + 1}단!', GOLD_COLOR)
+            sound.play(f'clash_hit_{self.round + 1}')
         else:
             self.popup = ('MISS', MISS_COLOR)
+            sound.play('miss')
 
     def release(self):
         self.phase = 'release'
@@ -481,11 +492,13 @@ class Clash:
         self.release_time = self.time
         self.player.release_gather()
         self.player.camera.shake(*CLASH_RELEASE_SHAKE)
+        sound.play(PLAYER_SLASH_SOUNDS[self.outcome])
 
     def impact(self):
         self.phase = 'follow'
         self.clock = 0
         self.player.camera.shake(*config.CLASH_IMPACT_SHAKE)
+        sound.play('clash_hit_4' if self.outcome == 'counter' else 'duel_clash')
         if self.outcome == 'counter':
             self.lord_x = None
             self.banner = ('참격 상쇄!', GOLD_COLOR)
@@ -530,6 +543,7 @@ class Clash:
             self.clock = 0
             self.banner = ('막아 냈다!', TEXT_COLOR)
             self.player.camera.shake(*config.CLASH_VANISH_SHAKE)
+            sound.play('magic_burst')
             for _ in range(SPARK_BURST):
                 self.add_spark(1.5)
 

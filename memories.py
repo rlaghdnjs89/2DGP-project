@@ -12,6 +12,7 @@ from pico2d import draw_rectangle
 
 import config
 import game_world
+import sound
 from bullet import Bullet
 from monster import Monster, Swordsman, SwordsmanPack, gauge_zone, random_zone
 from sprite import Effect, Strip, load_fx_sheet
@@ -102,6 +103,7 @@ class Memory:
     def finish(self):
         self.done = True
         self.clear()
+        sound.play('spirit_chime')
 
     def started(self):
         return self.time >= config.MEMORY_START_DELAY
@@ -265,6 +267,7 @@ class SpringDuel(Memory, SwordsmanPack):
             comrade = Comrade(who, x, config.GROUND_TOP, self.player, -side, self)
             self.enemies.append(self.spawn(comrade, game_world.LAYER_MONSTER, VILLAIN_GROUPS))
             game_world.add_object(Effect('blink-in', x, config.GROUND_TOP, speed=config.BLINK_FX_SPEED), game_world.LAYER_EFFECT)
+            sound.play_at('blink', x, self.player.camera)
         self.wave += 1
         self.wave_timer = config.SPRING_WAVE_DELAY
 
@@ -281,6 +284,7 @@ class SpringDuel(Memory, SwordsmanPack):
 
 class Firefly(Monster):
     """여름 차원의 반딧불. 풀숲에서 떠올라 연못 위를 떠돈다. 일섬으로 잡으면 일섬 충전이 하나 돌아온다."""
+    KILL_SOUND = 'kill_spirit'
     GOLD = 0
     DASH_BONUS = 0
     AIRBORNE = True
@@ -357,6 +361,7 @@ class ShadowHands:
             self.grabbing = grabbing
             if grabbing:
                 game_world.add_collision_pair('player:strike', None, self)
+                sound.play('seal_strike', volume=0.6)
             else:
                 game_world.remove_collision('player:strike', self)
         if rise >= sheet_time(self.FX):
@@ -467,6 +472,7 @@ class MemoryOrb:
 
 class LeafGhost(Monster):
     """가을 차원의 낙엽 귀신. 떠다니며 플레이어에게 다가오고 몸에 닿으면 다친다. 한 번 베면 흩어진다."""
+    KILL_SOUND = 'kill_spirit'
     GOLD = 0
     DASH_BONUS = 0
     AIRBORNE = True
@@ -540,6 +546,7 @@ class AutumnLanterns(Memory):
         if self.phase == 'show' and self.timer <= 0:
             if self.step < len(self.sequence):
                 self.orbs[self.sequence[self.step]].light(config.AUTUMN_SHOW_TIME)
+                sound.play('spirit_chime')
                 self.step += 1
                 self.timer = config.AUTUMN_SHOW_TIME + config.AUTUMN_SHOW_GAP
             else:
@@ -568,12 +575,14 @@ class AutumnLanterns(Memory):
         y = config.GROUND_TOP + random.uniform(*config.AUTUMN_GHOST_HEIGHT)
         self.ghosts.append(self.spawn(LeafGhost(x, y, self.player), game_world.LAYER_MONSTER, VILLAIN_GROUPS))
         game_world.add_object(Effect('blink-in', x, y - config.PLAYER_H / 2, speed=config.BLINK_FX_SPEED), game_world.LAYER_EFFECT)
+        sound.play_at('blink', x, self.player.camera, 0.6)
 
     def strike(self, orb):
         if self.phase != 'input':
             return
         if orb.index == self.sequence[self.step]:
             orb.light(config.AUTUMN_HIT_GLOW)
+            sound.play('spirit_chime')
             game_world.add_object(Effect('hit-spark', orb.x, orb.y - config.PLAYER_H / 2), game_world.LAYER_EFFECT)
             self.step += 1
             if self.step == len(self.sequence):
@@ -583,6 +592,7 @@ class AutumnLanterns(Memory):
             return
         # 틀리면 등불이 튕겨 내고 낙엽 귀신이 깨어난 뒤 같은 순서를 다시 보여 준다.
         game_world.add_object(Effect('shield-block', orb.x, orb.y - config.PLAYER_H / 2), game_world.LAYER_EFFECT)
+        sound.play_at('shield_block', orb.x, self.player.camera)
         self.player.camera.shake(config.BOSS_BLOCK_SHAKE_TIME, config.BOSS_BLOCK_SHAKE_AMP)
         for _ in range(config.AUTUMN_MISTAKE_GHOSTS):
             if len(self.ghosts) < config.AUTUMN_GHOST_MAX:
@@ -645,6 +655,7 @@ class BlizzardSpirit:
         snowball = Bullet(self.x, self.muzzle_y(), player.x, player.y + config.PLAYER_H / 2, self,
                           'assets/monster/bullet_snow.png', config.WINTER_SNOWBALL_SPEED)
         self.memory.spawn(snowball, game_world.LAYER_EFFECT, ('player:bullet', 'sword:bullet'))
+        sound.play_at('swing', self.x, player.camera, 0.5)
 
     def draw(self, camera):
         x, y = self.x - camera.x, self.y - camera.y
@@ -668,9 +679,11 @@ class BlizzardSpirit:
             game_world.add_object(Effect('shield-block', self.x, self.y + config.PLAYER_H / 2, scale=config.BOSS_BLOCK_FX_SCALE,
                                          flip=self.player.x < self.x), game_world.LAYER_EFFECT)
             self.player.freeze(config.BOSS_BLOCK_HIT_STOP)
+            sound.play_at('shield_block', self.x, self.player.camera)
 
     def hit(self):
         self.hp -= 1
+        sound.play_at('hit', self.x, self.player.camera)
         self.flash = config.WINTER_SPIRIT_FLASH
         self.player.camera.shake(config.BOSS_BLOCK_SHAKE_TIME, config.BOSS_BLOCK_SHAKE_AMP)
         if self.hp > 0:
@@ -679,6 +692,7 @@ class BlizzardSpirit:
         game_world.remove_object(self)
         game_world.add_object(Effect('ice-shatter', self.x, self.y, speed=config.SHATTER_FX_SPEED, scale=config.SHATTER_FX_SCALE),
                               game_world.LAYER_EFFECT)
+        sound.play_at('seal_break', self.x, self.player.camera, 0.7)
         self.memory.spirit_down()
 
 

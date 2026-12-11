@@ -15,6 +15,7 @@ from pico2d import SDL_KEYDOWN, SDLK_SPACE, SDLK_j, draw_circle, draw_line, draw
 import config
 import dialogues
 import game_world
+import sound
 from boss import AttackBox, Boss, StrikeWarning, spill_blood
 from player import FLY_KEYS, MOVE_KEYS, Flash, Layer
 from skills import WaveTrail
@@ -38,6 +39,9 @@ VIOLET = (196, 150, 255)
 DEEP_VIOLET = (110, 60, 190)
 GOLD = (255, 214, 90)
 WHITE = (255, 250, 240)
+# 배경음을 끄는 장면. 본모습이 드러날 때는 등장음만 들리고, 엇갈려 벤 뒤에는 칼 넣는 소리와 마지막 말만 들린다.
+QUIET_SCENES = ('monologue', 'manifest', 'reveal', 'gaze', 'fade', 'fin_sheathe', 'fin_bleed', 'fin_words', 'fin_death',
+                'fin_fade', 'fin_victory')
 RED = (255, 80, 80)
 BANNER_COLOR = (255, 92, 92)
 BANNER_SUB_COLOR = (236, 206, 255)
@@ -230,6 +234,7 @@ class FlashDuel:
         self.time = 0
         for x, y in ((boss.x, boss.y), (self.player.x, self.player.y)):
             game_world.add_object(Effect('blink-out', x, y, speed=config.BLINK_FX_SPEED), game_world.LAYER_EFFECT)
+        sound.play('blink')
         self.start('enter', config.FINAL_DUEL_ENTER)
 
     def start(self, phase, time):
@@ -282,6 +287,7 @@ class FlashDuel:
                 wx, wy = self.world(x, y)
                 game_world.add_object(Effect('hit-spark', wx, wy, speed=2), game_world.LAYER_EFFECT)
                 self.camera.shake(0.08, 4)
+                sound.play('streak', x)
 
     def move_cursor(self, dt):
         if self.stun > 0:
@@ -318,6 +324,7 @@ class FlashDuel:
         self.round += 1
         self.target = self.pick_target(near, far)
         self.limit = limit
+        sound.play('streak', self.target[0], 0.6)
         self.start('aim', limit)
 
     def strike(self):
@@ -328,6 +335,7 @@ class FlashDuel:
         else:
             self.stun = config.FINAL_DUEL_WHIFF
             self.camera.shake(0.1, 4)
+            sound.play('swing')
 
     def clash(self):
         boss = self.boss
@@ -342,6 +350,7 @@ class FlashDuel:
         game_world.add_object(Flash(0.3, 0.1), game_world.LAYER_EFFECT)
         self.player.freeze(0.07)
         self.camera.shake(0.2, 10)
+        sound.play('duel_clash', self.target[0])
         # 섬광전에서 맞받아쳐 깎는 피해로는 쓰러지지 않는다. 마지막 일격은 전투에서 낸다.
         boss.hp = max(1, boss.hp - boss.MAX_HP * config.FINAL_DUEL_HIT_DAMAGE)
         boss.flash = config.BOSS_FLASH_TIME
@@ -356,6 +365,7 @@ class FlashDuel:
         game_world.add_object(Flash(0.35, 0.18), game_world.LAYER_EFFECT)
         player.freeze(0.1)
         self.camera.shake(0.35, 14)
+        sound.play('hurt')
         if not player.god_mode:
             player.hp -= 1
         self.start('miss', config.FINAL_DUEL_MISS_TIME)
@@ -370,6 +380,7 @@ class FlashDuel:
         player.change_state(player.run_state)
         for x, y in ((boss.x, boss.y), (player.x, player.y)):
             game_world.add_object(Effect('blink-in', x, y, speed=config.BLINK_FX_SPEED), game_world.LAYER_EFFECT)
+        sound.play('blink')
         self.start('exit', config.FINAL_DUEL_EXIT)
 
     def draw(self, camera):
@@ -526,6 +537,11 @@ class FinalBoss(Boss):
         self.enter('cutscene')
         self.start_scene('monologue')
 
+    def music(self):
+        if self.scene in QUIET_SCENES:
+            return None
+        return 'final' if self.route.final else 'final_intro'
+
     # ---- 그리기 도우미 ----
     def pose(self, name, frames=None, time=None):
         """name 동작을 처음부터 그린다. frames는 쓸 프레임 번호이고, time이면 그 시간 동안 한 번 재생하고 마지막 프레임에 멈춘다."""
@@ -609,6 +625,7 @@ class FinalBoss(Boss):
             self.rage_aura = Effect('final-aura', 0, 0, self, scale=1.05, loop=True)
             self.rage_aura.opacity = 0.55
             self.player.camera.shake(0.4, 10)
+            sound.play('rage')
             self.show_banner('빛을 삼킨 검', '빼앗은 빛이 폭주한다!', 1.8)
         if self.duels < len(config.FINAL_DUEL_HP) and ratio <= config.FINAL_DUEL_HP[self.duels]:
             self.duel_pending = True
@@ -720,6 +737,7 @@ class FinalBoss(Boss):
         left, right = self.front_span(config.FINAL_SLASH_REACH)
         self.add_attack(AttackBox(left, config.GROUND_TOP, right, config.GROUND_TOP + config.FINAL_SLASH_H, config.FINAL_SLASH_STRIKE))
         self.player.camera.shake(0.12, 5)
+        sound.play('heavy_swing')
         self.enter('slash_strike', config.FINAL_SLASH_STRIKE)
 
     # ---- 참격: 기를 모아 보랏빛 불길을 날린다. 폭주하면 두 번 ----
@@ -731,6 +749,7 @@ class FinalBoss(Boss):
         self.face_player()
         self.pose('charge', None, time)
         self.aura = Effect('final-aura', 0, 0, self, scale=1.0, loop=True)
+        sound.play('wave_level_1')
         self.enter('wave_charge', time)
 
     def release_wave(self):
@@ -740,10 +759,12 @@ class FinalBoss(Boss):
         x = self.x + self.facing * (self.W / 2 + config.WAVE_START_GAP)
         self.add_attack(FinalWave(x, self.facing, self.player.camera))
         self.player.camera.shake(0.2, 8)
+        sound.play('wave_release_3' if self.rage else 'wave_release_2')
         self.enter('wave_release', config.FINAL_WAVE_RELEASE)
 
     # ---- 초속발도: 사라졌다가 플레이어를 사이에 두고 반대쪽까지 낮게 베고 지나간다. 뛰어 피한다 ----
     def start_iai(self):
+        sound.play('iai_draw')
         self.face_player()
         self.pose('dash')
         self.enter('iai_vanish', config.FINAL_IAI_VANISH)
@@ -771,6 +792,7 @@ class FinalBoss(Boss):
         game_world.add_object(Effect('skill-iai-cut', (left + right) / 2, config.GROUND_TOP + config.FINAL_IAI_H / 2,
                                      scale=config.IAI_CUT_SCALE, flip=self.facing < 0), game_world.LAYER_EFFECT)
         self.player.camera.shake(*config.IAI_CLICK_SHAKE)
+        sound.play('iai_slice')
         self.enter('iai_cut', config.FINAL_IAI_CUT)
 
     # ---- 방어막: 켜져 있는 동안 모든 공격을 튕겨 낸다 ----
@@ -778,6 +800,7 @@ class FinalBoss(Boss):
         self.face_player()
         self.pose('guard', None, 0.35)
         self.shield_fx = Effect('final-shield', 0, 0, self, scale=config.FINAL_SHIELD_SCALE, loop=True)
+        sound.play('shield_on')
         self.enter('shield', config.FINAL_SHIELD_TIME)
 
     # ---- 잔상 섬광전 ----
@@ -800,6 +823,7 @@ class FinalBoss(Boss):
         self.face_player()
         if success:
             self.show_banner('섬광전 승리!', '빈틈이 크게 열렸다!', 1.4)
+            sound.play('kill_perfect')
             self.pose('hurt')
             self.enter('groggy', config.FINAL_GROGGY_TIME)
         else:
@@ -818,6 +842,7 @@ class FinalBoss(Boss):
             game_world.add_object(Flash(0.55, 0.5), game_world.LAYER_EFFECT)
             game_world.add_object(Effect('implosion', self.x, self.y + 90, scale=1.6), game_world.LAYER_EFFECT)
             player.camera.shake(0.3, 8)
+            sound.play('final_reveal')
         elif scene == 'still':
             for remain in self.remains:
                 game_world.remove_object(remain)
@@ -835,6 +860,7 @@ class FinalBoss(Boss):
             self.pose('idle')
             game_world.add_object(Effect('heavy-landing', self.x, self.y), game_world.LAYER_EFFECT)
             player.camera.shake(0.15, 5)
+            sound.play('land_heavy')
         elif scene == 'slam':
             self.pose('slam', None, config.FINAL_SLAM_TIME)
         elif scene == 'dialogue':
@@ -919,6 +945,7 @@ class FinalBoss(Boss):
                     if self.line_index == AURA_LINE:
                         self.aura = Effect('final-aura', 0, 0, self, scale=1.15, loop=True)
                         self.player.camera.shake(0.5, 10)
+                        sound.play('rage')
                         game_world.add_object(Effect('implosion', self.x, self.y + 80, scale=1.4), game_world.LAYER_EFFECT)
                 else:
                     self.start_fight()
@@ -929,6 +956,7 @@ class FinalBoss(Boss):
         """칼이 바닥에 꽂히는 순간: 화면이 흔들리고, 양옆 화로가 붉게 붙고, 배경이 결전장으로 바뀌며 배너가 뜬다."""
         player = self.player
         player.camera.shake(*config.FINAL_IGNITE_SHAKE)
+        sound.play('final_ignite')
         player.freeze(0.08)
         game_world.add_object(Effect('exec-ground-slam', self.x + self.facing * SLAM_TIP, config.GROUND_TOP, speed=1.4, scale=1.8),
                               game_world.LAYER_EFFECT)
@@ -938,6 +966,7 @@ class FinalBoss(Boss):
         self.show_banner('최후의 결전', self.NAME, config.FINAL_BANNER_TIME)
 
     def start_fight(self):
+        self.scene = None
         self.line = None
         self.hidden = False
         self.letter = 1
@@ -987,6 +1016,7 @@ class FinalBoss(Boss):
             player.wave_sparks = Effect('wave-sparks-s3', 0, 0, player, loop=True)
             self.pose('charge', None, config.FINAL_FIN_CHARGE_TIME * 0.6)
             self.aura = Effect('final-aura', 0, 0, self, loop=True)
+            sound.play('wave_charge', loops=-1)
         elif scene == 'fin_release':
             player.cancel_wave_charge()
             self.aura = None
@@ -998,10 +1028,12 @@ class FinalBoss(Boss):
             for beam in self.beams:
                 game_world.add_object(beam, game_world.LAYER_EFFECT)
             player.camera.shake(0.3, 10)
+            sound.play('wave_release_3')
         elif scene == 'fin_rush':
             self.burst_beams()
             self.crossed = False
             self.step_from = (player.x, self.x)
+            sound.play('dash')
             player.play_execution('dash', player.x, y, 1)
             self.pose('dash')
         elif scene == 'fin_hold':
@@ -1017,6 +1049,7 @@ class FinalBoss(Boss):
             self.line = None
             self.pose('death', None, config.FINAL_FIN_DEATH_TIME)
         elif scene == 'fin_victory':
+            sound.play('relic')
             game_world.add_object(Effect('holy-pillar', player.x, player.y, speed=1.2), game_world.LAYER_EFFECT)
             game_world.add_object(Flash(0.5, 0.5), game_world.LAYER_EFFECT)
             self.line = Line(dialogues.FINAL_VICTORY_LINE)
@@ -1060,6 +1093,8 @@ class FinalBoss(Boss):
             if t >= config.FINAL_FIN_HOLD_TIME:
                 self.start_scene('fin_sheathe')
         elif scene == 'fin_sheathe':
+            if t - dt < config.IAI_SHEATHE_TIME - config.IAI_SHEATHE_SOUND_LEAD <= t:
+                sound.play('iai_sheathe')
             if t >= config.IAI_SHEATHE_TIME:
                 self.start_scene('fin_bleed')
         elif scene in ('fin_bleed', 'fin_words'):
@@ -1075,6 +1110,7 @@ class FinalBoss(Boss):
             if t >= config.FINAL_FIN_DEATH_TIME:
                 game_world.add_object(Effect('heavy-landing', self.x, self.y), game_world.LAYER_EFFECT)
                 player.camera.shake(0.2, 6)
+                sound.play('land_heavy')
                 self.start_scene('fin_fade')
         elif scene == 'fin_fade':
             k = min(1, t / config.FINAL_FIN_FADE_TIME)
@@ -1109,6 +1145,8 @@ class FinalBoss(Boss):
         game_world.add_object(Flash(*config.FINAL_FIN_BURST_FLASH), game_world.LAYER_EFFECT)
         player.camera.shake(*config.FINAL_FIN_BURST_SHAKE)
         player.freeze(0.12)
+        sound.play('explosion')
+        sound.play('cut_boom')
 
     def cross(self):
         """질주하던 두 검사가 엇갈리는 순간. 시간이 느려진다."""
@@ -1121,12 +1159,14 @@ class FinalBoss(Boss):
         game_world.add_object(Flash(0.5, 0.15), game_world.LAYER_EFFECT)
         player.camera.shake(0.3, 12)
         player.slow_motion(*config.FINAL_FIN_CROSS_SLOW)
+        sound.play('duel_clash')
 
     def bleed(self):
         """플레이어가 칼을 넣는 소리와 함께 보스의 몸에서 피가 터진다."""
         player = self.player
         player.freeze(config.IAI_CLICK_HIT_STOP)
         player.camera.shake(*config.IAI_CLICK_SHAKE)
+        sound.play('iai_slice')
         game_world.add_object(Flash(*config.IAI_CLICK_FLASH), game_world.LAYER_EFFECT)
         cut_y = self.y + 80
         for dx in (-20, 0, 20):

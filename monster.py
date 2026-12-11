@@ -4,6 +4,7 @@ import random
 import config
 import game_world
 import record
+import sound
 from bullet import Bullet
 from sprite import Effect, OneShot, Strip
 from ui import draw_overlay, draw_text
@@ -37,6 +38,8 @@ SWORDSMAN_WALK_FPS = 8
 AMBUSH_MAX_STRIDE = 2.5
 # 검사들이 나오기 시작하고 이만큼(초) 뒤에 플레이어가 그쪽을 돌아본다.
 AMBUSH_LOOK_DELAY = 0.15
+# standoff 소리에서 북이 울리는 시각(초). 맞선 끝에 싸움이 시작되는 순간 북이 울리게 앞당겨 튼다.
+STANDOFF_SOUND_DRUM = 1.1
 # 걷기 말고는 구간마다 시트를 따로 두고, 구간 시간 동안 한 번 재생한 뒤 마지막 프레임에 머문다.
 SWORDSMAN_TIMES = {
     'windup': config.SWORDSMAN_WINDUP_TIME,
@@ -104,6 +107,8 @@ class Monster:
     CONTACT_DAMAGE = True
     # True면 베였을 때 불꽃 대신 피가 튄다(blood-spray).
     BLEEDS = False
+    # 쓰러질 때 나는 소리. 혼령이나 마물처럼 몸이 흩어지는 적은 kill_spirit이다.
+    KILL_SOUND = 'kill'
 
     def __init__(self, x, y, player):
         self.x = x
@@ -282,6 +287,7 @@ class TimingGauge:
     def miss(self):
         """빗나간 베기. MISS를 띄우고 초록 칸을 새 자리로 옮긴다."""
         game_world.add_object(MissText(self.x, self.get_bb()[3] + MISS_ABOVE), game_world.LAYER_EFFECT)
+        sound.play_at('miss', self.x, self.player.camera)
         self.zone = random_zone(self.zone_width())
 
     def on_slash_out_of_reach(self):
@@ -406,6 +412,7 @@ class Swordsman(TimingGauge, Monster):
 
     def strike(self):
         player = self.player
+        sound.play_at('enemy_swing', self.x, player.camera)
         gap = (player.x - self.x) * self.facing
         # 뒤로 지나간 플레이어나 머리 위로 뛰어넘은 플레이어에게는 닿지 않는다.
         if not -config.SWORDSMAN_W / 2 <= gap <= self.REACH or player.y >= self.y + config.SWORDSMAN_H:
@@ -423,6 +430,7 @@ class Swordsman(TimingGauge, Monster):
             player.facing = -self.facing
         player.freeze(config.SWORDSMAN_BLOCK_HIT_STOP)
         player.camera.shake(config.SWORDSMAN_BLOCK_SHAKE_TIME, config.SWORDSMAN_BLOCK_SHAKE_AMP)
+        sound.play_at('block', player.x, player.camera)
         # 상단은 머리 위에 가로로 든 칼에서, 중단은 가슴 앞에 세운 칼에서 붉은 불똥이 튄다.
         # 시트의 기준점은 불똥이 떨어지는 바닥이고 칼이 맞부딪힌 점은 그보다 SWORDSMAN_CLASH_H 위에 있다.
         y = player.y + config.PLAYER_H * (1 if self.attack == 'high' else 0.6) - SWORDSMAN_CLASH_H * SWORDSMAN_BLOCK_FX_SCALE
@@ -442,6 +450,7 @@ class Swordsman(TimingGauge, Monster):
         player = self.player
         player.freeze(config.DASH_HIT_STOP)
         player.camera.shake(config.DASH_SHAKE_TIME, config.DASH_SHAKE_AMP)
+        sound.play_at('block', self.x, player.camera)
         target_x = player.x + player.facing * config.SWORDSMAN_DASH_STUN_GAP
         if self.ambush:
             half_w = config.SWORDSMAN_W / 2
@@ -574,6 +583,7 @@ class SwordsmanAmbush(SwordsmanPack):
         self.timer = 0
         self.player.facing = 1
         self.player.camera.shake(*config.AMBUSH_THUNDER_SHAKE)
+        sound.play('thunder')
         entry_dist = config.AMBUSH_STOP_X[-1] + config.AMBUSH_SPAWN_MARGIN
         for side_index, side in enumerate((-1, 1)):
             # 플레이어에게 가장 가까이 설 검사가 앞장서고 나머지가 뒤따른다.
@@ -604,6 +614,9 @@ class SwordsmanAmbush(SwordsmanPack):
 
     def update_intro(self, dt):
         was_standoff = self.in_standoff()
+        drum = self.standoff_start() + config.AMBUSH_STANDOFF_TIME - STANDOFF_SOUND_DRUM
+        if self.timer < drum <= self.timer + dt:
+            sound.play('standoff')
         self.timer += dt
         for enemy, start_x, target_x, delay in self.entries:
             u = min(1, max(0, (self.timer - delay) / config.AMBUSH_ENTER_TIME))
@@ -700,6 +713,7 @@ class MissText:
 
 
 class Familiar(Monster):
+    KILL_SOUND = 'kill_spirit'
     GOLD = config.FAMILIAR_GOLD
     DASH_BONUS = config.FAMILIAR_DASH_BONUS
     AIRBORNE = True
@@ -751,6 +765,7 @@ class Mage(Monster):
         game_world.add_object(bullet, game_world.LAYER_EFFECT)
         game_world.add_collision_pair('player:bullet', None, bullet)
         game_world.add_collision_pair('sword:bullet', None, bullet)
+        sound.play_at('plasma_shot', self.x, self.player.camera, 0.8)
 
     def update(self, dt):
         self.time += dt
@@ -807,6 +822,7 @@ class Skeleton(TimingGauge, Monster):
     """결계 미궁의 방 바닥에서 흙먼지와 함께 솟아오르는 해골. 방 안에 플레이어가 있으면 다가와 녹슨 칼을 내려벤다.
     몸에 닿아서는 다치지 않고 내려베는 칼끝에만 다친다. 솟는 동안은 칼에 맞지 않는다. room은 (왼쪽 x, 오른쪽 x)다.
     검사처럼 머리 위 타이밍 게이지의 초록 칸에 맞춰 SKELETON_HP번 베어야 쓰러진다."""
+    KILL_SOUND = 'skeleton_die'
     GOLD = config.SKELETON_GOLD
     DASH_BONUS = 0
     AIRBORNE = False
@@ -837,6 +853,7 @@ class Skeleton(TimingGauge, Monster):
     def strike(self):
         left = self.x if self.facing > 0 else self.x - config.SKELETON_REACH
         box = (left, self.y, left + config.SKELETON_REACH, self.y + config.SKELETON_H)
+        sound.play_at('enemy_swing', self.x, self.player.camera, 0.8)
         p_left, p_bottom, p_right, p_top = self.player.get_bb()
         if p_left < box[2] and p_right > box[0] and p_bottom < box[3] and p_top > box[1]:
             self.player.take_damage()

@@ -6,6 +6,7 @@ from pico2d import draw_rectangle
 
 import config
 import game_world
+import sound
 from abyss import AbyssChase, BloodEclipse
 from abyss_route import AbyssRoute
 from boss import Executor, Warden, Witch
@@ -172,6 +173,7 @@ class RiftElectric:
         if self.arc_timer <= 0:
             self.arc_timer = random.uniform(*config.ELECTRIC_ARC_INTERVAL)
             x = camera.x + random.uniform(60, config.SCREEN_W - 60)
+            sound.play('zap', x - camera.x, 0.4)
             height = random.uniform(*config.ELECTRIC_ARC_HEIGHT)
             points = [(x, 0)]
             while points[-1][1] < height:
@@ -307,12 +309,15 @@ class RiftClimb:
                 self.state = 'climb'
                 player.gravity_flip = True
                 camera.shake(config.BOSS_BLOCK_SHAKE_TIME, config.BOSS_BLOCK_SHAKE_AMP)
+                sound.play('zap')
         elif self.state == 'climb':
             self.electric_y += config.CLIMB_ELECTRIC_SPEED * dt
             if player.y < self.electric_y and player.hp > 0 and not player.god_mode:
                 player.hp = 0
                 camera.shake(config.HURT_SHAKE_TIME, config.HURT_SHAKE_AMP)
                 game_world.add_object(Effect('zap-hit', player.x, player.y + config.PLAYER_H / 2), game_world.LAYER_EFFECT)
+                sound.play('zap')
+                sound.play('hurt')
         elif self.state == 'summit':
             self.electric_y -= config.CLIMB_ELECTRIC_RETREAT * dt
             if self.electric_y - camera.y < -config.ELECTRIC_GLOW_H:
