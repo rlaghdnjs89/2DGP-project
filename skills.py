@@ -2,6 +2,7 @@
 import config
 import game_world
 import record
+import sound
 from sprite import Effect
 from ui import draw_text
 
@@ -76,6 +77,7 @@ class SwordWave:
                     game_world.remove_object(bullet)
                     game_world.add_object(Effect('hit-spark', (left + right) / 2, (bottom + top) / 2, scale=BULLET_CLEAR_FX_SCALE),
                                           game_world.LAYER_EFFECT)
+                    sound.play_at('hit', (left + right) / 2, self.player.camera, 0.6)
         if self.breaks_obstacles:
             for obstacle in game_world.collision_pairs['player:obstacle'][1][:]:
                 if game_world.collide(self, obstacle):
@@ -83,6 +85,7 @@ class SwordWave:
                     game_world.remove_object(obstacle)
                     game_world.add_object(Effect('dirt-explosion', (left + right) / 2, bottom), game_world.LAYER_EFFECT)
                     self.player.camera.shake(*config.RAMPAGE_SMASH_SHAKE)
+                    sound.play_at('rock_fall', (left + right) / 2, self.player.camera)
         if self.distance <= 0:
             game_world.remove_object(self)
 
@@ -159,6 +162,7 @@ class IaiEcho:
             game_world.add_object(Effect('skill-iai-cut', self.x, self.cut_y, scale=config.IAI_CUT_SCALE, flip=self.facing < 0),
                                   game_world.LAYER_EFFECT)
             self.player.camera.shake(config.DASH_SHAKE_TIME, config.DASH_SHAKE_AMP)
+            sound.play('iai_echo')
             for target in self.targets:
                 self.player.iai_hit(target, config.IAI_ECHO_DAMAGE)
         if self.time >= config.IAI_ECHO_DELAY + config.IAI_ECHO_TIME:

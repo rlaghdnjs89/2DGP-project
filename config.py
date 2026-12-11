@@ -23,6 +23,8 @@ AIR_JUMPS = 1
 INPUT_BUFFER = 0.12
 # 발판 끝을 지나친 직후에도 땅 점프로 인정하는 유예 시간
 COYOTE_TIME = 0.08
+# 이보다 빠르게 떨어지다 땅에 닿아야 착지 소리를 낸다. 땅 위를 달리는 동안에도 매 프레임 착지 판정이 난다.
+LAND_SOUND_SPEED = 300
 # R(상단 막기)이나 F(중단 막기)를 짧게 눌러도 막는 최소 시간. 누르고 있으면 뗄 때까지 막는다.
 GUARD_TIME = 0.3
 # 검사를 처치한 마무리 베기(목 베기, 허리 베기)를 하는 시간. 그동안은 무적이다.
@@ -1131,6 +1133,8 @@ IAI_BEHIND = 50
 IAI_COOLDOWN = 10
 IAI_MASTERY_COOLDOWN = 6
 IAI_SHEATHE_TIME = 0.55
+# 칼집 소리(iai_sheathe)에서 칼이 들어가기 시작해 코등이가 찰칵 맞물리기까지의 시간. 맞물리는 순간이 칼을 다 넣는 순간에 오게 그만큼 먼저 튼다.
+IAI_SHEATHE_SOUND_LEAD = 0.22
 IAI_BOSS_DAMAGE = 6
 # 베기선(skill-iai-cut)은 벤 적 위에 크게 그린다.
 IAI_CUT_SCALE = 2.6

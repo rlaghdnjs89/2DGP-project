@@ -10,6 +10,7 @@ import dialogues
 import game_world
 import record
 import skills
+import sound
 from abyss import SMASH_GROUPS, Rampage, draw_raging
 from coin import Coin
 from sprite import Effect, Strip, load_fx_sheet
@@ -146,6 +147,7 @@ class Slide:
     def enter(self):
         self.timer = 0
         self.player.slide_buffer = 0
+        sound.play('slide')
 
     def update(self, dt):
         player = self.player
@@ -284,6 +286,9 @@ class Iai:
         self.timer = 0
 
     def update(self, dt):
+        click = config.IAI_SHEATHE_TIME - config.IAI_SHEATHE_SOUND_LEAD
+        if self.timer < click <= self.timer + dt:
+            sound.play('iai_sheathe')
         self.timer += dt
         if self.timer >= config.IAI_SHEATHE_TIME:
             self.player.finish_iai()
@@ -342,6 +347,7 @@ class Cut:
         dim = Layer(lambda camera: draw_overlay('assets/ui/black.png', self.dim_opacity))
         body = Layer(player.draw)
         self.layers = (dim, body)
+        sound.play('cut_charge')
         implosion_speed = config.IMPLOSION_POP_TIME / self.charge_time
         implosion = Effect(IMPLOSION_FX, 0, config.PLAYER_H / 2, player, implosion_speed, config.CUT_FX_SCALE)
         for layer in (dim, implosion, body, Effect(CHARGE_FX, 0, 0, player, scale=config.CUT_FX_SCALE)):
@@ -649,11 +655,14 @@ class Player:
                 self.y += config.PLAYER_H - config.SLIDE_H
             elif self.state is self.slide_state and state is not self.slide_state:
                 self.y -= config.PLAYER_H - config.SLIDE_H
+        if self.state is self.slide_state and state is not self.slide_state:
+            sound.stop('slide')
         self.state = state
         self.animation_time = 0
         state.enter()
 
     def jump(self):
+        sound.play('jump' if self.on_ground or self.coyote_timer > 0 else 'jump_air')
         self.vy = config.JUMP_SPEED * self.gravity_dir
         self.jump_buffer = 0
         self.coyote_timer = 0
@@ -678,6 +687,7 @@ class Player:
         self.on_ground = False
         self.change_state(self.jump_state)
         self.camera.shake(0.08, 3)
+        sound.play('gravity_flip')
         game_world.add_object(Effect('blink-out', self.x, self.y + config.PLAYER_H / 2, speed=config.BLINK_FX_SPEED), game_world.LAYER_EFFECT)
 
     def end_gravity_flip(self):
@@ -721,6 +731,7 @@ class Player:
         self.slash_state.duration = record.stat('attack_speed')
         self.slash_state.prev_state = self.state
         self.change_state(self.slash_state)
+        sound.play('swing')
         self.sword = Sword(self, perfect_target, click_age)
         game_world.add_object(self.sword, game_world.LAYER_EFFECT)
         game_world.add_collision_pair('sword:monster', self.sword, None)
@@ -777,10 +788,12 @@ class Player:
             game_world.remove_object(self.sword)
         self.dash_state.target = target
         self.change_state(self.dash_state)
+        sound.play('dash')
 
     def blink(self):
         self.dash_buffer = 0
         self.dash_charges -= 1
+        sound.play('blink')
         game_world.add_object(Effect('blink-out', self.x, self.y, speed=config.BLINK_FX_SPEED), game_world.LAYER_EFFECT)
         x = self.x + self.facing * config.BLINK_DISTANCE
         self.x = min(x, self.forward_limit()) if self.facing > 0 else max(x, self.forward_limit())
@@ -802,6 +815,7 @@ class Player:
     def start_wave_charge(self):
         if record.has_skill('wave') and self.wave_charge is None and self.wave_cooldown <= 0 and self.can_cast():
             self.wave_charge = 0
+            sound.play('wave_charge', loops=-1)
 
     def wave_level(self):
         """지금까지 모은 참격의 단(0~3). 0이면 아직 1단에 못 미쳤다."""
@@ -836,8 +850,10 @@ class Player:
             self.wave_sparks.scale = config.WAVE_AURA_SCALES[level - 1]
         game_world.add_object(skills.WaveLevelText(self, level), game_world.LAYER_EFFECT)
         self.camera.shake(*config.WAVE_LEVELUP_SHAKE)
+        sound.play(f'wave_level_{level}')
 
     def cancel_wave_charge(self):
+        sound.stop('wave_charge', 250)
         self.wave_charge = None
         self.wave_aura = None
         self.wave_sparks = None
@@ -865,6 +881,7 @@ class Player:
         if self.state is not self.slash_state:
             self.slash_state.prev_state = self.state
         self.change_state(self.slash_state)
+        sound.play(f'wave_release_{level}')
         skills.SwordWave(self, level)
 
     def find_iai_target(self):
@@ -922,6 +939,7 @@ class Player:
         self.vy = 0
         self.hang_timer = 0
         self.freeze(config.IAI_HIT_STOP)
+        sound.play('iai_draw')
         game_world.add_object(Effect('skill-iai-cut', cut_x, cut_y, scale=config.IAI_CUT_SCALE, flip=self.facing < 0), game_world.LAYER_EFFECT)
         self.iai_state.targets = targets
         self.iai_state.target = target
@@ -933,6 +951,7 @@ class Player:
         self.freeze(config.IAI_CLICK_HIT_STOP)
         self.camera.shake(*config.IAI_CLICK_SHAKE)
         game_world.add_object(Flash(*config.IAI_CLICK_FLASH), game_world.LAYER_EFFECT)
+        sound.play('iai_slice')
         for target in targets:
             self.iai_hit(target, config.IAI_BOSS_DAMAGE)
         if record.has_skill('iai3'):
@@ -958,6 +977,7 @@ class Player:
         self.shield_cooldown = config.SHIELD_COUNTER_COOLDOWN if counter else config.SHIELD_COOLDOWN
         self.shield_fx = Effect('divine-shield', 0, 0, self, scale=config.SHIELD_FX_SCALE, loop=True)
         game_world.add_object(self.shield_fx, game_world.LAYER_EFFECT)
+        sound.play('shield_on')
 
     def tick_shield(self, dt):
         if self.shield_timer <= 0:
@@ -966,11 +986,13 @@ class Player:
         if self.shield_timer <= 0:
             game_world.remove_object(self.shield_fx)
             self.shield_fx = None
+            sound.play('shield_off')
 
     def block_with_shield(self, x, y):
         """방어막에 막힌 자리에 막는 빛을 띄운다."""
         effect = Effect('shield-block', x, y, scale=config.SHIELD_BLOCK_FX_SCALE, flip=x < self.x)
         game_world.add_object(effect, game_world.LAYER_EFFECT)
+        sound.play_at('shield_block', x, self.camera)
 
     def max_air_jumps(self):
         return config.AIR_JUMPS + 1 if record.has_skill('air_jump') else config.AIR_JUMPS
@@ -998,6 +1020,7 @@ class Player:
         if self.state not in (self.run_state, self.jump_state, self.slide_state):
             self.change_state(self.jump_state)
         self.camera.shake(*config.REVIVE_SHAKE)
+        sound.play('revive')
         game_world.add_object(Flash(*config.REVIVE_FLASH), game_world.LAYER_EFFECT)
         game_world.add_object(Effect('resurrection', 0, 0, self, config.REVIVE_FX_SPEED, config.REVIVE_FX_SCALE), game_world.LAYER_EFFECT)
         self.line = dialogues.REVIVE_LINE
@@ -1046,6 +1069,7 @@ class Player:
         """보스를 쓰러뜨리고 힘을 흡수해 다음 스테이지 모습으로 바뀐다. 스테이지 자체는 성문을 지날 때 바뀐다.
         flash면 바뀌는 순간 화면이 하얗게 번쩍인다."""
         self.art = PlayerArt(self.stage + 1)
+        sound.play('evolve')
         # 바뀐 모습이 빛기둥에 가리지 않게 빛기둥 위로 다시 올린다.
         game_world.remove_object(self.execute_state.body)
         game_world.add_object(self.execute_state.body, game_world.LAYER_EFFECT)
@@ -1072,6 +1096,8 @@ class Player:
     def use_guard(self, kind, auto=False):
         # 막는 중에 다시 누르면 다른 방향으로 바로 바꿔 들 수 있다.
         if self.can_use_skill_key() or self.state is self.guard_state:
+            if self.state is not self.guard_state:
+                sound.play('guard')
             self.guard_state.kind = kind
             self.guard_state.auto = auto
             self.change_state(self.guard_state)
@@ -1115,6 +1141,7 @@ class Player:
         self.change_state(self.jump_state)
 
     def land_dive(self):
+        sound.play('land_heavy')
         self.freeze(config.DIVE_HIT_STOP)
         self.camera.shake(config.DIVE_SHAKE_TIME, config.DIVE_SHAKE_AMP)
         game_world.add_object(Effect('heavy-landing', self.x, self.y), game_world.LAYER_EFFECT)
@@ -1232,6 +1259,7 @@ class Player:
     def enter_bullet_time(self, wall):
         self.bullet_target = wall
         self.bullet_timer = config.BULLET_TIME_MAX
+        sound.play('bullet_time')
         self.press_times.clear()
         self.jump_buffer = 0
         self.slide_buffer = 0
@@ -1263,6 +1291,7 @@ class Player:
 
     def cut_target(self, target):
         target.on_cut()
+        sound.play('cut_boom')
         self.cut_after_timer = config.CUT_AFTER_TIME
         self.camera.shake(config.CUT_SHAKE_TIME, config.CUT_SHAKE_AMP)
         self.freeze(config.CUT_HIT_STOP)
@@ -1603,6 +1632,7 @@ class Player:
         if self.is_invincible():
             return
         self.hp -= 1
+        sound.play('hurt')
         self.invincible_timer = config.INVINCIBLE_TIME
         self.combo = 0
         self.freeze(config.HURT_HIT_STOP)
@@ -1696,6 +1726,13 @@ class Player:
             self.freeze(hit['freeze'] * config.SLASH_HIT_STOP_RATIO)
             self.camera.shake(hit['shake'], hit['amp'] * config.SPRITE_SCALE)
             effect = Effect('hit-spark', monster.dash_x(), y, speed=KILL_FX_SPEED, scale=KILL_FX_SCALE, flip=flip)
+        if perfect:
+            sound_name = 'kill_perfect'
+        elif monster.IS_BOSS:
+            sound_name = 'boss_hit'
+        else:
+            sound_name = monster.KILL_SOUND if monster.dead else 'hit'
+        sound.play_at(sound_name, monster.dash_x(), self.camera)
         if monster.BLEEDS:
             # 불꽃 대신 피가 튄다. 시트의 기준점은 피가 떨어지는 바닥이라 발 높이에 놓는다.
             effect = Effect('blood-spray', monster.dash_x(), monster.y, flip=flip)
@@ -1708,10 +1745,13 @@ class Player:
         self.gold_fraction -= gained
         record.data['gold'] += gained
         self.run_gold += gained
+        if gained:
+            sound.play('coin')
         for _ in range(min(gained, config.COIN_MAX)):
             game_world.add_object(Coin(x, y, self), game_world.LAYER_EFFECT)
 
     def on_parry(self, x, y):
+        sound.play_at('parry', x, self.camera)
         self.gain_gold(config.PARRY_GOLD, x, y)
 
     def on_kill(self, monster, by_dash=False, bonus=0, perfect=False):
@@ -1723,6 +1763,7 @@ class Player:
         heal_every = config.BLOODLUST_HEAL if record.has_skill('bloodlust') else config.COMBO_HEAL
         if self.combo % heal_every == 0 and self.hp < self.max_hp:
             self.hp += 1
+            sound.play('heal')
 
     def enter_stage(self, stage):
         self.stage = stage
@@ -1731,11 +1772,17 @@ class Player:
         record.data['best_stage'] = max(record.data['best_stage'], stage + 1)
         self.invincible_timer = max(self.invincible_timer, config.STAGE_INVINCIBLE_TIME)
 
+    def play_landing(self):
+        # 내리꽂기는 land_dive가 따로 무거운 착지 소리를 낸다.
+        if abs(self.vy) >= config.LAND_SOUND_SPEED and self.state is not self.dive_state:
+            sound.play('land')
+
     def handle_collision(self, group, other):
         if group == 'player:ground':
             if other.CEILING:
                 if self.gravity_dir < 0 and self.vy >= 0 and self.prev_top <= other.bottom:
                     self.y = other.bottom - self.body_h()
+                    self.play_landing()
                     self.vy = 0
                     self.on_ground = True
                     self.coyote_timer = config.COYOTE_TIME
@@ -1745,6 +1792,7 @@ class Player:
             else:
                 if self.gravity_dir > 0 and self.vy <= 0 and self.prev_y >= other.top:
                     self.y = other.top
+                    self.play_landing()
                     self.vy = 0
                     self.on_ground = True
                     self.coyote_timer = config.COYOTE_TIME
