@@ -194,7 +194,6 @@ class TrialVanguard(Monster):
 
 class TrialPhantom(Monster):
     """시련 1악장의 공중 심연 사역마. 점프나 일섬으로 쳐내며 싸운다."""
-    KILL_SOUND = 'kill_spirit'
     GOLD = 8
     DASH_BONUS = 4
     AIRBORNE = True
@@ -354,7 +353,6 @@ class TrialPillar:
 class ResonanceCore(Monster):
     """리듬 2악장의 심연 공명핵. 줄어드는 황금-붉은 리듬 링이 핵에 닿기 전에 베거나 일섬으로 파괴한다!
     파괴하면 일섬이 충전되고 화려한 패링 폭발이 터지며, 놓치면 피할 수 있는 바닥 파동이 퍼진다."""
-    KILL_SOUND = 'kill_spirit'
     GOLD = 0
     DASH_BONUS = 0
     AIRBORNE = True

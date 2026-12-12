@@ -186,7 +186,6 @@ class FoxSummon:
 class SpiritFox(Monster):
     """마녀가 불러낸 여우 정령. 소환진에서 피어올라 플레이어에게 달려가고, 가까워지면 웅크렸다가 덮친다.
     한 번 베면 흩어지고, 오래 버티면 저절로 사라진다."""
-    KILL_SOUND = 'kill_spirit'
     GOLD = config.SPIRIT_FOX_GOLD
     DASH_BONUS = 0
     AIRBORNE = False

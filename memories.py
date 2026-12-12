@@ -203,8 +203,9 @@ class Comrade(Swordsman):
     """봄 차원의 꿈속 동료. 매복 검사처럼 막고 타이밍에 맞춰 베어야 하고, 꿈이라 조금 비친다.
     베여 쓰러지면 벚꽃잎으로 흩어지며 작별의 말을 남긴다. 골드는 주지 않는다."""
     OPACITY = config.SPRING_COMRADE_OPACITY
-    # 꿈속 동료라 목이나 허리를 베는 마무리 없이 무릎 꿇고 쓰러진다.
+    # 꿈속 동료라 목이나 허리를 베는 마무리와 비명 없이 무릎 꿇고 쓰러진다.
     FINISHES = ()
+    SCREAM = False
 
     def __init__(self, who, x, y, player, facing, pack):
         self.ART = f'comrade_{who}'
@@ -284,7 +285,6 @@ class SpringDuel(Memory, SwordsmanPack):
 
 class Firefly(Monster):
     """여름 차원의 반딧불. 풀숲에서 떠올라 연못 위를 떠돈다. 일섬으로 잡으면 일섬 충전이 하나 돌아온다."""
-    KILL_SOUND = 'kill_spirit'
     GOLD = 0
     DASH_BONUS = 0
     AIRBORNE = True
@@ -472,7 +472,6 @@ class MemoryOrb:
 
 class LeafGhost(Monster):
     """가을 차원의 낙엽 귀신. 떠다니며 플레이어에게 다가오고 몸에 닿으면 다친다. 한 번 베면 흩어진다."""
-    KILL_SOUND = 'kill_spirit'
     GOLD = 0
     DASH_BONUS = 0
     AIRBORNE = True

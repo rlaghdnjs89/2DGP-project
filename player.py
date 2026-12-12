@@ -1731,7 +1731,7 @@ class Player:
         elif monster.IS_BOSS:
             sound_name = 'boss_hit'
         else:
-            sound_name = monster.KILL_SOUND if monster.dead else 'hit'
+            sound_name = 'kill' if monster.dead else 'hit'
         sound.play_at(sound_name, monster.dash_x(), self.camera)
         if monster.BLEEDS:
             # 불꽃 대신 피가 튄다. 시트의 기준점은 피가 떨어지는 바닥이라 발 높이에 놓는다.

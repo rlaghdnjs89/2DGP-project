@@ -8,8 +8,9 @@
 | `monster/grunt_*`, `goblin_*`, `familiar_*`, `mage_*` | 생성형 AI(Google Gemini)로 만든 시트에서 초록 배경을 지우고 프레임별로 잘라 줄임. 사망 프레임은 첫 프레임을 조각내 만듦 | 프로젝트 소유 |
 | `bg/` | 생성형 AI(Google Gemini)로 만든 그림을 1280×720으로 줄이고 근경의 초록 배경을 투명하게 바꾸고 색을 옅게 함. 원경은 좌우 반전본을 이어 붙임 | 프로젝트 소유 |
 | `fx/sword-slash` | [pixelfx](https://github.com/patch-gg/pixelfx), `melee/sword-slash`를 `--sheet --no-actor --bg none`으로 렌더링 | MIT, Patch, Hugo Duprez |
-| `sound/` | 이 프로젝트의 `tools/make_audio.py`가 코드로 합성함 (Claude와 함께 작성). 아래 징 녹음을 섞은 것 말고는 녹음을 쓰지 않음 | 프로젝트 소유 |
+| `sound/` | 이 프로젝트의 `tools/make_audio.py`가 코드로 합성함 (Claude와 함께 작성). 아래 징 녹음과 비명 녹음 말고는 녹음을 쓰지 않음 | 프로젝트 소유 |
 | `sound/boss_intro_*`, `boss_death`, `final_reveal`, `final_ignite`, `evolve`, `skill_learn`, `victory`에 섞은 징 소리 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:240382_the-very-real-horst_chinese-gong-finish-session-2014-06-10-29-143.wav), the_very_Real_Horst | CC0 1.0 |
+| `sound/scream_*` (잡몹 검사의 단말마) | [OpenGameArt "grunts of male death and pain"](https://opengameart.org/content/grunts-male-death-and-pain), thebardofblasphemy. 세 구간을 잘라 씀 | CC0 1.0 |
 | `music/title` | "Ishikari Lore" Kevin MacLeod ([incompetech.com](https://incompetech.com)). `tools/make_audio.py`로 반복 구간을 잘라 이음매 없이 이어 붙임 | Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/ |
 | `music/prologue` | "Tempting Secrets" Kevin MacLeod ([incompetech.com](https://incompetech.com)). `tools/make_audio.py`로 반복 구간을 잘라 이음매 없이 이어 붙임 | Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/ |
 | `music/hideout` | "Senbazuru" Kevin MacLeod ([incompetech.com](https://incompetech.com)). `tools/make_audio.py`로 반복 구간을 잘라 이음매 없이 이어 붙임 | Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/ |

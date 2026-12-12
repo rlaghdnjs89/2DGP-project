@@ -202,7 +202,6 @@ class AbyssTendrils(ShadowHands):
 
 class AbyssEye(Monster):
     """앞질러 와 다가오는 심연의 눈. 베기, 일섬, 각인 효과에 맞으면 처치되는 대신 추격전에 알린다."""
-    KILL_SOUND = 'kill_spirit'
     GOLD = 0
     DASH_BONUS = 0
     AIRBORNE = True
@@ -409,7 +408,6 @@ ECLIPSE_BAR_GOLD = (255, 198, 92)
 class BloodSigil(Monster):
     """혈월 강림 중 공중과 지상에 나타나는 붉은 혈인 구체.
     베거나 일섬으로 깨뜨리면 일섬이 1회 즉시 충전되고, 폭주 게이지가 오르며, 낙하 중인 붉은 운석을 모두 쳐낸다."""
-    KILL_SOUND = 'kill_spirit'
     GOLD = 0
     DASH_BONUS = 0
     AIRBORNE = True

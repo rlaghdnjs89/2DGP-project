@@ -1,12 +1,13 @@
 """효과음과 배경음을 만들어 assets/sound, assets/music에 저장한다.
 
-효과음은 코드로 합성한다(Claude와 함께 작성). 징 소리만 Wikimedia Commons의 CC0 녹음을 섞는다.
+효과음은 코드로 합성한다(Claude와 함께 작성). 징 소리와 검사의 비명만 CC0 녹음을 쓴다.
 배경음은 Kevin MacLeod(incompetech.com, CC BY 4.0)의 곡에서 반복할 구간을 잘라 이음매 없이 이어지게 만든다.
 
 실행: python tools/make_audio.py <원본 폴더> [소리 이름 ...]
   원본 폴더에는 MUSIC 표의 곡을 https://incompetech.com/music/royalty-free/mp3-royaltyfree/<곡 이름>.mp3 에서 받아 두고,
   징 녹음 gong.wav를 https://commons.wikimedia.org/wiki/File:240382_the-very-real-horst_chinese-gong-finish-session-2014-06-10-29-143.wav
-  에서 받아 둔다. 소리 이름을 주면 그 효과음과 배경음만 다시 만든다.
+  에서, 죽는 소리 녹음 death_grunts.wav를 https://opengameart.org/content/grunts-male-death-and-pain
+  ('death pain grunts.wav')에서 받아 둔다. 소리 이름을 주면 그 효과음과 배경음만 다시 만든다.
 numpy, scipy, soundfile이 필요하다(게임 실행에는 필요 없다).
 """
 import os
@@ -469,6 +470,7 @@ def gong_rec(hit, sec, pitch=1.0):
 
 
 GONG = None
+SCREAM = None
 
 
 # ---------------------------------------------------------------- 효과음
@@ -520,16 +522,11 @@ def slide():
 
 
 def gravity_flip():
-    """중력 반전: 공간이 '우우웅' 하고 울리며 뒤집힌다. 낮은 맥놀이가 부풀었다 가라앉는다."""
-    sec = 1.25
-    t = tvec(sec)
-    body = hum(sec, sweep=((0, 52), (0.18, 74), (0.55, 66), (1, 56)), beat=3.2)
-    amp = np.clip(t / 0.12, 0, 1) ** 1.5 * np.exp(-np.maximum(t - 0.3, 0) / 0.42)
-    tremolo = 1 - 0.35 * (0.5 + 0.5 * np.sin(2 * np.pi * curve(sec, ((0, 11), (1, 5))).cumsum() / SR))
-    wub = svf(saw(curve(sec, ((0, 58), (1, 52))), sec, 30), curve(sec, ((0, 150), (0.25, 900), (1, 180))), 3.0) * amp * 0.5
-    inhale = swell(0.25, 200, 1200, 1.2) * 0.2
-    out = mix((body * amp * tremolo, 0.05, 1), (wub * tremolo, 0.05, 1), (inhale, 0, 1))
-    return finish(reverb(pan_sweep(out, -0.35, 0.35), 1.4, 0.3), 0.85)
+    """중력 반전: 공기가 '휙' 하고 뒤집히며 맑은 소리가 짧게 '팅' 울린다. 낮은 울림 없이 깔끔하게 끊는다."""
+    air = whoosh(0.3, ((0, 900), (0.7, 6000), (1, 3500)), q=1.8, peak=0.7, sharp=2.2, body=0.1)
+    ping = modal(0.35, [(1760, 1, 0.09), (2640, 0.45, 0.06), (3520, 0.25, 0.04)]) * 0.12
+    out = mix((air, 0, 1), (ping, 0.2, 1))
+    return finish(reverb(pan_sweep(out, -0.3, 0.3), 0.5, 0.12), 0.8)
 
 
 def swing():
@@ -557,24 +554,21 @@ def hit():
 
 
 def kill():
-    """몬스터를 베어 쓰러뜨릴 때: '서걱' 하고 베이는 소리 뒤로 칼이 맑게 울리고, 몸이 무너진다."""
-    cut = flesh_cut()
-    ring = katana_ring(1.1, rng.uniform(2300, 2700), 1.0, 0.45) * 0.13
-    collapse = thump(0.45, 80, 40, 0.11, 0.2)
-    dust = bp(pink(0.3), 300, 1500) * env(0.3, 0.02, 0.07) * 0.3
-    return finish(reverb(stereo(mix((cut, 0, 1.1), (ring, 0.01, 1), (collapse, 0.09, 0.8), (dust, 0.1, 1)), 0.3), 0.8, 0.15), 0.9)
+    """몬스터를 베어 쓰러뜨릴 때: 칼이 '서걱' 베고 지나간다. 쇳소리 여운이나 쓰러지는 소리 없이 짧게 끊는다."""
+    cut = flesh_cut(rng.uniform(0.3, 0.5))
+    through = whoosh(0.16, ((0, 6000), (1, 1800)), q=1.6, peak=0.1, sharp=1.5, body=0.2) * 0.5
+    return finish(reverb(stereo(mix((cut, 0, 1), (through, 0.01, 1)), 0.25), 0.4, 0.08), 0.9)
 
 
-def kill_spirit():
-    """혼령이나 마물이 흩어질 때: 유리처럼 맑게 부서지고 빛 가루가 흩어진다."""
-    slice_ = svf(white(0.08), curve(0.08, ((0, 7000), (1, 2500))), 1.4) * env(0.08, 0.002, 0.02)
-    shards = silence(0.9)
-    for _ in range(18):
-        f = rng.uniform(2500, 7500)
-        shards = mix((shards, 0, 1), (modal(0.4, [(f, 1, 0.06), (f * 1.41, 0.5, 0.04)]), rng.uniform(0, 0.25), rng.uniform(0.1, 0.4)))[:len(shards)]
-    sparkle = svf(white(0.9), curve(0.9, ((0, 9000), (1, 4000))), 5) * env(0.9, 0.05, 0.25) * 0.25
-    pop = thump(0.25, 160, 80, 0.04, 0.2) * 0.6
-    return finish(reverb(stereo(mix((slice_, 0, 1), (shards, 0.01, 1), (sparkle, 0, 1), (pop, 0, 1)), 0.6), 1.0, 0.25), 0.8)
+# 죽는 소리 녹음에서 쓸 단말마의 (시작 초, 끝 초). 세게 터졌다가 음이 떨어지며 숨이 끊기는 것만 골랐다.
+SCREAM_CUTS = ((35.98, 36.9), (0.52, 1.15), (47.48, 48.5))
+
+
+def scream(n):
+    """잡몹 검사가 베여 쓰러질 때의 단말마. 칼에 베이는 소리(kill)와 함께 나므로 베는 소리 바로 뒤에 터지게 조금 늦게 시작한다."""
+    start, end = SCREAM_CUTS[n - 1]
+    voice = fades(hp(SCREAM[n_of(start):n_of(end)], 90), 0.005, (end - start) * 0.4)
+    return finish(reverb(mix((silence(0.05), 0), (voice, 0.05, 1)), 0.6, 0.15), 0.85)
 
 
 def kill_perfect():
@@ -991,11 +985,6 @@ def skeleton_rise():
     return finish(reverb(stereo(mix((dirt, 0, 1), (bones(1.0, 35), 0.15, 1)), 0.5), 1.0, 0.3), 0.7)
 
 
-def skeleton_die():
-    """해골이 베여 와르르 무너진다."""
-    return finish(reverb(stereo(mix((flesh_cut(0), 0, 0.6), (bones(0.8, 70), 0.02, 1)), 0.5), 0.9, 0.25), 0.8)
-
-
 def fountain():
     """분수의 물을 마셔 HP를 채운다: 물이 찰랑이고 맑은 종이 울린다."""
     splash = grains(0.6, 120, 600, 4000, 0.008) * env(0.6, 0.01, 0.2) * 2
@@ -1315,7 +1304,7 @@ def victory():
 
 SFX = {
     'jump': (jump, 3), 'jump_air': (jump_air, 2), 'land': (land, 3), 'land_heavy': (land_heavy, 1), 'slide': (slide, 1),
-    'gravity_flip': (gravity_flip, 1), 'swing': (swing, 3), 'hit': (hit, 3), 'kill': (kill, 3), 'kill_spirit': (kill_spirit, 2),
+    'gravity_flip': (gravity_flip, 1), 'swing': (swing, 3), 'hit': (hit, 3), 'kill': (kill, 3), 'scream': (scream, 3),
     'kill_perfect': (kill_perfect, 1), 'dash': (dash, 2), 'blink': (blink, 1), 'guard': (guard, 1), 'block': (block, 3), 'parry': (parry, 1),
     'hurt': (hurt, 2), 'miss': (miss, 1), 'wave_charge': (wave_charge_loop, 1), 'wave_level': (wave_level, 3), 'wave_release': (wave_release, 3),
     'iai_draw': (iai_draw, 1), 'iai_sheathe': (iai_sheathe, 1), 'iai_slice': (iai_slice, 1), 'iai_echo': (iai_echo, 1),
@@ -1326,7 +1315,7 @@ SFX = {
     'portal_open': (portal_open, 1), 'portal_enter': (portal_enter, 1), 'gate_open': (gate_open, 1), 'seal_break': (seal_break, 1),
     'rock_fall': (rock_fall, 1), 'boulder': (boulder, 1), 'portcullis': (portcullis, 1), 'pendulum': (pendulum, 1), 'zap': (zap_hit, 1),
     'plasma_shot': (plasma_shot, 1), 'magic_burst': (magic_burst, 1), 'explosion': (explosion, 1), 'fire_burst': (fire_burst, 1),
-    'chest_open': (chest_open, 1), 'skeleton_rise': (skeleton_rise, 1), 'skeleton_die': (skeleton_die, 1), 'fountain': (fountain, 1),
+    'chest_open': (chest_open, 1), 'skeleton_rise': (skeleton_rise, 1), 'fountain': (fountain, 1),
     'relic': (relic, 1), 'evolve': (evolve, 1), 'spirit_chime': (spirit_chime, 1), 'barrier_drop': (barrier_drop, 1), 'tear': (tear, 1),
     'enemy_swing': (enemy_swing, 2), 'heavy_swing': (heavy_swing, 1), 'slam': (slam, 1), 'shockwave': (shockwave, 1), 'quake': (quake, 1),
     'charge_rush': (charge_rush, 1), 'boss_hit': (boss_hit, 2), 'boss_block': (boss_block, 1), 'rage': (rage, 1), 'boss_death': (boss_death, 1),
@@ -1338,8 +1327,8 @@ SFX = {
     'victory': (victory, 1),
 }
 
-# 여러 벌을 만드는 소리 중 인자를 1부터 세는 것(단계가 있는 소리)
-LEVELED = {'wave_level', 'wave_release', 'boss_intro', 'clash_hit'}
+# 여러 벌을 만드는 소리 중 몇 번째인지(1부터)를 인자로 받는 것. 단계마다 크기가 달라야 하는 소리가 있어 들리는 크기를 맞추지 않는다.
+LEVELED = {'wave_level', 'wave_release', 'boss_intro', 'clash_hit', 'scream'}
 
 
 # ---------------------------------------------------------------- 배경음
@@ -1444,13 +1433,14 @@ def save_sfx(name, x):
 
 
 def main():
-    global GONG
+    global GONG, SCREAM
     src_dir = sys.argv[1]
     only = set(sys.argv[2:])
     os.makedirs(os.path.join(ROOT, 'sound'), exist_ok=True)
     os.makedirs(os.path.join(ROOT, 'music'), exist_ok=True)
     GONG = load_track(os.path.join(src_dir, 'gong.wav')).mean(axis=1)
     GONG /= np.abs(GONG).max()
+    SCREAM = load_track(os.path.join(src_dir, 'death_grunts.wav')).mean(axis=1)
     for name, (make, count) in SFX.items():
         if only and name not in only:
             continue

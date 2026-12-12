@@ -107,8 +107,6 @@ class Monster:
     CONTACT_DAMAGE = True
     # True면 베였을 때 불꽃 대신 피가 튄다(blood-spray).
     BLEEDS = False
-    # 쓰러질 때 나는 소리. 혼령이나 마물처럼 몸이 흩어지는 적은 kill_spirit이다.
-    KILL_SOUND = 'kill'
 
     def __init__(self, x, y, player):
         self.x = x
@@ -342,6 +340,8 @@ class Swordsman(TimingGauge, Monster):
     # 그림 파일 이름 앞부분(assets/monster/<ART>_<시트>.png)과, 땅에서 베어 처치할 때 고르는 마무리 죽음
     ART = 'swordsman'
     FINISHES = SWORDSMAN_FINISHES
+    # 쓰러질 때 비명을 지른다.
+    SCREAM = True
 
     def __init__(self, x, y, player, facing=-1, ambush=None):
         super().__init__(x, y, player)
@@ -491,6 +491,11 @@ class Swordsman(TimingGauge, Monster):
             sprite = self.sprites[f'{self.attack}_{self.state}']
             frame = min(int(self.time / SWORDSMAN_TIMES[self.state] * sprite.count), sprite.count - 1)
         sprite.draw(frame, x - camera.x, y - camera.y, self.OPACITY, flip)
+
+    def die(self):
+        super().die()
+        if self.SCREAM:
+            sound.play_at('scream', self.x, self.player.camera)
 
     def make_death(self):
         flip = self.facing > 0
@@ -713,7 +718,6 @@ class MissText:
 
 
 class Familiar(Monster):
-    KILL_SOUND = 'kill_spirit'
     GOLD = config.FAMILIAR_GOLD
     DASH_BONUS = config.FAMILIAR_DASH_BONUS
     AIRBORNE = True
@@ -822,7 +826,6 @@ class Skeleton(TimingGauge, Monster):
     """결계 미궁의 방 바닥에서 흙먼지와 함께 솟아오르는 해골. 방 안에 플레이어가 있으면 다가와 녹슨 칼을 내려벤다.
     몸에 닿아서는 다치지 않고 내려베는 칼끝에만 다친다. 솟는 동안은 칼에 맞지 않는다. room은 (왼쪽 x, 오른쪽 x)다.
     검사처럼 머리 위 타이밍 게이지의 초록 칸에 맞춰 SKELETON_HP번 베어야 쓰러진다."""
-    KILL_SOUND = 'skeleton_die'
     GOLD = config.SKELETON_GOLD
     DASH_BONUS = 0
     AIRBORNE = False

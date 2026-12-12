@@ -21,7 +21,7 @@ OWN_CHANNELS = ('slide', 'wave_charge', 'rain')
 # 이름: (크기 0~1, 같은 소리가 다시 울릴 수 있는 최소 간격 초). 없는 이름은 DEFAULT를 쓴다.
 VOLUMES = {
     'jump': (0.5, 0.05), 'jump_air': (0.5, 0.05), 'land': (0.45, 0.1), 'land_heavy': (0.9, 0.1), 'slide': (0.6, 0.1),
-    'gravity_flip': (0.85, 0.1), 'swing': (0.45, 0.04), 'hit': (0.7, 0.03), 'kill': (0.75, 0.04), 'kill_spirit': (0.7, 0.04),
+    'gravity_flip': (0.85, 0.1), 'swing': (0.45, 0.04), 'hit': (0.7, 0.03), 'kill': (0.75, 0.04), 'scream': (0.7, 0.12),
     'kill_perfect': (0.95, 0.1), 'dash': (0.65, 0.05), 'blink': (0.55, 0.05), 'guard': (0.4, 0.1), 'block': (0.75, 0.05),
     'hurt': (0.85, 0.1), 'miss': (0.55, 0.05), 'wave_charge': (0.45, 0), 'wave_level': (0.7, 0), 'wave_release': (0.9, 0),
     'iai_draw': (0.85, 0), 'iai_sheathe': (0.9, 0), 'iai_slice': (0.95, 0), 'iai_echo': (0.7, 0), 'shield_on': (0.75, 0),
