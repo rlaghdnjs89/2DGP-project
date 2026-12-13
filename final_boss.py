@@ -366,8 +366,7 @@ class FlashDuel:
         player.freeze(0.1)
         self.camera.shake(0.35, 14)
         sound.play('hurt')
-        if not player.god_mode:
-            player.hp -= 1
+        player.hp = max(0, player.hp - 1)
         self.start('miss', config.FINAL_DUEL_MISS_TIME)
 
     def finish(self):

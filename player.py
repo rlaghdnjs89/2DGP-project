@@ -556,7 +556,7 @@ class Player:
         self.max_hp = int(record.stat('hp'))
         self.hp = self.max_hp
         self.invincible_timer = 0
-        # 테스트용 무적 모드. F2 키로 켜고 끈다.
+        # 테스트용 무적 모드. F2 키로 켜고 끈다. 피해는 그대로 받지만 HP가 0이 되어도 죽지 않는다.
         self.god_mode = False
         self.kills = 0
         self.run_time = 0
@@ -1623,7 +1623,7 @@ class Player:
 
     def is_invincible(self):
         # 불릿 타임에는 장벽 외의 피해를 받지 않는다. 장벽에 닿으면 불릿 타임을 먼저 끝낸다.
-        return (self.god_mode or self.invincible_timer > 0 or self.shield_timer > 0 or self.rampage.active() or self.bullet_target is not None or self.at_altar()
+        return (self.invincible_timer > 0 or self.shield_timer > 0 or self.rampage.active() or self.bullet_target is not None or self.at_altar()
                 or self.in_ambush_cutscene() or self.midboss_intro or (self.boss is not None and self.boss.holds_player())
                 or (self.hideout is not None and self.hideout.is_inside())
                 or self.state in (self.dash_state, self.iai_state, self.cut_state, self.finish_state, self.execute_state, self.wakeup_state))
@@ -1631,7 +1631,7 @@ class Player:
     def take_damage(self):
         if self.is_invincible():
             return
-        self.hp -= 1
+        self.hp = max(0, self.hp - 1)
         sound.play('hurt')
         self.invincible_timer = config.INVINCIBLE_TIME
         self.combo = 0

@@ -162,9 +162,10 @@ def update(dt):
         if not player.cleared and fell and player.god_mode:
             player.rescue_from_fall(top_limit)
             return
-        if not player.cleared and (player.hp <= 0 or fell) and player.try_revive(fell):
+        dead = player.hp <= 0 and not player.god_mode
+        if not player.cleared and (dead or fell) and player.try_revive(fell):
             return
-        if player.cleared or player.hp <= 0 or fell:
+        if player.cleared or dead or fell:
             game_over_timer = config.CLEAR_TIME if player.cleared else config.GAME_OVER_TIME
             sound.play('victory' if player.cleared else 'game_over')
             if dev_start is None:
